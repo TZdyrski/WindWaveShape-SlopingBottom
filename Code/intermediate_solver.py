@@ -136,16 +136,32 @@ class kdvSystem():
             self.G = -self.G
             self.psiP = -self.psiP
 
+        # Make coefficients into functions
+        self.A = self.functionalize(self.A)
+        self.B = self.functionalize(self.B)
+        self.C = self.functionalize(self.C)
+        self.G = self.functionalize(self.G)
+        self.F = self.functionalize(self.F)
+        self.H = self.functionalize(self.H)
+        self.J = self.functionalize(self.J)
+
         if Height is not None:
             self.Height = Height
         else:
-            self.Height = 2*np.sign(self.B*self.C)
+            self.Height = 2*np.sign(self.B(0,0)*self.C(0,0))
 
         self.m = self._calculate_m()
 
+    @staticmethod
+    def functionalize(obj):
+        if not callable(obj):
+            temp = obj
+            obj = lambda x, t : temp
+        return obj
+
     def _calculate_m(self):
         # If mu and eps are specified, then m is fixed
-        m = self.Height*self.B/(3*self.C)
+        m = self.Height*self.B(0,0)/(3*self.C(0,0))
 
         # Round to num_sig_figs significant figures (to prevent
         # machine precision causing, eg, m = 1.0000000000000002 to
@@ -261,7 +277,7 @@ class kdvSystem():
 
         # Offset origin from display window
         if xOffset == 'nice_value':
-            self.xOffset = 8*np.sqrt(abs(self.C)/abs(self.B))
+            self.xOffset = 8*np.sqrt(abs(self.C(0,0))/abs(self.B(0,0)))
         elif xOffset is not None:
             self.xOffset = xOffset
         else:
@@ -317,7 +333,7 @@ class kdvSystem():
 
         # If we are using 'kdv' initial conditions, ensure that the
         # previously set height has the correct sign
-        if np.sign(self.Height) != np.sign(self.B*self.C) \
+        if np.sign(self.Height) != np.sign(self.B(0,0)*self.C(0,0)) \
                 and y0 == 'kdv':
             raise(ValueError("sgn(H) must equal sgn(B*C)"))
 
@@ -328,7 +344,7 @@ class kdvSystem():
 
             if m == 1:
                 self.y0 = self.Height*1/np.cosh(np.sqrt(
-                    self.Height*self.B/self.C/12)*self.x)**2
+                    self.Height*self.B(0,0)/self.C(0,0)/12)*self.x)**2
             else:
                 K = spec.ellipk(m)
                 E = spec.ellipe(m)
@@ -362,9 +378,12 @@ class kdvSystem():
             K = spec.ellipk(m)
             E = spec.ellipe(m)
 
-            self.F = -2/3*self.B*self.Height/m*(1-1/2*m-3/2*E/K)
+            self.F = -2/3*self.B(0,0)*self.Height/m*(1-1/2*m-3/2*E/K)
         else:
-            self.F = -boostVelocity*self.A
+            self.F = -boostVelocity*self.A(0,0)
+
+        # Make coefficients into functions
+        self.F = self.functionalize(self.F)
 
     def set_x_window(self, xMin=None, xMax=None, xScale=1, *args, **kwargs):
         """Set x_window, the portion of the x domain to plot.
@@ -388,14 +407,16 @@ class kdvSystem():
         """
 
         if xMin == 'nice_value':
-            self.xMin = -17.5*np.sqrt(abs(self.C)/abs(self.B))-self.xOffset
+            self.xMin = -17.5*np.sqrt(abs(self.C(0,0))/
+                    abs(self.B(0,0)))-self.xOffset
         elif xMin is not None:
             self.xMin = xMin
         else:
             self.xMin = -self.xLen/2-self.xOffset
 
         if xMax == 'nice_value':
-            self.xMax = 20*np.sqrt(abs(self.C)/abs(self.B))-self.xOffset
+            self.xMax = 20*np.sqrt(abs(self.C(0,0))/
+                    abs(self.B(0,0)))-self.xOffset
         elif xMax is not None:
             self.xMax = xMax
         else:
@@ -469,7 +490,7 @@ class kdvSystem():
         self.snapshot_indxs = snapshot_indxs
         self.snapshot_ts = snapshot_ts
 
-    def _kdvb(self, t, u, *args, **kwargs):
+    def _kdvb(self, t, u, x=0, *args, **kwargs):
         """Differential equation for the KdV-Burgers equation."""
         ux = derivative(u, dx=self.dx, period=self.xLen, order=1, **kwargs)
         uxx = derivative(u, dx=self.dx, period=self.xLen, order=2, **kwargs)
@@ -477,13 +498,16 @@ class kdvSystem():
         uxxxx = derivative(u, dx=self.dx, period=self.xLen, order=4, **kwargs)
 
         # Compute du/dt
-        dudt = -u*ux*self.B/self.A -uxxx*self.C/self.A \
-                -ux*self.F/self.A + uxx*self.G/self.A \
-                -uxxxx*self.H/self.A + u*self.J/self.A
+        dudt = -u*ux*self.B(x,t)/self.A(x,t) \
+                -uxxx*self.C(x,t)/self.A(x,t) \
+                -ux*self.F(x,t)/self.A(x,t) \
+                +uxx*self.G(x,t)/self.A(x,t) \
+                -uxxxx*self.H(x,t)/self.A(x,t) \
+                +u*self.J(x,t)/self.A(x,t)
 
         return dudt
 
-    def _kdvnl(self, t, u, periodic_deriv=False, *args, **kwargs):
+    def _kdvnl(self, t, u, x=0, periodic_deriv=False, *args, **kwargs):
         """Differential equation for the nonlocal-KdV equation."""
 
         ux = derivative(u, dx=self.dx, period=self.xLen, order=1, **kwargs)
@@ -494,9 +518,12 @@ class kdvSystem():
                 axis=0)
 
         # Compute du/dt
-        dudt = -u*ux*self.B/self.A -uxxx*self.C/self.A \
-                -ux*self.F/self.A + uxnl*self.G/self.A \
-                -uxxxx*self.H/self.A + u*self.J/self.A
+        dudt = -u*ux*self.B(x,t)/self.A(x,t) \
+                -uxxx*self.C(x,t)/self.A(x,t) \
+                -ux*self.F(x,t)/self.A(x,t) \
+                +uxnl*self.G(x,t)/self.A(x,t) \
+                -uxxxx*self.H(x,t)/self.A(x,t) \
+                +u*self.J(x,t)/self.A(x,t)
 
         return dudt
 
@@ -569,15 +596,17 @@ class kdvSystem():
                     t_eval=self.snapshot_ts,
                     method='Radau',
                     vectorized=True,
-                    jac_sparsity=self._JacSparcity()
+                    jac_sparsity=self._JacSparcity(),
+                    args=(self.x),
                     )
         else:
             sol = sp.integrate.solve_ivp(
-                    lambda t,u: eqn(t,u,deriv_type='periodic_fd'),
+                    eqn,
                     (0,self.tLen),
                     self.y0,
                     t_eval=self.snapshot_ts,
                     method='RK23',
+                    args=(self.x, 'periodic_fd'),
                     )
 
         if sol['status'] != 0:
@@ -610,7 +639,7 @@ class kdvSystem():
         for n in range(0,nt-1):
             if n == 0:
                 # First step is an Euler step
-                RHS0 = rhs_eqn(n*dt, y[n,:], deriv_type='periodic_fd')
+                RHS0 = rhs_eqn(n*dt, y[n,:], x=self.x, selderiv_type='periodic_fd')
                 # Calculate next step
                 yn = yn + dt*RHS0
 
@@ -618,7 +647,7 @@ class kdvSystem():
 
             elif n == 1:
                 # Second step is a 2nd order Adams-Bashforth step
-                RHS0 = rhs_eqn(n*dt, y[n,:], deriv_type='periodic_fd')
+                RHS0 = rhs_eqn(n*dt, y[n,:], x=self.x, deriv_type='periodic_fd')
                 # Calculate next step
                 yn = yn + dt*(3/2*RHS0 - 1/2*RHS1)
 
@@ -626,7 +655,7 @@ class kdvSystem():
                 RHS1 = RHS0
             else:
                 # Later steps are all 3rd order Adams-Bashforth steps
-                RHS0 = rhs_eqn(n*dt, yn, deriv_type='periodic_fd')
+                RHS0 = rhs_eqn(n*dt, yn, x=self.x, deriv_type='periodic_fd')
                 # Calculate next step
                 yn = yn + dt*(23/12*RHS0 - 16/12*RHS1 + 5/12*RHS2)
 
@@ -686,7 +715,7 @@ class kdvSystem():
             tn = n*dt
             for j in range(0,s):
               k[:,j] = rhs_eqn(tn+c[j]*dt, yn+dt*np.dot(k,a[j,:]),
-                  deriv_type='periodic_fd')
+                  x=self.x, deriv_type='periodic_fd')
 
             # Calculate next step
             yn = yn + dt*np.dot(k,b)
@@ -808,7 +837,8 @@ class kdvSystem():
             K = spec.ellipk(m)
             E = spec.ellipe(m)
 
-            boostVelocity = -(self.F+2/3*self.B*Height/m*(1-1/2*m-3/2*E/K))/self.A
+            boostVelocity = -(self.F+2/3*self.B(0,0)*Height/m\
+                    *(1-1/2*m-3/2*E/K))/self.A(0,0)
 
         # Convert the physical velocity to a coordinate velocity
         coord_vel = boostVelocity/self.dx*self.dt
