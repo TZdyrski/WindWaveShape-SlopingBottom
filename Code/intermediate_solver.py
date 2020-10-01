@@ -51,6 +51,8 @@ class kdvSystem():
             needed for stability when solving the KdV-Burgers equation
             with negative G. If None, determine H from H = nu_bi.
             Default is 0.
+        J : float or None
+            Sets the strength of the sloping bottom term. Default is 0.
         P : float or None
             Sets the strength of the pressure forcing. If None,
             determine P from P=-2*G, where G is the strength of the
@@ -121,6 +123,8 @@ class kdvSystem():
         else:
             self.H = 0
             self.nu_bi = 0
+
+        self.J = J
 
         if self.diffeq == 'KdVNL' and P<0:
             # For nonlocal KdV (Generalized Miles), we always use P>0.
@@ -475,7 +479,7 @@ class kdvSystem():
         # Compute du/dt
         dudt = -u*ux*self.B/self.A -uxxx*self.C/self.A \
                 -ux*self.F/self.A + uxx*self.G/self.A \
-                -uxxxx*self.H/self.A
+                -uxxxx*self.H/self.A + u*self.J/self.A
 
         return dudt
 
@@ -492,7 +496,7 @@ class kdvSystem():
         # Compute du/dt
         dudt = -u*ux*self.B/self.A -uxxx*self.C/self.A \
                 -ux*self.F/self.A + uxnl*self.G/self.A \
-                -uxxxx*self.H/self.A
+                -uxxxx*self.H/self.A + u*self.J/self.A
 
         return dudt
 
