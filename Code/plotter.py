@@ -2495,6 +2495,8 @@ def plot_spacetime_mesh(load_prefix, save_prefix, *args, **kwargs):
 #            {**kwargs, 'label':''},
 #            {**kwargs, 'forcing_type':'GM', 'label':'GM'},
             {**kwargs, 'wave_type':'solitary', 'label':'solitary'},
+            {**kwargs, 'wave_type':'solitary', 'P':-kwargs.get('P',0),
+                'label':'solitary_neg'},
 #            {**kwargs, 'P':-kwargs.get('P',0), 'label':'neg'},
 #            {**kwargs, 'mu':round_sig_figs(7/8*kwargs.get('mu',0)), 'label':'double_mu'},
             ]
