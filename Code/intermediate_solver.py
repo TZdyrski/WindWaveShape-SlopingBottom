@@ -160,7 +160,7 @@ class kdvSystem():
         return obj
 
     def _calculate_m(self):
-        # If mu and eps are specified, then m is fixed
+        # If B and C are specified, then m is fixed
         m = self.Height*self.B(0,0)/(3*self.C(0,0))
 
         # Round to num_sig_figs significant figures (to prevent
