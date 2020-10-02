@@ -828,12 +828,20 @@ def default_solver(y0_func=None, solver='RK3', *args, **kwargs):
     forcing_type_dict = {'Jeffreys' : 'KdVB', 'GM' : 'KdVNL'}
     if 'forcing_type' in kwargs:
         kwargs['diffeq'] = forcing_type_dict[kwargs['forcing_type']]
+    # A few options use 'cnoidal' as a special keyword; if we are
+    # considering solitary waves, they should use these keywords too
     if kwargs.get('wave_type',None) == 'solitary':
         kwargs['wave_type'] = 'cnoidal'
-    if 'boostVelocity' not in kwargs and (kwargs.get('wave_type') == 'cnoidal'):
-        kwargs['boostVelocity'] = kwargs['wave_type']
+    # Use regularized wavelength for both cnoidal and solitary waves
     if 'xLen' not in kwargs and kwargs.get('wave_type') == 'cnoidal':
         kwargs['xLen'] = kwargs['wave_type']
+    # Use 'cnoidal' parameter when calculating boost velocity for
+    # solitary waves
+    if 'boostVelocity' not in kwargs and (kwargs.get('wave_type') == 'cnoidal'):
+        kwargs['boostVelocity'] = kwargs['wave_type']
+    # Use 'cnoidal' paramter when calculating initial solitary wave
+    # (it's a unified expression that applies to both solitary and
+    # cnoidal waves)
     if 'y0' not in kwargs and kwargs.get('wave_type') == 'cnoidal':
         kwargs['y0'] = kwargs['wave_type']
 
