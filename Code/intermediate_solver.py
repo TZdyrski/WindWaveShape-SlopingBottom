@@ -1021,6 +1021,9 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
         Default is 3e-3.
     """
 
+    # Define absorbing boundary layers at left and right sides
+    nu_bi_func = lambda x,t : nu_bi*(1+np.exp(-x-25)+np.exp(x-25))
+
     for forcing_type in ['Jeffreys']:
         for wave_type in ['solitary']:
             if forcing_type == 'GM' and wave_type == 'solitary':
