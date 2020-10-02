@@ -366,10 +366,10 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
 
     ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
 
-    # Zoom in on solitary wave
-    for iy, ix in np.ndindex(ax.shape):
-        if data_arrays[iy,ix].attrs.get('wave_type',None) == 'solitary':
-            ax[iy,ix].set_xlim(-10,10)
+#    # Zoom in on solitary wave
+#    for iy, ix in np.ndindex(ax.shape):
+#        if data_arrays[iy,ix].attrs.get('wave_type',None) == 'solitary':
+#            ax[iy,ix].set_xlim(-10,10)
 
     # Add arrow depicting wind and wave directions
     if wind_arrows:
@@ -1378,7 +1378,7 @@ def fit_sech(profile):
         # Require that H be positive
         bounds = ((0,None),(None,None))
 
-        result = minimize(cost, x0=(2,0),
+        result = minimize(cost, x0=(2,2*elem/eps),
                 bounds=bounds,
                 args=(x.values,
                     profile[{'t*eps*sqrt(g*h)*k_E':elem}].values))
@@ -1463,9 +1463,9 @@ def plot_pos_neg_solitary_tail(load_prefix, save_prefix, *args, **kwargs):
             line_coord='t*eps*sqrt(g*h)*k_E',
             sharey=True)
 
-    # Zoom in on wave
-    for ax in fig.axes:
-        ax.set_xlim(right=15)
+#    # Zoom in on wave
+#    for ax in fig.axes:
+#        ax.set_xlim(right=15)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Tail')
 
@@ -1512,7 +1512,7 @@ def plot_pos_neg_solitary_tail_thumbnail(load_prefix, save_prefix, *args, **kwar
 
     # Zoom in on wave
     for ax in fig.axes:
-        ax.set_xlim(right=10)
+#        ax.set_xlim(right=10)
         ax.axis('off')
         lines = ax.get_lines()
         for line in lines:
@@ -1560,9 +1560,9 @@ def plot_pos_neg_solitary_and_sech(load_prefix, save_prefix, *args, **kwargs):
             ax_xlabel=ax_xlabel,
             ax_title=ax_title)
 
-    # Zoom in on crest
-    for ax in fig.axes:
-        ax.set_xlim([-3,3])
+#    # Zoom in on crest
+#    for ax in fig.axes:
+#        ax.set_xlim([-3,3])
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-and-Sech')
 

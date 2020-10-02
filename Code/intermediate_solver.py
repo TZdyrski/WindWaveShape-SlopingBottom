@@ -199,7 +199,7 @@ class kdvSystem():
 
         return WaveLength
 
-    def set_spatial_grid(self, xLen=20, xNum=None,
+    def set_spatial_grid(self, xLen=60, xNum=None,
             xStep=None, xOffset=None, WaveType=None,
             WaveLength=2*np.pi,NumWaves=1, *args, **kwargs):
         """Set the x coordinate grid.
@@ -208,7 +208,7 @@ class kdvSystem():
         ----------
         xLen : float or None
             Length of x domain, or maximum domain length if WaveType is
-            not None. Default is 20.
+            not None. Default is 60.
         WaveType : 'int_wave_lengths', 'cnoidal', or None
             If 'int_wave_lengths', choose domain length to fit NumWaves
             wavelengths of length WaveLength. If 'cnoidal', choose
@@ -1021,8 +1021,39 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
         Default is 3e-3.
     """
 
+    # Set domain length
+    xLen = 60
+    # Start wave near left boundary
+    xOffset = -20
+
+    # Define depth; must have depth(0,0) = 1
+    def depth(x,t):
+        slope = 0.01
+        bottom_break = 10
+
+        bottom_level = 1
+
+        profile = bottom_level-slope*x
+        profile = np.minimum(profile, bottom_level)
+
+        return profile
+
+    # Define derivative of depth
+    def depth_deriv(x,t):
+        deriv = np.gradient(depth(x,t))
+        return deriv
+
+    speed = lambda x,t : np.sqrt(depth(x,t))
+
     # Define absorbing boundary layers at left and right sides
     nu_bi_func = lambda x,t : nu_bi*(1+np.exp(-x-25)+np.exp(x-25))
+
+    # Define depth-dependent coefficients
+    B = lambda x,t : 3/2/depth(x,t)
+    J = lambda x,t : 1/4*depth_deriv(x,t)/np.sqrt(depth(x,t))
+
+    # Boost into original lab frame
+    F = lambda x,t : speed(x,t)/eps
 
     for forcing_type in ['Jeffreys']:
         for wave_type in ['solitary']:
@@ -1031,10 +1062,16 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                 # doesn't make as much sense
                 continue
             for P_val in P*np.array([-1,-0.5,0,0.5,1]):
+                P_val_func = lambda x,t : P_val/np.sqrt(depth(x,t))
 
                 for counter, mu_val in enumerate(mu*np.array([1,7/8])):
 
+                    C = lambda x,t : mu_val/eps*1/6*depth(x,t)
                     parameters = {
+                            'B' : B,
+                            'C' : C,
+                            'F' : F,
+                            'J' : J,
                             'eps' : eps,
                             'mu' : mu_val,
                             'wave_type' : wave_type,
@@ -1042,6 +1079,8 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                             'P' : P_val,
                             'psiP' : psiP,
                             'nu_bi' : nu_bi,
+                            'xLen' : xLen,
+                            'xOffset' : xOffset,
                             }
 
                     # Jeffreys does not just psiP
@@ -1052,6 +1091,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                     if wave_type == 'solitary':
                         if counter == 0:
                             parameters.pop('mu')
+                            parameters['C'] = lambda x,t : depth(x,t)
                         else:
                             # Since solitary waves all use the same mu,
                             # don't duplicate the calculation
