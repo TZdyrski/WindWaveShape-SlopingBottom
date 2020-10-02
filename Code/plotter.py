@@ -1375,7 +1375,11 @@ def fit_sech(profile):
             cost = np.sum(np.abs(result - model))
             return cost
 
+        # Require that H be positive
+        bounds = ((0,None),(None,None))
+
         result = minimize(cost, x0=(2,0),
+                bounds=bounds,
                 args=(x.values,
                     profile[{'t*eps*sqrt(g*h)*k_E':elem}].values))
 
