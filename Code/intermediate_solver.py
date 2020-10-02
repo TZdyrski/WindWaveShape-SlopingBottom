@@ -876,8 +876,9 @@ def default_solver(y0_func=None, solver='RK3', *args, **kwargs):
         solverSystem.set_initial_conditions(y0=y0_func(solverSystem.x), **kwargs)
     else:
         solverSystem.set_initial_conditions(**kwargs)
-    # Boost to co-moving frame
-    solverSystem.boost_frame(**kwargs)
+    if kwargs.get('F',None) is None:
+        # Boost to co-moving frame
+        solverSystem.boost_frame(**kwargs)
     # Set snapshot times
     solverSystem.set_snapshot_ts(**kwargs)
     # Solve KdV-Burgers system
