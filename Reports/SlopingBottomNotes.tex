@@ -1,0 +1,759 @@
+\documentclass{jfm}
+
+% Compilation
+\usepackage{silence} % Silence latex compiler warnings
+\WarningFilter{latex}{Command \@xhline has changed} % Filter out warning
+  % caused by redefinition between jfm.cls class and array (loaded by
+  % siunitx)
+\WarningFilter{titlesec}{Non standard sectioning command} % Filter out warning
+  % caused by making 'paragraph' work like 'subsubsubsection'
+
+
+% Import custom style file containing common packages and options
+\setlength{\paperheight}{\pdfpageheight} % JFM class removes paperheight definition and hyperref raises a warning
+
+% Make 'paragraph' work like 'subsubsubsection'
+\usepackage{titlesec}
+\setcounter{secnumdepth}{4}
+\titleformat{\paragraph}
+{\normalfont\normalsize}{\theparagraph}{1em}{}
+\titlespacing*{\paragraph}
+{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+\usepackage[section]{placeins} % force floats to appear in their subsection
+\let\Oldsection\section
+\renewcommand{\section}{\FloatBarrier\Oldsection}
+\let\Oldsubsection\subsection
+\renewcommand{\subsection}{\FloatBarrier\Oldsubsection}
+\let\Oldsubsubsection\subsubsection
+\renewcommand{\subsubsection}{\FloatBarrier\Oldsubsubsection}
+
+% Import custom style file containing common packages and options
+\usepackage{preamble}
+\graphicspath{{./Figures/}}
+
+% Discrete Fourier Transform
+\newcommand{\GenP}{\hat{P}_m}
+\newcommand{\POne}{\hat{P}_1}
+\newcommand{\PTwo}{\hat{P}_2}
+\newcommand{\PThree}{\hat{P}_3}
+\newcommand{\PFour}{\hat{P}_4}
+
+% Continuous Fourier Transform
+\newcommand{\GenPk}{\hat{P}(\kappa)}
+\newcommand{\PZerok}{\hat{P}(0)}
+
+% Define custom math symbols
+\DeclareMathOperator{\cn}{Cn}
+\DeclareMathOperator{\sn}{Sn}
+\DeclareMathOperator{\dn}{Dn}
+\DeclareMathOperator{\Heun}{H\textit{l}}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Ur}{Ur}
+\DeclareMathOperator{\Sk}{Sk}
+\DeclareMathOperator{\As}{As}
+\DeclareMathOperator{\Reyn}{Re}
+\DeclareMathOperator{\Stab}{S}
+%\DeclareMathOperator{\Bi}{Bi}
+
+\newcommand{\hilbert}{\mathcal{H}}
+
+% Define custom math functions
+\DeclarePairedDelimiter{\round}\lfloor\rceil
+
+% Define \im as Roman i
+\newcommand{\im}{\mathrm{i}}
+% Replace epsilon with varepsilon
+\renewcommand*{\epsilon}{\varepsilon}
+
+%% Use \thalf and \squart commands from JFM class
+%\newcommand\squart{\ensuremath{{\textstyle\frac{1}{4}}}}
+%\newcommand\thalf{\ensuremath{{\textstyle\frac{1}{2}}}}
+
+\title{Wind-Induced Changes to Surface Gravity Wave Shape in Shallow Water}
+
+\author{Thomas J. Zdyrski \and Falk Feddersen}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem solving technique}
+We treat the flow as irrotational and inviscid and neglect surface
+tension by considering length scales much greater than
+\SI{2}{\centi\meter}.
+Furthermore, we restrict to planar wave propagation in the $+x$
+direction.
+Finally, we choose a coordinate system with $z=0$ at the mean water
+level and a bottom located at $z=-h(x)$.
+Then, the incompressibility condition and standard boundary conditions
+are
+\begin{alignat}{2}
+  0 &= \phi_{xx} + \phi_{yy} + \phi_{zz} &&\qq{on}
+  -h < z < \eta \,, \label{eq:laplace}\\
+  \phi_{z} &= -h_x \phi_x - h_y \phi_y &&\qq{on} z=-h \,, \label{eq:bottom_bc}\\
+  \phi_{z} &= \eta_{t} + \phi_{x} \eta_{x} + \phi_{y} \eta_{y} &&\qq{on}
+  z = \eta \,, \label{eq:kinematic_bc}\\
+  0 &= \frac{p}{\rho_w} + g\eta + \phi_{t} +
+  \frac{1}{2} \bqty{\phi_{x}^2 + \phi_{x}^2 + \phi_{z}^2} &&\qq{on} z=
+  \eta \,. \label{eq:dynamic_bc}
+\end{alignat}
+Here, $\eta(x,t)$ is the wave profile, $\phi(x,z,t)$ is the flow's
+velocity potential related to the velocity $\vec{u} = \grad{\phi}$,
+$p(x,t)$ is the surface pressure, $g$ is the gravitational acceleration
+and $\rho_w$ is the water density.
+We used $\phi$'s gauge freedom to absorb the Bernoulli `constant'
+$C(t)$ in the dynamic boundary condition.
+We choose a coordinate system where the average bottom horizontal
+velocity vanishes,
+\begin{equation}
+  \overline{ \vec{u} \cross \vu{n} } = 0 \qq{on} z=-h \,,
+  \label{eq:bot_bc_horz}
+\end{equation}
+with $\vu{n}$ the bottom normal vector and the overline a spatial
+average,
+\begin{equation}
+  \overline{f} \coloneqq \lim_{L\to\infty} \int_{-L}^{L}
+  \int_{-L}^{L} f \dd{x} \dd{y} / (2L)^2 \,.
+\end{equation}
+Additionally, we assume the surface pressure $p(x,t)$ can be expressed
+as a convolution of some (time-independent) function with $\eta(x,t)$:
+\begin{equation}
+  p(x,t) = \mathcal{P}(x) \star \eta(x,t) \implies \hat{p}_m = k \GenP
+    \hat{\eta}_m \,,
+\end{equation}
+with $\hat{g}_m$ the Fourier transform of a function $g(x,t) =
+\Re{\sum_{m=0}^{\infty} \hat{g}_m \exp(\im m x)}$.
+Here, $\GenP \in \mathbb{C}$ is an arbitrary coefficient; some select
+values are
+$\GenP = m P_J e^{\im \psi_P}$ and $\psi_P = \pm \thalf \pi$
+for Jeffreys, $\GenP = P_M \exp(\im \sgn{m} \psi_P)$ for Miles, and
+$\GenP = P_G \exp(\im m \psi_P)$ for Generalized Miles surface pressure
+profiles.
+Note, the wind phase $\psi_P$ is a free parameter for the Miles and
+Generalized Miles profiles.
+
+\section{\label{sec:nondim} Non-dimensionalization}
+We non-dimensionalize our system with the known characteristic
+scales: the horizontal length scale $L$ over which $\eta$ changes
+rapidly, expressed as an effective wavenumber $k_E \coloneqq 2 \pi/L$;
+the (initial) wave amplitude $a_0 = H_0/2$ (\ie{} half the wave height
+$H_0$); the characteristic depth $h_0$; the gravitational acceleration
+$g$; and the wind speed $U$, expressed as a pressure magnitude $P
+\propto \rho_a (U-c)^2$. Denoting non-dimensional variables with primes,
+we have
+\begin{equation}
+  \begin{aligned}
+  x &= \frac{x'}{k_E} = h_0 \frac{x'}{\sqrt{\mu_E}}\,, \\
+  y &= \frac{y'}{k_E} = h_0 \frac{y'}{\sqrt{\mu_E}}\,, \\
+  z &= h_0 z' \,,
+  \end{aligned}
+  \qquad
+  \begin{aligned}
+  t &= \frac{t'}{k_E\sqrt{g h_0}}
+    = \frac{t'}{\sqrt{\mu_E}} \sqrt{\frac{h_0}{g}} \,, \\
+  p &= \epsilon p' \rho_w g a_0
+    = \epsilon^2 p' \rho_w g h_0 \,, \\
+  P &= \epsilon P' \frac{\rho_w g}{k_E}
+    = \frac{\epsilon}{\sqrt{\mu_E}} P' \rho_w g h_0 \,,
+  \end{aligned}
+  \qquad
+  \begin{aligned}
+  \eta &= a_0 \eta' = h_0 \epsilon \eta' \,, \\
+  \phi &= \phi'\frac{a_0}{k_E}\sqrt{\frac{g}{h_0}} =
+    \frac{\phi'\epsilon}{\sqrt{\mu_E}}\sqrt{g h_0^3} \,, \\
+  h &= h'(\mu x') h_0 \,.
+  \end{aligned}
+\end{equation}
+Our system's dynamics are controlled by three small, non-dimensional
+parameters: $\epsilon \coloneqq a_0/h_0$, $\mu_E \coloneqq (k_E h_0)^2$
+and $P k_E/(\rho_w g)$.
+We will later require $\order{\epsilon} = \order{\mu_E} =
+\order{Pk_E/(\rho_w g)}$.
+We have also specified that the depth varies slowly by including a
+factor of $\mu$ in the $x'$ dependence of $h'$; this ensures that all
+derivatives $\partial_x h'$ yield another factor of $\mu$.
+Now, our non-dimensional equations take the form
+\begin{alignat}{2}
+  0 &= \mu_E \phi'_{x'x'} + \mu_E \phi'_{y'y'} + \phi'_{z'z'} &&\qq{on}
+    -1 < z' < \epsilon \eta' \,, \label{eq:laplace_nondim} \\
+  \phi'_{z'} &= -\mu^2 h'_{x'} \phi'_{x'} - \mu^2 h'_{y'} \phi'_{y'}
+    &&\qq{on} z'=-1 \,, \label{eq:bottom_bc_nondim} \\
+  \phi'_{z'} &= \mu_E \eta'_{t'} +
+    \epsilon \mu_E \phi'_{x'} \eta'_{x'} +
+    \epsilon \mu_E \phi'_{y'} \eta'_{y'}
+    &&\qq{on} z' = \epsilon \eta' \,,
+    \label{eq:kinematic_bc_nondim} \\
+  0 &= \epsilon p' +  \eta' + \phi'_{t'} + \frac{1}{2}
+    \pqty{\epsilon \phi_{x'}^{\prime \, 2}
+    + \epsilon \phi_{y'}^{\prime \, 2} + \frac{\epsilon}{\mu_E}
+    \phi_{z'}^{\prime \, 2}} &&\qq{on} z'= \epsilon \eta' \,.
+    \label{eq:dynamic_bc_nondim}
+\end{alignat}
+For our derivation of the modified KdV equation, we will only retain
+the first-order correction $\order{\mu}$ terms.
+Thus, the sloping bottom $h'_x$ term will not actually contribute.
+Instead, as we will show in \cref{sec:boussinesq} the weak slope
+assumption $h = h(\mu x)$ means the wave doesn't feel the slope of the
+bottom; rather the water depth decreases adiabatically.
+\textbf{In other words, we will find that it is sufficient to replace the
+constant water depth $h$ in the ordinary Boussinesq equations with $h
+\to h(\mu x)$.
+We will drop the primes throughout the remainder of this section for
+readability.
+}
+
+\section{Depth dependence of \texorpdfstring{$\phi$}{velocity potential}}
+We will now determine the depth dependence of $\phi$ implied by
+Laplace's equation.
+We will only require solutions accurate to $\order{\mu}$, but we must
+calculate $\phi$ to $\order{\mu^2}$ to deal with cancellations of $\mu$.
+We will do this be expanding $\phi$ in a Taylor series about the bottom
+$z=-1$:
+\begin{equation}
+  \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+h(x)}^n\phi_n(x,t) \,.
+\end{equation}
+Derivatives in the $\vu{z}$ direction give
+\begin{equation}
+  \pdv[2]{\phi}{z} = \sum_{n=2}^{\infty} (n-1)(n)(z+h)^{n-2}\phi_n =
+  \sum_{n=0}^{\infty} (n+1)(n+2)(z+h)^n \phi_{n+2} \,.
+\end{equation}
+Denoting the horizontal gradient as $\grad_X \coloneqq
+(\pdv{x},\pdv{y})$, the horizontal gradient gives
+\begin{equation}
+  \begin{split}
+    \grad_X \phi &= \sum_{n=0}^{\infty}
+      \bqty{n (\grad_X h) (z+h)^{n-1} \phi_n
+      + (z+h)^n \grad_X \phi_n}
+    \\
+    &= \sum_{n=0}^{\infty}
+      (z+h)^n \bqty{(n+1) (\grad_X h) \phi_{n+1}
+      + \grad_X \phi_n} \,,
+  \end{split}
+\end{equation}
+and a second application gives
+\begin{equation}
+  \begin{split}
+    \grad^2_X \phi &= \sum_{n=0}^{\infty}
+    (z+h)^n \Bigl\{ (n+1) \bigl[ (n+2) (\grad_X h)^2 \phi_{n+2}
+      + 2 (\grad_X h) \vdot (\grad_X \phi_{n+1})
+    \\ &\qquad
+    + (\grad^2_X h) \phi_{n+1} \bigr]
+    + \grad^2_X \phi_n \Bigr\} \,.
+  \end{split}
+\end{equation}
+
+Then, Laplace's equation, \cref{eq:laplace_nondim}, gives
+\begin{equation}
+  \begin{split}
+    0 &= \mu \grad^2_X{\phi} + \pdv[2]{\phi}{z}
+    = \sum_{n=0}^\infty (z+h)^n
+    \bigl\{
+      (n+1)(n+2)\phi_{n+2}
+      + \mu \grad^2_X \phi_n
+    \\&\qquad
+      + \mu (n+1) \bqty{2(\grad_X h) \vdot (\grad_X \phi_{n+1})
+        + (\grad^2_X h) \phi_{n+1}}
+      + \mu (n+1) (n+2) (\grad_X h)^2 \phi_{n+2}
+    \bigr\} \,.
+  \end{split}
+\end{equation}
+Since this holds for arbitrary $z \in [-h,\epsilon \eta]$, each
+term in the series must vanish, giving a recursion relation:
+\begin{equation}
+  \phi_{n+2} = -\mu
+  \frac{\grad^2_X{\phi_n} + (n+1)\bqty{
+      2 (\grad_X h) \vdot (\grad_X \phi_{n+1})
+    + (\grad^2_X h) \phi_{n+1}}}
+  {(n+1)(n+2)\bqty{1 + \mu (\grad_X h)^2}} \,.
+  \label{eq:recursion}
+\end{equation}
+
+Now, applying our bottom-boundary condition, \cref{eq:bottom_bc_nondim},
+implies
+\begin{equation}
+  \begin{split}
+    \pdv{\phi}{z}\eval_{z=-1} &= \pqty{\sum_{n=1}^\infty
+      n(z+h)^{n-1}\phi_n}\eval_{z=-1} = \phi_1 \\
+      &= - \mu (\grad_X h) \vdot
+        \bqty{\phi_1 (\grad_X h) + \grad_X \phi_0}
+      \,.
+  \end{split}
+\end{equation}
+Note that we removed one factor of $\mu$ since
+\cref{eq:bottom_bc_nondim} was derived assuming $h = h(\mu x)$.
+This implies
+\begin{equation}
+  \phi_1 = -\mu \frac{(\grad_X h) \vdot (\grad_X \phi_0)}{H}
+  \approx -\mu (\grad_X h) \vdot (\grad_X \phi_0)
+    + \mu^2 (\grad_X h)^3 \vdot (\grad_X \phi_0) \,,
+\end{equation}
+with $H = 1 + \mu (\grad_X h)^2$.
+In order to find $\phi$ accurate to $\order{\mu^2}$, we will need to
+calculate out to $\phi_4$ using the recursion relation
+\cref{eq:recursion}.
+In particular, we find
+\begin{align}
+  \begin{split}
+    \phi_2 &= -\frac{\mu}{2H^3} \Bigl\{H^2 \grad^2_X \phi_0
+      - \mu H (\grad_X h) \vdot \bqty{2(\grad_X \phi_0)(\grad^2_X h)
+      +3 (\grad_X \phi_0)(\grad^2_X h)} \\
+    &\qquad
+      + 4 \mu^2 (\grad_X h)^3 (\grad^2_X h) \grad_X \phi_0 \Bigr\}
+  \end{split}
+  \\
+  &\approx - \frac{1}{2} \mu \grad^2_X \phi_0
+  + \frac{3}{2} \mu^2 (\grad_X h) \vdot
+  \bqty{(\grad_X \phi_0)(\grad_X h) + (\grad^2_X \phi_0)(\grad_X h)}
+  \,, \\
+  \phi_3 &\approx \frac{1}{6} \mu^2 \bqty{ (\grad^3_X h) \vdot
+    (\grad_X \phi_0) + 3 (\grad_X h) \vdot (\grad^3_X \phi_0)
+      + 3 (\grad^2_X h)(\grad^2_X \phi_0)}
+  \,, \\
+  \phi_4 &\approx \frac{1}{24} \mu^2 \grad^4_X \phi_0
+  \,.
+\end{align}
+
+Hence, we've found a partial expansion of $\phi$ in terms of $\mu$:
+\begin{equation}
+  \phi(x,y,z,t) = \sum_{n=0}^{4} (z+h)^n \phi_n + \order{\mu^2} \,.
+\end{equation}
+If we assume $\mu \ll 1$, we have,
+\begin{equation}
+  \begin{split}
+    \phi &= \phi_0
+    - \mu \bqty{(z+h) (\grad_X h) \vdot (\grad_X \phi_0)
+      + \frac{1}{2} (z+h)^2 \grad^2_X \phi_0}
+    \\&\qquad
+    + \mu^2 \Bigl\{ (z+h) (\grad_X h)^3 \vdot (\grad_X \phi_0)
+    \\&\qquad\qquad
+      + \frac{1}{6} (z+h)^3 \bqty{ (\grad^3_X h) \vdot
+        (\grad_X \phi_0) + 3 (\grad_X h) \vdot (\grad^3_X \phi_0)
+        + 3 (\grad^2_X h)(\grad^2_X \phi_0)}
+    \\&\qquad\qquad
+      + \frac{1}{24}(z+h)^4 \grad^4_X \phi_0 \Bigr\} +
+  \order{\mu^3} \,.
+  \end{split}
+\end{equation}
+Recall that $h = h(\mu x)$.
+Thus, $\grad_X h = \mu h' \vu{x}$ with $h' \coloneqq
+\eval{\dv*{h(q)}{q}}_{q = \mu x}$, and $\phi$ simplifies to
+\begin{equation}
+  \begin{split}
+    \phi &= \phi_0
+    - \mu \frac{1}{2} (z+h)^2 \grad^2_X \phi_0
+    \\&\qquad
+    + \mu^2 \bqty{\frac{1}{24}(z+h)^4 \grad^4_X \phi_0
+    - (z+h) h' \vu{x} \vdot (\grad_X \phi_0) } +
+    \order{\mu^3} \,.
+  \end{split}
+  \label{eq:phi_expansion}
+\end{equation}
+Notice that this only differs from the flat-bottomed case at
+$\order{\mu^2}$.
+We will use this expansion for the remainder of the manuscript.
+
+Note that truncating our series $\phi_n$ at finite $n$ means
+Laplace's equation is only satisfied approximately.
+This is in contrast to the intermediate-depth water case, where we were
+able to satisfy Laplace's equation identically at each order.
+For convenience, we will define $\varphi \coloneqq \phi_0$, as we will
+need to append more subscripts shortly.
+
+\section{\label{sec:boussinesq} Boussinesq equations}
+Using \cref{eq:laplace_nondim,eq:bottom_bc_nondim}, we have determined
+the depth dependence of $\varphi$.
+Therefore, our remaining goal is to determine the form of $\eta$ and
+$\varphi$.
+We now substitute this series expansion \cref{eq:phi_expansion} into the two
+remaining boundary equations,
+\cref{eq:kinematic_bc_nondim,eq:dynamic_bc_nondim}, recall that they are
+evaluated at $z=\epsilon \eta$, and truncate to $\order{\mu}$.
+Then, we have reduced our system to the Boussinesq equations with a
+pressure forcing term,
+\begin{gather}
+  \eta_t + H \grad^2_X \varphi + \pqty{\mu h' \vu{x} + \epsilon \grad_X \eta}
+    \vdot \grad_X \varphi
+    - \mu \frac{1}{6} H^3 \grad^4_X \varphi
+    - \frac{1}{2} \mu \epsilon H^2 (\grad_X \eta) \vdot
+      (\grad^3_X \varphi)
+      = \order{\mu^2} \,, \label{eq:boussinesq_kin} \\
+  \alpha p + \eta + \varphi_{t} - \frac{1}{2}\mu
+    H^2\grad^2_X\varphi_{t} + \frac{1}{2}\epsilon
+    \pqty{\grad_X\varphi}^2 = \order{\mu^2} \,.
+    \label{eq:boussinesq_dyn}
+\end{gather}
+Note that we have used the total depth $H\coloneqq h+\epsilon\eta$.
+
+Restricting our attention to one-dimensional waves,
+\cref{eq:boussinesq_kin,eq:boussinesq_dyn} become
+\begin{gather}
+  \eta_t + H \partial^2_x \varphi + \pqty{\mu h' + \epsilon \partial_x \eta}
+    \partial_x \varphi
+    - \mu \frac{1}{6} H^3 \partial^4_x \varphi
+    - \frac{1}{2} \mu \epsilon H^2 (\partial_x \eta)
+      (\partial^3_x \varphi)
+    = \order{\mu^2},
+    \,, \\
+  \alpha p + \eta + \varphi_{t} - \frac{1}{2}\mu
+    H^2\partial^2_x\varphi_{t} + \frac{1}{2}\epsilon
+    \pqty{\partial_x\varphi}^2 = \order{\mu^2} \,.
+\end{gather}
+Further, we will now assume $\order{\epsilon} = \order{\mu} \ll 1$ which
+implies $\Ur = \order{1}$.
+This further simplifies to
+\begin{gather}
+  \eta_t + H \partial^2_x \varphi + \pqty{\mu h' + \epsilon \partial_x \eta}
+    \partial_x \varphi
+    - \mu \frac{1}{6} H^3 \partial^4_x \varphi
+    = \order{\mu^2},
+    \label{eq:kinematic_bc_varphi} \,, \\
+  \alpha p + \eta + \varphi_{t} - \frac{1}{2}\mu
+    H^2\partial^2_x\varphi_{t} + \frac{1}{2}\epsilon
+    \pqty{\partial_x\varphi}^2 = \order{\mu^2} \,.
+  \label{eq:dynamic_bc_varphi}
+\end{gather}
+
+\subsection{Relation to flat-bottomed case}
+Note that we can rewrite \cref{eq:boussinesq_kin,eq:boussinesq_dyn}---to
+the specified order in $\mu$---as
+\begin{gather}
+  \eta_t + \grad_X \vdot (H\grad_X\varphi)
+    -\frac{1}{6}\mu \grad_X\vdot(H^3\grad^3_X\varphi) =
+    \order{\mu^2} \,, \\
+  \alpha p + \eta + \varphi_{t} - \frac{1}{2}\mu
+    H^2\grad^2_X\varphi_{t} +
+    \frac{1}{2}\epsilon\pqty{\grad_X\varphi}^2 = \order{\mu^2} \,.
+\end{gather}
+These are equivalent to the flat-bottom Boussinesq equations
+since we only retained terms up to $\order{\mu}$; the Taylor expansion
+of $\phi$ only differs from the flat-bottomed case at $\order{\mu^2}$,
+and we have dropped higher order terms when re-writing the $H^3$ term.
+This means that---for weak sloping bottoms $h = h(\mu x)$---we could
+have simply begun from the flat-bottomed Boussinesq equations and
+replaced $h \to h(\mu x)$; \ie the weak sloping bottom is equivalent to
+an adiabatic change of the water depth, without introducing any
+additional ``sloping bottom terms''.
+
+\section{\label{sec:intermediate} Modified KdV equation}
+We will expand our system in multiple time scales $t_n = \epsilon^n t$
+and multiple spatial scales $x_n = \mu^n x$ for $n= 0,1,2,\ldots$.
+Thus, all time derivative become
+\begin{equation}
+  \pdv{t} \to \pdv{t_0} + \epsilon \pdv{t_1} + \ldots \,,
+\end{equation}
+and spatial derivatives become
+\begin{equation}
+  \pdv{x} \to \pdv{x_0} + \epsilon \pdv{x_1} + \ldots \,.
+\end{equation}
+Then, we expand our variables in an asymptotic series of $\epsilon$
+\begin{align}
+  \eta(x,t) &\to \sum_{k=0}^{\infty} \epsilon^k
+    \eta_{k+1}(x_0,x_1,\ldots,t_0,t_1,\ldots) \,, \\
+  \varphi(x,t) &\to \sum_{k=0}^{\infty} \epsilon^k
+    \varphi_{k+1}(x_0,x_1,\ldots,t_0,t_1,\ldots) \,, \\
+  p(x,t) &\to \sum_{k=0}^{\infty}
+    \epsilon^k p_{k+1}(x_0,x_1,\dots,t_0,t_1,\ldots) \,.
+\end{align}
+In particular, this means that the depth is a function of the long
+spatial scale $h = h(x_1)$.
+
+\subsection{Zeroth order equations}
+Collecting order-one terms $\order{\epsilon^0}$ from
+\cref{eq:kinematic_bc_varphi,eq:dynamic_bc_varphi} gives
+\begin{gather}
+  \pdv{\eta_0}{t_0} + h(x_1) \pdv[2]{\varphi_0}{x_0} = 0 \,, \\
+  \eta_0 + \pdv{\varphi_0}{t_0} = 0 \,.
+\end{gather}
+Eliminating $\eta_1$ from this gives
+\begin{equation}
+  \pqty{\pdv[2]{t_0} - h(x_1) \pdv[2]{x_0} } \varphi_0 = 0 \,.
+  \label{eq:wave_eq}
+\end{equation}
+This is the standard one-dimensional wave equation.
+This implies
+\begin{equation}
+  \varphi_0 = \frac{1}{c_0} f_0(x_0-c_0 t_0,x_1,t_1)
+  + \frac{1}{c_0} g_0(x_0+c_0 t_0,x_1,t_1)
+  \qq{with}
+  c_0 \coloneqq \sqrt{h(x_1)} \,.
+  \label{eq:phi0_sol}
+\end{equation}
+Here, we have neglected the term linear in $t_0$ since we already set
+our gauge condition $\varphi = f(t_0)$, and we neglected the term linear
+in $x_0$ since we have chosen \cref{eq:bot_bc_horz} that $\overline{u} =
+\overline{\pdv*{\varphi}_x} = 0$ at the bottom.
+We will restrict to right-moving waves and take $g_0 = 0$.
+This also gives
+\begin{equation}
+  \eta_0 = - \pdv{\varphi_0}{t_0} = f_0'(x_0-c_0 t_0,x_1,t_1) \,,
+  \label{eq:eta0_sol}
+\end{equation}
+with $f_0'(x_0-t_0,x_1,t_1) \coloneqq \eval{\pdv*{\theta}
+f_0(\theta,t_1)}_{\theta = x_0-t_0}$.
+
+\subsection{\label{sec:int_first_order} First order equations}
+Continuing to the next order of perturbation theory, we retain terms of
+order $\order{\epsilon}$.
+Inserting our previous solutions, \cref{eq:phi0_sol,eq:eta0_sol} yields
+\begin{gather}
+  \begin{aligned}
+    \pdv{\eta_1}{t_0}
+      + h \frac{\mu}{\epsilon} \pdv[2]{\varphi_{1}}{x_0} &=
+      -\pdv{\eta_0}{t_1}
+      -2 h \pdv{\phi_0}{x_0}{x_1}
+      - \pdv{x_0} \pqty{\eta_0 \pdv{\varphi_0}{x_0}}
+      - \frac{\mu}{\epsilon} \pdv{h}{x_1} \pdv{\phi_0}{x_0}
+      + \frac{1}{6} \frac{\mu}{\epsilon} h^3 \pdv[4]{\varphi_0}{x_0} \\
+      &= -\pdv{f_0'}{t_1}
+      -2 c_0 \frac{\mu}{\epsilon} \pdv{f_0'}{x_1}
+      - 2 \frac{1}{c_0} f_0' f_0''
+      - 2 \frac{\mu}{\epsilon} \pdv{c_0}{x_1} f_0'
+      + \frac{1}{6} \frac{\mu}{\epsilon} c_0^5 f_0^{(4)} \,,
+  \end{aligned}
+  \\
+  \begin{aligned}
+    \eta_1 + \pdv{\varphi_1}{t_0} &= -p_0 -\pdv{\varphi_0}{t_1}
+      + \frac{1}{2} \frac{\mu}{\epsilon} h^2 \frac{\partial^3 \varphi_0}
+        {\partial t_0 \partial^2 x_0}
+      - \frac{1}{2} \pqty{ \pdv{\varphi_0}{x_0} }^2 \\
+    &= -p_0 -\frac{1}{c_0} \pdv{f_0}{t_1}
+      - \frac{1}{2} \frac{\mu}{\epsilon} c_0^4 f_0^{(3)}
+      - \frac{1}{2 c_0^2} \pqty{f_0'}^2 \,,
+  \end{aligned}
+\end{gather}
+with $f_0^{(n)} \coloneqq \eval{\pdv*[n]{\theta}
+f_0(\theta,t_1)}_{\theta=x_0-t_0}$ the $n$-th derivative of $f_0$.
+
+We can eliminate $\eta_1$ from these equations to give
+\begin{equation}
+  \pqty{\pdv[2]{x_0} - h \pdv[2]{t_0}} \varphi_1 =
+    -2 \pdv{f_0'}{t_1}
+    -2 c_0 \frac{\mu}{\epsilon} \pdv{f_0'}{x_1}
+    + \pdv{p_0}{t_0}
+    - \frac{3}{c_0} f_0' f_0''
+    - 2 \frac{\mu}{\epsilon} \pdv{c_0}{x_1} f_0'
+    - \frac{1}{3} \frac{\mu}{\epsilon} c_0^5 f_0^{(4)}
+    \,.
+\end{equation}
+However, we assume all order $\varphi_{n}$ travel at the same speed; in
+particular, this means we will choose
+\begin{align}
+  \varphi_1 = f_1(x_0-t_0,x_1,t_1,\ldots) \,, \label{eq:phi1_sol} \\
+  \eta_1 = f_1'(x_0-t_0,x_1,t_1,\ldots) \,. \label{eq:eta1_sol}
+\end{align}
+Thus, the left hand side vanishes:
+\begin{equation}
+  \pdv{f_0'}{t_1} + c_0 \frac{\mu}{\epsilon} \pdv{f_0'}{x_1}
+  - \frac{1}{2} \pdv{p_0}{t_0}
+  + \frac{3}{2 c_0} f_0' f_0''
+  + \frac{\mu}{\epsilon} \pdv{c_0}{x_1} f_0'
+  + \frac{1}{6} \frac{\mu}{\epsilon} c_0^5 f_0^{(4)} = 0\,.
+\end{equation}
+Converting back to $\eta_0$ gives
+\begin{equation}
+  \pdv{\eta_0}{t_1}
+  + \frac{\mu}{\epsilon} c_0 \pdv{\eta_0}{x_1}
+  - \frac{1}{2} \pdv{p_0}{t_0}
+  + \frac{3}{2 c_0} \eta_0 \eta_0'
+  + \frac{\mu}{\epsilon} c_0' \eta_0
+  + \frac{1}{6} \frac{\mu}{\epsilon} c_0^5 \eta_0^{(3)}
+  = 0\,.
+\end{equation}
+
+If we choose the Generalized Miles forcing type, then
+\[
+  p_0(x_0,t_0,x_1,t_1) = P_G \eta_0(x_0+\psi_P,x_1,t_0,t_1)
+\]
+This gives
+\begin{equation}
+  \begin{split}
+    &
+  \pdv{\eta_0(x_0-c_0 t_0)}{t_1}
+  + c_0 \frac{\mu}{\epsilon} \pdv{\eta_0(x_0-c_0 t_0)}{x_1}
+  + P_G \frac{1}{2} \eta_0'(x_0-c_0 t_0+\psi_P)
+  \\ &\qquad
+  + \frac{3}{2 c_0} \eta_0(x_0-c_0 t_0) \eta_0'(x_0-c_0 t_0)
+  + \frac{\mu}{\epsilon} c_0'(x_1) \eta_0(x_0- c_0 t_0)
+  + \frac{1}{6} \frac{\mu}{\epsilon} c_0^5 \eta_0^{(3)}(x_0-c_0 t_0)
+  \\ &\qquad
+  = 0 \,.
+  \end{split}
+  \label{eq:kdv_burgers_gen}
+\end{equation}
+This is the nonlocal Korteweg-de Vries (KdV) equation.
+This is a rare, difficult-to-solve equation.
+
+Alternatively, we now specialize to the Jeffreys forcing type,
+\begin{equation}
+  p_0 = P_J \pdv*{\eta_0}{x_0} \,.
+\end{equation}
+This gives the Korteweg-de Vries (KdV)-Burgers equation,
+\begin{equation}
+  \pdv{\eta_0}{t_1}
+  + c_0 \frac{\mu}{\epsilon} \pdv{\eta_0}{x_1}
+  + \frac{3}{2 c_0} \eta_0 \pdv{\eta_0}{x_0}
+  + \frac{\mu}{\epsilon} \eta_0 \pdv{c_0}{x_1}
+  + \frac{1}{6} \frac{\mu}{\epsilon} c_0^5 \pdv[3]{\eta_0}{x_0}
+  = -P_J \frac{1}{2} \pdv[2]{\eta_0}{x_0} \,.
+  \label{eq:kdv_burgers}
+\end{equation}
+Note that \cref{eq:kdv_burgers} has a rescaling symmetry, with $\mu_E
+\to \lambda^2 \mu_E$ equivalent to taking $(x_0,t_0,x_1,t_1,P) \to
+(x_0,t_0,x_1,t_1,P)/\lambda$.
+Therefore, we fix the length scale (equivalently, $k_E$) by choosing
+$\mu_E = 6 \epsilon$.
+
+The solitary wave solutions of the unforced ($P=0$) KdV equation
+balance dispersion $\partial_x^3 \eta_0$ with focusing nonlinearity
+$\eta_0 \partial_x \eta_0$ and have the form~\citep[\eg][]{mei2005nonlinear}
+\begin{equation}
+  \eta_0 = H_0 \sech^2\pqty{\frac{x_0}{\Delta}}
+  \qq{with}
+  \Delta = \sqrt{\frac{8}{H_0}} \,,
+  \label{eq:initial_condition}
+\end{equation}
+in a co-moving frame with $H_0>0$ an order-1 parameter.
+We use \cref{eq:initial_condition} for our initial condition and choose
+$H_0 = 2$ so the initial, dimensional amplitude $a_0$ is half the wave
+height (\cf{} \cref{sec:nondim}).
+The dissipative term $P \partial_x^2 \eta_0$ in \cref{eq:kdv_burgers}
+disrupts the solitary wave's balance of dispersion and nonlinearity,
+inducing shape changes and growth/decay.
+The KdV-Burgers equation has no known, solitary wave solutions, so we
+will solve it numerically.
+
+\subsection{Numerics and shape statistics}
+To solve \cref{eq:kdv_burgers} numerically,
+we will use a spatial domain with periodic boundary conditions and $N_x
+= 1200$ points spread over a domain of length $L = 60$.
+This yields a spacing $\Delta x = 0.05$, with $x = -L/2,
+-L/2 + \Delta x, \ldots L/2 - \Delta x$.
+The simulation runs from $t_1 = 0$ to $t_1 = T = 3$, inclusive, with
+$N_t = \num{4.8e5}$ points, yielding a spacing $\Delta t_1 = T/(N_t-1)
+\approx \num{6.25e-6}$.
+The initial condition is centered at $x=-20$, and the bottom boundary is
+\begin{equation}
+  h(x) =
+  \begin{cases}
+    1 & x \le 0\\
+    1-0.01 x & x \ge 0
+  \end{cases}
+  \,.
+\end{equation}
+
+We discretize \cref{eq:kdv_burgers} in space using a
+second-order central finite difference method and in time using a
+third-order Runge-Kutta scheme.
+For numerical stability, we must also include a hyperviscosity term,
+$-\nu_{\text{bi}} \partial_x^4 \eta_0$ with $\nu_{\text{bi}} =
+\num{3e-3}$, on the right-hand side of \cref{eq:kdv_burgers}.
+We quantify the wave shape with the wave energy $E$, skewness $\Sk$ and
+asymmetry $\As$,
+\begin{equation}
+  E \coloneqq \langle \eta^2 \rangle \,, \quad
+  \Sk \coloneqq \frac{\langle \eta^3 \rangle}{\langle \eta^2
+  \rangle^{3/2}} \
+  \qq{and}
+  \As \coloneqq \frac{\langle \hilbert \Bqty{\eta^3} \rangle}{\langle
+    \eta^2 \rangle^{3/2}}
+  \,, \qq{with}
+  \langle f \rangle \coloneqq \frac{1}{L} \int_{-L/2}^{L/2} f
+  \dd{x} \,.
+  \label{eq:shape_stats_def}
+\end{equation}
+Here, $\hilbert$ is the Hilbert transform.
+Since these definitions depend on the domain size $L$, we normalize the
+energy $E$ and skewness $\Sk$ by their initial values.
+
+\appendix
+
+\section{Energy growth rate \label{sec:energy_growth_rate}}
+As a useful check on our earlier estimation of the magnitude of $P'$, we
+can derive the energy growth rate.
+Multiplying \cref{eq:kdv_burgers} by $\eta_0$, we find
+\begin{equation}
+  \begin{split}
+  & \frac{1}{2} \pdv{t_1} \eta_0^2
+  + c_0 \frac{1}{2} \frac{\mu}{\epsilon} \pdv{x_1} \eta_0^2
+  + P_J \frac{1}{4} (\eta_0^2)'' - \frac{1}{2} P_J (\eta_0')^2
+  + \frac{1}{2 c_0} (\eta_0^3)'
+  + \frac{\mu}{\epsilon} \eta_0^2 \pdv{c_1}{x_1}
+  \\&\qquad
+  + \frac{1}{12} c_0^5 \frac{\mu}{\epsilon} (\eta_0^2)'''
+  - \frac{1}{4} c_0^5 \frac{\mu}{\epsilon} \bqty{\pqty{\eta_0'}^2}'
+  = 0 \,.
+\end{split}
+\end{equation}
+Then, integrating over a wavelength gives
+\begin{equation}
+  \begin{split}
+    &\int_{-L/2}^{L/2}
+    \pqty{ \pdv{t_1} + c_0 \frac{\mu}{\epsilon} \pdv{x_1}}
+    \frac{1}{2 c_0} \eta_0^2 \dd{x} \\
+    &\qquad= \int_{-L/2}^{L/2} \frac{1}{2} P_J
+    (\eta_0')^2 \dd{x} + \int_{-L/2}^{L/2} -P_J
+    \frac{1}{4} (\eta_0^2)'' - \frac{1}{2 c_0}
+    (\eta_0^3)' - \frac{1}{12} \frac{\mu}{\epsilon} c_0^5 (\eta_0^2)'''
+    \\&\qquad\qquad
+    + \frac{\mu}{\epsilon} \eta_0^2 \pdv{c_1}{x_1}
+    + \frac{1}{4} \frac{\mu}{\epsilon} c_0^5 \bqty{\pqty{\eta_0'}^2}' \dd{x}
+  \\
+  &\qquad=
+  \int_{-L/2}^{L/2} \frac{1}{2} P_J (\eta_0')^2
+  + \frac{\mu}{\epsilon} \eta_0^2 \pdv{c_1}{x_1} \dd{x}
+  \\&\qquad\qquad+ \eval{\bqty{-P_J
+      \frac{1}{4} (\eta_0^2)' - \frac{1}{2 c_0} (\eta_0^3) - \frac{1}{12}
+      \frac{\mu}{\epsilon} c_0^5 (\eta_0^2)''+ \frac{1}{4}
+      \frac{\mu}{\epsilon} c_0^5 \pqty{\eta_0'}^2}}_{-L/2}^{L/2}
+  \\
+  &\qquad=
+  \int_{-L/2}^{L/2} \frac{1}{2} P_J (\eta_0')^2
+  + \frac{\mu}{\epsilon} \eta_0^2 \pdv{c_1}{x_1} \dd{x} \,.
+  \end{split}
+\end{equation}
+Redimensionalizing, we find
+\begin{equation}
+  \frac{k}{\rho_w a^2} \frac{1}{\omega_0 \epsilon}
+  \pqty{\pdv{t}+c\pdv{x}}
+  \int_{-L/2}^{L/2}
+  \rho_w \eta^2 \dd{x} =
+  \frac{1}{k a^2} \int_{-L/2}^{L/2} P_J' (\partial_x \eta)^2 \dd{x}
+  + \frac{k}{\omega_0 a^2}
+    \int_{-L/2}^{L/2} \eta^2 \pdv{c}{x} \dd{x} \,.
+\end{equation}
+or
+\begin{equation}
+  \frac{1}{\omega_0 E} \pqty{\pdv{t}+c\pdv{x}} E =
+  \epsilon
+  \frac{
+    \int_{-L/2}^{L/2} P_J' (\partial_x \eta)^2 \dd{x}
+  }
+  {
+    \int_{-L/2}^{L/2} k^2 \eta^2 \dd{x}
+  }
+  +
+  \frac{
+    \int_{-L/2}^{L/2} \eta^2 (\partial_x c) \dd{x}/\omega_0
+  }
+  {
+    \int_{-L/2}^{L/2} \eta^2 \dd{x}
+  }
+\end{equation}
+with $E = \rho_w \int_{-L/2}^{L/2} \eta^2 \dd{x}$ the average
+energy per wavelength.
+The left-hand side is simply $\gamma/\omega_0$.
+If, for simplicity, we consider a simple sinusoid $\eta_0 = A \cos(k x -
+\omega_0 t)$, we find
+\begin{equation}
+  \frac{\gamma}{\omega_0} = \epsilon P_J' = \frac{P_J k}{\rho_w g} \,,
+\end{equation}
+where we used $\alpha = \epsilon$.
+
+
+
+% Bibliography
+\bibliographystyle{jfm}
+\bibliography{references}
+
+\end{document}
