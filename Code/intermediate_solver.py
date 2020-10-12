@@ -1029,7 +1029,6 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     # Define depth; must have depth(0,0) = 1
     def depth(x,t):
         slope = 0.01
-        bottom_break = 10
 
         bottom_level = 1
 
@@ -1040,7 +1039,11 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
 
     # Define derivative of depth
     def depth_deriv(x,t):
-        deriv = np.gradient(depth(x,t))
+        slope = 0.01
+
+        x = np.array(x)
+        slope_coords = x > 0
+        deriv = 0 + slope*slope_coords
         return deriv
 
     speed = lambda x,t : np.sqrt(depth(x,t))
