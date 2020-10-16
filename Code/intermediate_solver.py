@@ -213,7 +213,7 @@ class kdvSystem():
             If 'int_wave_lengths', choose domain length to fit NumWaves
             wavelengths of length WaveLength. If 'cnoidal', choose
             domain length to fit NumWaves wavelengths of a cnoidal wave
-            wave-length.
+            wave-length. Default is None.
         xNum : float or None
             Number of grid points in x domain. If None, xStep
             must be specified. Default is None.
