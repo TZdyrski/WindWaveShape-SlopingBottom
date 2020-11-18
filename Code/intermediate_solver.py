@@ -639,7 +639,8 @@ class kdvSystem():
         for n in range(0,nt-1):
             if n == 0:
                 # First step is an Euler step
-                RHS0 = rhs_eqn(n*dt, y[n,:], x=self.x, selderiv_type='periodic_fd')
+                RHS0 = rhs_eqn(n*dt, y[n,:], x=self.x,
+                        deriv_type='periodic_fd')
                 # Calculate next step
                 yn = yn + dt*RHS0
 
