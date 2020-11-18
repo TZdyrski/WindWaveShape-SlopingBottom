@@ -317,14 +317,14 @@ class kdvSystem():
 
         self.t, self.dt = np.linspace(0, self.tLen, self.tNum, retstep=True)
 
-    def set_initial_conditions(self, y0='cnoidal', *args, **kwargs):
+    def set_initial_conditions(self, y0='kdv', *args, **kwargs):
         """Set the initial conditions.
         Parameters
         ----------
         y0 : array_like or 'kdv'
             Given initial condition. If array_like, must have same size as
             self.x array. 'kdv' gives a cnoidal wave profile which
-            satisfies the unforced KdV equation. Default is a 'cnoidal'.
+            satisfies the unforced KdV equation. Default is a 'kdv'.
 
         Returns
         -------
