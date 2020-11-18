@@ -188,8 +188,8 @@ def default_plotter(data_array, x_name, axis):
 def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         suptitle=None, format_title=False, ax_title=None,
         ax_xlabel=None, ax_ylabel=None, color_class=None,
-        show_legend=False, legend_title=None, plotter=default_plotter,
-        decrease_col_padding=None, label_plots=True,
+        decrease_col_padding=None, show_legend=False, legend_title=None,
+        round_legend=True, plotter=default_plotter, label_plots=True,
         subplot_adjust_params={}, label_sig_figs=3, legend_sig_figs=2,
         trim_times=3, sharex=True, sharey='row',
         pi_parameters=[]):
@@ -292,13 +292,12 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
 
     if show_legend:
         # Add legend
-        # Use values from first data_array since we assume they all use the same
-        # values
-        leg = fig.legend(round_sig_figs(data_arrays[0,0].sortby(line_coord)\
-                [line_coord].values,legend_sig_figs),
-                **({'title':legend_title} if legend_title is not None else
-                    {}),
-                loc='right')
+        if round_legend:
+            line_labels=round_sig_figs(line_labels)
+
+        leg = fig.legend(line_labels, **({'title':legend_title} if
+            legend_title is not None else {}), loc='right')
+
         # Set alignment in case provided legend_title is multilined
         leg.get_title().set_multialignment('center')
 
