@@ -188,7 +188,8 @@ def default_plotter(data_array, x_name, axis):
 def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         suptitle=None, format_title=False, ax_title=None,
         ax_xlabel=None, ax_ylabel=None, color_class=None,
-        decrease_col_padding=None, show_legend=False, legend_title=None,
+        decrease_col_padding=None,
+        sort_lines=True, show_legend=False, legend_title=None,
         round_legend=True, plotter=default_plotter, label_plots=True,
         subplot_adjust_params={}, label_sig_figs=3, legend_sig_figs=2,
         trim_times=3, sharex=True, sharey='row',
@@ -256,7 +257,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         # Make 2d ndarrays even if only scalars or 1d arrays
         x_name = fill_to_shape(x_coordinate,ax.shape)[iy,ix]
 
-        if atleast_2d(data_arrays[iy,ix]).shape[1] > 1:
+        if atleast_2d(data_arrays[iy,ix]).shape[1] > 1 and sort_lines:
             if line_coord is None:
                 # Sort lines
                 line_coord = [val for val in data_arrays[iy,ix].dims if val
@@ -292,6 +293,14 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
 
     if show_legend:
         # Add legend
+        if sort_lines:
+            # Use values from first data_array since we assume they all use the same
+            # values
+            line_labels=data_arrays[0,0].sortby(line_coord)[line_coord].values
+        else:
+            # Use values from first data_array since we assume they all use the same
+            # values
+            line_labels=data_arrays[0,0][line_coord].values
         if round_legend:
             line_labels=round_sig_figs(line_labels)
 
