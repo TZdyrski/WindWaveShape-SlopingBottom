@@ -184,6 +184,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         suptitle=None, format_title=False, ax_title=None,
         ax_xlabel=None, ax_ylabel=None, color_class=None,
         show_legend=False, legend_title=None, plotter=default_plotter,
+        label_plots=True,
         subplot_adjust_params={}, label_sig_figs=3, legend_sig_figs=2,
         trim_times=3, sharex=True, sharey='row',
         pi_parameters=[]):
@@ -278,8 +279,9 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         else:
             fig.suptitle(suptitle)
 
-    # Add subplot labels
-    label_subplots(ax)
+    if label_plots:
+        # Add subplot labels
+        label_subplots(ax)
 
     if show_legend:
         # Add legend
