@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # intermediate_solver.py
 import sys
+import warnings
 import scipy as sp
 import numpy as np
 import scipy.special as spec
@@ -680,7 +681,7 @@ class kdvSystem():
         self.sol = sol['y']
 
 
-    def solve_system_ab3(self):
+    def solve_system_ab3(self, max_height=np.inf, max_slope=np.inf, *args, **kwargs):
         """Use 3rd-order Adams-Bashforth method to solve the
         differential equation on a periodic domain. If self.diffeq ==
         'KdVB', solve the KdV-Burgers equation; if self.diffeq ==
@@ -739,6 +740,26 @@ class kdvSystem():
                 RHS2 = RHS1
                 RHS1 = RHS0
 
+            # Check if maximum slope is less than max_slope
+            if max_slope != np.inf:
+                maxSlope = np.max(np.abs(
+                    derivative(yn, dx=self.dx, period=self.xLen,
+                        order=1)))
+                if maxSlope > max_slope:
+                    warnings.warn('Local slope '+str(maxSlope)+\
+                            ' exceeds max_slope threshold')
+
+                    # Truncate y to previous value of snapshot_indx
+                    y = y[:snapshot_indx,:]
+
+                    # Truncate times
+                    self.snapshot_ts = self.snapshot_ts[:snapshot_indx]
+                    self.tLen = self.snapshot_ts[-1] - self.t[0]
+                    self.t = self.t[self.t <= self.tLen]
+                    self.tNum = self.t.size
+
+                    break
+
             if n+1 in nt_snapshots:
                 # Find index of n in nt_snapshots
                 snapshot_indx = np.nonzero(nt_snapshots ==
@@ -748,11 +769,28 @@ class kdvSystem():
                     PDEterms[key][snapshot_indx,:] = \
                             terms[key].transpose()
 
+            # Check if maximum height is less than max_height
+            if max_height != np.inf:
+                maxHeight = np.max(yn)
+                if maxHeight > max_height:
+                    warnings.warn('Maximum height '+str(maxHeight)+\
+                            ' exceeds max_height threshold')
+
+                    # Truncate y to previous value of snapshot_indx
+                    y = y[:snapshot_indx,:]
+
+                    # Truncate times
+                    self.snapshot_ts = self.snapshot_ts[:snapshot_indx]
+                    self.tLen = self.snapshot_ts[-1] - self.t[0]
+                    self.t = self.t[self.t <= self.tLen]
+                    self.tNum = self.t.size
+
+                    break
 
         self.sol = y.transpose()
         self.PDEterms = PDEterms
 
-    def solve_system_rk3(self):
+    def solve_system_rk3(self, max_height=np.inf, max_slope=np.inf, *args, **kwargs):
         """Use 3rd-order Runge-Kutta method to solve the
         differential equation on a periodic domain. If self.diffeq ==
         'KdVB', solve the KdV-Burgers equation; if self.diffeq ==
@@ -815,6 +853,26 @@ class kdvSystem():
             # Calculate next step
             yn = yn + dt*np.dot(k,b)
 
+            # Check if maximum slope is less than max_slope
+            if max_slope != np.inf:
+                maxSlope = np.max(np.abs(
+                    derivative(yn, dx=self.dx, period=self.xLen,
+                        order=1)))
+                if maxSlope > max_slope:
+                    warnings.warn('Local slope '+str(maxSlope)+\
+                            ' exceeds max_slope threshold')
+
+                    # Truncate y to previous value of snapshot_indx
+                    y = y[:snapshot_indx,:]
+
+                    # Truncate times
+                    self.snapshot_ts = self.snapshot_ts[:snapshot_indx]
+                    self.tLen = self.snapshot_ts[-1] - self.t[0]
+                    self.t = self.t[self.t <= self.tLen]
+                    self.tNum = self.t.size
+
+                    break
+
             if n+1 in nt_snapshots:
                 # Find index of n in nt_snapshots
                 snapshot_indx = np.nonzero(nt_snapshots ==
@@ -824,11 +882,29 @@ class kdvSystem():
                     PDEterms[key][snapshot_indx,:] = \
                             terms[key].transpose()
 
+            # Check if maximum height is less than max_height
+            if max_height != np.inf:
+                maxHeight = np.max(yn)
+                if maxHeight > max_height:
+                    warnings.warn('Maximum height '+str(maxHeight)+\
+                            ' exceeds max_height threshold')
+
+                    # Truncate y to previous value of snapshot_indx
+                    y = y[:snapshot_indx,:]
+
+                    # Truncate times
+                    self.snapshot_ts = self.snapshot_ts[:snapshot_indx]
+                    self.tLen = self.snapshot_ts[-1] - self.t[0]
+                    self.t = self.t[self.t <= self.tLen]
+                    self.tNum = self.t.size
+
+                    break
 
         self.sol = y.transpose()
         self.PDEterms = PDEterms
 
-    def solve_system_spectral(self, full_comoving_frame=False):
+    def solve_system_spectral(self, max_height=np.inf, max_slope=np.inf,
+            full_comoving_frame=False, *args, **kwargs):
         """Use a spectral method to solve the differential equation on a
         periodic domain. This is currently only implemented for the
         KdV-Burgers equation so we must have self.diffeq == 'KdVB'."""
@@ -969,6 +1045,27 @@ class kdvSystem():
                 maxdt=dt
             if dt<mindt:
                 mindt=dt
+
+            # Check if maximum slope is less than max_slope
+            if max_slope != np.inf:
+                maxSlope = np.max(np.abs(u.differentiate('x')['g']))
+                if maxSlope > max_slope:
+                    warnings.warn('Local slope '+str(maxSlope)+\
+                            ' exceeds max_slope threshold')
+
+                    break
+
+            # Check if maximum height is less than max_height
+            if max_height != np.inf:
+                maxHeight = np.max(u['g'])
+                if maxHeight > max_height:
+                    warnings.warn('Maximum height '+str(maxHeight)+\
+                            ' exceeds max_height threshold')
+
+                    # We want to save after reaching max height
+                    solver.evaluator.evaluate_handlers([analyzer])
+
+                    break
 
             # Update dt
             dt = CFL.compute_dt()
