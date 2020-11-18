@@ -335,7 +335,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
     return fig
 
 def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
-        wind_arrows=True, **kwargs):
+        wind_arrows=True, axes_single_col=True, **kwargs):
 
     # Set axis labels and titles
 
@@ -369,8 +369,9 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
         data_arrays = convert_x_norm(data_arrays)
 
     # Reorder into a single column
-    data_arrays = data_arrays.reshape((data_arrays.size,1), order='F')
-    ax_title = ax_title.reshape((ax_title.size,1), order='F')
+    if axes_single_col:
+        data_arrays = data_arrays.reshape((data_arrays.size,1), order='F')
+        ax_title = ax_title.reshape((ax_title.size,1), order='F')
 
     # Plot data
     fig = plot_multiplot_template(**{
