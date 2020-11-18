@@ -1407,6 +1407,12 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
         Default is 3e-3.
     """
 
+    # Maximum height according to Brun, Mats K., and Henrik Kalisch. Anal. Math Phys. 8.1 (2018): 57-75.
+    max_height = 0.6879/eps
+
+    # Maximum tLen
+    tLen = 3
+
     # Set domain length
     xLen = 60
     # Start wave near left boundary
@@ -1470,6 +1476,8 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                             'nu_bi' : nu_bi,
                             'xLen' : xLen,
                             'xOffset' : xOffset,
+                            'max_height' : max_height,
+                            'tLen' : tLen,
                             }
 
                     # Jeffreys does not just psiP
@@ -1488,6 +1496,12 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
 
                     # Run model
                     data, dataClass = default_solver(**parameters)
+
+                    if dataClass.tLen < tLen and \
+                            np.max(data[:,-1]) > max_height*eps:
+                        # Stop all simulations at the same time
+                        tLen = dataClass.tLen
+                        print('Maximum height occurs at t='+str(tLen))
 
                     # Get default mu for solitary waves
                     if wave_type == 'solitary':
