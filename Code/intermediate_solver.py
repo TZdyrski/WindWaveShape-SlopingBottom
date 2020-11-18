@@ -201,7 +201,8 @@ class kdvSystem():
 
     def set_spatial_grid(self, xLen=60, xNum=None,
             xStep=None, xOffset=None, WaveType=None,
-            WaveLength=2*np.pi,NumWaves=1, *args, **kwargs):
+            WaveLength=2*np.pi,NumWaves=1, spectral=False, *args,
+            **kwargs):
         """Set the x coordinate grid.
 
         Parameters
@@ -290,7 +291,44 @@ class kdvSystem():
                 endpoint=False
                 )
 
-    def set_temporal_grid(self, tLen=3, tNum='density', *args, **kwargs):
+        self.spectral = False
+        if spectral:
+            self.spectral = True
+
+            from dedalus import public as de
+            from fractions import Fraction
+
+            # De-alias by 3/2 for quadratic nonlinearity
+            dealias_factor=Fraction(3,2)
+
+            # Add dx to right endpoint since we specify [xmin,xmax) for
+            # periodic BCs, but Dedalus wants closed intervals
+            # [xmin,xmax+dx]
+            endpoints = (self.x[0], self.x[-1]+self.dx)
+
+            # Ensure that the number of de-aliased points
+            # xNum*dealias_factor is a whole number
+            denom = dealias_factor.denominator
+            self.xNum = int(np.ceil(self.xNum/denom)*denom)
+
+            # Create basis and domain
+            x_basis = de.Chebyshev('x', self.xNum, interval=endpoints,
+                    dealias=dealias_factor)
+            self.domain = de.Domain([x_basis], np.float64)
+
+            self.x = self.domain.grid(0)
+            # Depending on the basis, it is likely that dx is no longer
+            # constant
+            self.dx = np.diff(self.x)
+
+            # Print details of domain
+            print('Number of Coefficients: '+str(self.domain.all_elements()[0].size))
+            print('Grid spacing (avg): '+str(np.mean(self.domain.all_grid_spacings()[0])))
+            print('Grid spacing (min): '+str(np.amin(self.domain.all_grid_spacings()[0])))
+            print('Grid spacing (max): '+str(np.amax(self.domain.all_grid_spacings()[0])))
+
+    def set_temporal_grid(self, tLen=3, tNum='density', spectral=False,
+            *args, **kwargs):
         """Set the t-coordinate grid.
 
         Parameters
@@ -310,8 +348,10 @@ class kdvSystem():
 
         self.tLen = tLen
 
-        if tNum == 'density':
+        if tNum == 'density' and not spectral:
             self.tNum = int(self.tLen/(self.xLen/self.xNum)**4)
+        elif tNum == 'density' and spectral:
+            self.tNum = int(10*self.tLen/(self.xLen/self.xNum))
         else:
             self.tNum = tNum
 
@@ -339,6 +379,10 @@ class kdvSystem():
 
         if type(y0) == np.ndarray:
             self.y0 = y0
+            if self.spectral:
+                raise(ValueError('Cannot provide y0 initial condition'+\
+                        ' as matrix after passing spectral=True to'+\
+                        ' set_spatial_grid'))
         elif y0 == 'kdv':
             m = self.m
 
@@ -731,6 +775,145 @@ class kdvSystem():
 
         self.sol = y.transpose()
 
+    def solve_system_spectral(self):
+        """Use a spectral method to solve the differential equation on a
+        periodic domain. This is currently only implemented for the
+        KdV-Burgers equation so we must have self.diffeq == 'KdVB'."""
+
+        if self.diffeq != 'KdVB':
+            raise(ValueError("Spectral solver can only solve the"+\
+                    " KdV-Burgers equation (self.diffeq='KdVB'),"+\
+                    " but '"+self.diffeq+"' was passed"))
+
+        from dedalus import public as de
+        from dedalus.extras import flow_tools
+
+        # Source: https://dedalus-project.readthedocs.io/en/latest/notebooks/dedalus_tutorial_problems_solvers.html
+
+        # We don't use a hyperviscosity for spectral methods
+        self.H = 0
+
+        # We need to transform the third order KdV-B equation to a
+        # system of first order equations
+        # A*d(u)/dt + F*ux + B*u*ux + C*uxxx = G*uxx
+        # to
+        # (A)           (-F ,G ,-C)           (u*ux)
+        # (0)*d(U)/dt = (0  ,0  ,0)*d(U)/dx + (0)
+        # (0)           (0  ,0  ,0)           (0)
+        # with U = (u,ux,uxx).T and (3) boundary conditions
+        # (1,0,0)*U(xmin,t) = 0,
+        # (0,1,0)*U(xmin,t) = 0,
+        # (0,1,0)*U(xmax,t) = 0,
+        # and initial conditions
+        # U(x,0) = (u0, d(u0)/dx, d^2(u0)/dx^2)
+
+        # Create problem
+        problem = de.IVP(self.domain, variables=['u', 'ux', 'uxx'])
+
+        # Apply Dirichlet preconditioning
+        problem.meta[:]['x']['dirichlet'] = True
+
+        # Define parameters
+        problem.parameters['A'] = self.A
+        problem.parameters['B'] = self.B
+        problem.parameters['C'] = self.C
+        problem.parameters['F'] = self.F
+        problem.parameters['G'] = self.G
+
+        # Main equation, with linear terms on the LHS and nonlinear terms on the RHS
+        problem.add_equation("A*dt(u) + F*dx(u) + C*dx(uxx) - G*dx(ux) = -B*u*ux")
+        # Auxiliary equations defining the first-order reduction
+        problem.add_equation("ux - dx(u) = 0")
+        problem.add_equation("uxx - dx(ux) = 0")
+        # Boundary conditions (set u(xMax) = 0 since this is the
+        # upstream side)
+        problem.add_bc('right(u) = 0')
+        problem.add_bc('left(ux) = 0')
+        problem.add_bc('right(ux) = 0')
+
+        # Select timestepping method
+        solver = problem.build_solver(de.timesteppers.RK443)
+
+        # Reference local grid and state fields
+        u = solver.state['u']
+        ux = solver.state['ux']
+        uxx = solver.state['uxx']
+
+        # Differentiate initial conditions and store results in
+        # self.state
+        u['g'] = self.y0
+
+        u.differentiate('x', out=ux)
+        ux.differentiate('x', out=uxx)
+
+        # Stop stopping criteria
+        solver.stop_sim_time = self.tLen
+        solver.stop_wall_time = np.inf
+        solver.stop_iteration = np.inf
+
+        dt = self.dt
+
+        # Save the snapshots
+        # Since the evaluator requires a constant sim_dt, we need to
+        # take the average dt form snapshot_ts; this is slightly less
+        # flexible than allowing arbitrary snapshot_ts, but is required
+        # to use dynamic timestepping
+        snapshot_dt = (self.snapshot_ts[-1]-self.snapshot_ts[0])/\
+                self.snapshot_ts.size
+
+        # Define DictionaryHandler that keeps state
+        from dedalus.core.evaluator import Handler
+        class StatefulDictionaryHandler(Handler):
+            """Handler that stores outputs in a stateful dictionary."""
+
+            def __init__(self, *args, **kw):
+                Handler.__init__(self, *args, **kw)
+                self.fields = dict()
+
+            def __getitem__(self, item):
+                return self.fields[item]
+
+            def process(self, **kw):
+                """Reference fields from dictionary."""
+                for task in self.tasks:
+                    task['out'].set_scales(task['scales'], keep_data=True)
+                    task['out'].require_layout(task['layout'])
+                    if not task['name'] in self.fields:
+                        self.fields[task['name']] = task['out'].data
+                    else:
+                        self.fields[task['name']] = np.vstack(
+                                (self.fields[task['name']],
+                                    task['out'].data))
+
+        # Add CFL condition to dynamically calculate dt
+        CFL = flow_tools.CFL(solver, initial_dt=dt, safety=0.3,
+                             max_change=1.5, min_change=0.5)
+        # The local velocity u=dx(phi)+O(eps) is equal also
+        # u=eta+O(eps), so the velocity is equal to our primary field
+        # eta (which is called 'u' here)
+        CFL.add_velocity('u', axis=0)
+
+        # Main loop
+        mindt = np.inf
+        maxdt = 0
+        while solver.ok:
+            solver.step(dt)
+            if dt>maxdt:
+                maxdt=dt
+            if dt<mindt:
+                mindt=dt
+
+            # Update dt
+            dt = CFL.compute_dt()
+
+        print('Mindt: '+str(mindt))
+        print('Maxdt: '+str(maxdt))
+        self.sol = analyzer['u'].transpose()
+        self.snapshot_ts = analyzer['t'][:,0]
+        self.tNum = self.snapshot_ts.size
+        self.tLen = self.snapshot_ts[-1]
+
+
     def get_snapshots(self):
         """Get the snapshots at times set by set_snapshot_ts.
 
@@ -868,6 +1051,8 @@ def default_solver(y0_func=None, solver='RK3', *args, **kwargs):
     if 'y0' not in kwargs and (kwargs.get('wave_type') == 'cnoidal' or
             kwargs.get('wave_type') == 'solitary'):
         kwargs['y0'] = 'kdv'
+    if solver == 'Spectral':
+        kwargs['spectral'] = True
 
     # Create KdV-Burgers or nonlocal KdV system
     solverSystem = kdvSystem(**kwargs)
@@ -892,9 +1077,12 @@ def default_solver(y0_func=None, solver='RK3', *args, **kwargs):
         solverSystem.solve_system_rk3()
     elif solver == 'AB3':
         solverSystem.solve_system_ab3()
+    elif solver == 'Spectral':
+        solverSystem.solve_system_spectral(**kwargs)
     else:
-        raise(ValueError("'solver' must be {'Builtin','RK3','AB3'}, but "+
-            solver+" was provided"))
+        raise(ValueError("'solver' must be"+\
+                " {'Builtin','RK3','AB3','Spectral'},"+\
+                " but "+solver+" was provided"))
 
     # Convert back to non-normalized variables
     # Convert from eta' = eta/a = eta/h/eps to eta'*eps = eta/a*eps = eta/h
