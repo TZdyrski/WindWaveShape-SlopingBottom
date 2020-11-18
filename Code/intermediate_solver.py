@@ -535,7 +535,7 @@ class kdvSystem():
         self.snapshot_indxs = snapshot_indxs
         self.snapshot_ts = snapshot_ts
 
-    def _kdvb(self, t, u, x=0, *args, **kwargs):
+    def _kdvb(self, t, u, x=0, terms=False, *args, **kwargs):
         """Differential equation for the KdV-Burgers equation."""
         ux = derivative(u, dx=self.dx, period=self.xLen, order=1, **kwargs)
         uxx = derivative(u, dx=self.dx, period=self.xLen, order=2, **kwargs)
@@ -550,9 +550,20 @@ class kdvSystem():
                 -uxxxx*self.H(x,t)/self.A(x,t) \
                 +u*self.J(x,t)/self.A(x,t)
 
-        return dudt
 
-    def _kdvnl(self, t, u, x=0, periodic_deriv=False, *args, **kwargs):
+        # Return the contributions of the individual terms
+        if terms:
+            return dudt, {'Change':dudt,
+                    'Advection':self.B(x,t)/self.A(x,t)*u*ux,
+                    'Dispersion':self.C(x,t)/self.A(x,t)*uxxx,
+                    'Current':self.F(x,t)/self.A(x,t)*ux,
+                    'Wind':-self.G(x,t)/self.A(x,t)*uxx,
+                    'Hyperviscosity':self.H(x,t)/self.A(x,t)*uxxxx}
+        else:
+            return dudt
+
+    def _kdvnl(self, t, u, x=0, periodic_deriv=False, terms=True, *args,
+            **kwargs):
         """Differential equation for the nonlocal-KdV equation."""
 
         ux = derivative(u, dx=self.dx, period=self.xLen, order=1, **kwargs)
@@ -570,7 +581,16 @@ class kdvSystem():
                 -uxxxx*self.H(x,t)/self.A(x,t) \
                 +u*self.J(x,t)/self.A(x,t)
 
-        return dudt
+        # Return the contributions of the individual terms
+        if terms:
+            return dudt, {'Change':dudt,
+                    'Advection':self.B(x,t)/self.A(x,t)*u*ux,
+                    'Dispersion':self.C(x,t)/self.A(x,t)*uxxx,
+                    'Current':self.F(x,t)/self.A(x,t)*ux,
+                    'Wind':-self.G(x,t)/self.A(x,t)*uxx,
+                    'Hyperviscosity':self.H(x,t)/self.A(x,t)*uxxxx}
+        else:
+            return dudt
 
     def _JacSparcity(self, *args, **kwargs):
         """Return the Jacobian sparcity matrix.
@@ -680,12 +700,21 @@ class kdvSystem():
         elif self.diffeq == 'KdVNL':
             rhs_eqn = self._kdvnl
 
+        # Save the contributions of the individual terms
+        PDEterms = {k: np.empty((nt_snapshots.size,nx),
+            dtype=np.float128) for k in ['Change', 'Advection',
+            'Dispersion', 'Current', 'Wind', 'Hyperviscosity']}
+        terms = rhs_eqn(0, y[0,:], x=self.x, deriv_type='periodic_fd',
+                terms=True)[1]
+        for key in terms:
+            PDEterms[key][0,:] = terms[key]
+
         yn = y[0,:]
         for n in range(0,nt-1):
             if n == 0:
                 # First step is an Euler step
-                RHS0 = rhs_eqn(n*dt, y[n,:], x=self.x,
-                        deriv_type='periodic_fd')
+                RHS0, terms = rhs_eqn(n*dt, y[n,:], x=self.x,
+                        deriv_type='periodic_fd', terms=True)
                 # Calculate next step
                 yn = yn + dt*RHS0
 
@@ -693,7 +722,8 @@ class kdvSystem():
 
             elif n == 1:
                 # Second step is a 2nd order Adams-Bashforth step
-                RHS0 = rhs_eqn(n*dt, y[n,:], x=self.x, deriv_type='periodic_fd')
+                RHS0, terms = rhs_eqn(n*dt, y[n,:], x=self.x,
+                        deriv_type='periodic_fd', terms=True)
                 # Calculate next step
                 yn = yn + dt*(3/2*RHS0 - 1/2*RHS1)
 
@@ -701,7 +731,8 @@ class kdvSystem():
                 RHS1 = RHS0
             else:
                 # Later steps are all 3rd order Adams-Bashforth steps
-                RHS0 = rhs_eqn(n*dt, yn, x=self.x, deriv_type='periodic_fd')
+                RHS0, terms = rhs_eqn(n*dt, yn, x=self.x,
+                        deriv_type='periodic_fd', terms=True)
                 # Calculate next step
                 yn = yn + dt*(23/12*RHS0 - 16/12*RHS1 + 5/12*RHS2)
 
@@ -713,8 +744,13 @@ class kdvSystem():
                 snapshot_indx = np.nonzero(nt_snapshots ==
                         n+1)[0].item()
                 y[snapshot_indx,:] = yn
+                for key in terms:
+                    PDEterms[key][snapshot_indx,:] = \
+                            terms[key].transpose()
+
 
         self.sol = y.transpose()
+        self.PDEterms = PDEterms
 
     def solve_system_rk3(self):
         """Use 3rd-order Runge-Kutta method to solve the
@@ -754,6 +790,15 @@ class kdvSystem():
         elif self.diffeq == 'KdVNL':
             rhs_eqn = self._kdvnl
 
+        # Save the contributions of the individual terms
+        PDEterms = {k: np.empty((nt_snapshots.size,nx),
+            dtype=np.float128) for k in ['Change', 'Advection',
+            'Dispersion', 'Current', 'Wind', 'Hyperviscosity']}
+        terms = rhs_eqn(0, y[0,:], x=self.x, deriv_type='periodic_fd',
+                terms=True)[1]
+        for key in terms:
+            PDEterms[key][0,:] = terms[key]
+
         yn = y[0,:]
         for n in range(0,nt-1):
 
@@ -761,8 +806,11 @@ class kdvSystem():
             k = np.zeros((yn.size,s))
             tn = n*dt
             for j in range(0,s):
-              k[:,j] = rhs_eqn(tn+c[j]*dt, yn+dt*np.dot(k,a[j,:]),
-                  x=self.x, deriv_type='periodic_fd')
+              # Overwrite 'terms' so we only have the final version
+              k[:,j], terms = rhs_eqn(tn+c[j]*dt,
+                      yn+dt*np.dot(k,a[j,:]),
+                      x=self.x, deriv_type='periodic_fd',
+                      terms=True)
 
             # Calculate next step
             yn = yn + dt*np.dot(k,b)
@@ -772,10 +820,15 @@ class kdvSystem():
                 snapshot_indx = np.nonzero(nt_snapshots ==
                         n+1)[0].item()
                 y[snapshot_indx,:] = yn
+                for key in terms:
+                    PDEterms[key][snapshot_indx,:] = \
+                            terms[key].transpose()
+
 
         self.sol = y.transpose()
+        self.PDEterms = PDEterms
 
-    def solve_system_spectral(self):
+    def solve_system_spectral(self, full_comoving_frame=False):
         """Use a spectral method to solve the differential equation on a
         periodic domain. This is currently only implemented for the
         KdV-Burgers equation so we must have self.diffeq == 'KdVB'."""
@@ -885,6 +938,20 @@ class kdvSystem():
                                 (self.fields[task['name']],
                                     task['out'].data))
 
+        # Save the contributions of the individual terms
+        analyzer = solver.evaluator.add_handler(StatefulDictionaryHandler(
+            solver.domain, solver.evaluator.vars, sim_dt=snapshot_dt))
+        analyzer.add_task("t", layout='g', name='t', scales=1)
+        analyzer.add_task("u", layout='g', name='u', scales=1)
+        analyzer.add_task(
+                "-F/A*dx(u) - C/A*dx(uxx) + G/A*dx(ux) -B/A*u*ux",
+                layout='g', name='Change', scales=1)
+        analyzer.add_task("B/A*u*ux", layout='g', name='Advection', scales=1)
+        analyzer.add_task("C/A*dx(uxx)", layout='g', name='Dispersion', scales=1)
+        analyzer.add_task("F/A*dx(u)", layout='g', name='Current', scales=1)
+        analyzer.add_task("-G/A*dx(ux)", layout='g', name='Wind', scales=1)
+        analyzer.add_task("0", layout='g', name='Hyperviscosity', scales=1)
+
         # Add CFL condition to dynamically calculate dt
         CFL = flow_tools.CFL(solver, initial_dt=dt, safety=0.3,
                              max_change=1.5, min_change=0.5)
@@ -909,10 +976,27 @@ class kdvSystem():
         print('Mindt: '+str(mindt))
         print('Maxdt: '+str(maxdt))
         self.sol = analyzer['u'].transpose()
+        self.PDEterms = {k : analyzer[k] for k in
+                ['Change', 'Advection', 'Dispersion', 'Current', 'Wind',
+                    'Hyperviscosity']}
         self.snapshot_ts = analyzer['t'][:,0]
         self.tNum = self.snapshot_ts.size
         self.tLen = self.snapshot_ts[-1]
 
+        if full_comoving_frame:
+            # The frame for calculating PDEterms is only comoving with
+            # the initial (unforced) velocity; if full_comoving_frame,
+            # evaluate in the full, accelerating comoving frame so that
+            # 'Current' and 'Change' are evaluated correctly and
+            # 'Change' only reflects the shape change (in the full,
+            # comoving frame)
+            # Note: the terms are still plotted in the x-coordinates of
+            # the original, unforced-comoving frame, so the peak is not
+            # at x=0.
+            self.PDEterms['Change'] += self.PDEterms['Current']
+            height = np.amax(self.sol,axis=0)
+            self.PDEterms['Current'] = self.PDEterms['Current']*height[:,None]/height[0]
+            self.PDEterms['Change'] -= self.PDEterms['Current']
 
     def get_snapshots(self):
         """Get the snapshots at times set by set_snapshot_ts.
@@ -1037,6 +1121,37 @@ class kdvSystem():
 
         self.sol = sol
 
+def convert_array_to_xarray(system, array, DataSet=False):
+
+    # Hide solution outside of window
+    system.set_x_window()
+    xMasked = system.get_masked_x()
+
+    # Normalize x by wavelength
+    # Convert from x' = x*k_E to x'/sqrt(mu) = x*k_E/k_E/h = x/h
+    # (Primes denote the nondim variables used throughout this solver)
+    xMasked = xMasked/np.sqrt(system.mu)
+
+    # Extract snapshot times
+    # t_1' = epsilon*t' = epsilon*t*sqrt(g*h)*k_E
+    snapshot_ts = system.snapshot_ts
+
+    if not DataSet:
+        # Package snapshots, xs, and ts together in a DataArray
+        data = xr.DataArray(array,
+                dims=('x/h','t*eps*sqrt(g*h)*k_E'),
+                coords=[xMasked, snapshot_ts])
+    else:
+        # Package snapshots, xs, and ts together in a DataSet
+        data = xr.Dataset(data_vars={
+            k : (('t*eps*sqrt(g*h)*k_E','x/h'), v) for k,v in
+            array.items()},
+            coords={'x/h':xMasked, 't*eps*sqrt(g*h)*k_E':snapshot_ts})
+
+    # Remove data for x with masked values
+    data = data.where(~np.isnan(data['x/h']),drop=True)
+
+    return data
 
 def default_solver(y0_func=None, solver='RK3', *args, **kwargs):
 
@@ -1089,26 +1204,8 @@ def default_solver(y0_func=None, solver='RK3', *args, **kwargs):
     # (Primes denote the nondim variables used throughout this solver)
     snapshots = solverSystem.get_snapshots()*solverSystem.eps
 
-    # Hide solution outside of window
-    solverSystem.set_x_window()
-    xMasked = solverSystem.get_masked_x()
-
-    # Normalize x by wavelength
-    # Convert from x' = x*k_E to x'/sqrt(mu) = x*k_E/k_E/h = x/h
-    # (Primes denote the nondim variables used throughout this solver)
-    xMasked = xMasked/np.sqrt(solverSystem.mu)
-
-    # Extract snapshot times
-    # t_1' = epsilon*t' = epsilon*t*sqrt(g*h)*k_E
-    snapshot_ts = solverSystem.snapshot_ts
-
-    # Package snapshots, xs, and ts together in a DataArray
-    data = xr.DataArray(snapshots,
-            dims=('x/h','t*eps*sqrt(g*h)*k_E'),
-            coords=[xMasked, snapshot_ts])
-
-    # Remove data for x with masked values
-    data = data.where(~np.isnan(data['x/h']),drop=True)
+    # Extract xarray of data
+    data = convert_array_to_xarray(solverSystem, snapshots)
 
     return data, solverSystem
 
@@ -1303,6 +1400,16 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                     data_csv.save_data(data, save_prefix+'Snapshots',
                             wave_length=dataClass.WaveLength,
                             **parameters, stack_coords=True)
+
+                    # Extract xarray of data
+                    terms = convert_array_to_xarray(dataClass,
+                            dataClass.PDEterms, DataSet=True)
+
+                    # Save individual terms of PDE
+                    data_csv.save_data(terms[{'t*eps*sqrt(g*h)*k_E':-1}],
+                            save_prefix+'Terms',
+                            wave_length=dataClass.WaveLength,
+                            **parameters, stack_coords=False)
 
 def gen_depth_varying(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
         nu_bi=3e-3, forcing_type='Jeffreys'):
