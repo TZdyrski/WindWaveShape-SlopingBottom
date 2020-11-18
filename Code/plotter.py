@@ -553,6 +553,11 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
 
 def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
 
+    # Interpolate data
+    for iy in range(data_arrays.shape[0]):
+        data_arrays[iy] = data_arrays[iy].interpolate_na(
+                't*eps*sqrt(g*h)*k_E', method='linear')
+
     # Set axis labels and titles
 
     ax_xlabel = r'Time $t \epsilon \sqrt{{g h}} k_E$'
@@ -771,6 +776,11 @@ def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
     return fig
 
 def plot_power_spec_vs_time_template(data_arrays, **kwargs):
+
+    # Interpolate data
+    for iy in range(data_arrays.shape[0]):
+        data_arrays[iy] = data_arrays[iy].interpolate_na(
+                't*eps*sqrt(g*h)*k_E', method='spline')
 
     # Set axis labels and titles
 
@@ -2320,6 +2330,11 @@ def plot_energy(load_prefix, save_prefix, *args, **kwargs):
 
     fig = plot_energy_template(data_arrays)
 
+    # Interpolate data
+    for iy in range(data_arrays.shape[0]):
+        data_arrays[iy] = data_arrays[iy].interpolate_na(
+                't*eps*sqrt(g*h)*k_E', method='spline')
+
     # Plot best fit exponential
     ax = fig.axes[0]
     t = data_arrays[0]['t*eps*sqrt(g*h)*k_E']
@@ -2379,6 +2394,11 @@ def plot_energy_solitary(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0].attrs.pop('P', None)
 
     fig = plot_energy_template(data_arrays)
+
+    # Interpolate data
+    for iy in range(data_arrays.shape[0]):
+        data_arrays[iy] = data_arrays[iy].interpolate_na(
+                't*eps*sqrt(g*h)*k_E', method='spline')
 
     # Plot best fit exponential
     ax = fig.axes[0]
@@ -2441,6 +2461,11 @@ def plot_energy_GM(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0].attrs.pop('P', None)
 
     fig = plot_energy_template(data_arrays)
+
+    # Interpolate data
+    for iy in range(data_arrays.shape[0]):
+        data_arrays[iy] = data_arrays[iy].interpolate_na(
+                't*eps*sqrt(g*h)*k_E', method='spline')
 
     # Plot best fit exponential
     ax = fig.axes[0]
