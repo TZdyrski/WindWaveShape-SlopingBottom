@@ -759,7 +759,23 @@ to $\eta_0$) by defining a new quantity $H = \eta_0/\sqrt{c(x_1)}$:
   + \frac{1}{2} \frac{P_J}{c^2(x_1)} \pdv[2]{H}{\xi_+}
   = 0 \,.
 \end{equation}
+Furthermore, if we change variables from $x_1$ to
+\begin{equation}
+  X_1 = \int_0^{x_1} \frac{3}{2} \frac{\dd{x_1'}}{\sqrt{c^7(x_1')}} \,,
+\end{equation}
+The equation becomes
+\begin{equation}
+  \pdv{H}{X_1}
+  + H \pdv{H}{\xi_+}
+  + \frac{1}{9} \frac{\mu}{\epsilon} c^{9/2}(X_1) \pdv[3]{H}{\xi_+}
+  + \frac{1}{3} P_J c^{3/2}(X_1) \pdv[2]{H}{\xi_+}
+  = 0 \,.
+\end{equation}
+This vcKdV-Burgers equation has the same form as that considered by
+\citet{senthilkumaran2017solitary}, where (singular) solitary wave
+solutions were found.
 However, we will not use this transformed equation
+
 Note that \cref{eq:kdv_burgers} has a rescaling symmetry, with $\mu_E
 \to \lambda^2 \mu_E$ equivalent to taking $(x_0,t_0,x_1,t_1,P) \to
 (x_0,t_0,x_1,t_1,P)/\lambda$.
