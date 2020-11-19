@@ -712,6 +712,8 @@ Converting back to $\eta_0$ gives
   + \frac{1}{2} \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_-}
   = 0 \,.
 \end{equation}
+Finally, we assume $\pdv*{\eta_0}{t_1} = 0$ and all the long-scale
+dynamics occur through its $x_1$-dependence.
 
 If we choose the Generalized Miles forcing type, then
 \[
@@ -720,8 +722,7 @@ If we choose the Generalized Miles forcing type, then
 \]
 This gives
 \begin{equation}
-  \pdv{\eta_0}{t_1}
-  + c(x_1) \pdv{\eta_0}{x_1}
+  c(x_1) \pdv{\eta_0}{x_1}
   + \frac{1}{2} c'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{c^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} c^2(x_1) \pdv[3]{\eta_0}{\xi_+}
@@ -737,34 +738,33 @@ Alternatively, we now specialize to the Jeffreys forcing type,
   \alpha p_0 = \epsilon P_J \pdv{\eta_0}{x_0}
   = \epsilon \frac{P_J}{c(x_1)} \pdv{\eta_0}{\xi_+} \,.
 \end{equation}
-This gives the Korteweg-de Vries (KdV)-Burgers equation,
+This gives the damped, variable-coefficient Korteweg-de Vries-Burgers
+equation,
 \begin{equation}
-  \pdv{\eta_0}{t_1}
-  + c(x_1) \pdv{\eta_0}{x_1}
+  c(x_1) \pdv{\eta_0}{x_1}
   + \frac{1}{2} c'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{c^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} c^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \frac{P_J}{c(x_1)} \pdv[2]{\eta_0}{\xi_+}
   = 0 \,.
-  \label{eq:kdv_burgers_full}
+  \label{eq:kdv_burgers}
 \end{equation}
+This equation can be transformed into a variable-coefficient
+KdV-Burgers (vcKdV-Burgers) equation (\ie without the term proportional
+to $\eta_0$) by defining a new quantity $H = \eta_0/\sqrt{c(x_1)}$:
+\begin{equation}
+  \pdv{H}{x_1}
+  + \frac{3}{2} \frac{1}{\sqrt{c^7(x_1)}} H \pdv{H}{\xi_+}
+  + \frac{1}{6} \frac{\mu}{\epsilon} c(x_1) \pdv[3]{H}{\xi_+}
+  + \frac{1}{2} \frac{P_J}{c^2(x_1)} \pdv[2]{H}{\xi_+}
+  = 0 \,.
+\end{equation}
+However, we will not use this transformed equation
 Note that \cref{eq:kdv_burgers} has a rescaling symmetry, with $\mu_E
 \to \lambda^2 \mu_E$ equivalent to taking $(x_0,t_0,x_1,t_1,P) \to
 (x_0,t_0,x_1,t_1,P)/\lambda$.
 Therefore, we fix the length scale (equivalently, $k_E$) by choosing
 $\mu_E = 6 \epsilon$.
-Finally, we assume $\pdv*{\eta_0}{t_1} = 0$ and all the long-scale
-dynamics occur through its $x_1$-dependence.
-This gives
-\begin{equation}
-  c(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} c'(x_1) \eta_0
-  + \frac{3}{2} \frac{1}{c^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
-  + c^2(x_1) \pdv[3]{\eta_0}{\xi_+}
-  + \frac{1}{2} \frac{P_J}{c(x_1)} \pdv[2]{\eta_0}{\xi_+}
-  = 0 \,.
-  \label{eq:kdv_burgers}
-\end{equation}
 
 The solitary wave solutions of the unforced ($P=0$) KdV equation
 balance dispersion $\partial_x^3 \eta_0$ with focusing nonlinearity
@@ -833,7 +833,7 @@ energy $E$ and skewness $\Sk$ by their initial values.
 \section{Energy growth rate \label{sec:energy_growth_rate}}
 As a useful check on our earlier estimation of the magnitude of $P'$, we
 can derive the energy growth rate.
-Multiplying \cref{eq:kdv_burgers_full} by $\eta_0$ and denoting $\xi_+$
+Multiplying \cref{eq:kdv_burgers} by $\eta_0$ and denoting $\xi_+$
 derivatives with primes, we find
 \begin{equation}
   \begin{split}
