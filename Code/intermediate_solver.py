@@ -108,7 +108,6 @@ class kdvSystem():
             self.G = -1/2*P
         elif G is not None:
             self.G = G
-            self.P = -2*G
         else:
             self.G = 0
             self.P = 0
@@ -1462,6 +1461,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                 for counter, mu_val in enumerate(mu*np.array([1,7/8])):
 
                     C = lambda x,t : mu_val/eps*1/6*depth(x,t)
+                    G = lambda x,t : 1/2*P_val_func(x,t)
                     parameters = {
                             'B' : B,
                             'C' : C,
@@ -1471,7 +1471,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                             'mu' : mu_val,
                             'wave_type' : wave_type,
                             'forcing_type' : forcing_type,
-                            'P' : P_val,
+                            'G' : G,
                             'psiP' : psiP,
                             'nu_bi' : nu_bi,
                             'xLen' : xLen,
@@ -1506,6 +1506,9 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                     # Get default mu for solitary waves
                     if wave_type == 'solitary':
                         parameters['mu'] = dataClass.mu
+
+                    # Add P_val to parameters for saving
+                    parameters['P'] = P_val
 
                     # Save data
                     data_csv.save_data(data, save_prefix+'Snapshots',
