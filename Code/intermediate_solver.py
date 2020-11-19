@@ -1417,24 +1417,32 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     # Start wave near left boundary
     xOffset = -20
 
+    slope = 0.01
+
     # Define depth; must have depth(0,0) = 1
     def depth(x,t):
-        slope = 0.01
+
+        nondim_slope = slope/eps
 
         bottom_level = 1
 
-        profile = bottom_level-slope*x
+        # Note: the depth depends on x_1, which corresponds to the
+        # time-like variable t in our solver
+        profile = bottom_level-nondim_slope*t
         profile = np.minimum(profile, bottom_level)
 
         return profile
 
     # Define derivative of depth
     def depth_deriv(x,t):
-        slope = 0.01
 
-        x = np.array(x)
-        slope_coords = x > 0
-        deriv = 0 + slope*slope_coords
+        nondim_slope = slope/eps
+
+        # Note: the depth depends on x_1, which corresponds to the
+        # time-like variable t in our solver
+        t = np.array(t)
+        slope_coords = t > 0
+        deriv = 0 + nondim_slope*slope_coords
         return deriv
 
     speed = lambda x,t : np.sqrt(depth(x,t))
@@ -1443,6 +1451,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     nu_bi_func = lambda x,t : nu_bi*(1+np.exp(-x-25)+np.exp(x-25))
 
     # Define depth-dependent coefficients
+    A = lambda x,t : np.sqrt(depth(x,t))
     B = lambda x,t : 3/2/depth(x,t)
     J = lambda x,t : 1/4*depth_deriv(x,t)/np.sqrt(depth(x,t))
 
@@ -1463,6 +1472,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                     C = lambda x,t : mu_val/eps*1/6*depth(x,t)
                     G = lambda x,t : 1/2*P_val_func(x,t)
                     parameters = {
+                            'A' : A,
                             'B' : B,
                             'C' : C,
                             'F' : F,
