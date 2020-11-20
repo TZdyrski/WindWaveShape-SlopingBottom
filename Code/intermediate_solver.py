@@ -1473,7 +1473,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                 for counter, mu_val in enumerate(mu*np.array([1,7/8])):
 
                     C = lambda x,t : mu_val/eps*1/6*depth(x,t)
-                    G = lambda x,t : 1/2*P_val_func(x,t)
+                    G = lambda x,t : -1/2*P_val_func(x,t)
                     parameters = {
                             'A' : A,
                             'B' : B,
