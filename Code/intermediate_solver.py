@@ -1459,7 +1459,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     J = lambda x,t : 1/4*depth_deriv(x,t)/np.sqrt(depth(x,t))
 
     # Boost into original lab frame
-    F = lambda x,t : speed(x,t)/eps
+    F = lambda x,t : speed(x,t)*A(x,t)/eps
 
     for forcing_type in ['Jeffreys']:
         for wave_type in ['solitary']:
