@@ -666,12 +666,11 @@ class kdvSystem():
                     )
         else:
             sol = sp.integrate.solve_ivp(
-                    eqn,
+                    lambda t,u: eqn(t,u,self.x,deriv_type='periodic_fd'),
                     (0,self.tLen),
                     self.y0,
                     t_eval=self.snapshot_ts,
                     method='RK23',
-                    args=(self.x, 'periodic_fd'),
                     )
 
         if sol['status'] != 0:
