@@ -1420,18 +1420,16 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     # Start wave near left boundary
     xOffset = -20
 
-    slope = 0.01
+    slope = 0.1
 
     # Define depth; must have depth(0,0) = 1
     def depth(x,t):
-
-        nondim_slope = slope/eps
 
         bottom_level = 1
 
         # Note: the depth depends on x_1, which corresponds to the
         # time-like variable t in our solver
-        profile = bottom_level-nondim_slope*t
+        profile = bottom_level-slope*t
         profile = np.minimum(profile, bottom_level)
 
         return profile
@@ -1439,13 +1437,11 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     # Define derivative of depth
     def depth_deriv(x,t):
 
-        nondim_slope = slope/eps
-
         # Note: the depth depends on x_1, which corresponds to the
         # time-like variable t in our solver
         t = np.array(t)
         slope_coords = t > 0
-        deriv = 0 + nondim_slope*slope_coords
+        deriv = 0 + slope*slope_coords
         return deriv
 
     speed = lambda x,t : np.sqrt(depth(x,t))
