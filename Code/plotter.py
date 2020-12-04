@@ -543,11 +543,15 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
             # Determine smallest power of 2, n, such that min_ylim >=
             # pi/2^n
             power_of_two = np.ceil(np.log(np.pi/min_ylim)/np.log(2))
-            # Denominator of pi is 2^(power_of_two)
-            pi_denom = 2**power_of_two
-            # Set y-ticks as multiples of \pi
-            pi_multiple_ticks(ax[biphase_index,ix].item(),'y',
-                    1/pi_denom,1/(2*pi_denom))
+            # Ensure that min_ylim isn't too small (as might happen, for
+            # instance, if a plot is a horizontal line so the range of
+            # ylim is basically zero)
+            if power_of_two < 10:
+                # Denominator of pi is 2^(power_of_two)
+                pi_denom = 2**power_of_two
+                # Set y-ticks as multiples of \pi
+                pi_multiple_ticks(ax[biphase_index,ix].item(),'y',
+                        1/pi_denom,1/(2*pi_denom))
 
     return fig
 
@@ -778,8 +782,8 @@ def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
 def plot_power_spec_vs_time_template(data_arrays, **kwargs):
 
     # Interpolate data
-    for iy in range(data_arrays.shape[0]):
-        data_arrays[iy] = data_arrays[iy].interpolate_na(
+    for iy, ix in np.ndindex(data_arrays.shape):
+        data_arrays[iy,ix] = data_arrays[iy,ix].interpolate_na(
                 't*eps*sqrt(g*h)*k_E', method='spline')
 
     # Set axis labels and titles
@@ -1724,7 +1728,9 @@ def plot_pos_neg_solitary_tail(load_prefix, save_prefix, *args, **kwargs):
 
 #    # Zoom in on wave
 #    for ax in fig.axes:
-#        ax.set_xlim(right=15)
+#        leftLim = ax.get_xlim()[0]
+#        leftLim = max(leftLim,-55)
+#        ax.set_xlim(left=leftLim,right=15)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Tail')
 
@@ -2146,6 +2152,10 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     fig = plot_shape_statistics_vs_time_template(data_arrays,
             ax_title=None)
 
+#    # Make right axis show t=10
+#    for ax in fig.axes:
+#        ax.set_xlim(right=10)
+
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Production')
 
 def plot_shape_statistics_cnoidal(load_prefix, save_prefix, *args, **kwargs):
@@ -2184,12 +2194,6 @@ def plot_shape_statistics_cnoidal(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx_num].attrs.pop('P', None)
 
     fig = plot_shape_statistics_vs_time_template(data_arrays)
-
-    ax = fig.axes[0]
-    t = data_arrays[0]['t*eps*sqrt(g*h)*k_E']
-    initial_H = 2*data_arrays[0].attrs['eps']
-    energy = initial_H*np.exp(np.outer(t,P_val_list)*0.3)
-    ax.plot(t, energy, color='y', zorder=-1)
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Cnoidal')
 

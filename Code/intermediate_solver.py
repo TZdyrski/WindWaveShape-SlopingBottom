@@ -17,7 +17,7 @@ class kdvSystem():
 
     def __init__(self, A=1, B=3/2, C=None, F=None, G=None, P=None,
             H=None, J=0, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1, mu=0.6,
-            Height=None, *args, **kwargs):
+            Height=None, t_ramp=0, *args, **kwargs):
         """Initialize kdvSystem class instance.
 
         Solves a KdV-Burgers equation of the form
@@ -73,6 +73,8 @@ class kdvSystem():
             Specifies for which equation we are generating the sparcity
             matrix. 'KdVB' is KdV-Burgers, while 'KdVNL' is nonlocal
             KdV. Default is'KdVB'.
+        t_ramp : float or None
+            Time for forcing G to ramp up. Default is 0.
         """
 
         ## Physical parameters
@@ -150,6 +152,11 @@ class kdvSystem():
         else:
             self.Height = 2*np.sign(self.B(0,0)*self.C(0,0))
 
+        if t_ramp is not None:
+            self.t_ramp = t_ramp
+        else:
+            self.t_ramp = 0
+
         self.m = self._calculate_m()
 
     @staticmethod
@@ -201,7 +208,8 @@ class kdvSystem():
 
     def set_spatial_grid(self, xLen=60, xNum=None,
             xStep=None, xOffset=None, WaveType=None,
-            WaveLength=2*np.pi,NumWaves=1, spectral=False, *args,
+            WaveLength=2*np.pi,NumWaves=1, spectral=False,
+            periodic_spectral=True, *args,
             **kwargs):
         """Set the x coordinate grid.
 
@@ -293,6 +301,7 @@ class kdvSystem():
 
         self.spectral = False
         if spectral:
+            self.periodic_spectral = periodic_spectral
             self.spectral = True
 
             from dedalus import public as de
@@ -312,8 +321,12 @@ class kdvSystem():
             self.xNum = int(np.ceil(self.xNum/denom)*denom)
 
             # Create basis and domain
-            x_basis = de.Chebyshev('x', self.xNum, interval=endpoints,
-                    dealias=dealias_factor)
+            if self.periodic_spectral:
+                x_basis = de.Fourier('x', self.xNum, interval=endpoints,
+                        dealias=dealias_factor)
+            else:
+                x_basis = de.Chebyshev('x', self.xNum, interval=endpoints,
+                        dealias=dealias_factor)
             self.domain = de.Domain([x_basis], np.float64)
 
             self.x = self.domain.grid(0)
@@ -350,8 +363,10 @@ class kdvSystem():
 
         if tNum == 'density' and not spectral:
             self.tNum = int(self.tLen/(self.xLen/self.xNum)**4)
-        elif tNum == 'density' and spectral:
+        elif tNum == 'density' and spectral and not self.periodic_spectral:
             self.tNum = int(10*self.tLen/(self.xLen/self.xNum))
+        elif tNum == 'density' and spectral and self.periodic_spectral:
+            self.tNum = int(3/8*self.tLen/(self.xLen/self.xNum))
         else:
             self.tNum = tNum
 
@@ -542,11 +557,17 @@ class kdvSystem():
         uxxx = derivative(u, dx=self.dx, period=self.xLen, order=3, **kwargs)
         uxxxx = derivative(u, dx=self.dx, period=self.xLen, order=4, **kwargs)
 
+        # Ramp the forcing
+        if np.isclose(self.t_ramp,0):
+            ramp = 1
+        else:
+            ramp = np.minimum(1,t/self.t_ramp)
+
         # Compute du/dt
         dudt = -u*ux*self.B(x,t)/self.A(x,t) \
                 -uxxx*self.C(x,t)/self.A(x,t) \
                 -ux*self.F(x,t)/self.A(x,t) \
-                +uxx*self.G(x,t)/self.A(x,t) \
+                +uxx*self.G(x,t)*ramp/self.A(x,t) \
                 -uxxxx*self.H(x,t)/self.A(x,t) \
                 +u*self.J(x,t)/self.A(x,t)
 
@@ -557,7 +578,7 @@ class kdvSystem():
                     'Advection':self.B(x,t)/self.A(x,t)*u*ux,
                     'Dispersion':self.C(x,t)/self.A(x,t)*uxxx,
                     'Current':self.F(x,t)/self.A(x,t)*ux,
-                    'Wind':-self.G(x,t)/self.A(x,t)*uxx,
+                    'Wind':-self.G(x,t)*ramp/self.A(x,t)*uxx,
                     'Hyperviscosity':self.H(x,t)/self.A(x,t)*uxxxx}
         else:
             return dudt
@@ -573,11 +594,17 @@ class kdvSystem():
                 shift=int(round(-self.psiP*self.WaveLength/(2*np.pi)/self.dx)),
                 axis=0)
 
+        # Ramp the forcing
+        if np.isclose(self.t_ramp,0):
+            ramp = 1
+        else:
+            ramp = np.minimum(1,t/self.t_ramp)
+
         # Compute du/dt
         dudt = -u*ux*self.B(x,t)/self.A(x,t) \
                 -uxxx*self.C(x,t)/self.A(x,t) \
                 -ux*self.F(x,t)/self.A(x,t) \
-                +uxnl*self.G(x,t)/self.A(x,t) \
+                +uxnl*self.G(x,t)*ramp/self.A(x,t) \
                 -uxxxx*self.H(x,t)/self.A(x,t) \
                 +u*self.J(x,t)/self.A(x,t)
 
@@ -587,7 +614,7 @@ class kdvSystem():
                     'Advection':self.B(x,t)/self.A(x,t)*u*ux,
                     'Dispersion':self.C(x,t)/self.A(x,t)*uxxx,
                     'Current':self.F(x,t)/self.A(x,t)*ux,
-                    'Wind':-self.G(x,t)/self.A(x,t)*uxx,
+                    'Wind':-self.G(x,t)*ramp/self.A(x,t)*uxx,
                     'Hyperviscosity':self.H(x,t)/self.A(x,t)*uxxxx}
         else:
             return dudt
@@ -911,18 +938,13 @@ class kdvSystem():
         periodic domain. This is currently only implemented for the
         KdV-Burgers equation so we must have self.diffeq == 'KdVB'."""
 
-        if self.diffeq != 'KdVB':
-            raise(ValueError("Spectral solver can only solve the"+\
-                    " KdV-Burgers equation (self.diffeq='KdVB'),"+\
-                    " but '"+self.diffeq+"' was passed"))
+        # Note: The Dedalus solver appears to introduce some
+        # non-determinism to the solution.
 
         from dedalus import public as de
         from dedalus.extras import flow_tools
 
         # Source: https://dedalus-project.readthedocs.io/en/latest/notebooks/dedalus_tutorial_problems_solvers.html
-
-        # We don't use a hyperviscosity for spectral methods
-        self.H = 0
 
         # We need to transform the third order KdV-B equation to a
         # system of first order equations
@@ -931,15 +953,25 @@ class kdvSystem():
         # (A)           (-F ,G ,-C)           (u*ux)
         # (0)*d(U)/dt = (0  ,0  ,0)*d(U)/dx + (0)
         # (0)           (0  ,0  ,0)           (0)
-        # with U = (u,ux,uxx).T and (3) boundary conditions
+        # with U = (u,ux,uxx).T
+        # and initial conditions
+        # U(x,0) = (u0, d(u0)/dx, d^2(u0)/dx^2)
+        # If domain is not periodic, also impose (3) boundary conditions
         # (1,0,0)*U(xmin,t) = 0,
         # (0,1,0)*U(xmin,t) = 0,
         # (0,1,0)*U(xmax,t) = 0,
-        # and initial conditions
-        # U(x,0) = (u0, d(u0)/dx, d^2(u0)/dx^2)
+
+        # Biviscosity?
+        bivisc_term = not np.isclose(self.H, 0)
 
         # Create problem
-        problem = de.IVP(self.domain, variables=['u', 'ux', 'uxx'])
+        if not bivisc_term:
+            problem = de.IVP(self.domain, variables=['u', 'ux', 'uxx'])
+        else:
+            problem = de.IVP(self.domain, variables=['u', 'ux', 'uxx',
+            'uxxx'])
+            problem.parameters['H'] = self.H
+
 
         # Apply Dirichlet preconditioning
         problem.meta[:]['x']['dirichlet'] = True
@@ -951,16 +983,81 @@ class kdvSystem():
         problem.parameters['F'] = self.F
         problem.parameters['G'] = self.G
 
+        # Ramp the forcing
+        if not np.isclose(self.t_ramp, 0):
+            ramp = True
+            problem.parameters['t_ramp'] = self.t_ramp
+            def minOne(*args):
+                value = args[0].value
+                return np.minimum(1,value).astype('float')
+            def minOne_gf(*args):
+                return de.operators.GeneralFunction(self.domain, layout='g', func=minOne, args=args)
+            de.operators.parseables['minOne'] = minOne_gf
+
+            ramp_term = "*minOne(t/t_ramp)"
+        else:
+            ramp = False
+
         # Main equation, with linear terms on the LHS and nonlinear terms on the RHS
-        problem.add_equation("A*dt(u) + F*dx(u) + C*dx(uxx) - G*dx(ux) = -B*u*ux")
+        LHS_forcing = "F*dx(u) + C*dx(uxx)"
+        RHS_forcing = "-B*u*ux"
+
+        if bivisc_term:
+            LHS_forcing += "+ H*dx(uxxx)"
+
+        if self.diffeq == 'KdVB':
+            if ramp:
+                RHS_forcing += " + G*dx(ux)"+ramp_term
+                wind_forcing = "- G*dx(ux)"+ramp_term
+            else:
+                LHS_forcing += " - G*dx(ux)"
+                wind_forcing = "- G*dx(ux)"
+        elif self.diffeq == 'KdVNL':
+            dx = np.mean(self.dx)
+            if not np.all(np.isclose(self.dx, dx)):
+                # Rolling only makes sense if the points are equally spaced,
+                # so assume they are equally spaced
+                raise(ValueError('Can only apply KdVNL to using roll'+\
+                        ' to evenly spaced data'))
+            problem.parameters['shift'] = int(round(-self.psiP*self.WaveLength/(2*np.pi)/dx))
+
+            def roll(*args):
+                field = args[0].data
+                shift = args[1].value
+                return np.roll(field, shift=shift, axis=-1).astype('float')
+            def roll_gf(*args):
+                return de.operators.GeneralFunction(self.domain, layout='g', func=roll, args=args)
+            de.operators.parseables['roll'] = roll_gf
+
+            if ramp:
+                RHS_forcing += " + G*roll(ux,shift)"+ramp_term
+                wind_forcing = "- G*roll(ux,shift)"+ramp_term
+            else:
+                RHS_forcing += " + G*roll(ux,shift)"
+                wind_forcing = "- G*roll(ux,shift)"
+
+        else:
+            raise(ValueError("Spectral solver can only solve the"+\
+                    " KdV-Burgers equation (self.diffeq='KdVB'),"+\
+                    " but '"+self.diffeq+"' was passed"))
+
+        eqn_string = LHS_forcing+" + A*dt(u)"+" = "+RHS_forcing
+        problem.add_equation(eqn_string)
+
         # Auxiliary equations defining the first-order reduction
         problem.add_equation("ux - dx(u) = 0")
         problem.add_equation("uxx - dx(ux) = 0")
-        # Boundary conditions (set u(xMax) = 0 since this is the
-        # upstream side)
-        problem.add_bc('right(u) = 0')
-        problem.add_bc('left(ux) = 0')
-        problem.add_bc('right(ux) = 0')
+        if bivisc_term:
+            problem.add_equation("uxxx - dx(uxx) = 0")
+
+        if not self.periodic_spectral:
+            # Dirichlet and Neumann boundary conditions (set u(xMax) = 0
+            # since this is the upstream side)
+            problem.add_bc('right(u) = 0')
+            problem.add_bc('left(ux) = 0')
+            problem.add_bc('right(ux) = 0')
+            if bivisc_term:
+                problem.add_bc('right(uxx) = 0')
 
         # Select timestepping method
         solver = problem.build_solver(de.timesteppers.RK443)
@@ -969,6 +1066,8 @@ class kdvSystem():
         u = solver.state['u']
         ux = solver.state['ux']
         uxx = solver.state['uxx']
+        if bivisc_term:
+            uxxx = solver.state['uxxx']
 
         # Differentiate initial conditions and store results in
         # self.state
@@ -976,6 +1075,8 @@ class kdvSystem():
 
         u.differentiate('x', out=ux)
         ux.differentiate('x', out=uxx)
+        if bivisc_term:
+            uxx.differentiate('x', out=uxxx)
 
         # Stop stopping criteria
         solver.stop_sim_time = self.tLen
@@ -1021,17 +1122,25 @@ class kdvSystem():
             solver.domain, solver.evaluator.vars, sim_dt=snapshot_dt))
         analyzer.add_task("t", layout='g', name='t', scales=1)
         analyzer.add_task("u", layout='g', name='u', scales=1)
-        analyzer.add_task(
-                "-F/A*dx(u) - C/A*dx(uxx) + G/A*dx(ux) -B/A*u*ux",
+        analyzer.add_task(RHS_forcing+" - ("+LHS_forcing+")",
                 layout='g', name='Change', scales=1)
         analyzer.add_task("B/A*u*ux", layout='g', name='Advection', scales=1)
         analyzer.add_task("C/A*dx(uxx)", layout='g', name='Dispersion', scales=1)
         analyzer.add_task("F/A*dx(u)", layout='g', name='Current', scales=1)
-        analyzer.add_task("-G/A*dx(ux)", layout='g', name='Wind', scales=1)
-        analyzer.add_task("0", layout='g', name='Hyperviscosity', scales=1)
+        analyzer.add_task(wind_forcing, layout='g', name='Wind', scales=1)
+
+        if bivisc_term:
+            analyzer.add_task("H/A*dx(uxxx)", layout='g', name='Hyperviscosity', scales=1)
+        else:
+            analyzer.add_task("0", layout='g', name='Hyperviscosity', scales=1)
 
         # Add CFL condition to dynamically calculate dt
-        CFL = flow_tools.CFL(solver, initial_dt=dt, safety=0.3,
+        if not self.periodic_spectral:
+            safety = 0.3 # Use this for RK111 or SBDF1
+        else:
+#            safety = 2.0 # Use this for SBDF2
+            safety = 8.0 # Use this for RK443
+        CFL = flow_tools.CFL(solver, initial_dt=dt, safety=safety,
                              max_change=1.5, min_change=0.5)
         # The local velocity u=dx(phi)+O(eps) is equal also
         # u=eta+O(eps), so the velocity is equal to our primary field
