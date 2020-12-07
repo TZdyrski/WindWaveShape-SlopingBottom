@@ -41,11 +41,13 @@ def derivative(u, dx=1, period=2*np.pi, axis=0, order=1,
         Order of derivative. Default is 1.
     accuracy : {2,4}
         Order of accuracy for 'periodic_fd'. Default is 4.
-    deriv_type : 'gradient', 'FFT', or 'periodic_fd'
+    deriv_type : 'gradient', 'FFT', 'findiff', or 'periodic_fd'
         The type of derivative to take. 'gradient' yields a
         non-periodic, finite-difference derivative. 'FFT' yields a
-        periodic derivative using the FFT. 'periodic_fd" yields a
-        periodic, finite-difference derivative. Default is 'gradient'.
+        periodic derivative using the FFT. 'findiff' yields a
+        non-periodic, finite-difference derivative from the findiff
+        library. 'periodic_fd" yields a periodic, finite-difference
+        derivative. Default is 'gradient'.
 
     """
     if deriv_type == 'gradient':
@@ -58,6 +60,16 @@ def derivative(u, dx=1, period=2*np.pi, axis=0, order=1,
     elif deriv_type == 'FFT':
         # Compute the x derivatives using the pseudo-spectral method
         derivative = psdiff(u, period=period, order=order)
+    elif deriv_type == 'findiff':
+        # Compute the x derivatives using the findiff library's
+        # finite-difference method
+        # Note: findiff calculates the 3rd (and higher) derivative for
+        # the point one-away from the boundary strangely (using just a
+        # forward derivative) and can cause a blowup if boundary
+        # conditions aren't imposed.
+        import findiff
+        dn_dxn = findiff.FinDiff(axis, dx, order, acc=accuracy)
+        derivative = dn_dxn(u)
     elif deriv_type == 'periodic_fd':
         if accuracy == 2:
             # 2nd-order center difference with periodic boundary conditions
@@ -194,7 +206,7 @@ def derivative(u, dx=1, period=2*np.pi, axis=0, order=1,
                     str(accuracy)+" was given"))
     else:
         raise(ValueError("'deriv_type' must be either 'gradient',"+\
-        "'FFT', or 'periodic_fd', but "+deriv_type+" was given"))
+        "'FFT', 'findiff', or 'periodic_fd', but "+deriv_type+" was given"))
 
     return derivative
 
