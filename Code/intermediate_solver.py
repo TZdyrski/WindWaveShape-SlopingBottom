@@ -693,7 +693,7 @@ class kdvSystem():
                     )
         else:
             sol = sp.integrate.solve_ivp(
-                    lambda t,u: eqn(t,u,self.x,deriv_type='periodic_fd'),
+                    lambda t,u: eqn(t,u,self.x,deriv_type='gradient'),
                     (0,self.tLen),
                     self.y0,
                     t_eval=self.snapshot_ts,
@@ -705,7 +705,7 @@ class kdvSystem():
 
         self.sol = sol['y']
         # Save the contributions of the individual terms
-        self.PDEterms = eqn(self.snapshot_ts, self.sol, deriv_type='periodic_fd',
+        self.PDEterms = eqn(self.snapshot_ts, self.sol, deriv_type='gradient',
                 terms=True)[1]
         for key in self.PDEterms:
             self.PDEterms[key] = self.PDEterms[key].T
@@ -734,7 +734,7 @@ class kdvSystem():
         PDEterms = {k: np.empty((nt_snapshots.size,nx),
             dtype=np.float128) for k in ['Change', 'Advection',
             'Dispersion', 'Current', 'Wind', 'Hyperviscosity']}
-        terms = rhs_eqn(0, y[0,:], x=self.x, deriv_type='periodic_fd',
+        terms = rhs_eqn(0, y[0,:], x=self.x, deriv_type='gradient',
                 terms=True)[1]
         for key in terms:
             PDEterms[key][0,:] = terms[key]
@@ -744,7 +744,7 @@ class kdvSystem():
             if n == 0:
                 # First step is an Euler step
                 RHS0, terms = rhs_eqn(n*dt, y[n,:], x=self.x,
-                        deriv_type='periodic_fd', terms=True)
+                        deriv_type='gradient', terms=True)
                 # Calculate next step
                 yn = yn + dt*RHS0
 
@@ -753,7 +753,7 @@ class kdvSystem():
             elif n == 1:
                 # Second step is a 2nd order Adams-Bashforth step
                 RHS0, terms = rhs_eqn(n*dt, y[n,:], x=self.x,
-                        deriv_type='periodic_fd', terms=True)
+                        deriv_type='gradient', terms=True)
                 # Calculate next step
                 yn = yn + dt*(3/2*RHS0 - 1/2*RHS1)
 
@@ -762,7 +762,7 @@ class kdvSystem():
             else:
                 # Later steps are all 3rd order Adams-Bashforth steps
                 RHS0, terms = rhs_eqn(n*dt, yn, x=self.x,
-                        deriv_type='periodic_fd', terms=True)
+                        deriv_type='gradient', terms=True)
                 # Calculate next step
                 yn = yn + dt*(23/12*RHS0 - 16/12*RHS1 + 5/12*RHS2)
 
@@ -861,7 +861,7 @@ class kdvSystem():
         PDEterms = {k: np.empty((nt_snapshots.size,nx),
             dtype=np.float128) for k in ['Change', 'Advection',
             'Dispersion', 'Current', 'Wind', 'Hyperviscosity']}
-        terms = rhs_eqn(0, y[0,:], x=self.x, deriv_type='periodic_fd',
+        terms = rhs_eqn(0, y[0,:], x=self.x, deriv_type='gradient',
                 terms=True)[1]
         for key in terms:
             PDEterms[key][0,:] = terms[key]
@@ -876,7 +876,7 @@ class kdvSystem():
               # Overwrite 'terms' so we only have the final version
               k[:,j], terms = rhs_eqn(tn+c[j]*dt,
                       yn+dt*np.dot(k,a[j,:]),
-                      x=self.x, deriv_type='periodic_fd',
+                      x=self.x, deriv_type='gradient',
                       terms=True)
 
             # Calculate next step
