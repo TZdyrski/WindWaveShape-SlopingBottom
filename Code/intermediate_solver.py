@@ -1539,6 +1539,9 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     # Start wave near left boundary
     xOffset = -20
 
+    xLeft = xLen/2-xOffset
+    xRight = -xLen/2-xOffset
+
     slope = 0.1
 
     # Define depth; must have depth(0,0) = 1
@@ -1566,7 +1569,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     speed = lambda x,t : np.sqrt(depth(x,t))
 
     # Define absorbing boundary layers at left and right sides
-    nu_bi_func = lambda x,t : nu_bi*(1+np.exp(-x-25)+np.exp(x-25))
+    nu_bi_func = lambda x,t : nu_bi*(1+np.exp(-(x-xLeft+5))+np.exp(x-xRight+5))
 
     # Define depth-dependent coefficients
     A = lambda x,t : np.sqrt(depth(x,t))
