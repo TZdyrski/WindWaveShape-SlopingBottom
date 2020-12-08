@@ -208,6 +208,7 @@ class kdvSystem():
 
     def set_spatial_grid(self, xLen=60, xNum=None,
             xStep=None, xOffset=None, WaveType=None,
+            periodic=False,
             WaveLength=2*np.pi,NumWaves=1, spectral=False,
             periodic_spectral=True, *args,
             **kwargs):
@@ -229,6 +230,9 @@ class kdvSystem():
         xStep : float or None
             Spacing between grid points in x domain. If
             None, xNum must be specified. Default is 0.1.
+        periodic: boolean
+            If True, omit last point to enable periodic wrapping.
+            Default is False.
         xOffset : float, 'nice_value', or None
             Distance that origin is offset from the center of the
             domain. 'nice_value' gives a nice shift slightly to the
@@ -278,11 +282,17 @@ class kdvSystem():
                 self.xNum = int(round(regularized_wave_length/xStep)*
                         self.NumWaves)
             else:
-                self.xNum = int(round(self.xLen/xStep))
+                if periodic:
+                    self.xNum = int(round(self.xLen/xStep))
+                else:
+                    self.xNum = int(round(self.xLen/xStep))+1
 
-        # Usually it would be dx=xLen/(xNum-1), but since we have
-        # periodic boundary conditions, we don't need the -1
-        self.dx = self.xLen / self.xNum
+        if periodic:
+            # Usually it would be dx=xLen/(xNum-1), but since we have
+            # periodic boundary conditions, we don't need the -1
+            self.dx = self.xLen / self.xNum
+        else:
+            self.dx = self.xLen / (self.xNum -1)
 
         # Offset origin from display window
         if xOffset == 'nice_value':
