@@ -1535,7 +1535,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     tLen = 3
 
     # Set domain length
-    xLen = 60
+    xLen = 80
     # Start wave near left boundary
     xOffset = -20
 
