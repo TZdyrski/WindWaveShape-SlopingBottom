@@ -1535,14 +1535,14 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     tLen = 3
 
     # Set domain length
-    xLen = 80
+    xLen = 120
     # Start wave near left boundary
-    xOffset = -20
+    xOffset = -40
 
     xLeft = xLen/2-xOffset
     xRight = -xLen/2-xOffset
 
-    slope = 0.1
+    slope = 0.2
 
     # Define depth; must have depth(0,0) = 1
     def depth(x,t):
