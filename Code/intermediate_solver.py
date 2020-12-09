@@ -1572,8 +1572,9 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     sponge_width = 5
     sponge_ramp = 1
     nu_bi_func = lambda x,t : nu_bi*(1
-            +np.exp(-(x-xLeft+sponge_width)/sponge_ramp)
-            +np.exp(x-xRight+sponge_width)/sponge_ramp)
+            +np.exp((x-xLeft+sponge_width)/sponge_ramp)
+            +np.exp(-(x-xRight+sponge_width)/sponge_ramp)
+            )
 
     # Define depth-dependent coefficients
     A = lambda x,t : np.sqrt(depth(x,t))
