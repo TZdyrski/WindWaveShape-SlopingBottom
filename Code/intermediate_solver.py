@@ -1371,7 +1371,7 @@ def convert_array_to_xarray(system, array, DataSet=False):
 
     return data
 
-def default_solver(y0_func=None, solver='RK3', *args, **kwargs):
+def default_solver(y0_func=None, solver='Builtin', *args, **kwargs):
 
     forcing_type_dict = {'Jeffreys' : 'KdVB', 'GM' : 'KdVNL'}
     if 'forcing_type' in kwargs:
