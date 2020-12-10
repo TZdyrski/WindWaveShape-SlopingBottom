@@ -213,6 +213,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         plot_bathymetry=False, columnWidth=False, legend_loc='right',
         bbox_to_anchor_legend=None, ncol_legend=1,
         xlabel_rotation=0,ylabel_rotation=90,
+        xlabel_va='top',xlabel_ha='center',
+        ylabel_va='bottom',ylabel_ha='center',
         pi_parameters=[]):
     """
     Parameters
@@ -286,12 +288,14 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
             axes_sharing = ax[iy,ix].get_shared_x_axes().get_siblings(ax[iy,ix])
             if iy == ax.shape[0]-1 or len(axes_sharing) == 1:
                 ax[iy,ix].set_xlabel(fill_to_shape(ax_xlabel,ax.shape)[iy,ix]\
-                        .format(**parameters[iy,ix]),rotation=xlabel_rotation)
+                        .format(**parameters[iy,ix]),rotation=xlabel_rotation,
+                        va=xlabel_va, ha=xlabel_ha)
         if ax_ylabel is not None:
             axes_sharing = ax[iy,ix].get_shared_y_axes().get_siblings(ax[iy,ix])
             if ix == 0 or len(axes_sharing) == 1:
                 ax[iy,ix].set_ylabel(fill_to_shape(ax_ylabel,ax.shape)[iy,ix]\
-                        .format(**parameters[iy,ix]),rotation=ylabel_rotation)
+                        .format(**parameters[iy,ix]),rotation=ylabel_rotation,
+                        va=ylabel_va, ha=ylabel_ha)
         if ax_title is not None:
             annotate_title(ax[iy,ix], fill_to_shape(ax_title,ax.shape)[iy,ix]\
                     .format(**parameters[iy,ix]))
