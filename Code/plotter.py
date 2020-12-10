@@ -225,26 +225,39 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
     """
 
     if plot_bathymetry:
-        ax_ylabel = fill_to_shape(ax_ylabel,data_arrays.shape)
-
         new_data_arrays = np.empty((data_arrays.shape[0]+1,
             data_arrays.shape[1]), dtype=object)
-        new_ax_ylabel = np.empty((data_arrays.shape[0]+1,
-            data_arrays.shape[1]), dtype=object)
+
+        if ax_ylabel is not None:
+            ax_ylabel = fill_to_shape(ax_ylabel,data_arrays.shape)
+            new_ax_ylabel = np.empty((data_arrays.shape[0]+1,
+                data_arrays.shape[1]), dtype=object)
+
+        if ax_title is not None:
+            ax_title = fill_to_shape(ax_title,data_arrays.shape)
+            new_ax_title = np.empty((data_arrays.shape[0]+1,
+                data_arrays.shape[1]), dtype=object)
 
         slope = 0.1
 
         for ix in range(data_arrays.shape[1]):
-            new_ax_ylabel[:-1,ix] = ax_ylabel[:,ix]
-            new_ax_ylabel[-1,ix] = r'Bathymetry'+'\n'+r'$h/h_0$'
+            if ax_ylabel is not None:
+                new_ax_ylabel[:-1,ix] = ax_ylabel[:,ix]
+                new_ax_ylabel[-1,ix] = r'Bathymetry'+'\n'+r'$h/h_0$'
+
+            if ax_title is not None:
+                new_ax_title[:-1,ix] = ax_title[:,ix]
+                new_ax_title[-1,ix] = ''
 
             new_data_arrays[:-1,ix] = data_arrays[:,ix]
             new_data_arrays[-1,ix] = data_arrays[0,ix]['x/h']\
                     *np.sqrt(data_arrays[0,ix].attrs['mu'])\
                     *data_arrays[0,ix].attrs['eps']*slope-1
 
-
-        ax_ylabel = new_ax_ylabel
+        if ax_ylabel is not None:
+            ax_ylabel = new_ax_ylabel
+        if ax_title is not None:
+            ax_title = new_ax_title
         data_arrays = new_data_arrays
 
     # Initialize figure
