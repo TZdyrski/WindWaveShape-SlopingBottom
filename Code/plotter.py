@@ -211,7 +211,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         subplot_adjust_params={}, label_sig_figs=3, legend_sig_figs=2,
         trim_times=None, sharex=True, sharey='row',
         plot_bathymetry=False, columnWidth=False, legend_loc='right',
-        ncol_legend=1,
+        bbox_to_anchor_legend=None, ncol_legend=1,
         xlabel_rotation=0,ylabel_rotation=90,
         pi_parameters=[]):
     """
@@ -356,6 +356,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
 
         leg = fig.legend(line_labels, **({'title':legend_title} if
             legend_title is not None else {}), loc=legend_loc,
+            **({'bbox_to_anchor':bbox_to_anchor_legend} if
+                bbox_to_anchor_legend is not None else {}),
             ncol=ncol_legend)
 
         # Set alignment in case provided legend_title is multilined
