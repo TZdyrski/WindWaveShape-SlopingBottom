@@ -505,7 +505,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
     plot_peak_pos = 'x_peak/h' in data_arrays[0].data_vars
     plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
 
-    ax_ylabel_list = ['Energy'+'\n'+'$E/E_0$', 'Skewness'+'\n'+r'$\Sk/\Sk_0$',
+    ax_ylabel_list = ['Height'+'\n'+r'$\max(\eta)/h_0$', 'Skewness'+'\n'+r'$\Sk/\Sk_0$',
             'Asymmetry'+'\n'+'$\As$']
     if plot_biphase:
         ax_ylabel_list.append('Biphase')
@@ -528,7 +528,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
 
     for shape_group in range(data_arrays_rearranged.shape[1]):
         split_data_arrays = [
-                data_arrays[shape_group]['E/E_0'],
+                data_arrays[shape_group]['max(eta)/h'],
                 data_arrays[shape_group]['skewness']/
                 data_arrays[shape_group]['skewness'][{kwargs.get('x_coordinate'):0}],
                 data_arrays[shape_group]['asymmetry'],
@@ -568,9 +568,9 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
         ax = atleast_2d(fig.axes).reshape((len(ax_ylabel_list),
             data_arrays.size))
     for ix in np.ndindex(ax.shape[1]):
-        # Put horizontal line at y=1
-        ax[ax_ylabel_list.index('Energy'+'\n'+'$E/E_0$'),ix].item().axhline(
-                1, color='0.75', zorder=-1)
+        # Put horizontal line at y=0.2
+        ax[ax_ylabel_list.index('Height'+'\n'+r'$\max(\eta)/h_0$'),ix].item().axhline(
+                0.2, color='0.75', zorder=-1)
 
         # Put horizontal line at y=1
         ax[ax_ylabel_list.index('Skewness'+'\n'+'$\Sk/\Sk_0$'),ix].item().axhline(
