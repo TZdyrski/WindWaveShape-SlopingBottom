@@ -185,6 +185,23 @@ def convert_x_norm(data_arrays):
 def default_plotter(data_array, x_name, axis):
     axis.plot(data_array[x_name], data_array)
 
+def convert_time_to_space(data_array, slope=0.1):
+        # Convert from k*x_1 (represented by the t*eps*sqrt(g*h)*k_E
+        # variable) to x_0/h = k*x_1/sqrt(mu)/eps
+        data_array = data_array.assign_coords({
+            'x/h' : data_array['t*eps*sqrt(g*h)*k_E']\
+                    /np.sqrt(data_array.attrs['mu'])
+                    /data_array.attrs['eps']
+                    })
+        data_array = data_array.swap_dims({
+            't*eps*sqrt(g*h)*k_E' : 'x/h'})
+
+        # Remove x/h coordinate
+        data_array = data_array.drop('t*eps*sqrt(g*h)*k_E')
+
+        return data_array
+
+
 def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         suptitle=None, format_title=False, ax_title=None,
         ax_xlabel=None, ax_ylabel=None, color_class=None,
@@ -564,7 +581,14 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Time $t \epsilon \sqrt{{g h}} k_E$'
+    ax_xlabel = r'Wave Location $x/h_0$'
+
+    # Change coordinates
+    for iy in range(data_arrays.shape[0]):
+        data_arrays[iy] = data_arrays[iy].interpolate_na(
+                't*eps*sqrt(g*h)*k_E', method='linear')
+
+        data_arrays[iy] = convert_time_to_space(data_arrays[iy])
 
     title_string =  r'$\epsilon = {eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
@@ -575,7 +599,7 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
     for ix in np.ndindex(ax_title.shape):
         ax_title[ix] = title_string
 
-    x_coordinate = 't*eps*sqrt(g*h)*k_E'
+    x_coordinate = 'x/h'
 
     legend_title = r'Pressure'+'\n'+r'Magnitude'+'\n'+\
                         r'$P k_E/(\rho_w g \epsilon)$'
