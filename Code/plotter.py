@@ -456,9 +456,6 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
         ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
             data_arrays.shape[1]))
 
-        for ix in range(data_arrays.shape[1]):
-            ax[-1,ix].set_yticks([-1,-0.7])
-
         ax = np.delete(ax,-1,0)
     else:
         ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
