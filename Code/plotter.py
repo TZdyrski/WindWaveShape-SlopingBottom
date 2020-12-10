@@ -572,6 +572,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
         ax[ax_ylabel_list.index('Energy'+'\n'+'$E/E_0$'),ix].item().axhline(
                 1, color='0.75', zorder=-1)
 
+        # Put horizontal line at y=1
+        ax[ax_ylabel_list.index('Skewness'+'\n'+'$\Sk/\Sk_0$'),ix].item().axhline(
+                1, color='0.75', zorder=-1)
+
         # Put horizontal line at y=0
         ax[ax_ylabel_list.index('Asymmetry'+'\n'+r'$\As$'),ix].item().axhline(0,
                 color='0.75', zorder=-1)
