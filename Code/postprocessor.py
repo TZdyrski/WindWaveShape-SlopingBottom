@@ -985,6 +985,25 @@ def trim_snapshots(load_prefix, save_prefix, *args, **kwargs):
         data_csv.save_data(data_array, save_prefix+'Snapshots',
                 **data_array.attrs, stack_coords=True)
 
+def trim_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Validation'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim times
+        data_array = time_fractions(data_array)
+
+        # Save snapshots
+        data_csv.save_data(data_array, save_prefix+'Validation',
+                **data_array.attrs, stack_coords=True)
+
+
 def move_terms(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Terms'
     # Simply move the terms data from the load directory to the
@@ -1335,6 +1354,7 @@ def main():
     callable_functions = {
             'shape_statistics' : process_shape_statistics,
             'trim_snapshots' : trim_snapshots,
+            'trim_validation' : trim_validation,
             'move_terms' : move_terms,
             'move_metrics' : move_metrics,
 #            'trim_trig_verf' : trim_trig_verf,

@@ -1661,6 +1661,114 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                             wave_length=dataClass.WaveLength,
                             **parameters, stack_coords=False)
 
+
+def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
+    """ Generate snapshots for range of parameters. Save the results to
+    the directory given by 'save_prefix'.
+
+    Parameters
+    ----------
+    eps : float
+        Nondimensional height a/h. Default is 0.1
+    mu : float
+        Nondimensional wavelength (k_E h)**2. Must be greater than or
+        equal to eps*6. Default is 0.8.
+    P : float
+        Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
+        0.25. Note: P should be O(1) since we already pulled out the
+        epsilon-factor. However, the system is too numerically unstable
+        to actually use P~1, so decrease it for stability
+    nu_bi : float
+        Nondimensional biviscosity needed for numerical stability.
+        Default is 3e-3.
+    """
+
+    # Maximum height according to Brun, Mats K., and Henrik Kalisch. Anal. Math Phys. 8.1 (2018): 57-75.
+    max_height = 0.6879/eps
+
+    # Maximum tLen
+    tLen = 3
+
+    # Set domain length
+    xLen = 120
+    # Start wave near left boundary
+    xOffset = -40
+
+    xLeft = xLen/2-xOffset
+    xRight = -xLen/2-xOffset
+
+    slope = 0.2
+
+    # Define depth; must have depth(0,0) = 1
+    def depth(x,t):
+
+        bottom_level = 1
+
+        # Note: the depth depends on x_1, which corresponds to the
+        # time-like variable t in our solver
+        profile = bottom_level-slope*t
+        profile = np.minimum(profile, bottom_level)
+
+        return profile
+
+    # Define derivative of depth
+    def depth_deriv(x,t):
+
+        # Note: the depth depends on x_1, which corresponds to the
+        # time-like variable t in our solver
+        t = np.array(t)
+        slope_coords = t > 0
+        deriv = 0 + slope*slope_coords
+        return deriv
+
+    speed = lambda x,t : np.sqrt(depth(x,t))
+
+    # Define absorbing boundary layers at left and right sides
+    sponge_width = 5
+    sponge_ramp = 1
+    nu_bi_func = lambda x,t : nu_bi*(1
+            +np.exp((x-xLeft+sponge_width)/sponge_ramp)
+            +np.exp(-(x-xRight+sponge_width)/sponge_ramp)
+            )
+
+    # Define depth-dependent coefficients
+    A = lambda x,t : np.sqrt(depth(x,t))
+    B = lambda x,t : 3/2/depth(x,t)
+    J = lambda x,t : 1/4*depth_deriv(x,t)/np.sqrt(depth(x,t))
+
+    # Boost from $x_1$ frame to $x_0$ frame
+    F = lambda x,t : A(x,t)/eps
+
+    mu = 6*eps
+    C = lambda x,t : mu/eps*1/6*depth(x,t)
+    parameters = {
+            'A' : A,
+            'B' : B,
+            'C' : C,
+            'F' : F,
+            'J' : J,
+            'eps' : eps,
+            'wave_type' : 'solitary',
+            'forcing_type' : 'Jeffreys',
+            'P' : P,
+            'nu_bi' : nu_bi_func,
+            'xLen' : xLen,
+            'xOffset' : xOffset,
+            'max_height' : max_height,
+            'tLen' : tLen,
+            }
+
+    # Run model
+    data, dataClass = default_solver(**parameters)
+
+    # Get default mu for solitary waves
+    parameters['mu'] = dataClass.mu
+
+    # Save data
+    data_csv.save_data(data, save_prefix+'Validation',
+            wave_length=dataClass.WaveLength,
+            **parameters, stack_coords=True)
+
 def gen_depth_varying(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
         nu_bi=3e-3, forcing_type='Jeffreys'):
 
@@ -1930,6 +2038,7 @@ def main():
 #            'trig_verf' : gen_trig_verf,
 #            'long_verf' : gen_long_verf,
             'snapshots' : gen_snapshots,
+            'validation' : gen_validation,
 #            'depth_varying' : gen_depth_varying,
 #            'press_varying' : gen_press_varying,
 #            'biviscosity' : gen_biviscosity_variation,
