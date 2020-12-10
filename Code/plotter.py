@@ -696,6 +696,50 @@ def plot_shape_statistics_vs_depth_template(data_arrays, **kwargs):
 
     return fig
 
+def plot_max_slopes_template(data_arrays, **kwargs):
+
+    # Set axis labels and titles
+
+    ax_xlabel = r'Wave Location $x/h_0$'
+
+    ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\abs{{\partial \eta/ \partial x}}$'
+
+    # Change coordinates
+    for iy,ix in np.ndindex(data_arrays.shape):
+        data_arrays[iy,ix] = convert_time_to_space(data_arrays[iy,ix])
+
+    # Convert psiP to fractions of pi
+    pi_parameters = ['psiP']
+
+    x_coordinate = 'x/h'
+
+    # Plot P' = P*k/(rho_w*g)/eps
+    # (Primes denote the nondim variables used throughout this solver)
+    legend_title=r'Pressure Magnitude $P k_E/(\rho_w g \epsilon)$'
+
+    # Plot data
+    fig = plot_multiplot_template(**{
+        'data_arrays':data_arrays,
+        'x_coordinate':x_coordinate,
+        'format_title':True,
+        'pi_parameters':pi_parameters,
+        'ax_xlabel':ax_xlabel,
+        'ax_ylabel':ax_ylabel,
+        'show_legend':True,
+        'legend_title':legend_title,
+        'legend_sig_figs':3,
+        'color_class':'cyclic',
+        'legend_loc':'lower center',
+        'bbox_to_anchor_legend':(0.5,0),
+        'subplot_adjust_params':{'right':0.95, 'bottom':0.45},
+        'ncol_legend':3,
+        # Put kwargs last so any parameters will overwrite the defaults
+        # we've provided
+        **kwargs,
+        })
+
+    return fig
+
 def plot_energy_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
@@ -2151,6 +2195,46 @@ def plot_slope_statistics_cnoidal(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Slope-Skew-Asymm-Cnoidal')
 
+def plot_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Slope-Maximums'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    P_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=False)
+
+        P_val = float(data_array.attrs['P'])
+
+        P_val_list.append(P_val)
+        data_array = data_array.to_array()
+        data_array = data_array.drop_vars('variable')
+        data_array = data_array.squeeze()
+        data_array_list.append(data_array)
+
+    data_arrays[0,0] = xr.concat(data_array_list,
+            dim=xr.DataArray(P_val_list, name='P', dims='P'))
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+
+    fig = plot_max_slopes_template(data_arrays, ax_title=None,
+            plot_bathymetry=True,
+            columnWidth=True)
+
+    texplot.savefig(fig,save_prefix+'Max-Slopes')
+
 def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
@@ -3025,6 +3109,7 @@ def main():
 #            'pos_neg_slope_cnoidal_GM' : plot_pos_neg_slope_cnoidal_GM,
             'slope_statistics_solitary' : plot_slope_statistics_solitary,
 #            'slope_statistics_cnoidal' : plot_slope_statistics_cnoidal,
+            'slope_max' : plot_slope_maximums,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
 #            'shape_statistics_cnoidal' : plot_shape_statistics_cnoidal,

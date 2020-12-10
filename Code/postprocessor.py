@@ -1166,6 +1166,33 @@ def process_slope_statistics(load_prefix, save_prefix, *args, **kwargs):
         data_csv.save_data(statistics, save_prefix+'Slope-Statistics',
                 **statistics.attrs)
 
+def process_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshots'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Calculate slopes
+        slopes = slope(data_array)
+
+        # Take the absolute value
+        slopes = np.abs(slopes)
+
+        # Create shape statistics
+        max_slopes = slopes.max(dim='x/h')
+        max_slopes.attrs = data_array.attrs
+
+        max_slopes.name = 'Slope Maximum'
+
+        # Save statistics
+        data_csv.save_data(max_slopes, save_prefix+'Slope-Maximums',
+                **max_slopes.attrs)
+
 def print_slope_ratios(load_prefix, save_prefix, *args, **kwargs):
     """
     Print ratio of (abs) highest slope peak to (abs) second-highest
@@ -1316,6 +1343,7 @@ def main():
 #            'long_statistics' : process_long_statistics,
             'snapshot_slopes' : process_snapshot_slopes,
             'slope_statistics' : process_slope_statistics,
+            'slope_max' : process_slope_maximums,
 #            'power_spec_vs_kappa' : process_power_spec_vs_kappa,
 #            'power_spec_vs_time' : process_power_spec_vs_time,
 #            'wavenum_freq' : process_wavenumber_frequency,
