@@ -211,6 +211,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         subplot_adjust_params={}, label_sig_figs=3, legend_sig_figs=2,
         trim_times=None, sharex=True, sharey='row',
         plot_bathymetry=False, columnWidth=False,
+        xlabel_rotation=0,ylabel_rotation=90,
         pi_parameters=[]):
     """
     Parameters
@@ -284,12 +285,12 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
             axes_sharing = ax[iy,ix].get_shared_x_axes().get_siblings(ax[iy,ix])
             if iy == ax.shape[0]-1 or len(axes_sharing) == 1:
                 ax[iy,ix].set_xlabel(fill_to_shape(ax_xlabel,ax.shape)[iy,ix]\
-                        .format(**parameters[iy,ix]))
+                        .format(**parameters[iy,ix]),rotation=xlabel_rotation)
         if ax_ylabel is not None:
             axes_sharing = ax[iy,ix].get_shared_y_axes().get_siblings(ax[iy,ix])
             if ix == 0 or len(axes_sharing) == 1:
                 ax[iy,ix].set_ylabel(fill_to_shape(ax_ylabel,ax.shape)[iy,ix]\
-                        .format(**parameters[iy,ix]))
+                        .format(**parameters[iy,ix]),rotation=ylabel_rotation)
         if ax_title is not None:
             annotate_title(ax[iy,ix], fill_to_shape(ax_title,ax.shape)[iy,ix]\
                     .format(**parameters[iy,ix]))
