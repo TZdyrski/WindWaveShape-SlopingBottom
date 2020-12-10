@@ -512,7 +512,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
     if plot_peak_pos:
         # Insert after Energy
         ax_ylabel_list.insert(1,
-                'Peak'+'\n'+'Position'+'\n'+r'$x_{{\text{{peak}}}}/h$')
+                'Wave'+'\n'+'Location'+'\n'+r'$x/h$')
     if plot_peak_speed:
         # Insert before Skewness
         ax_ylabel_list.insert(2,
