@@ -210,7 +210,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         round_legend=True, plotter=default_plotter, label_plots=True,
         subplot_adjust_params={}, label_sig_figs=3, legend_sig_figs=2,
         trim_times=None, sharex=True, sharey='row',
-        plot_bathymetry=False,
+        plot_bathymetry=False, columnWidth=False,
         pi_parameters=[]):
     """
     Parameters
@@ -245,7 +245,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
 
     # Initialize figure
     fig, ax = texplot.newfig(1,nrows=data_arrays.shape[0],
-            ncols=data_arrays.shape[1], sharex=sharex,sharey=sharey)
+            ncols=data_arrays.shape[1], sharex=sharex,sharey=sharey,
+            columnWidth=columnWidth)
 
     # Make 2d ndarrays even if only scalars or 1d arrays
     ax = atleast_2d(ax)
