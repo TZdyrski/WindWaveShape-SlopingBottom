@@ -210,6 +210,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         round_legend=True, plotter=default_plotter, label_plots=True,
         subplot_adjust_params={}, label_sig_figs=3, legend_sig_figs=2,
         trim_times=None, sharex=True, sharey='row',
+        plot_bathymetry=False,
         pi_parameters=[]):
     """
     Parameters
@@ -218,6 +219,29 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         An ndarray, dimension at most 2, with each element containing
         the xarray data_array for the corresponding subplot.
     """
+
+    if plot_bathymetry:
+        ax_ylabel = fill_to_shape(ax_ylabel,data_arrays.shape)
+
+        new_data_arrays = np.empty((data_arrays.shape[0]+1,
+            data_arrays.shape[1]), dtype=object)
+        new_ax_ylabel = np.empty((data_arrays.shape[0]+1,
+            data_arrays.shape[1]), dtype=object)
+
+        slope = 0.1
+
+        for ix in range(data_arrays.shape[1]):
+            new_ax_ylabel[:-1,ix] = ax_ylabel[:,ix]
+            new_ax_ylabel[-1,ix] = r'Bathymetry'+'\n'+r'$h/h_0$'
+
+            new_data_arrays[:-1,ix] = data_arrays[:,ix]
+            new_data_arrays[-1,ix] = data_arrays[0,ix]['x/h']\
+                    *np.sqrt(data_arrays[0,ix].attrs['mu'])\
+                    *data_arrays[0,ix].attrs['eps']*slope-1
+
+
+        ax_ylabel = new_ax_ylabel
+        data_arrays = new_data_arrays
 
     # Initialize figure
     fig, ax = texplot.newfig(1,nrows=data_arrays.shape[0],
@@ -405,7 +429,16 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
         **kwargs,
         })
 
-    ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
+    if kwargs.get('plot_bathymetry',False):
+        ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
+            data_arrays.shape[1]))
+
+        for ix in range(data_arrays.shape[1]):
+            ax[-1,ix].set_yticks([-1,-0.7])
+
+        ax = np.delete(ax,-1,0)
+    else:
+        ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
 
 #    # Zoom in on solitary wave
 #    for iy, ix in np.ndindex(ax.shape):
@@ -527,8 +560,13 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
         **kwargs,
         })
 
-    ax = atleast_2d(fig.axes).reshape((len(ax_ylabel_list),
-        data_arrays.size))
+    if kwargs.get('plot_bathymetry',False):
+        ax = atleast_2d(fig.axes).reshape((len(ax_ylabel_list)+1,
+            data_arrays.size))
+        ax = np.delete(ax,-1,0)
+    else:
+        ax = atleast_2d(fig.axes).reshape((len(ax_ylabel_list),
+            data_arrays.size))
     for ix in np.ndindex(ax.shape[1]):
         # Put horizontal line at y=1
         ax[ax_ylabel_list.index('Energy'+'\n'+'$E/E_0$'),ix].item().axhline(
@@ -761,7 +799,12 @@ def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
         **kwargs,
         })
 
-    ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
+    if kwargs.get('plot_bathymetry',False):
+        ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
+            data_arrays.shape[1]))
+        ax = np.delete(ax,-1,0)
+    else:
+        ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
     for iy,ix in np.ndindex(ax.shape):
 
         if float(data_arrays[iy,ix].attrs['P']) >= 0:
