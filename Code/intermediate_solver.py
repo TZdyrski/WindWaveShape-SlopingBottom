@@ -1543,28 +1543,33 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     xRight = -xLen/2-xOffset
 
     slope = 0.2
+    shelf_break = 0
 
-    # Define depth; must have depth(0,0) = 1
-    def depth(x,t):
+    # Note: the depth depends on x_1, which corresponds to the
+    # time-like variable t in our solver
+    def depth(xi_p,x_1):
+        # Define depth; must have depth(xi_p,0) = 1
 
-        bottom_level = 1
+        x_1 = np.array(x_1)
 
-        # Note: the depth depends on x_1, which corresponds to the
-        # time-like variable t in our solver
-        profile = bottom_level-slope*t
-        profile = np.minimum(profile, bottom_level)
+        flat_bottom = x_1 <= shelf_break
+        x_beyond_shelf = x_1 - shelf_break
 
-        return profile
+        depth = 1*flat_bottom + (1-slope*x_beyond_shelf)*np.logical_not(flat_bottom)
+
+        return depth
 
     # Define derivative of depth
-    def depth_deriv(x,t):
+    def depth_deriv(xi_p,x_1):
 
-        # Note: the depth depends on x_1, which corresponds to the
-        # time-like variable t in our solver
-        t = np.array(t)
-        slope_coords = t > 0
-        deriv = 0 + slope*slope_coords
-        return deriv
+        x_1 = np.array(x_1)
+
+        flat_bottom = x_1 <= shelf_break
+        x_beyond_shelf = x_1 - shelf_break
+
+        depth_deriv = 0*flat_bottom - slope*np.logical_not(flat_bottom)
+
+        return depth_deriv
 
     speed = lambda x,t : np.sqrt(depth(x,t))
 
@@ -1698,28 +1703,33 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
     xRight = -xLen/2-xOffset
 
     slope = 0.2
+    shelf_break = 0
 
-    # Define depth; must have depth(0,0) = 1
-    def depth(x,t):
+    # Note: the depth depends on x_1, which corresponds to the
+    # time-like variable t in our solver
+    def depth(xi_p,x_1):
+        # Define depth; must have depth(xi_p,0) = 1
 
-        bottom_level = 1
+        x_1 = np.array(x_1)
 
-        # Note: the depth depends on x_1, which corresponds to the
-        # time-like variable t in our solver
-        profile = bottom_level-slope*t
-        profile = np.minimum(profile, bottom_level)
+        flat_bottom = x_1 <= shelf_break
+        x_beyond_shelf = x_1 - shelf_break
 
-        return profile
+        depth = 1*flat_bottom + (1-slope*x_beyond_shelf)*np.logical_not(flat_bottom)
+
+        return depth
 
     # Define derivative of depth
-    def depth_deriv(x,t):
+    def depth_deriv(xi_p,x_1):
 
-        # Note: the depth depends on x_1, which corresponds to the
-        # time-like variable t in our solver
-        t = np.array(t)
-        slope_coords = t > 0
-        deriv = 0 + slope*slope_coords
-        return deriv
+        x_1 = np.array(x_1)
+
+        flat_bottom = x_1 <= shelf_break
+        x_beyond_shelf = x_1 - shelf_break
+
+        depth_deriv = 0*flat_bottom - slope*np.logical_not(flat_bottom)
+
+        return depth_deriv
 
     speed = lambda x,t : np.sqrt(depth(x,t))
 
