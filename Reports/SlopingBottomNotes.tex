@@ -712,8 +712,9 @@ Converting back to $\eta_0$ gives
   + \frac{1}{2} \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_-}
   = 0 \,.
 \end{equation}
-Finally, we assume $\pdv*{\eta_0}{t_1} = 0$ and all the long-scale
-dynamics occur through its $x_1$-dependence.
+Note that, we can assume $\pdv*{\eta_0}{t_1} = 0$ or $\pdv*{\eta_0}{x_1}
+= 0$ to give a usual KdV-type equation since, to this order, the two
+coordinates are related by a simple boost of speed $c(x_1)$.
 
 If we choose the Generalized Miles forcing type, then
 \[
@@ -722,7 +723,8 @@ If we choose the Generalized Miles forcing type, then
 \]
 This gives
 \begin{equation}
-  c(x_1) \pdv{\eta_0}{x_1}
+  \pdv{\eta_0}{t_1}
+  + c(x_1) \pdv{\eta_0}{x_1}
   + \frac{1}{2} c'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{c^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} c^2(x_1) \pdv[3]{\eta_0}{\xi_+}
@@ -741,7 +743,8 @@ Alternatively, we now specialize to the Jeffreys forcing type,
 This gives the damped, variable-coefficient Korteweg-de Vries-Burgers
 equation,
 \begin{equation}
-  c(x_1) \pdv{\eta_0}{x_1}
+  \pdv{\eta_0}{t_1}
+  + c(x_1) \pdv{\eta_0}{x_1}
   + \frac{1}{2} c'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{c^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} c^2(x_1) \pdv[3]{\eta_0}{\xi_+}
@@ -749,11 +752,13 @@ equation,
   = 0 \,.
   \label{eq:kdv_burgers}
 \end{equation}
+
 This equation can be transformed into a variable-coefficient
 KdV-Burgers (vcKdV-Burgers) equation (\ie without the term proportional
 to $\eta_0$) by defining a new quantity $H = \eta_0/\sqrt{c(x_1)}$:
 \begin{equation}
-  \pdv{H}{x_1}
+  \frac{1}{c(x_1)} \pdv{H}{t_1}
+  + H \pdv{H}{x_1}
   + \frac{3}{2} \frac{1}{\sqrt{c^7(x_1)}} H \pdv{H}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} c(x_1) \pdv[3]{H}{\xi_+}
   + \frac{1}{2} \frac{P_J}{c^2(x_1)} \pdv[2]{H}{\xi_+}
@@ -762,8 +767,8 @@ to $\eta_0$) by defining a new quantity $H = \eta_0/\sqrt{c(x_1)}$:
 Furthermore, we can make some of the coefficients constant via a change
 of variables
 \begin{equation}
-  X_1 = \int_0^{x_1} c(x_1')^p \dd{x_1'} \qq{and} \Xi_+ = c(x_1)^q \xi_+
-  \,.
+  X_1 = - t_1 c(x_1)^{p+1} + \int_0^{x_1} c(x_1')^p \dd{x_1'}
+  \qq{and} \Xi_+ = c(x_1)^q \xi_+ \,.
 \end{equation}
 The equation becomes
 \begin{equation}
@@ -782,12 +787,48 @@ coefficients, we choose $p=-8$ and $q=-3$ to give
   + \frac{1}{2} P_J \pdv[2]{H}{\Xi_+}
   = 0 \,.
 \end{equation}
+However, we will not be utilizing these transformations.
 
 Note that, for a constant beach slope $\beta$, \cref{eq:kdv_burgers} has
 a rescaling symmetry, with $\mu_E \to \lambda^2 \mu_E$ equivalent to
 taking $(x_0,t_0,x_1,t_1,1/\beta,P) \to (x_0,t_0,x_1,1/\beta,t_1,P)/\lambda$.
 Therefore, we fix the length scale (equivalently, $k_E$) by choosing
 $\mu_E = 6 \epsilon$.
+
+Since a nonlinear boost on a discrete grid is challenging and requires
+interpolations, we will instead convert the equations back to the lab
+frame before solving.
+Since the solution $\eta_0(x_0,t_0) = f_0(\xi_+(x_0,t_0))$ only
+depends on the single coordinate $\xi_+$, we can transform back from
+$\xi_+$ the transformation back to $x_0$ and $t_0$ can be parameterized
+by either $x_0$ or $t_0$, rather than both in the full combination
+$\xi_+ = -t_0 + \int^{x_0}_0 \dd{x}/c(\epsilon x)$.
+Choosing $x_0$ means replacing $\partial_{\xi_+}$ with $c(x_1)
+\partial_{x_0}$ in \cref{eq:kdv_burgers}:
+\begin{equation}
+  \pdv{\eta_0}{t_1}
+  + c(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} c'(x_1) \eta_0
+  + \frac{3}{2} \frac{1}{c^2(x_1)} \eta_0 \pdv{\eta_0}{x_0}
+  + \frac{1}{6} \frac{\mu}{\epsilon} c^2(x_1) \pdv[3]{\eta_0}{x_0}
+  + \frac{1}{2} \frac{P_J}{c(x_1)} \pdv[2]{\eta_0}{x_0}
+  = 0 \,.
+\end{equation}
+Finally, multiplying this equation by $\epsilon$ and adding the
+$\order{1}$ wave equation
+$\partial_{\xi_-} \eta_0 = (\partial_{t_0} + c_0 \partial_{x_0}) \eta_0 = 0$
+yields
+\begin{equation}
+  \pdv{\eta_0}{t}
+  + c(\epsilon x) \pdv{\eta_0}{x}
+  + \frac{1}{2} \pdv{c(\epsilon x)}{x} \eta_0
+  + \frac{3}{2} \epsilon \frac{1}{c^2(\epsilon x)} \eta_0 \pdv{\eta_0}{x}
+  + \frac{1}{6} \mu c^2(\epsilon x) \pdv[3]{\eta_0}{x}
+  + \frac{1}{2} \epsilon \frac{P_J}{c(\epsilon x)} \pdv[2]{\eta_0}{x}
+  = 0 \,.
+\end{equation}
+Here, we have transformed back to $x = x_0$, $x = x_1/\epsilon$, $t =
+t_0$, and $t = t_1/\epsilon$.
 
 The solitary wave solutions of the unforced ($P=0$) KdV equation
 balance dispersion $\partial_x^3 \eta_0$ with focusing nonlinearity
