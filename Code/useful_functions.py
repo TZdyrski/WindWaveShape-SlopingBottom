@@ -227,50 +227,43 @@ def get_var_stats(profile, var='x/h',periodic=True):
 
     return varLen, varNum, dvar
 
-# This corresponds to \tilde{h}(x_1) in the text; that is, this is the
-# depth (normalized by the initial depth h_0), rescaled so that it
-# varies on unit input scale
-# Note: the depth depends on x_1, which corresponds to the
-# time-like variable t in our solver
+# This corresponds to h(x) in the text; that is, this is the
+# depth (normalized by the initial depth h_0)
 # Here, slope is the physical slope (rise in meters)/(run in meters);
 # k_E*h should be passed to depth_ratio to convert from physical slope
 # to (rise in h_0)/(run in 1/k_E)
-# Additionally, eps should be passed to convert from (rise in h_0)/(run
-# in 1/k_E) to (rise in h_0)/(run in 1/eps/k_E) (ie, the run is measured
-# in units of k_E*x_1 rather than x/h)
-def depth_tilde(x_1, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06, eps=1):
+def depth(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
     # Define depth; must have depth(0) = 1
 
-    slope = physical_slope/depth_ratio/eps
+    slope = physical_slope/depth_ratio
 
     nearshore_break = (1-min_depth)/slope+shelf_break
 
-    x_1 = np.array(x_1)
+    x = np.array(x)
 
-    flat_bottom = x_1 <= shelf_break
-    flat_shore = x_1 >= nearshore_break
-    sloping = np.logical_and(x_1 > shelf_break, x_1<nearshore_break)
+    flat_bottom = x <= shelf_break
+    flat_shore = x >= nearshore_break
+    sloping = np.logical_and(x > shelf_break, x<nearshore_break)
 
     depth = 1*flat_bottom \
-            + (1-slope*(x_1-shelf_break))*sloping \
+            + (1-slope*(x-shelf_break))*sloping \
             + (1-slope*(nearshore_break-shelf_break))*flat_shore \
 
     return depth
 
-# This corresponds to \tilde{h}'(x_1) in the text; that is, this is the
-# derivative of depth (normalized by the initial depth h_0), rescaled so
-# that it varies on unit input scale
-def depth_tilde_deriv(x_1, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06, eps=1):
+# This corresponds to h'(x) in the text; that is, this is the
+# derivative of depth (normalized by the initial depth h_0)
+def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
 
-    slope = physical_slope/depth_ratio/eps
+    slope = physical_slope/depth_ratio
 
     nearshore_break = (1-min_depth)/slope+shelf_break
 
-    x_1 = np.array(x_1)
+    x = np.array(x)
 
-    flat_bottom = x_1 <= shelf_break
-    flat_shore = x_1 >= nearshore_break
-    sloping = np.logical_and(x_1 > shelf_break, x_1<nearshore_break)
+    flat_bottom = x <= shelf_break
+    flat_shore = x >= nearshore_break
+    sloping = np.logical_and(x > shelf_break, x<nearshore_break)
 
     depth_deriv = 0*flat_bottom \
             - slope*sloping \
