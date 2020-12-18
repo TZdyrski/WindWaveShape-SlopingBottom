@@ -232,32 +232,40 @@ def get_var_stats(profile, var='x/h',periodic=True):
 # Here, slope is the physical slope (rise in meters)/(run in meters);
 # k_E*h should be passed to depth_ratio to convert from physical slope
 # to (rise in h_0)/(run in 1/k_E)
-def depth(x_1, physical_slope, depth_ratio=1, shelf_break=0):
+def depth(x_1, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
     # Define depth; must have depth(0) = 1
 
     slope = physical_slope/depth_ratio
 
+    nearshore_break = (1-min_depth)/slope+shelf_break
+
     x_1 = np.array(x_1)
 
     flat_bottom = x_1 <= shelf_break
-    sloping = x_1 > shelf_break
+    flat_shore = x_1 >= nearshore_break
+    sloping = np.logical_and(x_1 > shelf_break, x_1<nearshore_break)
 
     depth = 1*flat_bottom \
-            + (1-slope*(x_1-shelf_break))*sloping
+            + (1-slope*(x_1-shelf_break))*sloping \
+            + (1-slope*(nearshore_break-shelf_break))*flat_shore \
 
     return depth
 
 # Define derivative of depth
-def depth_deriv(x_1, physical_slope, depth_ratio=1, shelf_break=0):
+def depth_deriv(x_1, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
 
     slope = physical_slope/depth_ratio
+
+    nearshore_break = (1-min_depth)/slope+shelf_break
 
     x_1 = np.array(x_1)
 
     flat_bottom = x_1 <= shelf_break
-    sloping = x_1 > shelf_break
+    flat_shore = x_1 >= nearshore_break
+    sloping = np.logical_and(x_1 > shelf_break, x_1<nearshore_break)
 
     depth_deriv = 0*flat_bottom \
-            - slope*sloping
+            - slope*sloping \
+            + 0*flat_shore
 
     return depth_deriv
