@@ -605,9 +605,9 @@ def annotate_peak_locations(signal, mode_num=1):
 
     return peak_info
 
-def time_fractions(signal):
+def time_fractions(signal,fractions=[0,1/2,1]):
     # Trim snapshots
-    snapshot_fracs = np.array([0,1/2,1])
+    snapshot_fracs = np.array(fractions)
 
     tLen = float(signal['t*eps*sqrt(g*h)*k_E'][-1])
     tNum = signal['t*eps*sqrt(g*h)*k_E'].size
