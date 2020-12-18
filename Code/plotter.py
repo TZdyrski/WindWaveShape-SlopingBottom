@@ -1644,6 +1644,12 @@ def plot_validation(load_prefix, save_prefix, *args, **kwargs):
     for iy, ix in np.ndindex(ax.shape):
         ax[iy,ix].set_xlim(-5,15)
 
+    for indx in range(4):
+        validation_data = np.loadtxt(open(
+            "ValidationData/ValidationDataPlot"+chr(indx+65)+".csv",
+            "rb"), delimiter=",")
+        ax[0,0].plot(validation_data[:,0],validation_data[:,1]-1, c='k')
+
     texplot.savefig(fig,save_prefix+'Validation')
 
 def plot_pos_solitary(load_prefix, save_prefix, *args, **kwargs):
