@@ -1587,6 +1587,22 @@ def plot_validation(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = data_array
 
     for iy,ix in np.ndindex(data_arrays.shape):
+        # Convert from x'/sqrt(mu) = x/h to
+        # Knowles & Yeh (2018) nondim
+        # x/h*sqrt(3*eps/4) = x/L_0 with
+        # L_0 = h sqrt(4/(3*eps))
+        # (Primes denote the nondim variables used throughout this
+        # solver)
+        data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
+                {'x/L_0' : data_arrays[iy,ix]['x/h']*\
+                        np.sqrt(3*float(data_arrays[iy,ix].attrs['eps'])/4)
+                        })
+        # Replace x/h with x/L_0 as dimensional coordinate
+        data_arrays[iy,ix] = data_arrays[iy,ix].swap_dims({'x/h' :
+                'x/L_0'})
+        # Remove x/h coordinate
+        data_arrays[iy,ix] = data_arrays[iy,ix].drop('x/h')
+
         # Convert from t'/sqrt(mu) = t*sqrt(g/h) to
         # Knowles & Yeh (2018) nondim
         # t*sqrt(g/h)*sqrt(3*eps/4) = t*sqrt(g*h)/L_0 with
@@ -1603,13 +1619,24 @@ def plot_validation(load_prefix, save_prefix, *args, **kwargs):
         # Remove t*sqrt(g/h) coordinate
         data_arrays[iy,ix] = data_arrays[iy,ix].drop('t*sqrt(g/h)')
 
+    # Convert from Knowles & Yeh (2018) nondim
+    # x'/sqrt(mu)*sqrt(3*eps/4) = x/L_0 with
+    # L_0 = h sqrt(4/(3*eps)) to
+    # x/L_0*sqrt(4/3/eps)  = x/h
+    # (Primes denote the nondim variables used throughout this
+    # solver)
+    bathymetry_x_scale = np.sqrt(4/3/float(data_arrays[0,0].attrs['eps']))
+
     # Plot points, not lines
     def point_plotter(data_array, x_name, axis):
         axis.plot(data_array[x_name], data_array,'.')
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             plotter=point_plotter, plot_bathymetry=True,
+            x_coordinate='x/L_0',
+            ax_xlabel=r'Distance $x/L_0$',
             legend_title = r'Time'+'\n'+r'$t \sqrt{g h}/L_0$',
+            bathymetry_x_scale=bathymetry_x_scale,
             )
 
 
