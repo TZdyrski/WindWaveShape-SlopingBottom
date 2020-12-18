@@ -210,7 +210,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         round_legend=True, plotter=default_plotter, label_plots=True,
         subplot_adjust_params={}, label_sig_figs=3, legend_sig_figs=2,
         trim_times=None, sharex=True, sharey='row',
-        plot_bathymetry=False, columnWidth=False, legend_loc='right',
+        plot_bathymetry=True, columnWidth=False, legend_loc='right',
         bbox_to_anchor_legend=None, ncol_legend=1,
         xlabel_rotation=0,ylabel_rotation=90,
         xlabel_va='top',xlabel_ha='center',
@@ -453,7 +453,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
         **kwargs,
         })
 
-    if kwargs.get('plot_bathymetry',False):
+    if kwargs.get('plot_bathymetry',True):
         ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
             data_arrays.shape[1]))
 
@@ -511,7 +511,12 @@ def plot_snapshots_terms_template(data_arrays, **kwargs):
         **kwargs,
         })
 
-    ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
+    if kwargs.get('plot_bathymetry',True):
+        ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
+            data_arrays.shape[1]))
+        ax = np.delete(ax,-1,0)
+    else:
+        ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
     for iy,ix in np.ndindex(ax.shape):
         # Put horizontal line at y=0
         ax[iy,ix].axhline(0, color='0.75', zorder=-1)
@@ -581,7 +586,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
         **kwargs,
         })
 
-    if kwargs.get('plot_bathymetry',False):
+    if kwargs.get('plot_bathymetry',True):
         ax = atleast_2d(fig.axes).reshape((len(ax_ylabel_list)+1,
             data_arrays.size))
         ax = np.delete(ax,-1,0)
@@ -868,7 +873,7 @@ def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
         **kwargs,
         })
 
-    if kwargs.get('plot_bathymetry',False):
+    if kwargs.get('plot_bathymetry',True):
         ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
             data_arrays.shape[1]))
         ax = np.delete(ax,-1,0)
@@ -1122,6 +1127,9 @@ def plot_spacetime_mesh_template(data_arrays, norm_by_wavelength=False,
         # Add colorbars
         axis.figure.colorbar(cs ,ax=axis)
         return
+
+    # It doesn't make sense to include the bathymetry
+    kwargs['plot_bathymetry'] = False
 
     # Plot data
     fig = plot_multiplot_template(**{
