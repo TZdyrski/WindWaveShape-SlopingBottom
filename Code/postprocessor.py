@@ -183,7 +183,7 @@ def peak_speed(profile):
     peak_locations = peak_location(profile)
 
     # Calculate speed
-    peak_speed = np.gradient(peak_locations)/np.gradient(profile['t*eps*sqrt(g*h)*k_E'])
+    peak_speed = np.gradient(peak_locations)/np.gradient(profile['t*sqrt(g/h)'])
 
     return peak_speed
 
@@ -216,9 +216,9 @@ def spatial_fourier_transform(profile, repeat_times = 5):
 
     # Repackage as a DataArray
     fourier_timeseries = xr.DataArray(profileFFT,
-            dims=('kappa*h', 't*eps*sqrt(g*h)*k_E'),
-            coords={'kappa*h' : kappa, 't*eps*sqrt(g*h)*k_E' :
-                profile['t*eps*sqrt(g*h)*k_E']}, attrs=profile.attrs)
+            dims=('kappa*h', 't*sqrt(g/h)'),
+            coords={'kappa*h' : kappa, 't*sqrt(g/h)' :
+                profile['t*sqrt(g/h)']}, attrs=profile.attrs)
 
     return fourier_timeseries
 
@@ -248,7 +248,7 @@ def power_spectrum(fourier_transformed):
 
 def temporal_fourier_transform(signal, rel_tol=1e-3):
 
-    tLen, tNum, dt = get_var_stats(signal, var='t*eps*sqrt(g*h)*k_E',
+    tLen, tNum, dt = get_var_stats(signal, var='t*sqrt(g/h)',
             periodic=False)
 
     # Check if dt is a scalar (evenly spaced) or vector unevenly spaced
@@ -256,7 +256,7 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
         max_dt = np.amax(dt)
         new_tNum = int(np.floor(tLen/max_dt))
 
-        t = signal['t*eps*sqrt(g*h)*k_E']
+        t = signal['t*sqrt(g/h)']
         attrs = signal.attrs
 
         # Resample data
@@ -267,7 +267,7 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
         signal.attrs = attrs
 
         coords = dict(signal.coords)
-        coords['t*eps*sqrt(g*h)*k_E'] = t_interp
+        coords['t*sqrt(g/h)'] = t_interp
 
         signal = xr.DataArray(signal_interp,
             dims=signal.dims,
@@ -281,7 +281,7 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
     # radians per t-unit by multiplying by 2*pi radians/cycle
     omega = np.fft.fftfreq(tNum, dt)*2*np.pi
     # Convert from omega' = omega/k_E/sqrt(g*h)/eps to
-    #  omega'/k' = omega/k_E/sqrt(g*h)/k*k_E/eps = omega/sqrt(g*h)/k*eps
+    #  omega'/k' = omega/k_E/sqrt(g*h)/k*k_E = omega/sqrt(g*h)/k
     omega = omega*float(signal.attrs['wave_length'])/2/np.pi
 
     # Shift zero to center
@@ -296,7 +296,7 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
 
     less_than_tol = np.abs(signal)<tol
 
-    kappa_always_small = less_than_tol.all(dim='t*eps*sqrt(g*h)*k_E')
+    kappa_always_small = less_than_tol.all(dim='t*sqrt(g/h)')
 
     signal[{'kappa/k' : kappa_always_small}] = 0
 
@@ -322,7 +322,7 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
         # Explicitly define td to prevent a divide by zero error
         td = np.inf
 
-    signal_modified = (1+signal['t*eps*sqrt(g*h)*k_E'].values/td)*signal
+    signal_modified = (1+signal['t*sqrt(g/h)'].values/td)*signal
 
     # Take temporal FFT \hat'{\hat'{eps*eta'}} =
     # \hat'{\hat{eps*eta'}}*k_E = \hat{\hat{eps*eta'}}*k_E^2*sqrt(g*h) =
@@ -421,7 +421,7 @@ def bicoherence(profile):
 
     return bicoherence
 
-def find_peak_coords(signal, dim_to_search='t*eps*sqrt(g*h)*k_E', num_peaks=5,
+def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
         only_nonneg_coords=True, center_domain=False, periodic=False):
 
     if only_nonneg_coords:
@@ -513,8 +513,8 @@ def find_peak_coords(signal, dim_to_search='t*eps*sqrt(g*h)*k_E', num_peaks=5,
 
 def find_initial_peak_indices(signal, **kwargs):
 
-    signal_initial = signal[{'t*eps*sqrt(g*h)*k_E':0}].reset_coords(
-            't*eps*sqrt(g*h)*k_E', drop=True)
+    signal_initial = signal[{'t*sqrt(g/h)':0}].reset_coords(
+            't*sqrt(g/h)', drop=True)
 
     # Determine the name of the coordinate (there should be only one
     # since we removed the time coordinate)
@@ -522,7 +522,7 @@ def find_initial_peak_indices(signal, **kwargs):
 
     if len(coordinate) > 1:
         raise(ValueError("Too many dimensions when trying to find"+\
-        "initial peak; there should only be the 't*eps*sqrt(g*h)*k_E"+\
+        "initial peak; there should only be the 't*sqrt(g/h)"+\
         "dimension and one additional dimension"))
     else:
         coordinate = coordinate[0]
@@ -541,7 +541,7 @@ def find_initial_peak_indices(signal, **kwargs):
     return signal_peak_indices
 
 def truncate_after_peak(signal, num_peaks=3):
-    signal_initial = np.abs(signal[{'t*eps*sqrt(g*h)*k_E':0}])
+    signal_initial = np.abs(signal[{'t*sqrt(g/h)':0}])
 
     # Only include first num_peaks+1 (we need one extra since the
     # right-sided base always gives the right window limit, so we'll use
@@ -569,7 +569,7 @@ def truncate_after_peak(signal, num_peaks=3):
     return signal
 
 def annotate_peak_locations(signal, mode_num=1):
-    signal_initial = np.abs(signal[{'t*eps*sqrt(g*h)*k_E':0}])
+    signal_initial = np.abs(signal[{'ts*sqrt(g/h)':0}])
 
     # Only include first num_peaks
     signal_peak_indices = find_initial_peak_indices(np.abs(signal), num_peaks=mode_num)
@@ -609,14 +609,14 @@ def time_fractions(signal,fractions=[0,1/2,1]):
     # Trim snapshots
     snapshot_fracs = np.array(fractions)
 
-    tLen = float(signal['t*eps*sqrt(g*h)*k_E'][-1])
-    tNum = signal['t*eps*sqrt(g*h)*k_E'].size
+    tLen = float(signal['t*sqrt(g/h)'][-1])
+    tNum = signal['t*sqrt(g/h)'].size
 
     # Convert snapshot fractions to snapshot times
     snapshot_ts = snapshot_fracs*tLen
 
     # Find nearest match
-    signal = signal.sel({'t*eps*sqrt(g*h)*k_E':snapshot_ts},
+    signal = signal.sel({'t*sqrt(g/h)':snapshot_ts},
             method='nearest')
 
     return signal
@@ -636,7 +636,7 @@ def time_downsample(signal, downsample_factor=1, keep_last=True):
 
     # Down sample the time component to save space since we don't need
     # the higher frequencies
-    signal_downsampled = dsp.decimate(signal, downsample_factor, dim='t*eps*sqrt(g*h)*k_E')
+    signal_downsampled = dsp.decimate(signal, downsample_factor, dim='t*sqrt(g/h)')
 
     # Copy over attributes
     signal_downsampled.attrs = signal.attrs
@@ -670,7 +670,7 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     # Calculate energy
     energies = energy(data_array)
     # Normalize by initial energy
-    energies_normalized = energies/energies[{'t*eps*sqrt(g*h)*k_E':0}]
+    energies_normalized = energies/energies[{'t*sqrt(g/h)':0}]
 
     # Calculate peak location
     peak_locations = peak_location(data_array)
@@ -680,21 +680,21 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
 
     # Combine shape statistics
     statistics = xr.Dataset(data_vars = {
-        'max(eta)/h' : ('t*eps*sqrt(g*h)*k_E' , maximums),
-        'skewness' : ('t*eps*sqrt(g*h)*k_E' , skewnesses),
-        'asymmetry' : ('t*eps*sqrt(g*h)*k_E' , asymmetries),
-        **({'asymmetry_left' : ('t*eps*sqrt(g*h)*k_E' ,asymmetries_left),
-            'asymmetry_right' : ('t*eps*sqrt(g*h)*k_E' ,asymmetries_right),
+        'max(eta)/h' : ('t*sqrt(g/h)' , maximums),
+        'skewness' : ('t*sqrt(g/h)' , skewnesses),
+        'asymmetry' : ('t*sqrt(g/h)' , asymmetries),
+        **({'asymmetry_left' : ('t*sqrt(g/h)' ,asymmetries_left),
+            'asymmetry_right' : ('t*sqrt(g/h)' ,asymmetries_right),
             } if asymmetry_partitions else {}),
-        **({'biphase' : ('t*eps*sqrt(g*h)*k_E' , biphases)} if
+        **({'biphase' : ('t*sqrt(g/h)' , biphases)} if
             save_biphase else {}),
-        'E/E_0' : ('t*eps*sqrt(g*h)*k_E' ,
+        'E/E_0' : ('t*sqrt(g/h)' ,
             energies_normalized),
-        'x_peak/h' : ('t*eps*sqrt(g*h)*k_E' , peak_locations),
-        'c_peak/sqrt(g*h)' : ('t*eps*sqrt(g*h)*k_E' , peak_speeds),
+        'x_peak/h' : ('t*sqrt(g/h)' , peak_locations),
+        'c_peak/sqrt(g*h)' : ('t*sqrt(g/h)' , peak_speeds),
         },
-        coords = {'t*eps*sqrt(g*h)*k_E' :
-            data_array['t*eps*sqrt(g*h)*k_E']},
+        coords = {'t*sqrt(g/h)' :
+            data_array['t*sqrt(g/h)']},
         attrs=data_array.attrs)
 
     return statistics
@@ -770,7 +770,7 @@ def process_power_spec_vs_time(load_prefix, save_prefix, *args, **kwargs):
             find_initial_peak_indices(power_spec, num_peaks=3)}]
 
         # Normalize by initial time
-        power_spec = power_spec/power_spec[{'t*eps*sqrt(g*h)*k_E':0}]
+        power_spec = power_spec/power_spec[{'t*sqrt(g/h)':0}]
 
         # Transpose to put the dependent data as the row index and for
         # convenience when viewing the CSV file (since there are
@@ -851,17 +851,17 @@ def process_depth_varying(load_prefix, save_prefix, *args, **kwargs):
 
     # Interpolate data
     statistics_datasets = statistics_datasets.interpolate_na(
-                't*eps*sqrt(g*h)*k_E', method='spline')
+                't*sqrt(g/h)', method='spline')
 
     # Remove mu and wave_length parameter attributes
     statistics_datasets.attrs.pop('mu',None)
     statistics_datasets.attrs.pop('wave_length',None)
 
     # Choose final time
-    statistics_datasets.attrs['t*eps*sqrt(g*h)*k_E'] = \
-            statistics_datasets['t*eps*sqrt(g*h)*k_E'][-1].item()
-    statistics_datasets = statistics_datasets[{'t*eps*sqrt(g*h)*k_E':-1}
-            ].reset_coords(names='t*eps*sqrt(g*h)*k_E', drop=True)
+    statistics_datasets.attrs['t*sqrt(g/h)'] = \
+            statistics_datasets['t*sqrt(g/h)'][-1].item()
+    statistics_datasets = statistics_datasets[{'t*sqrt(g/h)':-1}
+            ].reset_coords(names='t*sqrt(g/h)', drop=True)
 
     # Save statistics
     data_csv.save_data(statistics_datasets,
@@ -893,7 +893,7 @@ def process_press_varying(load_prefix, save_prefix, *args, **kwargs):
 
         # Interpolate data
         statistics_datasets = statistics_datasets.interpolate_na(
-                    't*eps*sqrt(g*h)*k_E', method='spline')
+                    't*sqrt(g/h)', method='spline')
 
         # Remove P parameter attribute
         statistics_datasets.attrs.pop('P',None)
@@ -902,10 +902,10 @@ def process_press_varying(load_prefix, save_prefix, *args, **kwargs):
         statistics_datasets = statistics_datasets.sortby('P')
 
         # Choose final time
-        statistics_datasets.attrs['t*eps*sqrt(g*h)*k_E'] = \
-                statistics_datasets['t*eps*sqrt(g*h)*k_E'][-1].item()
-        statistics_datasets = statistics_datasets[{'t*eps*sqrt(g*h)*k_E':-1}
-                ].reset_coords(names='t*eps*sqrt(g*h)*k_E', drop=True)
+        statistics_datasets.attrs['t*sqrt(g/h)'] = \
+                statistics_datasets['t*sqrt(g/h)'][-1].item()
+        statistics_datasets = statistics_datasets[{'t*sqrt(g/h)':-1}
+                ].reset_coords(names='t*sqrt(g/h)', drop=True)
 
         # Save statistics
         data_csv.save_data(statistics_datasets,
@@ -926,7 +926,7 @@ def process_xt_offset(load_prefix, save_prefix, *args, **kwargs):
         # Down sample time
         num_lines = 20
         downsample_factor = int(round(
-                data_array['t*eps*sqrt(g*h)*k_E'].size/num_lines))
+                data_array['t*sqrt(g/h)'].size/num_lines))
         data_array = time_downsample(data_array,downsample_factor,
                 keep_last=False)
 
@@ -935,7 +935,7 @@ def process_xt_offset(load_prefix, save_prefix, *args, **kwargs):
             speed = 0.1
             # Offset amplitudes by time
             data_array = data_array +\
-                    data_array['t*eps*sqrt(g*h)*k_E']*speed
+                    data_array['t*sqrt(g/h)']*speed
 
         # Save snapshots
         data_csv.save_data(data_array, save_prefix+'XT-Offset',
@@ -1323,14 +1323,14 @@ def print_asym_variance(load_prefix, save_prefix, integrate_time=False,
                 normalized_error[np.abs(normalized_error) == np.inf] = 0
                 normalized_error = np.nan_to_num(normalized_error)
 
-                tLen, tNum, dt = get_var_stats(statistics_datasets, var='t*eps*sqrt(g*h)*k_E',
+                tLen, tNum, dt = get_var_stats(statistics_datasets, var='t*sqrt(g/h)',
                     periodic=False)
                 integrated_variance = sp.integrate.trapz(normalized_error, dx=dt,
                         axis=0)/(tLen)
 
                 variances[asym] = integrated_variance
             else:
-                variances[asym] = normalized_error[{'t*eps*sqrt(g*h)*k_E':-1}].values
+                variances[asym] = normalized_error[{'t*sqrt(g/h)':-1}].values
             full_variances[asym] = normalized_error
 
         print('abs(P) = '+str(P_abs_val))
@@ -1339,7 +1339,7 @@ def print_asym_variance(load_prefix, save_prefix, integrate_time=False,
 
         if plot_variance:
             import matplotlib.pyplot as plt
-            time = statistics_datasets.coords['t*eps*sqrt(g*h)*k_E']
+            time = statistics_datasets.coords['t*sqrt(g/h)']
             variance_ratio = (full_variances['asymmetry_left'] \
                     /full_variances['asymmetry'])
 
@@ -1351,7 +1351,7 @@ def print_asym_variance(load_prefix, save_prefix, integrate_time=False,
 
             plt.plot(time, variance_ratio)
             plt.title('Left proportion of variance: abs(P) = '+str(P_abs_val))
-            plt.xlabel('t*eps*sqrt(g*h)*k_E')
+            plt.xlabel('t*sqrt(g/h)')
 
             plt.show()
 

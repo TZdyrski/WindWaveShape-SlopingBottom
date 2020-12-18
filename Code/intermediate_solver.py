@@ -1351,20 +1351,20 @@ def convert_array_to_xarray(system, array, DataSet=False):
     xMasked = xMasked/np.sqrt(system.mu)
 
     # Extract snapshot times
-    # t_1' = epsilon*t' = epsilon*t*sqrt(g*h)*k_E
-    snapshot_ts = system.snapshot_ts
+    # Convert from t' = t*sqrt(g/h) to t'/sqrt(mu) = t*sqrt(g/h)
+    snapshot_ts = system.snapshot_ts/np.sqrt(system.mu)
 
     if not DataSet:
         # Package snapshots, xs, and ts together in a DataArray
         data = xr.DataArray(array,
-                dims=('x/h','t*eps*sqrt(g*h)*k_E'),
+                dims=('x/h','t*sqrt(g/h)'),
                 coords=[xMasked, snapshot_ts])
     else:
         # Package snapshots, xs, and ts together in a DataSet
         data = xr.Dataset(data_vars={
-            k : (('t*eps*sqrt(g*h)*k_E','x/h'), v) for k,v in
+            k : (('t*sqrt(g/h)','x/h'), v) for k,v in
             array.items()},
-            coords={'x/h':xMasked, 't*eps*sqrt(g*h)*k_E':snapshot_ts})
+            coords={'x/h':xMasked, 't*sqrt(g/h)':snapshot_ts})
 
     # Remove data for x with masked values
     data = data.where(~np.isnan(data['x/h']),drop=True)
@@ -1646,7 +1646,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                             dataClass.PDEterms, DataSet=True)
 
                     # Save individual terms of PDE
-                    data_csv.save_data(terms[{'t*eps*sqrt(g*h)*k_E':-1}],
+                    data_csv.save_data(terms[{'t*sqrt(g/h)':-1}],
                             save_prefix+'Terms',
                             wave_length=dataClass.WaveLength,
                             **parameters, stack_coords=False)
@@ -1988,8 +1988,8 @@ def gen_validity_domain(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                             # the initial profile
 
                             # Subtract last time from first time
-                            difference = data[{'t*eps*sqrt(g*h)*k_E':-1}] - \
-                                    data[{'t*eps*sqrt(g*h)*k_E':0}]
+                            difference = data[{'t*sqrt(g/h)':-1}] - \
+                                    data[{'t*sqrt(g/h)':0}]
 
                             # Take the L2 norm
                             L2diff = scipy.integrate.trapz(difference**2, dx=dataClass.dx,
@@ -1997,7 +1997,7 @@ def gen_validity_domain(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
 
                             # Normalize by the original L2 norm
                             L2orig = scipy.integrate.trapz(
-                                    data[{'t*eps*sqrt(g*h)*k_E':0}]**2, dx=dataClass.dx,
+                                    data[{'t*sqrt(g/h)':0}]**2, dx=dataClass.dx,
                                     axis=0)/(dataClass.xLen)
                             L2ratio = np.sqrt(L2diff/L2orig)
 

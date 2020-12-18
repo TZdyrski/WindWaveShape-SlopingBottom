@@ -186,18 +186,18 @@ def default_plotter(data_array, x_name, axis):
     axis.plot(data_array[x_name], data_array)
 
 def convert_time_to_space(data_array, slope=0.1):
-        # Convert from k*x_1 (represented by the t*eps*sqrt(g*h)*k_E
+        # Convert from k*x_1 (represented by the t*sqrt(g/h)
         # variable) to x_0/h = k*x_1/sqrt(mu)/eps
         data_array = data_array.assign_coords({
-            'x/h' : data_array['t*eps*sqrt(g*h)*k_E']\
+            'x/h' : data_array['t*sqrt(g/h)']\
                     /np.sqrt(data_array.attrs['mu'])
                     /data_array.attrs['eps']
                     })
         data_array = data_array.swap_dims({
-            't*eps*sqrt(g*h)*k_E' : 'x/h'})
+            't*sqrt(g/h)' : 'x/h'})
 
         # Remove x/h coordinate
-        data_array = data_array.drop('t*eps*sqrt(g*h)*k_E')
+        data_array = data_array.drop('t*sqrt(g/h)')
 
         return data_array
 
@@ -338,9 +338,9 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         # Plot snapshots
         plotter(data_array_sorted, x_name, ax[iy,ix])
 
-        # Trim xlim if x_coordinate == 't*eps*sqrt(g*h)*k_E' to
+        # Trim xlim if x_coordinate == 't*sqrt(g/h)' to
         # trim_times
-        if x_coordinate == 't*eps*sqrt(g*h)*k_E' and \
+        if x_coordinate == 't*sqrt(g/h)' and \
                 trim_times is not None:
             ax[iy,ix].set_xlim(right=trim_times)
 
@@ -427,7 +427,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
 
     x_coordinate = 'x/lambda' if norm_by_wavelength else 'x/h'
 
-    legend_title = r'Time'+'\n'+r'$t \epsilon \sqrt{g h} k_E$'
+    legend_title = r'Time'+'\n'+r'$t \sqrt{g / h}$'
 
     if norm_by_wavelength:
         data_arrays = convert_x_norm(data_arrays)
@@ -639,7 +639,7 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
     # Interpolate data
     for iy in range(data_arrays.shape[0]):
         data_arrays[iy] = data_arrays[iy].interpolate_na(
-                't*eps*sqrt(g*h)*k_E', method='linear')
+                't*sqrt(g/h)', method='linear')
 
     # Set axis labels and titles
 
@@ -648,7 +648,7 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
     # Change coordinates
     for iy in range(data_arrays.shape[0]):
         data_arrays[iy] = data_arrays[iy].interpolate_na(
-                't*eps*sqrt(g*h)*k_E', method='linear')
+                't*sqrt(g/h)', method='linear')
 
         data_arrays[iy] = convert_time_to_space(data_arrays[iy])
 
@@ -685,7 +685,7 @@ def plot_shape_statistics_vs_depth_template(data_arrays, **kwargs):
     ax_xlabel = r'Depth $k_E h$'
 
     title_string =  r'$\epsilon = {eps}$, '+\
-            r'$t \epsilon \sqrt{{g h}} k_E = {t*eps*sqrt(g*h)*k_E}$'+\
+            r'$t \sqrt{{g / h}} = {t*sqrt(g/h)}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -754,7 +754,7 @@ def plot_energy_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Time $t \epsilon \sqrt{{g h}} k_E$'
+    ax_xlabel = r'Time $t \sqrt{{g / h}}$'
 
     ax_ylabel = r'Normalized Energy $Ek/(\rho_w g h^2)$'
 
@@ -787,7 +787,7 @@ def plot_energy_template(data_arrays, **kwargs):
         suptitle = title_string
         ax_title = None
 
-    x_coordinate = 't*eps*sqrt(g*h)*k_E'
+    x_coordinate = 't*sqrt(g/h)'
 
     # Plot P' = P*k/(rho_w*g)/eps
     # (Primes denote the nondim variables used throughout this solver)
@@ -907,8 +907,8 @@ def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
 
     # Use values from first dataset since we assume they all use the same
     # values
-    leg = fig.legend(np.around(data_arrays[0,0]['t*eps*sqrt(g*h)*k_E'].values,1),
-            title=r'Time'+'\n'+r'$t \epsilon \sqrt{g h} k_E$',
+    leg = fig.legend(np.around(data_arrays[0,0]['t*sqrt(g/h)'].values,1),
+            title=r'Time'+'\n'+r'$t \sqrt{g / h}$',
             loc='right')
     leg.get_title().set_multialignment('center')
 
@@ -919,11 +919,11 @@ def plot_power_spec_vs_time_template(data_arrays, **kwargs):
     # Interpolate data
     for iy, ix in np.ndindex(data_arrays.shape):
         data_arrays[iy,ix] = data_arrays[iy,ix].interpolate_na(
-                't*eps*sqrt(g*h)*k_E', method='spline')
+                't*sqrt(g/h)', method='spline')
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Time $t \epsilon \sqrt{{g h}} k_E$'
+    ax_xlabel = r'Time $t \sqrt{{g / h}}$'
 
     ax_ylabel = r'\begin{{tabular}}{{c}} Normalized \\'+\
             r'Energy $\abs{{\hat{{\eta}}}}^2 k_E^2/h^2$\end{{tabular}}'
@@ -947,7 +947,7 @@ def plot_power_spec_vs_time_template(data_arrays, **kwargs):
         else:
             ax_title[iy,ix] = 'Counter-Wind: '+title_string
 
-    x_coordinate = 't*eps*sqrt(g*h)*k_E'
+    x_coordinate = 't*sqrt(g/h)'
 
     # Plot data
     fig = plot_multiplot_template(**{
@@ -978,7 +978,7 @@ def plot_wavenum_freq_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Harmonic $\kappa/k$'
 
-    ax_ylabel = r'Frequency $\omega/(\epsilon \sqrt{{g h}} k_E)$'
+    ax_ylabel = r'Frequency $\omega/(\epsilon \sqrt{{g / h}})$'
 
     # Use parameters from first data_array since we assume they're all
     # the same
@@ -1074,7 +1074,7 @@ def plot_spacetime_mesh_template(data_arrays, norm_by_wavelength=False,
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Time $t \epsilon \sqrt{{g h}} k_E$'
+    ax_xlabel = r'Time $t \sqrt{{g / h}}$'
 
     ax_ylabel = r'Distance $x/\lambda$' if norm_by_wavelength else\
             r'Distance $x/h$'
@@ -1098,7 +1098,7 @@ def plot_spacetime_mesh_template(data_arrays, norm_by_wavelength=False,
 
     x_coordinate = 'x/lambda' if norm_by_wavelength else 'x/h'
 
-    legend_title = r'Time'+'\n'+r'$t \epsilon \sqrt{g h} k_E$'
+    legend_title = r'Time'+'\n'+r'$t \sqrt{g / h}$'
 
     # Convert psiP to fractions of pi
     pi_parameters = ['psiP']
@@ -1111,7 +1111,7 @@ def plot_spacetime_mesh_template(data_arrays, norm_by_wavelength=False,
 
         # Generate meshes for contour plot
         t_mesh,x_mesh = np.meshgrid(
-                data_array['t*eps*sqrt(g*h)*k_E'],
+                data_array['t*sqrt(g/h)'],
                 data_array[x_coord],
                 )
 
@@ -1685,8 +1685,8 @@ def plot_pos_neg_solitary_terms(load_prefix, save_prefix, *args, **kwargs):
 
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=False,
-                coord_names=['x/h','t*eps*sqrt(g*h)*k_E'])
-        data_array = data_array.squeeze(dim='t*eps*sqrt(g*h)*k_E')
+                coord_names=['x/h','t*sqrt(g/h)'])
+        data_array = data_array.squeeze(dim='t*sqrt(g/h)')
 
         indx = np.unravel_index(indx_num,data_arrays.shape)
         data_arrays[indx] = data_array
@@ -1745,8 +1745,8 @@ def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs
     data_array = data_csv.load_data(filename, stack_coords=True)
 
     # Subtract last time from first time
-    difference = data_array[{'t*eps*sqrt(g*h)*k_E':-1}] - \
-            data_array[{'t*eps*sqrt(g*h)*k_E':0}]
+    difference = data_array[{'t*sqrt(g/h)':-1}] - \
+            data_array[{'t*sqrt(g/h)':0}]
 
     xLen,_,dx = get_var_stats(data_array)
 
@@ -1756,7 +1756,7 @@ def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs
 
     # Normalize by the original L2 norm
     L2orig = scipy.integrate.trapz(
-            data_array[{'t*eps*sqrt(g*h)*k_E':0}]**2, dx=dx,
+            data_array[{'t*sqrt(g/h)':0}]**2, dx=dx,
             axis=0)/(xLen)
     L2ratio = np.sqrt(L2diff/L2orig)
 
@@ -1767,15 +1767,15 @@ def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs
     minimum = data_array.min(dim='x/h')
     height = maximum - minimum
 
-    heightRatio = height[{'t*eps*sqrt(g*h)*k_E':-1}]/\
-            height[{'t*eps*sqrt(g*h)*k_E':0}]
+    heightRatio = height[{'t*sqrt(g/h)':-1}]/\
+            height[{'t*sqrt(g/h)':0}]
     print('One minus ratio of final height (max-min) to initial height:'+\
             str(1-heightRatio.values))
 
 def fit_sech(profile):
 
     x = profile['x/h']
-    t = profile['t*eps*sqrt(g*h)*k_E']
+    t = profile['t*sqrt(g/h)']
     eps = profile.attrs['eps']
     mu = profile.attrs['mu']
 
@@ -1792,15 +1792,15 @@ def fit_sech(profile):
             cost = np.sum(np.abs(result - model))
             return cost
 
-        max_loc = profile[{'t*eps*sqrt(g*h)*k_E':elem}].idxmax()
-        max_height = profile[{'t*eps*sqrt(g*h)*k_E':elem}].max()
+        max_loc = profile[{'t*sqrt(g/h)':elem}].idxmax()
+        max_height = profile[{'t*sqrt(g/h)':elem}].max()
 
         # Require that H be positive
         bounds = ((0,None),(None,None))
 
         result = minimize(cost, x0=(max_height,max_loc),
                 args=(x.values,
-                    profile[{'t*eps*sqrt(g*h)*k_E':elem}].values),
+                    profile[{'t*sqrt(g/h)':elem}].values),
                 bounds=bounds)
 
         H[elem] = result.x[0] # store height
@@ -1808,11 +1808,11 @@ def fit_sech(profile):
 
     # Convert H and x_center to DataArrays
     H = xr.DataArray(H,
-            dims=['t*eps*sqrt(g*h)*k_E'],
-            coords={'t*eps*sqrt(g*h)*k_E': profile['t*eps*sqrt(g*h)*k_E']})
+            dims=['t*sqrt(g/h)'],
+            coords={'t*sqrt(g/h)': profile['t*sqrt(g/h)']})
     x_center = xr.DataArray(x_center,
-            dims=['t*eps*sqrt(g*h)*k_E'],
-            coords={'t*eps*sqrt(g*h)*k_E': profile['t*eps*sqrt(g*h)*k_E']})
+            dims=['t*sqrt(g/h)'],
+            coords={'t*sqrt(g/h)': profile['t*sqrt(g/h)']})
 
     return H, x_center
 
@@ -1880,7 +1880,7 @@ def plot_pos_neg_solitary_tail(load_prefix, save_prefix, *args, **kwargs):
             ax_xlabel=ax_xlabel,
             ax_ylabel=ax_ylabel,
             x_coordinate='(x-x_center)/h',
-            line_coord='t*eps*sqrt(g*h)*k_E',
+            line_coord='t*sqrt(g/h)',
             sharey=True)
 
 #    # Zoom in on wave
@@ -1915,8 +1915,8 @@ def plot_pos_neg_solitary_tail_thumbnail(load_prefix, save_prefix, *args, **kwar
     data_arrays[0,0].attrs = data_array.attrs
     # Only show first and last
     data_arrays[0,0] = data_arrays[0,0].where(
-            (data_arrays[0,0].coords['t*eps*sqrt(g*h)*k_E'] < 1)
-            | (data_arrays[0,0].coords['t*eps*sqrt(g*h)*k_E'] > 2)
+            (data_arrays[0,0].coords['t*sqrt(g/h)'] < 1)
+            | (data_arrays[0,0].coords['t*sqrt(g/h)'] > 2)
             ,drop=True)
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
@@ -1924,7 +1924,7 @@ def plot_pos_neg_solitary_tail_thumbnail(load_prefix, save_prefix, *args, **kwar
             ax_xlabel='',
             ax_ylabel='',
             x_coordinate='(x-x_center)/h',
-            line_coord='t*eps*sqrt(g*h)*k_E',
+            line_coord='t*sqrt(g/h)',
             show_legend=False,
             wind_arrows=False)
 
@@ -1969,7 +1969,7 @@ def plot_pos_neg_solitary_and_sech(load_prefix, save_prefix, *args, **kwargs):
 
         indx = np.unravel_index(indx_num,data_arrays.shape)
         data_arrays[indx] = xr.concat([
-            data_array, symmetric_approx], dim='t*eps*sqrt(g*h)*k_E')
+            data_array, symmetric_approx], dim='t*sqrt(g/h)')
         data_arrays[indx].attrs = data_array.attrs
 
     ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon) = {P}$'],
@@ -1977,7 +1977,7 @@ def plot_pos_neg_solitary_and_sech(load_prefix, save_prefix, *args, **kwargs):
     ax_xlabel=r'Reference wave-centered distance $\tilde{{x}}/h$'
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            line_coord='t*eps*sqrt(g*h)*k_E',
+            line_coord='t*sqrt(g/h)',
             x_coordinate='(x-x_center)/h',
             ax_xlabel=ax_xlabel,
             ax_title=ax_title)
@@ -2291,8 +2291,8 @@ def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
         if P_val == 0:
             # Show ratio of final unforced energy to initial unforced
             # energy
-            energy_change = data_array['E/E_0'][{'t*eps*sqrt(g*h)*k_E':-1}] \
-                    / data_array['E/E_0'][{'t*eps*sqrt(g*h)*k_E':0}]
+            energy_change = data_array['E/E_0'][{'t*sqrt(g/h)':-1}] \
+                    / data_array['E/E_0'][{'t*sqrt(g/h)':0}]
             print('One minus ratio of final unforced energy to '+\
                     'initial energy:'+str(1-energy_change.values))
 
@@ -2534,11 +2534,11 @@ def plot_energy(load_prefix, save_prefix, *args, **kwargs):
     # Interpolate data
     for iy in range(data_arrays.shape[0]):
         data_arrays[iy] = data_arrays[iy].interpolate_na(
-                't*eps*sqrt(g*h)*k_E', method='spline')
+                't*sqrt(g/h)', method='spline')
 
     # Plot best fit exponential
     ax = fig.axes[0]
-    t = data_arrays[0]['t*eps*sqrt(g*h)*k_E']
+    t = data_arrays[0]['t*sqrt(g/h)']
     Ps = data_arrays[0]['P']
     # Get E
     energy = data_arrays[0]['E/E_0']
@@ -2599,11 +2599,11 @@ def plot_energy_solitary(load_prefix, save_prefix, *args, **kwargs):
     # Interpolate data
     for iy in range(data_arrays.shape[0]):
         data_arrays[iy] = data_arrays[iy].interpolate_na(
-                't*eps*sqrt(g*h)*k_E', method='spline')
+                't*sqrt(g/h)', method='spline')
 
     # Plot best fit exponential
     ax = fig.axes[0]
-    t = data_arrays[0]['t*eps*sqrt(g*h)*k_E']
+    t = data_arrays[0]['t*sqrt(g/h)']
     Ps = data_arrays[0]['P']
     # Get E
     energy = data_arrays[0]['E/E_0']
@@ -2666,11 +2666,11 @@ def plot_energy_GM(load_prefix, save_prefix, *args, **kwargs):
     # Interpolate data
     for iy in range(data_arrays.shape[0]):
         data_arrays[iy] = data_arrays[iy].interpolate_na(
-                't*eps*sqrt(g*h)*k_E', method='spline')
+                't*sqrt(g/h)', method='spline')
 
     # Plot best fit exponential
     ax = fig.axes[0]
-    t = data_arrays[0]['t*eps*sqrt(g*h)*k_E']
+    t = data_arrays[0]['t*sqrt(g/h)']
     Ps = data_arrays[0]['P']
     # Get E
     energy = data_arrays[0]['E/E_0']
