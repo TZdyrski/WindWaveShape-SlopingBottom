@@ -391,7 +391,7 @@ class kdvSystem():
 
         self.t, self.dt = np.linspace(0, self.tLen, self.tNum, retstep=True)
 
-    def set_initial_conditions(self, y0='kdv', *args, **kwargs):
+    def set_initial_conditions(self, y0='kdv', initial_peak=0, *args, **kwargs):
         """Set the initial conditions.
         Parameters
         ----------
@@ -422,12 +422,12 @@ class kdvSystem():
 
             if m == 1:
                 self.y0 = self.Height*1/np.cosh(np.sqrt(
-                    self.Height*self.B(0,0)/self.C(0,0)/12)*self.x)**2
+                    self.Height*self.B(0,0)/self.C(0,0)/12)*(self.x-initial_peak))**2
             else:
                 K = spec.ellipk(m)
                 E = spec.ellipe(m)
 
-                cn = spec.ellipj(self.x/self.WaveLength*2*K,m)[1]
+                cn = spec.ellipj((self.x-initial_peak)/self.WaveLength*2*K,m)[1]
                 trough = self.Height/m*(1-m-E/K)
                 self.y0 = trough + self.Height*cn**2
 
