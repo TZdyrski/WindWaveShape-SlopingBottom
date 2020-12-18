@@ -1697,9 +1697,9 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
     # Define absorbing boundary layers at left and right sides
     sponge_width = 5
     sponge_ramp = 1
-    nu_bi_func = lambda x,t : nu_bi*(1
-            +np.exp((x-xLeft+sponge_width)/sponge_ramp)
-            +np.exp(-(x-xRight+sponge_width)/sponge_ramp)
+    nu_bi_func = lambda x_1 : nu_bi*(1
+            +np.exp((x_1-xLeft+sponge_width)/sponge_ramp)
+            +np.exp(-(x_1-xRight+sponge_width)/sponge_ramp)
             )
 
     # Define depth-dependent coefficients
@@ -1709,6 +1709,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
     J = lambda x,t : 1/4*depth_deriv(x,t, slope=slope,
             shelf_break=shelf_break)/np.sqrt(depth(x,t, slope=slope,
                 shelf_break=shelf_break))
+    H = lambda x,t : nu_bi_func(x)
 
     # Boost from $x_1$ frame to $x_0$ frame
     F = lambda x,t : A(x,t)/eps
@@ -1722,11 +1723,11 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
             'F' : F,
             'J' : J,
             'Height' : Height,
+            'H' : H,
             'eps' : eps,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
             'P' : P,
-            'nu_bi' : nu_bi_func,
             'xLen' : xLen,
             'xOffset' : xOffset,
             'max_height' : max_height,
