@@ -2262,8 +2262,7 @@ def plot_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0].attrs.pop('P', None)
 
     fig = plot_max_slopes_template(data_arrays, ax_title=None,
-            plot_bathymetry=True,
-            columnWidth=True)
+            plot_bathymetry=True)
 
     texplot.savefig(fig,save_prefix+'Max-Slopes')
 
