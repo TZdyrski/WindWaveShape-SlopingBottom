@@ -215,6 +215,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         xlabel_rotation=0,ylabel_rotation=90,
         xlabel_va='top',xlabel_ha='center',
         ylabel_va='bottom',ylabel_ha='center',
+        bathymetry_x_scale=1,
         pi_parameters=[]):
     """
     Parameters
@@ -250,7 +251,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
             new_data_arrays[:-1,ix] = data_arrays[:,ix]
             new_data_arrays[-1,ix] = -xr.apply_ufunc(depth,
                     data_arrays[0,ix][x_coordinate]\
-                    *np.sqrt(data_arrays[0,ix].attrs['mu']),
+                    *np.sqrt(data_arrays[0,ix].attrs['mu'])\
+                    *bathymetry_x_scale,
                     kwargs={'physical_slope' : data_arrays[0,ix].attrs['slope'],
                     'depth_ratio' : np.sqrt(data_arrays[0,ix].attrs['mu'])})
 
