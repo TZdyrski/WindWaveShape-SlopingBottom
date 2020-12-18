@@ -16,8 +16,8 @@ from useful_functions import round_sig_figs, derivative
 class kdvSystem():
 
     def __init__(self, A=1, B=3/2, C=None, F=None, G=None, P=None,
-            H=None, J=0, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1, mu=0.6,
-            Height=None, t_ramp=0, *args, **kwargs):
+            H=None, J=0, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1,
+            mu=None, Height=None, t_ramp=0, *args, **kwargs):
         """Initialize kdvSystem class instance.
 
         Solves a KdV-Burgers equation of the form
@@ -87,7 +87,13 @@ class kdvSystem():
         self.B = B
 
         self.eps = eps
-        self.mu = mu
+
+        if mu is not None:
+            self.mu = mu
+        elif mu is None and Height is not None:
+            self.mu = self.eps*3*Height
+        else:
+            self.mu = 6*eps
 
         self.psiP = psiP
         self.diffeq = diffeq
@@ -95,7 +101,7 @@ class kdvSystem():
         if C is not None:
             self.C = C
         else:
-            self.C = 1/6*mu/eps
+            self.C = 1/6*self.mu/self.eps
 
         if F is not None:
             self.F = F
@@ -1682,6 +1688,10 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
         Default is 3e-3.
     """
 
+    Height = 2.0
+
+    mu = 3*eps*Height
+
     # Maximum height according to Brun, Mats K., and Henrik Kalisch. Anal. Math Phys. 8.1 (2018): 57-75.
     max_height = 0.6879/eps
 
@@ -1743,7 +1753,6 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
     # Boost from $x_1$ frame to $x_0$ frame
     F = lambda x,t : A(x,t)/eps
 
-    mu = 6*eps
     C = lambda x,t : mu/eps*1/6*depth(x,t)
     parameters = {
             'A' : A,
@@ -1751,6 +1760,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
             'C' : C,
             'F' : F,
             'J' : J,
+            'Height' : Height,
             'eps' : eps,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
