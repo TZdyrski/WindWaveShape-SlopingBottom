@@ -1639,6 +1639,10 @@ def plot_validation(load_prefix, save_prefix, *args, **kwargs):
             bathymetry_x_scale=bathymetry_x_scale,
             )
 
+    # Zoom in on wave
+    ax = atleast_2d(fig.axes)
+    for iy, ix in np.ndindex(ax.shape):
+        ax[iy,ix].set_xlim(-5,15)
 
     texplot.savefig(fig,save_prefix+'Validation')
 
