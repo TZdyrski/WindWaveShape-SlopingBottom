@@ -11,7 +11,7 @@ from scipy.fftpack import diff as psdiff
 from numpy import gradient
 import xarray as xr
 import data_csv
-from useful_functions import round_sig_figs, derivative
+from useful_functions import round_sig_figs, derivative, depth, depth_deriv
 
 class kdvSystem():
 
@@ -1544,33 +1544,8 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     slope = 0.2
     shelf_break = 0
 
-    # Note: the depth depends on x_1, which corresponds to the
-    # time-like variable t in our solver
-    def depth(xi_p,x_1):
-        # Define depth; must have depth(xi_p,0) = 1
-
-        x_1 = np.array(x_1)
-
-        flat_bottom = x_1 <= shelf_break
-        x_beyond_shelf = x_1 - shelf_break
-
-        depth = 1*flat_bottom + (1-slope*x_beyond_shelf)*np.logical_not(flat_bottom)
-
-        return depth
-
-    # Define derivative of depth
-    def depth_deriv(xi_p,x_1):
-
-        x_1 = np.array(x_1)
-
-        flat_bottom = x_1 <= shelf_break
-        x_beyond_shelf = x_1 - shelf_break
-
-        depth_deriv = 0*flat_bottom - slope*np.logical_not(flat_bottom)
-
-        return depth_deriv
-
-    speed = lambda x,t : np.sqrt(depth(x,t))
+    speed = lambda x,t : np.sqrt(depth(x,t, slope=slope,
+        shelf_break=shelf_break))
 
     # Define absorbing boundary layers at left and right sides
     sponge_width = 5
@@ -1581,9 +1556,12 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
             )
 
     # Define depth-dependent coefficients
-    A = lambda x,t : np.sqrt(depth(x,t))
-    B = lambda x,t : 3/2/depth(x,t)
-    J = lambda x,t : 1/4*depth_deriv(x,t)/np.sqrt(depth(x,t))
+    A = lambda x,t : np.sqrt(depth(x,t, slope=slope,
+        shelf_break=shelf_break))
+    B = lambda x,t : 3/2/depth(x,t, slope=slope, shelf_break=shelf_break)
+    J = lambda x,t : 1/4*depth_deriv(x,t, slope=slope,
+            shelf_break=shelf_break)/np.sqrt(depth(x,t, slope=slope,
+                shelf_break=shelf_break))
 
     # Boost from $x_1$ frame to $x_0$ frame
     F = lambda x,t : A(x,t)/eps
@@ -1595,11 +1573,13 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                 # doesn't make as much sense
                 continue
             for P_val in P*np.array([1,0.5,0,-0.5,-1]):
-                P_val_func = lambda x,t : P_val/np.sqrt(depth(x,t))
+                P_val_func = lambda x,t : P_val/np.sqrt(depth(x,t,
+                    slope=slope, shelf_break=shelf_break))
 
                 for counter, mu_val in enumerate(mu*np.array([1,7/8])):
 
-                    C = lambda x,t : mu_val/eps*1/6*depth(x,t)
+                    C = lambda x,t : mu_val/eps*1/6*depth(x,t,
+                            slope=slope, shelf_break=shelf_break)
                     G = lambda x,t : -1/2*P_val_func(x,t)
                     parameters = {
                             'A' : A,
@@ -1619,6 +1599,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                             'max_height' : max_height,
                             'tLen' : tLen,
                             'periodic' : False,
+                            'slope' : slope,
                             }
 
                     # Jeffreys does not just psiP
@@ -1629,7 +1610,8 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                     if wave_type == 'solitary':
                         if counter == 0:
                             parameters.pop('mu')
-                            parameters['C'] = lambda x,t : depth(x,t)
+                            parameters['C'] = lambda x,t : depth(x,t,
+                                    slope=slope, shelf_break=shelf_break)
                         else:
                             # Since solitary waves all use the same mu,
                             # don't duplicate the calculation
@@ -1709,33 +1691,8 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
     slope = 0.2
     shelf_break = 0
 
-    # Note: the depth depends on x_1, which corresponds to the
-    # time-like variable t in our solver
-    def depth(xi_p,x_1):
-        # Define depth; must have depth(xi_p,0) = 1
-
-        x_1 = np.array(x_1)
-
-        flat_bottom = x_1 <= shelf_break
-        x_beyond_shelf = x_1 - shelf_break
-
-        depth = 1*flat_bottom + (1-slope*x_beyond_shelf)*np.logical_not(flat_bottom)
-
-        return depth
-
-    # Define derivative of depth
-    def depth_deriv(xi_p,x_1):
-
-        x_1 = np.array(x_1)
-
-        flat_bottom = x_1 <= shelf_break
-        x_beyond_shelf = x_1 - shelf_break
-
-        depth_deriv = 0*flat_bottom - slope*np.logical_not(flat_bottom)
-
-        return depth_deriv
-
-    speed = lambda x,t : np.sqrt(depth(x,t))
+    speed = lambda x,t : np.sqrt(depth(x,t, slope=slope,
+        shelf_break=shelf_break))
 
     # Define absorbing boundary layers at left and right sides
     sponge_width = 5
@@ -1746,14 +1703,18 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
             )
 
     # Define depth-dependent coefficients
-    A = lambda x,t : np.sqrt(depth(x,t))
-    B = lambda x,t : 3/2/depth(x,t)
-    J = lambda x,t : 1/4*depth_deriv(x,t)/np.sqrt(depth(x,t))
+    A = lambda x,t : np.sqrt(depth(x,t, slope=slope,
+        shelf_break=shelf_break))
+    B = lambda x,t : 3/2/depth(x,t, slope=slope, shelf_break=shelf_break)
+    J = lambda x,t : 1/4*depth_deriv(x,t, slope=slope,
+            shelf_break=shelf_break)/np.sqrt(depth(x,t, slope=slope,
+                shelf_break=shelf_break))
 
     # Boost from $x_1$ frame to $x_0$ frame
     F = lambda x,t : A(x,t)/eps
 
-    C = lambda x,t : mu/eps*1/6*depth(x,t)
+    C = lambda x,t : mu/eps*1/6*depth(x,t, slope=slope,
+            shelf_break=shelf_break)
     parameters = {
             'A' : A,
             'B' : B,
@@ -1771,6 +1732,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
             'max_height' : max_height,
             'tLen' : tLen,
             'periodic' : False,
+            'slope' : slope,
             }
 
     # Run model

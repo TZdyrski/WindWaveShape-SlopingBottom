@@ -226,3 +226,29 @@ def get_var_stats(profile, var='x/h',periodic=True):
         dvar = np.diff(profile[var])
 
     return varLen, varNum, dvar
+
+# Note: the depth depends on x_1, which corresponds to the
+# time-like variable t in our solver
+def depth(xi_p,x_1, slope=0, shelf_break=0):
+    # Define depth; must have depth(xi_p,0) = 1
+
+    x_1 = np.array(x_1)
+
+    flat_bottom = x_1 <= shelf_break
+    x_beyond_shelf = x_1 - shelf_break
+
+    depth = 1*flat_bottom + (1-slope*x_beyond_shelf)*np.logical_not(flat_bottom)
+
+    return depth
+
+# Define derivative of depth
+def depth_deriv(xi_p,x_1, slope=0, shelf_break=0):
+
+    x_1 = np.array(x_1)
+
+    flat_bottom = x_1 <= shelf_break
+    x_beyond_shelf = x_1 - shelf_break
+
+    depth_deriv = 0*flat_bottom - slope*np.logical_not(flat_bottom)
+
+    return depth_deriv
