@@ -597,6 +597,7 @@ class kdvSystem():
                     'Advection':self.B(x,t)/self.A(x,t)*u*ux,
                     'Dispersion':self.C(x,t)/self.A(x,t)*uxxx,
                     'Current':self.F(x,t)/self.A(x,t)*ux,
+                    'Shoaling':self.J(x,t)/self.A(x,t)*u,
                     'Wind':-self.G(x,t)*ramp/self.A(x,t)*uxx,
                     'Hyperviscosity':self.H(x,t)/self.A(x,t)*uxxxx}
         else:
@@ -633,6 +634,7 @@ class kdvSystem():
                     'Advection':self.B(x,t)/self.A(x,t)*u*ux,
                     'Dispersion':self.C(x,t)/self.A(x,t)*uxxx,
                     'Current':self.F(x,t)/self.A(x,t)*ux,
+                    'Shoaling':self.J(x,t)/self.A(x,t)*u,
                     'Wind':-self.G(x,t)*ramp/self.A(x,t)*uxx,
                     'Hyperviscosity':self.H(x,t)/self.A(x,t)*uxxxx}
         else:
@@ -740,7 +742,7 @@ class kdvSystem():
         # Save the contributions of the individual terms
         PDEterms = {k: np.empty((nt_snapshots.size,nx),
             dtype=np.float128) for k in ['Change', 'Advection',
-            'Dispersion', 'Current', 'Wind', 'Hyperviscosity']}
+            'Dispersion', 'Current', 'Shoaling', 'Wind', 'Hyperviscosity']}
         terms = rhs_eqn(0, y[0,:], x=self.x, deriv_type=self.deriv_type,
                 terms=True)[1]
         for key in terms:
@@ -867,7 +869,7 @@ class kdvSystem():
         # Save the contributions of the individual terms
         PDEterms = {k: np.empty((nt_snapshots.size,nx),
             dtype=np.float128) for k in ['Change', 'Advection',
-            'Dispersion', 'Current', 'Wind', 'Hyperviscosity']}
+            'Dispersion', 'Current', 'Shoaling', 'Wind', 'Hyperviscosity']}
         terms = rhs_eqn(0, y[0,:], x=self.x, deriv_type=self.deriv_type,
                 terms=True)[1]
         for key in terms:
@@ -1134,6 +1136,7 @@ class kdvSystem():
         analyzer.add_task("B/A*u*ux", layout='g', name='Advection', scales=1)
         analyzer.add_task("C/A*dx(uxx)", layout='g', name='Dispersion', scales=1)
         analyzer.add_task("F/A*dx(u)", layout='g', name='Current', scales=1)
+        analyzer.add_task("J/A*u", layout='g', name='Shoaling', scales=1)
         analyzer.add_task(wind_forcing, layout='g', name='Wind', scales=1)
 
         if bivisc_term:
@@ -1192,8 +1195,8 @@ class kdvSystem():
         print('Maxdt: '+str(maxdt))
         self.sol = analyzer['u'].transpose()
         self.PDEterms = {k : analyzer[k] for k in
-                ['Change', 'Advection', 'Dispersion', 'Current', 'Wind',
-                    'Hyperviscosity']}
+                ['Change', 'Advection', 'Dispersion', 'Current',
+                'Shoaling', 'Wind', 'Hyperviscosity']}
         self.snapshot_ts = analyzer['t'][:,0]
         self.tNum = self.snapshot_ts.size
         self.tLen = self.snapshot_ts[-1]
