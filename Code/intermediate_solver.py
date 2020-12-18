@@ -1673,7 +1673,13 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
         Default is 3e-3.
     """
 
-    Height = 2.0
+    # Set domain length
+    xLen = 200
+    # Start wave near left boundary
+    xOffset = -0
+
+    physical_slope = 1/50
+    Height = 1.0
 
     mu = 3*eps*Height
 
@@ -1681,17 +1687,12 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
     max_height = 0.6879/eps
 
     # Maximum tLen
-    tLen = 3
+    tLen = 50
 
-    # Set domain length
-    xLen = 14
-    # Start wave near left boundary
-    xOffset = -2
+    initial_peak = -50*np.sqrt(mu)
 
     xLeft = xLen/2-xOffset
     xRight = -xLen/2-xOffset
-
-    physical_slope = 0.2*np.sqrt(mu)/eps
 
     speed = lambda x : np.sqrt(depth(x,
         physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
@@ -1734,6 +1735,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
             'max_height' : max_height,
             'tLen' : tLen,
             'periodic' : False,
+            'initial_peak' : initial_peak,
             'slope' : physical_slope,
             }
 
