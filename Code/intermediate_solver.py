@@ -588,7 +588,7 @@ class kdvSystem():
                 -ux*self.F(x,t)/self.A(x,t) \
                 +uxx*self.G(x,t)*ramp/self.A(x,t) \
                 -uxxxx*self.H(x,t)/self.A(x,t) \
-                +u*self.J(x,t)/self.A(x,t)
+                -u*self.J(x,t)/self.A(x,t)
 
 
         # Return the contributions of the individual terms
@@ -625,7 +625,7 @@ class kdvSystem():
                 -ux*self.F(x,t)/self.A(x,t) \
                 +uxnl*self.G(x,t)*ramp/self.A(x,t) \
                 -uxxxx*self.H(x,t)/self.A(x,t) \
-                +u*self.J(x,t)/self.A(x,t)
+                -u*self.J(x,t)/self.A(x,t)
 
         # Return the contributions of the individual terms
         if terms:
