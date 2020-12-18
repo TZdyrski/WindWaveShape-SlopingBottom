@@ -282,8 +282,6 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
     omega = np.fft.fftfreq(tNum, dt)*2*np.pi
     # Convert from omega' = omega/k_E/sqrt(g*h)/eps to
     #  omega'/k' = omega/k_E/sqrt(g*h)/k*k_E/eps = omega/sqrt(g*h)/k*eps
-    # Note: the factor of eps comes from the fact that this is the
-    # t1=t*eps frequency
     omega = omega*float(signal.attrs['wave_length'])/2/np.pi
 
     # Shift zero to center
