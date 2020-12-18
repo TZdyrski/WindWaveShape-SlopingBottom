@@ -229,26 +229,35 @@ def get_var_stats(profile, var='x/h',periodic=True):
 
 # Note: the depth depends on x_1, which corresponds to the
 # time-like variable t in our solver
-def depth(x_1, slope=0, shelf_break=0):
+# Here, slope is the physical slope (rise in meters)/(run in meters);
+# k_E*h should be passed to depth_ratio to convert from physical slope
+# to (rise in h_0)/(run in 1/k_E)
+def depth(x_1, physical_slope, depth_ratio=1, shelf_break=0):
     # Define depth; must have depth(0) = 1
+
+    slope = physical_slope/depth_ratio
 
     x_1 = np.array(x_1)
 
     flat_bottom = x_1 <= shelf_break
-    x_beyond_shelf = x_1 - shelf_break
+    sloping = x_1 > shelf_break
 
-    depth = 1*flat_bottom + (1-slope*x_beyond_shelf)*np.logical_not(flat_bottom)
+    depth = 1*flat_bottom \
+            + (1-slope*(x_1-shelf_break))*sloping
 
     return depth
 
 # Define derivative of depth
-def depth_deriv(x_1, slope=0, shelf_break=0):
+def depth_deriv(x_1, physical_slope, depth_ratio=1, shelf_break=0):
+
+    slope = physical_slope/depth_ratio
 
     x_1 = np.array(x_1)
 
     flat_bottom = x_1 <= shelf_break
-    x_beyond_shelf = x_1 - shelf_break
+    sloping = x_1 > shelf_break
 
-    depth_deriv = 0*flat_bottom - slope*np.logical_not(flat_bottom)
+    depth_deriv = 0*flat_bottom \
+            - slope*sloping
 
     return depth_deriv

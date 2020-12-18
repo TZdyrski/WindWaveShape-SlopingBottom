@@ -252,7 +252,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                     data_arrays[0,ix][x_coordinate]\
                     *np.sqrt(data_arrays[0,ix].attrs['mu'])\
                     *data_arrays[0,ix].attrs['eps'],
-                    kwargs={'slope' : data_arrays[0,ix].attrs['slope']})
+                    kwargs={'physical_slope' : data_arrays[0,ix].attrs['slope'],
+                    'depth_ratio' : np.sqrt(data_arrays[0,ix].attrs['mu'])})
 
         if ax_ylabel is not None:
             ax_ylabel = new_ax_ylabel
