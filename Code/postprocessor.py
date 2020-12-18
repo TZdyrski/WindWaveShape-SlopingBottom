@@ -1005,8 +1005,27 @@ def trim_validation(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
+        # Times to save, as nondimensionalized by
+        # Knowles & Yeh (2018)
+
+        times_Knowles_nondim = np.array([13.8,17.3,20.7,24.2])
+
+        tLen_my_dim, _, _ = get_var_stats(data_array, var='t*sqrt(g/h)',
+                periodic=False)
+
+        # Convert from t'/sqrt(mu) = t*sqrt(g/h) to
+        # Knowles & Yeh (2018) nondim
+        # t'/sqrt(mu)*sqrt(3*eps/4) = t*sqrt(g*h)/L_0 with
+        # L_0 = h sqrt(4/(3*eps))
+        # (Primes denote the nondim variables used throughout this
+        # solver)
+        tLen_Knowles_nondim = tLen_my_dim*np.sqrt(3*\
+                float(data_array.attrs['eps'])/4)
+
+        fractions = times_Knowles_nondim/tLen_Knowles_nondim
+
         # Trim times
-        data_array = time_fractions(data_array)
+        data_array = time_fractions(data_array, fractions=fractions)
 
         # Save snapshots
         data_csv.save_data(data_array, save_prefix+'Validation',

@@ -1586,12 +1586,32 @@ def plot_validation(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.empty((1,1),dtype=object)
     data_arrays[0,0] = data_array
 
+    for iy,ix in np.ndindex(data_arrays.shape):
+        # Convert from t'/sqrt(mu) = t*sqrt(g/h) to
+        # Knowles & Yeh (2018) nondim
+        # t*sqrt(g/h)*sqrt(3*eps/4) = t*sqrt(g*h)/L_0 with
+        # L_0 = h sqrt(4/(3*eps))
+        # (Primes denote the nondim variables used throughout this
+        # solver)
+        data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
+                {'t*sqrt(g*h)/L_0' : data_arrays[iy,ix]['t*sqrt(g/h)']*\
+                        np.sqrt(3*float(data_arrays[iy,ix].attrs['eps'])/4)
+                        })
+        # Replace t*sqrt(g/h) with t*sqrt(g*h)/L_0 as dimensional coordinate
+        data_arrays[iy,ix] = data_arrays[iy,ix].swap_dims({'t*sqrt(g/h)' :
+                't*sqrt(g*h)/L_0'})
+        # Remove t*sqrt(g/h) coordinate
+        data_arrays[iy,ix] = data_arrays[iy,ix].drop('t*sqrt(g/h)')
+
     # Plot points, not lines
     def point_plotter(data_array, x_name, axis):
         axis.plot(data_array[x_name], data_array,'.')
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            plotter=point_plotter, plot_bathymetry=True)
+            plotter=point_plotter, plot_bathymetry=True,
+            legend_title = r'Time'+'\n'+r'$t \sqrt{g h}/L_0$',
+            )
+
 
     texplot.savefig(fig,save_prefix+'Validation')
 
