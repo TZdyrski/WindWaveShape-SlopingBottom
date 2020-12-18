@@ -249,7 +249,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
 
             new_data_arrays[:-1,ix] = data_arrays[:,ix]
             new_data_arrays[-1,ix] = -xr.apply_ufunc(depth,
-                    0, data_arrays[0,ix][x_coordinate]\
+                    data_arrays[0,ix][x_coordinate]\
                     *np.sqrt(data_arrays[0,ix].attrs['mu'])\
                     *data_arrays[0,ix].attrs['eps'],
                     kwargs={'slope' : data_arrays[0,ix].attrs['slope']})

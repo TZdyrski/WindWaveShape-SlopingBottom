@@ -1547,7 +1547,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
     slope = 0.2
     shelf_break = 0
 
-    speed = lambda x,t : np.sqrt(depth(x,t, slope=slope,
+    speed = lambda t : np.sqrt(depth(t, slope=slope,
         shelf_break=shelf_break))
 
     # Define absorbing boundary layers at left and right sides
@@ -1559,11 +1559,11 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
             )
 
     # Define depth-dependent coefficients
-    A = lambda x,t : np.sqrt(depth(x,t, slope=slope,
+    A = lambda x,t : np.sqrt(depth(t, slope=slope,
         shelf_break=shelf_break))
-    B = lambda x,t : 3/2/depth(x,t, slope=slope, shelf_break=shelf_break)
-    J = lambda x,t : 1/4*depth_deriv(x,t, slope=slope,
-            shelf_break=shelf_break)/np.sqrt(depth(x,t, slope=slope,
+    B = lambda x,t : 3/2/depth(t, slope=slope, shelf_break=shelf_break)
+    J = lambda x,t : 1/4*depth_deriv(t, slope=slope,
+            shelf_break=shelf_break)/np.sqrt(depth(t, slope=slope,
                 shelf_break=shelf_break))
 
     # Boost from $x_1$ frame to $x_0$ frame
@@ -1576,12 +1576,12 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                 # doesn't make as much sense
                 continue
             for P_val in P*np.array([1,0.5,0,-0.5,-1]):
-                P_val_func = lambda x,t : P_val/np.sqrt(depth(x,t,
+                P_val_func = lambda x,t : P_val/np.sqrt(depth(t,
                     slope=slope, shelf_break=shelf_break))
 
                 for counter, mu_val in enumerate(mu*np.array([1,7/8])):
 
-                    C = lambda x,t : mu_val/eps*1/6*depth(x,t,
+                    C = lambda x,t : mu_val/eps*1/6*depth(t,
                             slope=slope, shelf_break=shelf_break)
                     G = lambda x,t : -1/2*P_val_func(x,t)
                     parameters = {
@@ -1613,7 +1613,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                     if wave_type == 'solitary':
                         if counter == 0:
                             parameters.pop('mu')
-                            parameters['C'] = lambda x,t : depth(x,t,
+                            parameters['C'] = lambda x,t : depth(t,
                                     slope=slope, shelf_break=shelf_break)
                         else:
                             # Since solitary waves all use the same mu,
@@ -1694,7 +1694,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
     slope = 0.2
     shelf_break = 0
 
-    speed = lambda x,t : np.sqrt(depth(x,t, slope=slope,
+    speed = lambda t : np.sqrt(depth(t, slope=slope,
         shelf_break=shelf_break))
 
     # Define absorbing boundary layers at left and right sides
@@ -1706,18 +1706,18 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
             )
 
     # Define depth-dependent coefficients
-    A = lambda x,t : np.sqrt(depth(x,t, slope=slope,
+    A = lambda x,t : np.sqrt(depth(t, slope=slope,
         shelf_break=shelf_break))
-    B = lambda x,t : 3/2/depth(x,t, slope=slope, shelf_break=shelf_break)
-    J = lambda x,t : 1/4*depth_deriv(x,t, slope=slope,
-            shelf_break=shelf_break)/np.sqrt(depth(x,t, slope=slope,
+    B = lambda x,t : 3/2/depth(t, slope=slope, shelf_break=shelf_break)
+    J = lambda x,t : 1/4*depth_deriv(t, slope=slope,
+            shelf_break=shelf_break)/np.sqrt(depth(t, slope=slope,
                 shelf_break=shelf_break))
     H = lambda x,t : nu_bi_func(x)
 
     # Boost from $x_1$ frame to $x_0$ frame
     F = lambda x,t : A(x,t)/eps
 
-    C = lambda x,t : mu/eps*1/6*depth(x,t, slope=slope,
+    C = lambda x,t : mu/eps*1/6*depth(t, slope=slope,
             shelf_break=shelf_break)
     parameters = {
             'A' : A,

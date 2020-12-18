@@ -229,8 +229,8 @@ def get_var_stats(profile, var='x/h',periodic=True):
 
 # Note: the depth depends on x_1, which corresponds to the
 # time-like variable t in our solver
-def depth(xi_p,x_1, slope=0, shelf_break=0):
-    # Define depth; must have depth(xi_p,0) = 1
+def depth(x_1, slope=0, shelf_break=0):
+    # Define depth; must have depth(0) = 1
 
     x_1 = np.array(x_1)
 
@@ -242,7 +242,7 @@ def depth(xi_p,x_1, slope=0, shelf_break=0):
     return depth
 
 # Define derivative of depth
-def depth_deriv(xi_p,x_1, slope=0, shelf_break=0):
+def depth_deriv(x_1, slope=0, shelf_break=0):
 
     x_1 = np.array(x_1)
 
