@@ -170,15 +170,16 @@ parameters: $\epsilon \coloneqq a_0/h_0$, $\mu_E \coloneqq (k_E h_0)^2$
 and $P k_E/(\rho_w g)$.
 We will later require $\order{\epsilon} = \order{\mu_E} =
 \order{Pk_E/(\rho_w g)}$.
-We have also specified that the depth varies slowly by including a
-factor of $\epsilon$ in the $x'$ dependence of $h'$; this ensures that all
+We have also specified that the depth varies slowly by defining a new
+depth function $\htil$, where the $x$-coordinate is stretched by a
+factor of $\epsilon$; this ensures that all
 derivatives $\partial_x h'$ yield another factor of $\epsilon$.
 Now, our non-dimensional equations take the form
 \begin{alignat}{2}
   0 &= \mu_E \phi'_{x'x'} + \mu_E \phi'_{y'y'} + \phi'_{z'z'} &&\qq{on}
     -1 < z' < \epsilon \eta' \,, \label{eq:laplace_nondim} \\
   \phi'_{z'} &= -\mu^2 h'_{x'} \phi'_{x'} - \mu^2 h'_{y'} \phi'_{y'}
-    &&\qq{on} z'=-1 \,, \label{eq:bottom_bc_nondim} \\
+    &&\qq{on} z'=-h' \,, \label{eq:bottom_bc_nondim} \\
   \phi'_{z'} &= \mu_E \eta'_{t'} +
     \epsilon \mu_E \phi'_{x'} \eta'_{x'} +
     \epsilon \mu_E \phi'_{y'} \eta'_{y'}
@@ -209,7 +210,7 @@ Laplace's equation.
 We will only require solutions accurate to $\order{\mu}$, but we must
 calculate $\phi$ to $\order{\mu^2}$ to deal with cancellations of $\mu$.
 We will do this be expanding $\phi$ in a Taylor series about the bottom
-$z=-1$:
+$z=-h(x)$:
 \begin{equation}
   \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+h(x)}^n\phi_n(x,t) \,.
 \end{equation}
