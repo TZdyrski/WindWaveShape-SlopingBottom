@@ -32,6 +32,10 @@
 \usepackage{preamble}
 \graphicspath{{./Figures/}}
 
+% Useful definitions
+\newcommand{\htil}{\tilde{h}}
+\newcommand{\ctil}{\tilde{c}}
+
 % Discrete Fourier Transform
 \newcommand{\GenP}{\hat{P}_m}
 \newcommand{\POne}{\hat{P}_1}
@@ -162,7 +166,7 @@ we have
   \eta &= a_0 \eta' = h_0 \epsilon \eta' \,, \\
   \phi &= \phi'\frac{a_0}{k_E}\sqrt{\frac{g}{h_0}} =
     \frac{\phi'\epsilon}{\sqrt{\mu_E}}\sqrt{g h_0^3} \,, \\
-  h &= h'(\epsilon x') h_0 \,.
+  h(x) &= \htil(\epsilon x) = \htil'(\epsilon x') h_0 \,.
   \end{aligned}
 \end{equation}
 Our system's dynamics are controlled by three small, non-dimensional
@@ -172,14 +176,15 @@ We will later require $\order{\epsilon} = \order{\mu_E} =
 \order{Pk_E/(\rho_w g)}$.
 We have also specified that the depth varies slowly by defining a new
 depth function $\htil$, where the $x$-coordinate is stretched by a
-factor of $\epsilon$; this ensures that all
-derivatives $\partial_x h'$ yield another factor of $\epsilon$.
+factor of $\epsilon$; this ensures that all derivatives $\partial_x h'$
+yield another factor of $\epsilon$ (\ie $\htil(q)$ varies on the scale of
+$q \sim 1$).
 Now, our non-dimensional equations take the form
 \begin{alignat}{2}
   0 &= \mu_E \phi'_{x'x'} + \mu_E \phi'_{y'y'} + \phi'_{z'z'} &&\qq{on}
     -1 < z' < \epsilon \eta' \,, \label{eq:laplace_nondim} \\
-  \phi'_{z'} &= -\mu^2 h'_{x'} \phi'_{x'} - \mu^2 h'_{y'} \phi'_{y'}
-    &&\qq{on} z'=-h' \,, \label{eq:bottom_bc_nondim} \\
+  \phi'_{z'} &= -\mu^2 \htil'_{x'} \phi'_{x'} - \mu^2 \htil'_{y'} \phi'_{y'}
+    &&\qq{on} z'=-\htil' \,, \label{eq:bottom_bc_nondim} \\
   \phi'_{z'} &= \mu_E \eta'_{t'} +
     \epsilon \mu_E \phi'_{x'} \eta'_{x'} +
     \epsilon \mu_E \phi'_{y'} \eta'_{y'}
@@ -191,15 +196,17 @@ Now, our non-dimensional equations take the form
     \phi_{z'}^{\prime \, 2}} &&\qq{on} z'= \epsilon \eta' \,.
     \label{eq:dynamic_bc_nondim}
 \end{alignat}
+Here, we have used $\partial_x \htil = \mu \htil'$ with $\htil'
+\coloneqq \eval{\dv*{\htil(q)}{q}}_{q = \epsilon x}$.
 For our derivation of the modified KdV equation, we will only retain
 the first-order correction $\order{\mu}$ terms.
-Thus, the sloping bottom $h'_x$ term will not actually contribute.
+Thus, the sloping bottom $\htil'_x$ term will not actually contribute.
 Instead, as we will show in \cref{sec:boussinesq} the weak slope
-assumption $h = h(\epsilon x)$ means the wave doesn't feel the slope of the
+assumption $\htil = \htil(\epsilon x)$ means the wave doesn't feel the slope of the
 bottom; rather the water depth decreases adiabatically.
 \textbf{In other words, we will find that it is sufficient to replace the
 constant water depth $h$ in the ordinary Boussinesq equations with $h
-\to h(\epsilon x)$.
+\to \htil(\epsilon x)$.
 We will drop the primes throughout the remainder of this section for
 readability.
 }
@@ -210,25 +217,25 @@ Laplace's equation.
 We will only require solutions accurate to $\order{\mu}$, but we must
 calculate $\phi$ to $\order{\mu^2}$ to deal with cancellations of $\mu$.
 We will do this be expanding $\phi$ in a Taylor series about the bottom
-$z=-h(x)$:
+$z=-\htil(x)$:
 \begin{equation}
-  \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+h(x)}^n\phi_n(x,t) \,.
+  \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+\htil(x)}^n\phi_n(x,t) \,.
 \end{equation}
 Derivatives in the $\vu{z}$ direction give
 \begin{equation}
-  \pdv[2]{\phi}{z} = \sum_{n=2}^{\infty} (n-1)(n)(z+h)^{n-2}\phi_n =
-  \sum_{n=0}^{\infty} (n+1)(n+2)(z+h)^n \phi_{n+2} \,.
+  \pdv[2]{\phi}{z} = \sum_{n=2}^{\infty} (n-1)(n)(z+\htil)^{n-2}\phi_n =
+  \sum_{n=0}^{\infty} (n+1)(n+2)(z+\htil)^n \phi_{n+2} \,.
 \end{equation}
 Denoting the horizontal gradient as $\grad_X \coloneqq
 (\pdv{x},\pdv{y})$, the horizontal gradient gives
 \begin{equation}
   \begin{split}
     \grad_X \phi &= \sum_{n=0}^{\infty}
-      \bqty{n (\grad_X h) (z+h)^{n-1} \phi_n
-      + (z+h)^n \grad_X \phi_n}
+      \bqty{n (\grad_X \htil) (z+\htil)^{n-1} \phi_n
+      + (z+\htil)^n \grad_X \phi_n}
     \\
     &= \sum_{n=0}^{\infty}
-      (z+h)^n \bqty{(n+1) (\grad_X h) \phi_{n+1}
+      (z+\htil)^n \bqty{(n+1) (\grad_X \htil) \phi_{n+1}
       + \grad_X \phi_n} \,,
   \end{split}
 \end{equation}
@@ -236,10 +243,10 @@ and a second application gives
 \begin{equation}
   \begin{split}
     \grad^2_X \phi &= \sum_{n=0}^{\infty}
-    (z+h)^n \Bigl\{ (n+1) \bigl[ (n+2) (\grad_X h)^2 \phi_{n+2}
-      + 2 (\grad_X h) \vdot (\grad_X \phi_{n+1})
+    (z+\htil)^n \Bigl\{ (n+1) \bigl[ (n+2) (\grad_X \htil)^2 \phi_{n+2}
+      + 2 (\grad_X \htil) \vdot (\grad_X \phi_{n+1})
     \\ &\qquad
-    + (\grad^2_X h) \phi_{n+1} \bigr]
+    + (\grad^2_X \htil) \phi_{n+1} \bigr]
     + \grad^2_X \phi_n \Bigr\} \,.
   \end{split}
 \end{equation}
@@ -248,25 +255,25 @@ Then, Laplace's equation, \cref{eq:laplace_nondim}, gives
 \begin{equation}
   \begin{split}
     0 &= \mu \grad^2_X{\phi} + \pdv[2]{\phi}{z}
-    = \sum_{n=0}^\infty (z+h)^n
+    = \sum_{n=0}^\infty (z+\htil)^n
     \bigl\{
       (n+1)(n+2)\phi_{n+2}
       + \mu \grad^2_X \phi_n
     \\&\qquad
-      + \mu (n+1) \bqty{2(\grad_X h) \vdot (\grad_X \phi_{n+1})
-        + (\grad^2_X h) \phi_{n+1}}
-      + \mu (n+1) (n+2) (\grad_X h)^2 \phi_{n+2}
+      + \mu (n+1) \bqty{2(\grad_X \htil) \vdot (\grad_X \phi_{n+1})
+        + (\grad^2_X \htil) \phi_{n+1}}
+      + \mu (n+1) (n+2) (\grad_X \htil)^2 \phi_{n+2}
     \bigr\} \,.
   \end{split}
 \end{equation}
-Since this holds for arbitrary $z \in [-h,\epsilon \eta]$, each
+Since this holds for arbitrary $z \in [-\htil,\epsilon \eta]$, each
 term in the series must vanish, giving a recursion relation:
 \begin{equation}
   \phi_{n+2} = -\mu
   \frac{\grad^2_X{\phi_n} + (n+1)\bqty{
-      2 (\grad_X h) \vdot (\grad_X \phi_{n+1})
-    + (\grad^2_X h) \phi_{n+1}}}
-  {(n+1)(n+2)\bqty{1 + \mu (\grad_X h)^2}} \,.
+      2 (\grad_X \htil) \vdot (\grad_X \phi_{n+1})
+    + (\grad^2_X \htil) \phi_{n+1}}}
+  {(n+1)(n+2)\bqty{1 + \mu (\grad_X \htil)^2}} \,.
   \label{eq:recursion}
 \end{equation}
 
@@ -275,21 +282,21 @@ implies
 \begin{equation}
   \begin{split}
     \pdv{\phi}{z}\eval_{z=-1} &= \pqty{\sum_{n=1}^\infty
-      n(z+h)^{n-1}\phi_n}\eval_{z=-1} = \phi_1 \\
-      &= - \mu (\grad_X h) \vdot
-        \bqty{\phi_1 (\grad_X h) + \grad_X \phi_0}
+      n(z+\htil)^{n-1}\phi_n}\eval_{z=-1} = \phi_1 \\
+      &= - \mu (\grad_X \htil) \vdot
+        \bqty{\phi_1 (\grad_X \htil) + \grad_X \phi_0}
       \,.
   \end{split}
 \end{equation}
 Note that we removed one factor of $\mu$ since
-\cref{eq:bottom_bc_nondim} was derived assuming $h = h(\epsilon x)$.
+\cref{eq:bottom_bc_nondim} was derived assuming $\htil = \htil(\epsilon x)$.
 This implies
 \begin{equation}
-  \phi_1 = -\mu \frac{(\grad_X h) \vdot (\grad_X \phi_0)}{H}
-  \approx -\mu (\grad_X h) \vdot (\grad_X \phi_0)
-    + \mu^2 (\grad_X h)^3 \vdot (\grad_X \phi_0) \,,
+  \phi_1 = -\mu \frac{(\grad_X \htil) \vdot (\grad_X \phi_0)}{H}
+  \approx -\mu (\grad_X \htil) \vdot (\grad_X \phi_0)
+    + \mu^2 (\grad_X \htil)^3 \vdot (\grad_X \phi_0) \,,
 \end{equation}
-with $H = 1 + \mu (\grad_X h)^2$.
+with $H = 1 + \mu (\grad_X \htil)^2$.
 In order to find $\phi$ accurate to $\order{\mu^2}$, we will need to
 calculate out to $\phi_4$ using the recursion relation
 \cref{eq:recursion}.
@@ -297,19 +304,19 @@ In particular, we find
 \begin{align}
   \begin{split}
     \phi_2 &= -\frac{\mu}{2H^3} \Bigl\{H^2 \grad^2_X \phi_0
-      - \mu H (\grad_X h) \vdot \bqty{2(\grad_X \phi_0)(\grad^2_X h)
-      +3 (\grad_X \phi_0)(\grad^2_X h)} \\
+      - \mu H (\grad_X \htil) \vdot \bqty{2(\grad_X \phi_0)(\grad^2_X \htil)
+      +3 (\grad_X \phi_0)(\grad^2_X \htil)} \\
     &\qquad
-      + 4 \mu^2 (\grad_X h)^3 (\grad^2_X h) \grad_X \phi_0 \Bigr\}
+      + 4 \mu^2 (\grad_X \htil)^3 (\grad^2_X \htil) \grad_X \phi_0 \Bigr\}
   \end{split}
   \\
   &\approx - \frac{1}{2} \mu \grad^2_X \phi_0
-  + \frac{3}{2} \mu^2 (\grad_X h) \vdot
-  \bqty{(\grad_X \phi_0)(\grad_X h) + (\grad^2_X \phi_0)(\grad_X h)}
+  + \frac{3}{2} \mu^2 (\grad_X \htil) \vdot
+  \bqty{(\grad_X \phi_0)(\grad_X \htil) + (\grad^2_X \phi_0)(\grad_X \htil)}
   \,, \\
-  \phi_3 &\approx \frac{1}{6} \mu^2 \bqty{ (\grad^3_X h) \vdot
-    (\grad_X \phi_0) + 3 (\grad_X h) \vdot (\grad^3_X \phi_0)
-      + 3 (\grad^2_X h)(\grad^2_X \phi_0)}
+  \phi_3 &\approx \frac{1}{6} \mu^2 \bqty{ (\grad^3_X \htil) \vdot
+    (\grad_X \phi_0) + 3 (\grad_X \htil) \vdot (\grad^3_X \phi_0)
+      + 3 (\grad^2_X \htil)(\grad^2_X \phi_0)}
   \,, \\
   \phi_4 &\approx \frac{1}{24} \mu^2 \grad^4_X \phi_0
   \,.
@@ -317,35 +324,35 @@ In particular, we find
 
 Hence, we've found a partial expansion of $\phi$ in terms of $\mu$:
 \begin{equation}
-  \phi(x,y,z,t) = \sum_{n=0}^{4} (z+h)^n \phi_n + \order{\mu^2} \,.
+  \phi(x,y,z,t) = \sum_{n=0}^{4} (z+\htil)^n \phi_n + \order{\mu^2} \,.
 \end{equation}
 If we assume $\mu \ll 1$, we have,
 \begin{equation}
   \begin{split}
     \phi &= \phi_0
-    - \mu \bqty{(z+h) (\grad_X h) \vdot (\grad_X \phi_0)
-      + \frac{1}{2} (z+h)^2 \grad^2_X \phi_0}
+    - \mu \bqty{(z+\htil) (\grad_X \htil) \vdot (\grad_X \phi_0)
+      + \frac{1}{2} (z+\htil)^2 \grad^2_X \phi_0}
     \\&\qquad
-    + \mu^2 \Bigl\{ (z+h) (\grad_X h)^3 \vdot (\grad_X \phi_0)
+    + \mu^2 \Bigl\{ (z+\htil) (\grad_X \htil)^3 \vdot (\grad_X \phi_0)
     \\&\qquad\qquad
-      + \frac{1}{6} (z+h)^3 \bqty{ (\grad^3_X h) \vdot
-        (\grad_X \phi_0) + 3 (\grad_X h) \vdot (\grad^3_X \phi_0)
-        + 3 (\grad^2_X h)(\grad^2_X \phi_0)}
+      + \frac{1}{6} (z+\htil)^3 \bqty{ (\grad^3_X \htil) \vdot
+        (\grad_X \phi_0) + 3 (\grad_X \htil) \vdot (\grad^3_X \phi_0)
+        + 3 (\grad^2_X \htil)(\grad^2_X \phi_0)}
     \\&\qquad\qquad
-      + \frac{1}{24}(z+h)^4 \grad^4_X \phi_0 \Bigr\} +
+      + \frac{1}{24}(z+\htil)^4 \grad^4_X \phi_0 \Bigr\} +
   \order{\mu^3} \,.
   \end{split}
 \end{equation}
-Recall that $h = h(\epsilon x)$.
-Thus, $\grad_X h = \mu h' \vu{x}$ with $h' \coloneqq
-\eval{\dv*{h(q)}{q}}_{q = \epsilon x}$, and $\phi$ simplifies to
+Recall that $\htil = \htil(\epsilon x)$.
+Thus, $\grad_X \htil = \mu \htil' \vu{x}$ with $\htil' \coloneqq
+\eval{\dv*{\htil(q)}{q}}_{q = \epsilon x}$, and $\phi$ simplifies to
 \begin{equation}
   \begin{split}
     \phi &= \phi_0
-    - \mu \frac{1}{2} (z+h)^2 \grad^2_X \phi_0
+    - \mu \frac{1}{2} (z+\htil)^2 \grad^2_X \phi_0
     \\&\qquad
-    + \mu^2 \bqty{\frac{1}{24}(z+h)^4 \grad^4_X \phi_0
-    - (z+h) h' \vu{x} \vdot (\grad_X \phi_0) } +
+    + \mu^2 \bqty{\frac{1}{24}(z+\htil)^4 \grad^4_X \phi_0
+    - (z+\htil) \htil' \vu{x} \vdot (\grad_X \phi_0) } +
     \order{\mu^3} \,.
   \end{split}
   \label{eq:phi_expansion}
@@ -373,7 +380,7 @@ evaluated at $z=\epsilon \eta$, and truncate to $\order{\mu}$.
 Then, we have reduced our system to the Boussinesq equations with a
 pressure forcing term,
 \begin{gather}
-  \eta_t + H \grad^2_X \varphi + \pqty{\mu h' \vu{x} + \epsilon \grad_X \eta}
+  \eta_t + H \grad^2_X \varphi + \pqty{\mu \htil' \vu{x} + \epsilon \grad_X \eta}
     \vdot \grad_X \varphi
     - \mu \frac{1}{6} H^3 \grad^4_X \varphi
     - \frac{1}{2} \mu \epsilon H^2 (\grad_X \eta) \vdot
@@ -384,12 +391,12 @@ pressure forcing term,
     \pqty{\grad_X\varphi}^2 = \order{\mu^2} \,.
     \label{eq:boussinesq_dyn}
 \end{gather}
-Note that we have used the total depth $H\coloneqq h+\epsilon\eta$.
+Note that we have used the total depth $H\coloneqq \htil+\epsilon\eta$.
 
 Restricting our attention to one-dimensional waves,
 \cref{eq:boussinesq_kin,eq:boussinesq_dyn} become
 \begin{gather}
-  \eta_t + H \partial^2_x \varphi + \pqty{\mu h' + \epsilon \partial_x \eta}
+  \eta_t + H \partial^2_x \varphi + \pqty{\mu \htil' + \epsilon \partial_x \eta}
     \partial_x \varphi
     - \mu \frac{1}{6} H^3 \partial^4_x \varphi
     - \frac{1}{2} \mu \epsilon H^2 (\partial_x \eta)
@@ -404,7 +411,7 @@ Further, we will now assume $\order{\epsilon} = \order{\mu} \ll 1$ which
 implies $\Ur = \order{1}$.
 This further simplifies to
 \begin{gather}
-  \eta_t + H \partial^2_x \varphi + \pqty{\mu h' + \epsilon \partial_x \eta}
+  \eta_t + H \partial^2_x \varphi + \pqty{\mu \htil' + \epsilon \partial_x \eta}
     \partial_x \varphi
     - \mu \frac{1}{6} H^3 \partial^4_x \varphi
     = \order{\mu^2}
@@ -430,9 +437,9 @@ These are equivalent to the flat-bottom Boussinesq equations
 since we only retained terms up to $\order{\mu}$; the Taylor expansion
 of $\phi$ only differs from the flat-bottomed case at $\order{\mu^2}$,
 and we have dropped higher order terms when re-writing the $H^3$ term.
-This means that---for weak sloping bottoms $h = h(\epsilon x)$---we could
+This means that---for weak sloping bottoms $\htil = \htil(\epsilon x)$---we could
 have simply begun from the flat-bottomed Boussinesq equations and
-replaced $h \to h(\epsilon x)$; \ie the weak sloping bottom is equivalent to
+replaced $h \to \htil(\epsilon x)$; \ie the weak sloping bottom is equivalent to
 an adiabatic change of the water depth, without introducing any
 additional ``sloping bottom terms''.
 
@@ -457,20 +464,20 @@ Then, we expand our variables in an asymptotic series of $\epsilon$
     \epsilon^k p_{k}(x_0,x_1,\dots,t_0,t_1,\ldots) \,.
 \end{align}
 In particular, this means that the depth is a function of the long
-spatial scale $h = h(x_1)$.
+spatial scale $\htil = \htil(x_1)$.
 The equations now become
 \begin{gather}
   \begin{split}
     & \pdv{\eta_0}{t_0} + \epsilon \pdv{\eta_0}{t_1}
       + \epsilon \pdv{\eta_1}{t_0}
-      + h \pdv[2]{\varphi_0}{x_0} + \epsilon h \pdv[2]{\varphi_1}{x_0}
-      + \epsilon h \pdv{\varphi_0}{x_0}{x_1}
-      + \epsilon h \pdv{\varphi_0}{x_1}{x_0}
+      + \htil \pdv[2]{\varphi_0}{x_0} + \epsilon \htil \pdv[2]{\varphi_1}{x_0}
+      + \epsilon \htil \pdv{\varphi_0}{x_0}{x_1}
+      + \epsilon \htil \pdv{\varphi_0}{x_1}{x_0}
       + \epsilon \eta_0 \pdv[2]{\varphi_0}{x_0}
     \\ &\qquad
-      + \epsilon h' \pdv{\varphi_0}{x_0}
+      + \epsilon \htil' \pdv{\varphi_0}{x_0}
       + \epsilon \pdv{\eta_0}{x_0} \pdv{\varphi_0}{x_0}
-      - \mu \frac{1}{6} h^3 \pdv[4]{\varphi_0}{x_0}
+      - \mu \frac{1}{6} \htil^3 \pdv[4]{\varphi_0}{x_0}
       = \order{\mu^2}
       \,,
   \end{split}
@@ -478,22 +485,22 @@ The equations now become
   \alpha p_0 + \eta_0 + \epsilon \eta_1
     + \pdv{\varphi_0}{t_0} + \epsilon \pdv{\varphi_0}{t_1} + \epsilon
     \pdv{\varphi_1}{t_0}
-    - \frac{1}{2} \mu h^2 \frac{\partial^3 \varphi_0}{\partial^2 x_0 \partial t_0}
+    - \frac{1}{2} \mu \htil^2 \frac{\partial^3 \varphi_0}{\partial^2 x_0 \partial t_0}
     + \frac{1}{2} \epsilon \pqty{\pdv{\varphi_0}{x_0}}^2
     = \order{\mu^2} \,.
 \end{gather}
 
 It will be useful to boost into a frame (denoted with tildes) moving
-with the linear, shallow-water phase speed $c = \sqrt{h(x_1)}$:
+with the linear, shallow-water phase speed $\ctil = \sqrt{\htil(x_1)}$:
 \begin{gather}
-  \tilde{\xi}_+ = - t_0 + \int^{x_0} \frac{\dd{x'_0}}{c(\epsilon x'_0)} \,, \\
-  \tilde{\xi}_- = t_0 + \int^{x_0} \frac{\dd{x'_0}}{c(\epsilon x'_0)} \,, \\
+  \tilde{\xi}_+ = - t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\epsilon x'_0)} \,, \\
+  \tilde{\xi}_- = t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\epsilon x'_0)} \,, \\
   \tilde{x}_1 = x_1 \,, \\
   \tilde{t}_1 = t_1 \,,
 \end{gather}
 which implies
 \begin{gather}
-  \pdv{x_0} = \frac{1}{c(\tilde{x}_1)} \pqty{ \pdv{\tilde{\xi}_+} +
+  \pdv{x_0} = \frac{1}{\ctil(\tilde{x}_1)} \pqty{ \pdv{\tilde{\xi}_+} +
     \pdv{\tilde{\xi}_-} } \,, \\
   \pdv{t_0} = \pdv{\tilde{\xi}_-} - \pdv{\tilde{\xi}_+} \,, \\
   \pdv{x_1} = \pdv{\tilde{x}_1} \,, \\
@@ -508,7 +515,7 @@ the physically real $\eta$ and $\vec{u}$.
 The fast, boosted frame represents a system for measuring the wave in
 its co-moving frame and is used for calculating things like
 $\partial_{xxx} \eta$, while the slow frame is attached to the lab and
-is used for calculating things like $h(x_1)$, both of which go into the
+is used for calculating things like $\htil(x_1)$, both of which go into the
 equations of motion.
 We now drop the tildes for succinctness.
 This gives
@@ -517,39 +524,39 @@ This gives
     & - \pdv{\eta_0}{\xi_+} + \pdv{\eta_0}{\xi_-}
       + \epsilon \pdv{\eta_0}{t_1}
       - \epsilon \pdv{\eta_1}{\xi_+} + \epsilon \pdv{\eta_1}{\xi_-}
-      + h \frac{1}{c^2(x_1)} \pdv[2]{\varphi_0}{\xi_+}
-      + 2 h \frac{1}{c^2(x_1)} \pdv{\varphi_0}{\xi_+}{\xi_-}
-      + h \frac{1}{c^2(x_1)} \pdv[2]{\varphi_0}{\xi_-}
+      + \htil \frac{1}{\ctil^2(x_1)} \pdv[2]{\varphi_0}{\xi_+}
+      + 2 \htil \frac{1}{\ctil^2(x_1)} \pdv{\varphi_0}{\xi_+}{\xi_-}
+      + \htil \frac{1}{\ctil^2(x_1)} \pdv[2]{\varphi_0}{\xi_-}
     \\ &\qquad
-      + \frac{\epsilon}{c^2(x_1)} h \pdv[2]{\varphi_1}{\xi_+}
-      + 2 \frac{\epsilon}{c^2(x_1)} h \pdv{\varphi_1}{\xi_+}{\xi_-}
-      + \frac{\epsilon}{c^2(x_1)} h \pdv[2]{\varphi_1}{\xi_-}
-      + \frac{\epsilon}{c(x_1)} h \pdv{\varphi_0}{\xi_+}{x_1}
-      + \frac{\epsilon}{c(x_1)} h \pdv{\varphi_0}{\xi_-}{x_1}
+      + \frac{\epsilon}{\ctil^2(x_1)} \htil \pdv[2]{\varphi_1}{\xi_+}
+      + 2 \frac{\epsilon}{\ctil^2(x_1)} \htil \pdv{\varphi_1}{\xi_+}{\xi_-}
+      + \frac{\epsilon}{\ctil^2(x_1)} \htil \pdv[2]{\varphi_1}{\xi_-}
+      + \frac{\epsilon}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_+}{x_1}
+      + \frac{\epsilon}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_-}{x_1}
     \\ &\qquad
-      + \frac{\epsilon}{c(x_1)} h \pdv{\varphi_0}{\xi_+}{x_1}
-      + \frac{\epsilon}{c(x_1)} h \pdv{\varphi_0}{\xi_-}{x_1}
-      - \frac{\epsilon c'(x_1)}{c^2(x_1)} h \pdv{\varphi_0}{\xi_+}
-      - \frac{\epsilon c'(x_1)}{c^2(x_1)} h \pdv{\varphi_0}{\xi_-}
+      + \frac{\epsilon}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_+}{x_1}
+      + \frac{\epsilon}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_-}{x_1}
+      - \frac{\epsilon \ctil'(x_1)}{\ctil^2(x_1)} \htil \pdv{\varphi_0}{\xi_+}
+      - \frac{\epsilon \ctil'(x_1)}{\ctil^2(x_1)} \htil \pdv{\varphi_0}{\xi_-}
     \\ &\qquad
-      + \frac{\epsilon}{c^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
-      + 2\frac{\epsilon}{c^2(x_1)} \eta_0 \pdv{\varphi_0}{\xi_+}{\xi_-}
-      + \frac{\epsilon}{c^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_-}
+      + \frac{\epsilon}{\ctil^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
+      + 2\frac{\epsilon}{\ctil^2(x_1)} \eta_0 \pdv{\varphi_0}{\xi_+}{\xi_-}
+      + \frac{\epsilon}{\ctil^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_-}
     \\ &\qquad
-      + \frac{\epsilon}{c(x_1)} h' \pdv{\varphi_0}{\xi_+}
-      + \frac{\epsilon}{c(x_1)} h' \pdv{\varphi_0}{\xi_-}
+      + \frac{\epsilon}{\ctil(x_1)} \htil' \pdv{\varphi_0}{\xi_+}
+      + \frac{\epsilon}{\ctil(x_1)} \htil' \pdv{\varphi_0}{\xi_-}
     \\ &\qquad
-      + \frac{\epsilon}{c^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
-      + \frac{\epsilon}{c^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_-}
-      + \frac{\epsilon}{c^2(x_1)} \pdv{\eta_0}{\xi_-} \pdv{\varphi_0}{\xi_+}
-      + \frac{\epsilon}{c^2(x_1)} \pdv{\eta_0}{\xi_-} \pdv{\varphi_0}{\xi_-}
+      + \frac{\epsilon}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
+      + \frac{\epsilon}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_-}
+      + \frac{\epsilon}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_-} \pdv{\varphi_0}{\xi_+}
+      + \frac{\epsilon}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_-} \pdv{\varphi_0}{\xi_-}
     \\ &\qquad
-      - \frac{\mu}{c^4(x_1)} \frac{1}{6} h^3 \pdv[4]{\varphi_0}{\xi_+}
-      - \frac{\mu}{c^4(x_1)} \frac{2}{4} h^3 \frac{\partial^4 \varphi_0}{\partial^3 \xi_+ \partial \xi_-}
-      - \frac{\mu}{c^4(x_1)} h^3 \frac{\partial^4 \varphi_0}{\partial^2 \xi_+ \partial^2 \xi_-}
+      - \frac{\mu}{\ctil^4(x_1)} \frac{1}{6} \htil^3 \pdv[4]{\varphi_0}{\xi_+}
+      - \frac{\mu}{\ctil^4(x_1)} \frac{2}{4} \htil^3 \frac{\partial^4 \varphi_0}{\partial^3 \xi_+ \partial \xi_-}
+      - \frac{\mu}{\ctil^4(x_1)} \htil^3 \frac{\partial^4 \varphi_0}{\partial^2 \xi_+ \partial^2 \xi_-}
     \\ &\qquad
-      - \frac{\mu}{c^4(x_1)} h^3 \frac{2}{4} \frac{\partial^4 \varphi_0}{\partial \xi_+ \partial^3 \xi_-}
-      - \frac{\mu}{c^4(x_1)} h^3 \frac{1}{6} \pdv[4]{\varphi_0}{\xi_-}
+      - \frac{\mu}{\ctil^4(x_1)} \htil^3 \frac{2}{4} \frac{\partial^4 \varphi_0}{\partial \xi_+ \partial^3 \xi_-}
+      - \frac{\mu}{\ctil^4(x_1)} \htil^3 \frac{1}{6} \pdv[4]{\varphi_0}{\xi_-}
       = \order{\mu^2}
       \,,
   \end{split}
@@ -560,14 +567,14 @@ This gives
       + \epsilon \pdv{\varphi_0}{t_1}
       - \epsilon \pdv{\varphi_1}{\xi_+} + \epsilon \pdv{\varphi_1}{\xi_-}
     \\ &\qquad
-      - \frac{1}{2} \frac{\mu}{c^2(x_1)} h^2 \frac{\partial^3 \varphi_0}{\partial^3 \xi_+}
-      - \frac{1}{2} \frac{\mu}{c^2(x_1)} h^2 \frac{\partial^3 \varphi_0}{\partial^2 \xi_+ \partial \xi_-}
-      + \frac{1}{2} \frac{\mu}{c^2(x_1)} h^2 \frac{\partial^3 \varphi_0}{\partial \xi_+ \partial^2 \xi_-}
-      + \frac{1}{2} \frac{\mu}{c^2(x_1)} h^2 \frac{\partial^3 \varphi_0}{\partial^3 \xi_-}
+      - \frac{1}{2} \frac{\mu}{\ctil^2(x_1)} \htil^2 \frac{\partial^3 \varphi_0}{\partial^3 \xi_+}
+      - \frac{1}{2} \frac{\mu}{\ctil^2(x_1)} \htil^2 \frac{\partial^3 \varphi_0}{\partial^2 \xi_+ \partial \xi_-}
+      + \frac{1}{2} \frac{\mu}{\ctil^2(x_1)} \htil^2 \frac{\partial^3 \varphi_0}{\partial \xi_+ \partial^2 \xi_-}
+      + \frac{1}{2} \frac{\mu}{\ctil^2(x_1)} \htil^2 \frac{\partial^3 \varphi_0}{\partial^3 \xi_-}
     \\ &\qquad
-      + \frac{1}{2} \frac{\epsilon}{c^2(x_1)} \pqty{\pdv{\varphi_0}{\xi_+}}^2
-      + \frac{\epsilon}{c^2(x_1)} \pdv{\varphi_0}{\xi_+} \pdv{\varphi_0}{\xi_-}
-      + \frac{1}{2} \frac{\epsilon}{c^2(x_1)} \pqty{\pdv[2]{\varphi_0}{\xi_-}}^2
+      + \frac{1}{2} \frac{\epsilon}{\ctil^2(x_1)} \pqty{\pdv{\varphi_0}{\xi_+}}^2
+      + \frac{\epsilon}{\ctil^2(x_1)} \pdv{\varphi_0}{\xi_+} \pdv{\varphi_0}{\xi_-}
+      + \frac{1}{2} \frac{\epsilon}{\ctil^2(x_1)} \pqty{\pdv[2]{\varphi_0}{\xi_-}}^2
       = \order{\mu^2} \,.
   \end{split}
 \end{gather}
@@ -577,9 +584,9 @@ Collecting order-one terms $\order{\epsilon^0}$ from
 \cref{eq:kinematic_bc_varphi,eq:dynamic_bc_varphi} gives
 \begin{gather}
   - \pdv{\eta_0}{\xi_+} + \pdv{\eta_0}{\xi_-}
-    + h \frac{1}{c^2(x_1)} \pdv[2]{\varphi_0}{\xi_+}
-    + 2 h \frac{1}{c^2(x_1)} \pdv{\varphi_0}{\xi_+}{\xi_-}
-    + h \frac{1}{c^2(x_1)} \pdv[2]{\varphi_0}{\xi_-}
+    + \htil \frac{1}{\ctil^2(x_1)} \pdv[2]{\varphi_0}{\xi_+}
+    + 2 \htil \frac{1}{\ctil^2(x_1)} \pdv{\varphi_0}{\xi_+}{\xi_-}
+    + \htil \frac{1}{\ctil^2(x_1)} \pdv[2]{\varphi_0}{\xi_-}
     = 0
     \,, \\
   \eta_0 - \pdv{\varphi_0}{\xi_+} + \pdv{\varphi_0}{\xi_-} = 0 \,.
@@ -587,12 +594,12 @@ Collecting order-one terms $\order{\epsilon^0}$ from
 Eliminating $\eta_1$ from this gives
 \begin{equation}
   \bqty{
-    \pqty{\frac{h}{c^2} - 1} \pdv[2]{\xi_+}
-    + \pqty{\frac{h}{c^2} - 1} \pdv[2]{\xi_-}
-    + 2 \pqty{\frac{h}{c^2} + 1} \frac{\partial^2}{\partial \xi_+ \partial \xi_-}
+    \pqty{\frac{\htil}{\ctil^2} - 1} \pdv[2]{\xi_+}
+    + \pqty{\frac{\htil}{\ctil^2} - 1} \pdv[2]{\xi_-}
+    + 2 \pqty{\frac{\htil}{\ctil^2} + 1} \frac{\partial^2}{\partial \xi_+ \partial \xi_-}
   } \varphi_0 = 0 \,.
 \end{equation}
-If we choose $c(x_1) = \sqrt{h(x_1)}$, then this reduces to
+If we choose $\ctil(x_1) = \sqrt{\htil(x_1)}$, then this reduces to
 \begin{equation}
   4 \frac{\partial^2}{\partial \xi_+ \partial \xi_-}
   \varphi_0 = 0 \,.
@@ -603,8 +610,8 @@ This implies
 \begin{equation}
   \varphi_0 = f_0(\xi_+,x_1,t_1)
   + g_0(\xi_-,x_1,t_1)
-  = f_0(x_0-c t_0,x_1,t_1)
-  + g_0(x_0+c t_0,x_1,t_1)
+  = f_0(x_0-\ctil t_0,x_1,t_1)
+  + g_0(x_0+\ctil t_0,x_1,t_1)
   \label{eq:phi0_sol}
 \end{equation}
 Here, we have neglected the term linear in $t_0$ since we already set
@@ -631,23 +638,23 @@ order $\order{\epsilon}$.
     =
     \\ &\qquad
       - \pdv{\eta_0}{t_1}
-      - 2 c(x_1) \pdv{\varphi_0}{\xi_+}{x_1}
-      + c'(x_1) \pdv{\varphi_0}{\xi_+}
-      - \frac{1}{c^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
-      - \frac{h'}{c(x_1)} \pdv{\varphi_0}{\xi_+}
+      - 2 \ctil(x_1) \pdv{\varphi_0}{\xi_+}{x_1}
+      + \ctil'(x_1) \pdv{\varphi_0}{\xi_+}
+      - \frac{1}{\ctil^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
+      - \frac{\htil'}{\ctil(x_1)} \pdv{\varphi_0}{\xi_+}
     \\ &\qquad\qquad
-      - \frac{1}{c^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
-      + \frac{\mu}{\epsilon} h \frac{1}{6} \pdv[4]{\varphi_0}{\xi_+}
+      - \frac{1}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
+      + \frac{\mu}{\epsilon} \htil \frac{1}{6} \pdv[4]{\varphi_0}{\xi_+}
     \\ &\qquad
     =
       - \pdv{f_0}{\xi_+}{t_1}
-      - 2 c(x_1) \pdv{f_0}{\xi_+}{x_1}
-      + c'(x_1) \pdv{f_0}{\xi_+}
-      - \frac{1}{c^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
-      - \frac{h'}{c(x_1)} \pdv{f_0}{\xi_+}
+      - 2 \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
+      + \ctil'(x_1) \pdv{f_0}{\xi_+}
+      - \frac{1}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
+      - \frac{\htil'}{\ctil(x_1)} \pdv{f_0}{\xi_+}
     \\ &\qquad\qquad
-      + \frac{1}{c^2(x_1)} \pdv[2]{f_0}{\xi_+} \pdv{f_0}{\xi_+}
-      + \frac{\mu}{\epsilon} c^2(x_1) \frac{1}{6} \pdv[4]{f_0}{\xi_+}
+      + \frac{1}{\ctil^2(x_1)} \pdv[2]{f_0}{\xi_+} \pdv{f_0}{\xi_+}
+      + \frac{\mu}{\epsilon} \ctil^2(x_1) \frac{1}{6} \pdv[4]{f_0}{\xi_+}
       \,,
   \end{split}
     \\
@@ -655,32 +662,32 @@ order $\order{\epsilon}$.
     &\eta_1 - \pdv{\varphi_1}{\xi_+} + \pdv{\varphi_1}{\xi_-} =
     - \frac{\alpha}{\epsilon} p_0
     - \pdv{\varphi_0}{t_1}
-    - \frac{1}{2} \frac{\mu}{\epsilon} h \frac{\partial^3 \varphi_0}{\partial^3 \xi_+}
-    - \frac{1}{2} \frac{1}{c^2(x_1)} \pqty{\pdv{\varphi_0}{\xi_+}}^2
+    - \frac{1}{2} \frac{\mu}{\epsilon} \htil \frac{\partial^3 \varphi_0}{\partial^3 \xi_+}
+    - \frac{1}{2} \frac{1}{\ctil^2(x_1)} \pqty{\pdv{\varphi_0}{\xi_+}}^2
     =
     \\ &\qquad
     - \frac{\alpha}{\epsilon} p_0
     - \pdv{f_0}{t_1}
-    - \frac{1}{2} \frac{\mu}{\epsilon} c^2(x_1) \pdv[3]{f_0}{\xi_+}
-    - \frac{1}{2} \frac{1}{c^2(x_1)} \pqty{\pdv{f_0}{\xi_+}}^2
+    - \frac{1}{2} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{f_0}{\xi_+}
+    - \frac{1}{2} \frac{1}{\ctil^2(x_1)} \pqty{\pdv{f_0}{\xi_+}}^2
     \,.
   \end{split}
 \end{gather}
 We can eliminate $\eta_1$ from these equations to give
 \begin{align}
   &\bqty{
-    \pqty{\frac{h}{c^2} - 1} \pdv[2]{\xi_+}
-    + \pqty{\frac{h}{c^2} - 1} \pdv[2]{\xi_-}
-    + 2 \pqty{\frac{h}{c^2} + 1} \frac{\partial^2}{\partial \xi_+ \partial \xi_-}
+    \pqty{\frac{\htil}{\ctil^2} - 1} \pdv[2]{\xi_+}
+    + \pqty{\frac{\htil}{\ctil^2} - 1} \pdv[2]{\xi_-}
+    + 2 \pqty{\frac{\htil}{\ctil^2} + 1} \frac{\partial^2}{\partial \xi_+ \partial \xi_-}
   } \varphi_1
   \\ &\qquad
   =
     - 2 \pdv{f_0}{\xi_+}{t_1}
-    - 2 c(x_1) \pdv{f_0}{\xi_+}{x_1}
-    - c'(x_1) \pdv{f_0}{\xi_+}
+    - 2 \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
+    - \ctil'(x_1) \pdv{f_0}{\xi_+}
   \\ &\qquad\qquad
-    - \frac{3}{c^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
-    - \frac{1}{3} \frac{\mu}{\epsilon} c^2(x_1) \pdv[4]{f_0}{\xi_+}
+    - \frac{3}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
+    - \frac{1}{3} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[4]{f_0}{\xi_+}
     - \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_+}
     + \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_-}
     \,.
@@ -694,10 +701,10 @@ particular, this means we will choose
 Thus, the left hand side vanishes:
 \begin{equation}
   2 \pdv{f_0}{\xi_+}{t_1}
-  + 2 c(x_1) \pdv{f_0}{\xi_+}{x_1}
-  + c'(x_1) \pdv{f_0}{\xi_+}
-  + \frac{3}{c^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
-  + \frac{1}{3} \frac{\mu}{\epsilon} c^2(x_1) \pdv[4]{f_0}{\xi_+}
+  + 2 \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
+  + \ctil'(x_1) \pdv{f_0}{\xi_+}
+  + \frac{3}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
+  + \frac{1}{3} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[4]{f_0}{\xi_+}
   + \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_+}
   + \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_-}
   = 0 \,.
@@ -705,17 +712,17 @@ Thus, the left hand side vanishes:
 Converting back to $\eta_0$ gives
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + c(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} c'(x_1) \eta_0
-  + \frac{3}{2} \frac{1}{c^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
-  + \frac{1}{6} \frac{\mu}{\epsilon} c^2(x_1) \pdv[3]{\eta_0}{\xi_+}
+  + \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \ctil'(x_1) \eta_0
+  + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
+  + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_+}
   + \frac{1}{2} \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_-}
   = 0 \,.
 \end{equation}
 Note that, we can assume $\pdv*{\eta_0}{t_1} = 0$ or $\pdv*{\eta_0}{x_1}
 = 0$ to give a usual KdV-type equation since, to this order, the two
-coordinates are related by a simple boost of speed $c(x_1)$.
+coordinates are related by a simple boost of speed $\ctil(x_1)$.
 
 If we choose the Generalized Miles forcing type, then
 \[
@@ -725,10 +732,10 @@ If we choose the Generalized Miles forcing type, then
 This gives
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + c(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} c'(x_1) \eta_0
-  + \frac{3}{2} \frac{1}{c^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
-  + \frac{1}{6} \frac{\mu}{\epsilon} c^2(x_1) \pdv[3]{\eta_0}{\xi_+}
+  + \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \ctil'(x_1) \eta_0
+  + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
+  + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \pdv{p_0(\xi_+ + \psi_P)}{\xi_+}
   = 0 \,.
   \label{eq:kdv_burgers_gen}
@@ -739,51 +746,51 @@ This is a rare, difficult-to-solve equation.
 Alternatively, we now specialize to the Jeffreys forcing type,
 \begin{equation}
   \alpha p_0 = \epsilon P_J \pdv{\eta_0}{x_0}
-  = \epsilon \frac{P_J}{c(x_1)} \pdv{\eta_0}{\xi_+} \,.
+  = \epsilon \frac{P_J}{\ctil(x_1)} \pdv{\eta_0}{\xi_+} \,.
 \end{equation}
 This gives the damped, variable-coefficient Korteweg-de Vries-Burgers
 equation,
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + c(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} c'(x_1) \eta_0
-  + \frac{3}{2} \frac{1}{c^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
-  + \frac{1}{6} \frac{\mu}{\epsilon} c^2(x_1) \pdv[3]{\eta_0}{\xi_+}
-  + \frac{1}{2} \frac{P_J}{c(x_1)} \pdv[2]{\eta_0}{\xi_+}
+  + \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \ctil'(x_1) \eta_0
+  + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
+  + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
+  + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{\xi_+}
   = 0 \,.
   \label{eq:kdv_burgers}
 \end{equation}
 
 This equation can be transformed into a variable-coefficient
 KdV-Burgers (vcKdV-Burgers) equation (\ie without the term proportional
-to $\eta_0$) by defining a new quantity $H = \eta_0/\sqrt{c(x_1)}$:
+to $\eta_0$) by defining a new quantity $H = \eta_0/\sqrt{\ctil(x_1)}$:
 \begin{equation}
-  \frac{1}{c(x_1)} \pdv{H}{t_1}
+  \frac{1}{\ctil(x_1)} \pdv{H}{t_1}
   + H \pdv{H}{x_1}
-  + \frac{3}{2} \frac{1}{\sqrt{c^7(x_1)}} H \pdv{H}{\xi_+}
-  + \frac{1}{6} \frac{\mu}{\epsilon} c(x_1) \pdv[3]{H}{\xi_+}
-  + \frac{1}{2} \frac{P_J}{c^2(x_1)} \pdv[2]{H}{\xi_+}
+  + \frac{3}{2} \frac{1}{\sqrt{\ctil^7(x_1)}} H \pdv{H}{\xi_+}
+  + \frac{1}{6} \frac{\mu}{\epsilon} \ctil(x_1) \pdv[3]{H}{\xi_+}
+  + \frac{1}{2} \frac{P_J}{\ctil^2(x_1)} \pdv[2]{H}{\xi_+}
   = 0 \,.
 \end{equation}
 Furthermore, we can make some of the coefficients constant via a change
 of variables
 \begin{equation}
-  X_1 = - t_1 c(x_1)^{p+1} + \int_0^{x_1} c(x_1')^p \dd{x_1'}
-  \qq{and} \Xi_+ = c(x_1)^q \xi_+ \,.
+  X_1 = - t_1 \ctil(x_1)^{p+1} + \int_0^{x_1} \ctil(x_1')^p \dd{x_1'}
+  \qq{and} \Xi_+ = \ctil(x_1)^q \xi_+ \,.
 \end{equation}
 The equation becomes
 \begin{equation}
   \pdv{H}{X_1}
-  + \frac{3}{2} c^{q-p-7/2}(X_1) H \pdv{H}{\Xi_+}
-  + \frac{1}{6} \frac{\mu}{\epsilon} c^{3q-p+1}(X_1) \pdv[3]{H}{\Xi_+}
-  + \frac{1}{2} P_J c^{2q-p-2}(X_1) \pdv[2]{H}{\Xi_+}
+  + \frac{3}{2} \ctil^{q-p-7/2}(X_1) H \pdv{H}{\Xi_+}
+  + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^{3q-p+1}(X_1) \pdv[3]{H}{\Xi_+}
+  + \frac{1}{2} P_J \ctil^{2q-p-2}(X_1) \pdv[2]{H}{\Xi_+}
   = 0 \,.
 \end{equation}
 If we wish to make the dispersive and wind-forcing terms have constant
 coefficients, we choose $p=-8$ and $q=-3$ to give
 \begin{equation}
   \pdv{H}{X_1}
-  + \frac{3}{2} c^{3/2}(X_1) H \pdv{H}{\Xi_+}
+  + \frac{3}{2} \ctil^{3/2}(X_1) H \pdv{H}{\Xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \pdv[3]{H}{\Xi_+}
   + \frac{1}{2} P_J \pdv[2]{H}{\Xi_+}
   = 0 \,.
@@ -803,16 +810,16 @@ Since the solution $\eta_0(x_0,t_0) = f_0(\xi_+(x_0,t_0))$ only
 depends on the single coordinate $\xi_+$, we can transform back from
 $\xi_+$ the transformation back to $x_0$ and $t_0$ can be parameterized
 by either $x_0$ or $t_0$, rather than both in the full combination
-$\xi_+ = -t_0 + \int^{x_0}_0 \dd{x}/c(\epsilon x)$.
-Choosing $x_0$ means replacing $\partial_{\xi_+}$ with $c(x_1)
+$\xi_+ = -t_0 + \int^{x_0}_0 \dd{x}/\ctil(\epsilon x)$.
+Choosing $x_0$ means replacing $\partial_{\xi_+}$ with $\ctil(x_1)
 \partial_{x_0}$ in \cref{eq:kdv_burgers}:
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + c(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} c'(x_1) \eta_0
-  + \frac{3}{2} \frac{1}{c^2(x_1)} \eta_0 \pdv{\eta_0}{x_0}
-  + \frac{1}{6} \frac{\mu}{\epsilon} c^2(x_1) \pdv[3]{\eta_0}{x_0}
-  + \frac{1}{2} \frac{P_J}{c(x_1)} \pdv[2]{\eta_0}{x_0}
+  + \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \ctil'(x_1) \eta_0
+  + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{x_0}
+  + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{x_0}
+  + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{x_0}
   = 0 \,.
 \end{equation}
 Finally, multiplying this equation by $\epsilon$ and adding the
@@ -821,15 +828,18 @@ $\partial_{\xi_-} \eta_0 = (\partial_{t_0} + c_0 \partial_{x_0}) \eta_0 = 0$
 yields
 \begin{equation}
   \pdv{\eta_0}{t}
-  + c(\epsilon x) \pdv{\eta_0}{x}
-  + \frac{1}{2} \pdv{c(\epsilon x)}{x} \eta_0
-  + \frac{3}{2} \epsilon \frac{1}{c^2(\epsilon x)} \eta_0 \pdv{\eta_0}{x}
-  + \frac{1}{6} \mu c^2(\epsilon x) \pdv[3]{\eta_0}{x}
-  + \frac{1}{2} \epsilon \frac{P_J}{c(\epsilon x)} \pdv[2]{\eta_0}{x}
+  + c \pdv{\eta_0}{x}
+  + \frac{1}{2} \pdv{c}{x} \eta_0
+  + \frac{3}{2} \epsilon \frac{1}{c^2} \eta_0 \pdv{\eta_0}{x}
+  + \frac{1}{6} \mu c^2 \pdv[3]{\eta_0}{x}
+  + \frac{1}{2} \epsilon \frac{P_J}{c} \pdv[2]{\eta_0}{x}
   = 0 \,.
 \end{equation}
 Here, we have transformed back to $x = x_0$, $x = x_1/\epsilon$, $t =
 t_0$, and $t = t_1/\epsilon$.
+We have also defined $c(x) = \ctil(\epsilon x) = \sqrt{g h(x)}$ and used
+$\ctil'(x_1) = \partial_x \ctil(\epsilon x)/\epsilon = \partial_x
+c(x)/\epsilon$.
 
 The solitary wave solutions of the unforced ($P=0$) KdV equation
 balance dispersion $\partial_x^3 \eta_0$ with focusing nonlinearity
@@ -861,7 +871,7 @@ $N_t = \num{4.8e5}$ points, yielding a spacing $\Delta t_1 = T/(N_t-1)
 \approx \num{6.25e-6}$.
 The initial condition is centered at $x=-20$, and the bottom boundary is
 \begin{equation}
-  h(x) =
+  \htil(x) =
   \begin{cases}
     1 & x \le 0\\
     1-0.01 x & x \ge 0
