@@ -227,15 +227,21 @@ def get_var_stats(profile, var='x/h',periodic=True):
 
     return varLen, varNum, dvar
 
+# This corresponds to \tilde{h}(x_1) in the text; that is, this is the
+# depth (normalized by the initial depth h_0), rescaled so that it
+# varies on unit input scale
 # Note: the depth depends on x_1, which corresponds to the
 # time-like variable t in our solver
 # Here, slope is the physical slope (rise in meters)/(run in meters);
 # k_E*h should be passed to depth_ratio to convert from physical slope
 # to (rise in h_0)/(run in 1/k_E)
-def depth(x_1, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
+# Additionally, eps should be passed to convert from (rise in h_0)/(run
+# in 1/k_E) to (rise in h_0)/(run in 1/eps/k_E) (ie, the run is measured
+# in units of k_E*x_1 rather than x/h)
+def depth_tilde(x_1, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06, eps=1):
     # Define depth; must have depth(0) = 1
 
-    slope = physical_slope/depth_ratio
+    slope = physical_slope/depth_ratio/eps
 
     nearshore_break = (1-min_depth)/slope+shelf_break
 
@@ -251,10 +257,12 @@ def depth(x_1, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
 
     return depth
 
-# Define derivative of depth
-def depth_deriv(x_1, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
+# This corresponds to \tilde{h}'(x_1) in the text; that is, this is the
+# derivative of depth (normalized by the initial depth h_0), rescaled so
+# that it varies on unit input scale
+def depth_tilde_deriv(x_1, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06, eps=1):
 
-    slope = physical_slope/depth_ratio
+    slope = physical_slope/depth_ratio/eps
 
     nearshore_break = (1-min_depth)/slope+shelf_break
 

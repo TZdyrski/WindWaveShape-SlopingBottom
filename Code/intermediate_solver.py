@@ -11,7 +11,7 @@ from scipy.fftpack import diff as psdiff
 from numpy import gradient
 import xarray as xr
 import data_csv
-from useful_functions import round_sig_figs, derivative, depth, depth_deriv
+from useful_functions import round_sig_figs, derivative, depth_tilde, depth_tilde_deriv
 
 class kdvSystem():
 
@@ -1553,8 +1553,8 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                 # doesn't make as much sense
                 continue
             for P_val in P*np.array([1,0.5,0,-0.5,-1]):
-                P_val_func = lambda xi,x1 : P_val/np.sqrt(depth(x1,
-                    physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
+                P_val_func = lambda xi,x1 : P_val/np.sqrt(depth_tilde(x1,
+                    physical_slope=physical_slope, depth_ratio = np.sqrt(mu), eps=eps))
 
                 for counter, mu_val in enumerate(mu*np.array([1,7/8])):
 
@@ -1567,10 +1567,10 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                             # don't duplicate the calculation
                             continue
 
-                    physical_slope = 0.2*np.sqrt(mu_val)
+                    physical_slope = 0.2*np.sqrt(mu_val)*eps
 
-                    speed = lambda x1 : np.sqrt(depth(x1,
-                        physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
+                    speed = lambda x1 : np.sqrt(depth_tilde(x1,
+                        physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val), eps=eps))
 
                     # Define absorbing boundary layers at left and right sides
                     sponge_width = 5
@@ -1581,20 +1581,20 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                             )
 
                     # Define depth-dependent coefficients
-                    A = lambda xi,x1 : np.sqrt(depth(x1,
-                        physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
-                    B = lambda xi,x1 : 3/2/depth(x1,
-                            physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
-                    J = lambda xi,x1 : 1/4*depth_deriv(x1,
-                            physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))\
-                            /np.sqrt(depth(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
+                    A = lambda xi,x1 : np.sqrt(depth_tilde(x1,
+                        physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val), eps=eps))
+                    B = lambda xi,x1 : 3/2/depth_tilde(x1,
+                            physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val), eps=eps)
+                    J = lambda xi,x1 : 1/4*depth_tilde_deriv(x1,
+                            physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val), eps = eps)\
+                            /np.sqrt(depth_tilde(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val), eps=eps))
 
                     # Boost from $x_1$ frame to $x_0$ frame
                     F = lambda xi,x1 : A(xi,x1)/eps
 
 
-                    C = lambda xi,x1 : mu_val/eps*1/6*depth(x1,
-                        physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
+                    C = lambda xi,x1 : mu_val/eps*1/6*depth_tilde(x1,
+                        physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val), eps=eps)
                     G = lambda xi,x1 : -1/2*P_val_func(xi,x1)
                     parameters = {
                             'A' : A,
@@ -1693,10 +1693,10 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
     xLeft = xLen/2-xOffset
     xRight = -xLen/2-xOffset
 
-    physical_slope = 0.2*np.sqrt(mu)
+    physical_slope = 0.2*np.sqrt(mu)*eps
 
-    speed = lambda x1 : np.sqrt(depth(x1,
-        physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
+    speed = lambda x1 : np.sqrt(depth_tilde(x1,
+        physical_slope=physical_slope, depth_ratio = np.sqrt(mu), eps=eps))
 
     # Define absorbing boundary layers at left and right sides
     sponge_width = 5
@@ -1707,16 +1707,16 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
             )
 
     # Define depth-dependent coefficients
-    A = lambda xi,x1 : np.sqrt(depth(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
-    B = lambda xi,x1 : 3/2/depth(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
-    J = lambda xi,x1 : 1/4*depth_deriv(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))/\
-                np.sqrt(depth(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
+    A = lambda xi,x1 : np.sqrt(depth_tilde(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu), eps=eps))
+    B = lambda xi,x1 : 3/2/depth_tilde(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu), eps=eps)
+    J = lambda xi,x1 : 1/4*depth_tilde_deriv(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu), eps=eps)/\
+                np.sqrt(depth_tilde(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu), eps=eps))
     H = lambda xi,x1 : nu_bi_func(xi)
 
     # Boost from $x_1$ frame to $x_0$ frame
     F = lambda xi,x1 : A(xi,x1)/eps
 
-    C = lambda xi,x1 : mu/eps*1/6*depth(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
+    C = lambda xi,x1 : mu/eps*1/6*depth_tilde(x1, physical_slope=physical_slope, depth_ratio = np.sqrt(mu), eps=eps)
     parameters = {
             'A' : A,
             'B' : B,

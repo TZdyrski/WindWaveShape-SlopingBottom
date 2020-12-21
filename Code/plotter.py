@@ -14,7 +14,7 @@ from pi_formatter import pi_multiple_ticks, float_to_pi
 import itertools
 import texplot
 import data_csv
-from useful_functions import round_sig_figs, get_var_stats, depth
+from useful_functions import round_sig_figs, get_var_stats, depth_tilde
 
 def property_cycle(num_lines,color_class='sequential'):
     """Generates a property cycle.
@@ -248,12 +248,13 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                 new_ax_title[-1,ix] = ''
 
             new_data_arrays[:-1,ix] = data_arrays[:,ix]
-            new_data_arrays[-1,ix] = -xr.apply_ufunc(depth,
+            new_data_arrays[-1,ix] = -xr.apply_ufunc(depth_tilde,
                     data_arrays[0,ix][x_coordinate]\
                     *np.sqrt(data_arrays[0,ix].attrs['mu'])\
                     *data_arrays[0,ix].attrs['eps'],
                     kwargs={'physical_slope' : data_arrays[0,ix].attrs['slope'],
-                    'depth_ratio' : np.sqrt(data_arrays[0,ix].attrs['mu'])})
+                    'depth_ratio' : np.sqrt(data_arrays[0,ix].attrs['mu']),
+                    'eps' : data_arrays[0,ix].attrs['eps']})
 
         if ax_ylabel is not None:
             ax_ylabel = new_ax_ylabel
