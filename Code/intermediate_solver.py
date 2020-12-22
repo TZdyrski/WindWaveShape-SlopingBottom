@@ -1541,8 +1541,8 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
     # Start wave near left boundary
     xOffset = -10
 
-    xLeft = xLen/2-xOffset
-    xRight = -xLen/2-xOffset
+    xLeft = -xLen/2-xOffset
+    xRight = xLen/2-xOffset
 
     Height = 2
 
@@ -1576,8 +1576,8 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                     sponge_width = 5
                     sponge_ramp = 1
                     nu_bi_func = lambda x,t : nu_bi*(1
-                            +np.exp((x-xLeft+sponge_width)/sponge_ramp)
-                            +np.exp(-(x-xRight+sponge_width)/sponge_ramp)
+                            +np.exp((x-xRight+sponge_width)/sponge_ramp)
+                            +np.exp(-(x-xLeft+sponge_width)/sponge_ramp)
                             )
 
                     # Define depth-dependent coefficients
@@ -1691,8 +1691,8 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
 
     initial_peak = -50*np.sqrt(mu)
 
-    xLeft = xLen/2-xOffset
-    xRight = -xLen/2-xOffset
+    xLeft = -xLen/2-xOffset
+    xRight = xLen/2-xOffset
 
     speed = lambda x : np.sqrt(depth(x,
         physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
@@ -1701,8 +1701,8 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
     sponge_width = 5
     sponge_ramp = 1
     nu_bi_func = lambda x_1 : nu_bi*(1
-            +np.exp((x_1-xLeft+sponge_width)/sponge_ramp)
-            +np.exp(-(x_1-xRight+sponge_width)/sponge_ramp)
+            +np.exp((x_1-xRight+sponge_width)/sponge_ramp)
+            +np.exp(-(x_1-xLeft+sponge_width)/sponge_ramp)
             )
 
     # Define depth-dependent coefficients
