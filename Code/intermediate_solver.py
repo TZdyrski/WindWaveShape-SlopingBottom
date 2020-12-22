@@ -1652,7 +1652,8 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                             **parameters, stack_coords=False)
 
 
-def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
+def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3,
+        mirror_domain=False):
     """ Generate snapshots for range of parameters. Save the results to
     the directory given by 'save_prefix'.
 
@@ -1678,6 +1679,35 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
     # Start wave near left boundary
     xOffset = -0
 
+    xLeft = -xLen/2-xOffset
+    xRight = xLen/2-xOffset
+
+    if mirror_domain:
+        domain_split = xRight
+        def depth_local(x,**kwargs):
+            x_normal = x<=domain_split
+            x_flipped = x>domain_split
+            temp = depth(x, **kwargs)*x_normal
+            temp = temp + depth(2*domain_split-x, **kwargs)*x_flipped
+            return temp
+        def depth_local_deriv(x, **kwargs):
+            x_normal = x<=domain_split
+            x_flipped = x>domain_split
+            temp = depth_deriv(x, **kwargs)*x_normal
+            temp = temp + depth_deriv(2*domain_split-x, **kwargs)*x_flipped
+            return temp
+        xOffset = xOffset-xLen/2
+        xLen = 2*xLen
+        xLeft = -xLen/2-xOffset
+        xRight = xLen/2-xOffset
+        periodic = True
+        deriv_type = 'FFT'
+    else:
+        depth_local = depth
+        depth_local_deriv = depth_deriv
+        periodic = False
+        deriv_type = None
+
     physical_slope = 1/50
     Height = 1.0
 
@@ -1691,10 +1721,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
 
     initial_peak = -50*np.sqrt(mu)
 
-    xLeft = -xLen/2-xOffset
-    xRight = xLen/2-xOffset
-
-    speed = lambda x : np.sqrt(depth(x,
+    speed = lambda x : np.sqrt(depth_local(x,
         physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
 
     # Define absorbing boundary layers at left and right sides
@@ -1705,18 +1732,18 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
             +np.exp(-(x_1-xLeft+sponge_width)/sponge_ramp)
             )
 
-    # Define depth-dependent coefficients
+    # Define depth_local-dependent coefficients
     A = lambda x,t : 1
-    B = lambda x,t : 3/2*eps/depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
-    J = lambda x,t : 1/4*depth_deriv(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))/\
-                np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
+    B = lambda x,t : 3/2*eps/depth_local(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
+    J = lambda x,t : 1/4*depth_local_deriv(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))/\
+                np.sqrt(depth_local(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
     H = lambda x,t : eps*nu_bi_func(x)
     G = lambda x,t : -1/2*eps*P
 
     # This is the leading order (t_0) movement
     F = lambda x,t : A(x,t)*speed(x)
 
-    C = lambda x,t : mu/eps*1/6*eps*depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
+    C = lambda x,t : mu/eps*1/6*eps*depth_local(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
 
     parameters = {
             'A' : A,
@@ -1734,9 +1761,10 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3):
             'xOffset' : xOffset,
             'max_height' : max_height,
             'tLen' : tLen,
-            'periodic' : False,
             'initial_peak' : initial_peak,
             'slope' : physical_slope,
+            'periodic' : periodic,
+            **({'deriv_type' : deriv_type} if deriv_type is not None else {}),
             }
 
     # Run model
