@@ -30,9 +30,8 @@ def skewness(profile):
         Returns the skewness calculated at each time step.
     """
 
-    x = profile['x/h']
-    xLen,_,_ = get_var_stats(profile,
-            periodic=profile.attrs.get('periodic',True))
+    t = profile['t*sqrt(g/h)']
+    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)')
 
     # Cast to type double (float64) since fft (used in Hilbert for
     # asymmetry) is unable to hand long double (float128)
@@ -40,13 +39,13 @@ def skewness(profile):
 
     average_sol_cubed = np.trapz(
             profile**3,
-            x=x,
-            axis=0
-            )/(xLen)
+            x=t,
+            axis=-1
+            )/(tLen)
     average_sol_squared = np.trapz(
             profile**2,
-            x=x,
-            axis=0)/(xLen)
+            x=t,
+            axis=-1)/(tLen)
 
     skewness = average_sol_cubed/average_sol_squared**(3/2)
 
@@ -62,17 +61,8 @@ def asymmetry(profile, asym_half=None):
         Returns the asymmetry calculated at each time step.
     """
 
-    x = profile['x/h']
-    xLen,_,_ = get_var_stats(profile,
-            periodic=profile.attrs.get('periodic',True))
-
-    # Create coordinate masks
-    if asym_half == 'left':
-        x_mask = (profile.coords['x/h']<0).values
-    elif asym_half == 'right':
-        x_mask = (profile.coords['x/h']>=0).values
-    else:
-        x_mask = np.ones(profile.coords['x/h'].size)
+    t = profile['t*sqrt(g/h)']
+    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)')
 
     # Cast to type double (float64) since fft (used in Hilbert for
     # asymmetry) is unable to hand long double (float128)
@@ -83,18 +73,14 @@ def asymmetry(profile, asym_half=None):
     # so take the imaginary part
     profile_hilbert = np.imag(sp.signal.hilbert(profile,axis=0))
 
-    # Apply the coordinate mask (note: do this after Hilbert since
-    # multiplying by a mask does not commute with the Hilbert transform)
-    profile_hilbert = (profile_hilbert.T*x_mask).T
-
     average_hilbert_cubed = np.trapz(
             profile_hilbert**3,
-            x=x,
-            axis=0)/(xLen)
+            x=t,
+            axis=-1)/(tLen)
     average_sol_squared = np.trapz(
             profile**2,
-            x=x,
-            axis=0)/(xLen)
+            x=t,
+            axis=-1)/(tLen)
 
     asymmetry = average_hilbert_cubed/average_sol_squared**(3/2)
 
@@ -109,13 +95,13 @@ def maximum(profile):
         Returns the maximum calculated at each time step.
     """
 
-    maximum = np.amax(profile, axis=0) - np.amin(profile, axis=0)
+    maximum = np.amax(profile, axis=-1) - np.amin(profile, axis=-1)
 
     return maximum
 
 def energy(profile):
-    xLen,_,_ = get_var_stats(profile,
-            periodic=profile.attrs.get('periodic',True))
+    t = profile['t*sqrt(g/h)']
+    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)')
 
     # Calculate energy
     # Convert from eta'^2 = eta^2/h^2 to energy density (energy per unit
@@ -130,12 +116,12 @@ def energy(profile):
     # there are n wavelengths, this is n*(energy per wavelength)
     energy = np.trapz(
             profile**2,
-            x = profile['x/h'],
-            axis=0)/(xLen)
+            x = profile['t*sqrt(g/h)'],
+            axis=-1)/(tLen)
 
     energy = xr.DataArray(energy,
-            dims=profile[{'x/h':0}].drop_vars('x/h').dims,
-            coords=profile.drop_vars('x/h').coords,
+            dims=profile[{'t*sqrt(g/h)':0}].drop_vars('t*sqrt(g/h)').dims,
+            coords=profile.drop_vars('t*sqrt(g/h)').coords,
             attrs=profile.attrs)
 
     return energy
@@ -171,9 +157,8 @@ def slope(profile):
 
 def peak_location(profile):
 
-    peak_locations = find_peak_coords(profile, dim_to_search='x/h',
-            only_nonneg_coords=False, num_peaks=1,
-            periodic=profile.attrs.get('periodic',True))
+    peak_locations = find_peak_coords(profile, dim_to_search='t*sqrt(g/h)',
+            only_nonneg_coords=False, num_peaks=1)
 
     return peak_locations
 
@@ -183,7 +168,7 @@ def peak_speed(profile):
     peak_locations = peak_location(profile)
 
     # Calculate speed
-    peak_speed = np.gradient(peak_locations)/np.gradient(profile['t*sqrt(g/h)'])
+    peak_speed = np.gradient(peak_locations)/np.gradient(profile['x/h'])
 
     return peak_speed
 
@@ -349,7 +334,7 @@ def biphase(profile):
     # (scale FFT by 1/N so the FFT of a sinusoid has unit amplitude;
     # this also gives it the same units as the continuous Fourier
     # Transform)
-    fourier = spatial_fourier_transform(profile)
+    fourier = temporal_fourier_transform(profile)
     power_spec = power_spectrum(fourier)
 
     # Only include first 2 peaks
@@ -483,9 +468,8 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
         peak_indices = peak_indices[:num_peaks]
 
         if peak_indices.size < num_peaks:
-            raise(ValueError('Not enough peaks found; requested '+\
-                    str(num_peaks)+' but only found '+\
-                    str(peak_indices.size)))
+            # Just return the last index
+            return -1*np.ones(num_peaks)
 
         return peak_indices
 
@@ -670,7 +654,7 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     # Calculate energy
     energies = energy(data_array)
     # Normalize by initial energy
-    energies_normalized = energies/energies[{'t*sqrt(g/h)':0}]
+    energies_normalized = energies/energies[{'x/h':0}]
 
     # Calculate peak location
     peak_locations = peak_location(data_array)
@@ -680,21 +664,21 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
 
     # Combine shape statistics
     statistics = xr.Dataset(data_vars = {
-        'max(eta)/h' : ('t*sqrt(g/h)' , maximums),
-        'skewness' : ('t*sqrt(g/h)' , skewnesses),
-        'asymmetry' : ('t*sqrt(g/h)' , asymmetries),
-        **({'asymmetry_left' : ('t*sqrt(g/h)' ,asymmetries_left),
-            'asymmetry_right' : ('t*sqrt(g/h)' ,asymmetries_right),
+        'max(eta)/h' : ('x/h' , maximums),
+        'skewness' : ('x/h' , skewnesses),
+        'asymmetry' : ('x/h' , asymmetries),
+        **({'asymmetry_left' : ('x/h' ,asymmetries_left),
+            'asymmetry_right' : ('x/h' ,asymmetries_right),
             } if asymmetry_partitions else {}),
-        **({'biphase' : ('t*sqrt(g/h)' , biphases)} if
+        **({'biphase' : ('x/h' , biphases)} if
             save_biphase else {}),
-        'E/E_0' : ('t*sqrt(g/h)' ,
+        'E/E_0' : ('x/h' ,
             energies_normalized),
-        'x_peak/h' : ('t*sqrt(g/h)' , peak_locations),
-        'c_peak/sqrt(g*h)' : ('t*sqrt(g/h)' , peak_speeds),
+        'x_peak/h' : ('x/h' , peak_locations),
+        'c_peak/sqrt(g*h)' : ('x/h' , peak_speeds),
         },
-        coords = {'t*sqrt(g/h)' :
-            data_array['t*sqrt(g/h)']},
+        coords = {'x/h' :
+            data_array['x/h']},
         attrs=data_array.attrs)
 
     return statistics
@@ -1231,7 +1215,7 @@ def process_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
         slopes = np.abs(slopes)
 
         # Create shape statistics
-        max_slopes = slopes.max(dim='x/h')
+        max_slopes = slopes.max(dim='t*sqrt(g/h)')
         max_slopes.attrs = data_array.attrs
 
         max_slopes.name = 'Slope Maximum'

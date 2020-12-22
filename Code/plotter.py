@@ -185,23 +185,6 @@ def convert_x_norm(data_arrays):
 def default_plotter(data_array, x_name, axis):
     axis.plot(data_array[x_name], data_array)
 
-def convert_time_to_space(data_array, slope=0.1):
-        # Convert from k*x_1 (represented by the t*sqrt(g/h)
-        # variable) to x_0/h = k*x_1/sqrt(mu)/eps
-        data_array = data_array.assign_coords({
-            'x/h' : data_array['t*sqrt(g/h)']\
-                    /np.sqrt(data_array.attrs['mu'])
-                    /data_array.attrs['eps']
-                    })
-        data_array = data_array.swap_dims({
-            't*sqrt(g/h)' : 'x/h'})
-
-        # Remove x/h coordinate
-        data_array = data_array.drop('t*sqrt(g/h)')
-
-        return data_array
-
-
 def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         suptitle=None, format_title=False, ax_title=None,
         ax_xlabel=None, ax_ylabel=None, color_class=None,
@@ -657,8 +640,6 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
         data_arrays[iy] = data_arrays[iy].interpolate_na(
                 't*sqrt(g/h)', method='linear')
 
-        data_arrays[iy] = convert_time_to_space(data_arrays[iy])
-
     title_string =  r'$\epsilon = {eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
@@ -721,10 +702,6 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\abs{{\partial \eta/ \partial x}}$'
 
-    # Change coordinates
-    for iy,ix in np.ndindex(data_arrays.shape):
-        data_arrays[iy,ix] = convert_time_to_space(data_arrays[iy,ix])
-
     # Convert psiP to fractions of pi
     pi_parameters = ['psiP']
 
@@ -761,7 +738,7 @@ def plot_energy_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Time $t \sqrt{{g / h}}$'
+    ax_xlabel = r'Distance $x / h$'
 
     ax_ylabel = r'Normalized Energy $Ek/(\rho_w g h^2)$'
 
@@ -794,7 +771,7 @@ def plot_energy_template(data_arrays, **kwargs):
         suptitle = title_string
         ax_title = None
 
-    x_coordinate = 't*sqrt(g/h)'
+    x_coordinate = 'x/h'
 
     # Plot P' = P*k/(rho_w*g)/eps
     # (Primes denote the nondim variables used throughout this solver)
@@ -2357,8 +2334,8 @@ def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
         if P_val == 0:
             # Show ratio of final unforced energy to initial unforced
             # energy
-            energy_change = data_array['E/E_0'][{'t*sqrt(g/h)':-1}] \
-                    / data_array['E/E_0'][{'t*sqrt(g/h)':0}]
+            energy_change = data_array['E/E_0'][{'x/h':-1}] \
+                    / data_array['E/E_0'][{'x/h':0}]
             print('One minus ratio of final unforced energy to '+\
                     'initial energy:'+str(1-energy_change.values))
 
@@ -2604,7 +2581,7 @@ def plot_energy(load_prefix, save_prefix, *args, **kwargs):
 
     # Plot best fit exponential
     ax = fig.axes[0]
-    t = data_arrays[0]['t*sqrt(g/h)']
+    t = data_arrays[0]['x/h']
     Ps = data_arrays[0]['P']
     # Get E
     energy = data_arrays[0]['E/E_0']
@@ -2665,11 +2642,11 @@ def plot_energy_solitary(load_prefix, save_prefix, *args, **kwargs):
     # Interpolate data
     for iy in range(data_arrays.shape[0]):
         data_arrays[iy] = data_arrays[iy].interpolate_na(
-                't*sqrt(g/h)', method='spline')
+                'x/h', method='spline')
 
     # Plot best fit exponential
     ax = fig.axes[0]
-    t = data_arrays[0]['t*sqrt(g/h)']
+    t = data_arrays[0]['x/h']
     Ps = data_arrays[0]['P']
     # Get E
     energy = data_arrays[0]['E/E_0']
@@ -2732,11 +2709,11 @@ def plot_energy_GM(load_prefix, save_prefix, *args, **kwargs):
     # Interpolate data
     for iy in range(data_arrays.shape[0]):
         data_arrays[iy] = data_arrays[iy].interpolate_na(
-                't*sqrt(g/h)', method='spline')
+                'x/h', method='spline')
 
     # Plot best fit exponential
     ax = fig.axes[0]
-    t = data_arrays[0]['t*sqrt(g/h)']
+    t = data_arrays[0]['x/h']
     Ps = data_arrays[0]['P']
     # Get E
     energy = data_arrays[0]['E/E_0']
