@@ -640,15 +640,6 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     elif data_array is None:
         raise(ValueError('Must pass either filename or data_array to generate_statistics'))
 
-    # Only consider signal between the starting peak and the ending peak
-    initial_peak = peak_location(data_array[{'t*sqrt(g/h)':0}],
-            dim_to_search='x/h')
-    final_peak = peak_location(data_array[{'t*sqrt(g/h)':-1}],
-            dim_to_search='x/h')
-    data_array = data_array.where(np.logical_and(
-        data_array['x/h'] >= initial_peak,
-        data_array['x/h'] <= final_peak), drop=True)
-
     # Calculate max height
     maximums = maximum(data_array)
 
@@ -695,6 +686,15 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
         coords = {'x/h' :
             data_array['x/h']},
         attrs=data_array.attrs)
+
+    # Only consider signal between the starting peak and the ending peak
+    initial_peak = peak_location(data_array[{'t*sqrt(g/h)':0}],
+            dim_to_search='x/h')
+    final_peak = peak_location(data_array[{'t*sqrt(g/h)':-1}],
+            dim_to_search='x/h')
+    statistics = statistics.where(np.logical_and(
+        data_array['x/h'] >= initial_peak+5,
+        data_array['x/h'] <= final_peak-5), drop=True)
 
     return statistics
 
