@@ -155,10 +155,15 @@ def slope(profile):
 
     return slope
 
-def peak_location(profile):
+def peak_location(profile, dim_to_search='t*sqrt(g/h)'):
 
-    peak_locations = find_peak_coords(profile, dim_to_search='t*sqrt(g/h)',
-            only_nonneg_coords=False, num_peaks=1)
+    if dim_to_search == 'x/h':
+        peak_locations = find_peak_coords(profile, dim_to_search=dim_to_search,
+                only_nonneg_coords=False, num_peaks=1,
+                periodic=profile.attrs.get('periodic',True))
+    else:
+        peak_locations = find_peak_coords(profile, dim_to_search=dim_to_search,
+                only_nonneg_coords=False, num_peaks=1)
 
     return peak_locations
 
@@ -490,8 +495,9 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
     # Reduce number of dimensions
     peak_coords = peak_coords.squeeze(drop=True)
 
-    # Remove extraneous dimension
-    peak_coords = peak_coords.reset_coords(names=dim_to_search, drop=True)
+    if peak_coords.data.size > 1:
+        # Remove extraneous dimension
+        peak_coords = peak_coords.reset_coords(names=dim_to_search, drop=True)
 
     return peak_coords
 
@@ -633,6 +639,15 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
         data_array = data_csv.load_data(filename)
     elif data_array is None:
         raise(ValueError('Must pass either filename or data_array to generate_statistics'))
+
+    # Only consider signal between the starting peak and the ending peak
+    initial_peak = peak_location(data_array[{'t*sqrt(g/h)':0}],
+            dim_to_search='x/h')
+    final_peak = peak_location(data_array[{'t*sqrt(g/h)':-1}],
+            dim_to_search='x/h')
+    data_array = data_array.where(np.logical_and(
+        data_array['x/h'] >= initial_peak,
+        data_array['x/h'] <= final_peak), drop=True)
 
     # Calculate max height
     maximums = maximum(data_array)
