@@ -1623,7 +1623,7 @@ def plot_validation(load_prefix, save_prefix, *args, **kwargs):
 
     for indx in range(4):
         validation_data = np.loadtxt(open(
-            "ValidationData/ValidationDataPlot"+chr(indx+65)+".csv",
+            "ValidationDataExtracted/ValidationDataPlot"+chr(indx+65)+".csv",
             "rb"), delimiter=",")
         ax[0,0].plot(validation_data[:,0],validation_data[:,1]-1, c='k')
 
