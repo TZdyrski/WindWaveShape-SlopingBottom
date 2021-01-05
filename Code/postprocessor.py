@@ -941,11 +941,12 @@ def trim_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
 
         # Convert from t'/sqrt(mu) = t*sqrt(g/h) to
         # Knowles & Yeh (2018) nondim
-        # t'/sqrt(mu)*sqrt(3*eps/4) = t*sqrt(g*h)/L_0 with
-        # L_0 = h sqrt(4/(3*eps))
+        # t'/sqrt(mu)*sqrt(3*H_0*eps/4) = t*sqrt(g*h)/L_0 with
+        # L_0 = h sqrt(4/(3*H_0*eps))
         # (Primes denote the nondim variables used throughout this
         # solver)
         tLen_Knowles_nondim = tLen_my_dim*np.sqrt(3*\
+                float(data_array.attrs['Height'])*\
                 float(data_array.attrs['eps'])/4)
 
         fractions = times_Knowles_nondim/tLen_Knowles_nondim

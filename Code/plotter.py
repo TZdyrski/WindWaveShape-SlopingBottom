@@ -1773,13 +1773,15 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
     for iy,ix in np.ndindex(data_arrays.shape):
         # Convert from x'/sqrt(mu) = x/h to
         # Knowles & Yeh (2018) nondim
-        # x/h*sqrt(3*eps/4) = x/L_0 with
-        # L_0 = h sqrt(4/(3*eps))
+        # x/h*sqrt(3*H_0*eps/4) = x/L_0 with
+        # L_0 = h sqrt(4/(3*H_0*eps))
         # (Primes denote the nondim variables used throughout this
         # solver)
         data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
                 {'x/L_0' : data_arrays[iy,ix]['x/h']*\
-                        np.sqrt(3*float(data_arrays[iy,ix].attrs['eps'])/4)
+                        np.sqrt(3*\
+                        float(data_arrays[iy,ix].attrs['Height'])*\
+                        float(data_arrays[iy,ix].attrs['eps'])/4)
                         })
         # Replace x/h with x/L_0 as dimensional coordinate
         data_arrays[iy,ix] = data_arrays[iy,ix].swap_dims({'x/h' :
@@ -1789,13 +1791,15 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
 
         # Convert from t'/sqrt(mu) = t*sqrt(g/h) to
         # Knowles & Yeh (2018) nondim
-        # t*sqrt(g/h)*sqrt(3*eps/4) = t*sqrt(g*h)/L_0 with
-        # L_0 = h sqrt(4/(3*eps))
+        # t*sqrt(g/h)*sqrt(3*H_0*eps/4) = t*sqrt(g*h)/L_0 with
+        # L_0 = h sqrt(4/(3*H_0*eps))
         # (Primes denote the nondim variables used throughout this
         # solver)
         data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
                 {'t*sqrt(g*h)/L_0' : data_arrays[iy,ix]['t*sqrt(g/h)']*\
-                        np.sqrt(3*float(data_arrays[iy,ix].attrs['eps'])/4)
+                        np.sqrt(3*\
+                        float(data_arrays[iy,ix].attrs['Height'])*\
+                        float(data_arrays[iy,ix].attrs['eps'])/4)
                         })
         # Replace t*sqrt(g/h) with t*sqrt(g*h)/L_0 as dimensional coordinate
         data_arrays[iy,ix] = data_arrays[iy,ix].swap_dims({'t*sqrt(g/h)' :
@@ -1804,12 +1808,14 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[iy,ix] = data_arrays[iy,ix].drop('t*sqrt(g/h)')
 
     # Convert from Knowles & Yeh (2018) nondim
-    # x'/sqrt(mu)*sqrt(3*eps/4) = x/L_0 with
-    # L_0 = h sqrt(4/(3*eps)) to
-    # x/L_0*sqrt(4/3/eps)  = x/h
+    # x'/sqrt(mu)*sqrt(3*H_0*eps/4) = x/L_0 with
+    # L_0 = h sqrt(4/(3*H_0*eps)) to
+    # x/L_0*sqrt(4/3/H_0/eps)  = x/h
     # (Primes denote the nondim variables used throughout this
     # solver)
-    bathymetry_x_scale = np.sqrt(4/3/float(data_arrays[0,0].attrs['eps']))
+    bathymetry_x_scale = np.sqrt(4/3/(
+        float(data_arrays[iy,ix].attrs['Height'])*\
+        float(data_arrays[0,0].attrs['eps'])))
 
     # Plot points, not lines
     def point_plotter(data_array, x_name, axis):
@@ -1829,11 +1835,42 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
     for iy, ix in np.ndindex(ax.shape):
         ax[iy,ix].set_xlim(-5,15)
 
-    for indx in range(4):
-        validation_data = np.loadtxt(open(
-            "ValidationDataExtracted/ValidationDataPlot"+chr(indx+65)+".csv",
-            "rb"), delimiter=",")
-        ax[0,0].plot(validation_data[:,0],validation_data[:,1]-1, c='k')
+    validation_data = np.loadtxt(open(
+        "ValidationDataGenerated/KnowlesYehValidationEta.csv",
+        "rb"), delimiter=",")
+    validation_x = np.loadtxt(open(
+        "ValidationDataGenerated/KnowlesYehValidationX.csv",
+        "rb"), delimiter=",")
+    validation_t = np.loadtxt(open(
+        "ValidationDataGenerated/KnowlesYehValidationT.csv",
+        "rb"), delimiter=",")
+
+    validation = xr.DataArray(validation_data,
+            dims=['t/sec','x/m'],
+            coords={'x/m':validation_x,
+               't/sec':validation_t})
+
+    h0_div_by_m = 1 # initial depth in meters
+    a0_div_by_m = 0.1 # initial amplitude in meters
+    L0_div_by_m = h0_div_by_m*np.sqrt(4/3*h0_div_by_m/a0_div_by_m) # L0 in meters
+
+    g_div_by_m_per_sec_sq = 9.81 # gravity in meters per second
+
+    validation = validation.assign_coords(
+            {'x/L_0':validation['x/m']/L0_div_by_m,
+             't*sqrt(g*h)/L_0':
+                validation['t/sec']*np.sqrt(g_div_by_m_per_sec_sq*h0_div_by_m)/L0_div_by_m
+                    })
+
+    validation = validation.swap_dims({'x/m':'x/L_0','t/sec':'t*sqrt(g*h)/L_0'})
+    validation = validation.drop_vars(['x/m','t/sec'])
+
+    # Only show times t*sqrt(g*h)/L_0 = 13.8,17.3,20.7, and 24.2
+    times = [13.8,17.3,20.7,24.2]
+    validation = validation.reindex({'t*sqrt(g*h)/L_0':times},
+            method='nearest')
+
+    ax[0,0].plot(validation['x/L_0'],validation.T, c='k')
 
     texplot.savefig(fig,save_prefix+'Knowles-Validation')
 
