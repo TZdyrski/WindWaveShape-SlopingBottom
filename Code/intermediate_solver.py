@@ -1577,7 +1577,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                     sponge_ramp = 1
                     nu_bi_func = lambda x,t : nu_bi*(1
                             +np.exp((x-xRight+sponge_width)/sponge_ramp)
-                            +np.exp(-(x-xLeft+sponge_width)/sponge_ramp)
+                            +np.exp(-(x-xLeft-sponge_width)/sponge_ramp)
                             )
 
                     # Define depth-dependent coefficients
@@ -1729,7 +1729,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3,
     sponge_ramp = 1
     nu_bi_func = lambda x_1 : nu_bi*(1
             +np.exp((x_1-xRight+sponge_width)/sponge_ramp)
-            +np.exp(-(x_1-xLeft+sponge_width)/sponge_ramp)
+            +np.exp(-(x_1-xLeft-sponge_width)/sponge_ramp)
             )
 
     # Define depth_local-dependent coefficients
