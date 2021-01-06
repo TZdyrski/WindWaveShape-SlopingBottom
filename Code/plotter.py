@@ -658,7 +658,7 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Peak Location $x_{{\text{{peak}}}}/h_0$'
+    ax_xlabel = r'Distance $x/h_0$'
 
     # Change coordinates
     for iy in range(data_arrays.shape[0]):
@@ -723,7 +723,7 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Peak Location $x_{{\text{{peak}}}}/h_0$'
+    ax_xlabel = r'Distance $x/h_0$'
 
     ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\abs{{\partial \eta/ \partial x}}$'
 
