@@ -222,8 +222,9 @@ def peak_speed(profile):
     # Find location of peaks
     peak_times = peak_coordinate(profile)
 
-    # Calculate speed
-    peak_speed = np.gradient(peak_times)/np.gradient(profile['x/h'])
+    with np.errstate(divide='ignore'):
+        # Calculate speed
+        peak_speed = np.gradient(profile['x/h'])/np.gradient(peak_times)
 
     return peak_speed
 
