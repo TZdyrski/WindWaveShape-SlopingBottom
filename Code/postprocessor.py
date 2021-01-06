@@ -154,7 +154,7 @@ def slope(profile):
 
     return slope
 
-def peak_location(profile, dim_to_search='t*sqrt(g/h)'):
+def peak_coordinate(profile, dim_to_search='t*sqrt(g/h)'):
 
     if dim_to_search == 'x/h':
         peak_indxs = find_peak_coords(profile, dim_to_search=dim_to_search,
@@ -169,7 +169,7 @@ def peak_location(profile, dim_to_search='t*sqrt(g/h)'):
     # its peak to get the peak location by interpolating
 
     # Get the peak location using a quadratic spline
-    def interpolated_peak_location(vals, xs, peak_indx, pad=2):
+    def interpolated_peak_coordinate(vals, xs, peak_indx, pad=2):
 
         # Get the roots of the quadratic spline
         # Source: https://stackoverflow.com/a/50373953
@@ -196,14 +196,14 @@ def peak_location(profile, dim_to_search='t*sqrt(g/h)'):
         cr_pts = np.append(cr_pts, (xs[0], xs[-1]))  # also check the endpoints of the interval
         cr_vals = f(cr_pts)
         max_index = np.argmax(cr_vals)
-        peak_location = cr_pts[max_index]
+        peak_coordinate = cr_pts[max_index]
 
-        peak_location = np.array([peak_location])
+        peak_coordinate = np.array([peak_coordinate])
 
-        return peak_location
+        return peak_coordinate
 
-    peak_locations = xr.apply_ufunc(
-            interpolated_peak_location,
+    peak_coordinates = xr.apply_ufunc(
+            interpolated_peak_coordinate,
             profile,
             profile[dim_to_search],
             peak_indxs,
@@ -213,17 +213,17 @@ def peak_location(profile, dim_to_search='t*sqrt(g/h)'):
             )
 
     # Reduce number of dimensions
-    peak_locations = peak_locations.squeeze(drop=True)
+    peak_coordinates = peak_coordinates.squeeze(drop=True)
 
-    return peak_locations
+    return peak_coordinates
 
 def peak_speed(profile):
 
     # Find location of peaks
-    peak_locations = peak_location(profile)
+    peak_times = peak_coordinate(profile)
 
     # Calculate speed
-    peak_speed = np.gradient(peak_locations)/np.gradient(profile['x/h'])
+    peak_speed = np.gradient(peak_times)/np.gradient(profile['x/h'])
 
     return peak_speed
 
@@ -733,8 +733,8 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     # Normalize by initial energy
     energies_normalized = energies/energies[{'x/h':0}]
 
-    # Calculate peak location
-    peak_locations = peak_location(data_array)
+    # Calculate peak time
+    peak_times = peak_coordinate(data_array)
 
     # Calculate speed of the peak
     peak_speeds = peak_speed(data_array)
@@ -751,7 +751,7 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
             save_biphase else {}),
         'E/E_0' : ('x/h' ,
             energies_normalized),
-        'x_peak/h' : ('x/h' , peak_locations),
+        'x_peak/h' : ('x/h' , peak_times),
         'c_peak/sqrt(g*h)' : ('x/h' , peak_speeds),
         },
         coords = {'x/h' :
@@ -759,9 +759,9 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
         attrs=data_array.attrs)
 
     # Only consider signal between the starting peak and the ending peak
-    initial_peak = peak_location(data_array[{'t*sqrt(g/h)':0}],
+    initial_peak = peak_coordinate(data_array[{'t*sqrt(g/h)':0}],
             dim_to_search='x/h')
-    final_peak = peak_location(data_array[{'t*sqrt(g/h)':-1}],
+    final_peak = peak_coordinate(data_array[{'t*sqrt(g/h)':-1}],
             dim_to_search='x/h')
     statistics = statistics.where(np.logical_and(
         data_array['x/h'] >= initial_peak+5,
