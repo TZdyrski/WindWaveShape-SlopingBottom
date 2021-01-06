@@ -461,6 +461,31 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
 
     return fig
 
+def plot_locations_template(data_arrays, **kwargs):
+
+    for iy,ix in np.ndindex(data_arrays.shape):
+        # Transpose for plotting
+        data_arrays[iy,ix] = data_arrays[iy,ix].T
+
+    x_coordinate = 't*sqrt(g/h)'
+
+    ax_xlabel = r'Time $t \sqrt{{g/h_0}}$'
+
+    legend_title = r'Location $x/h_0$'
+
+    fig = plot_snapshots_template(**{
+        'data_arrays':data_arrays,
+        'x_coordinate':x_coordinate,
+        'plot_bathymetry':False,
+        'ax_xlabel':ax_xlabel,
+        'legend_title':legend_title,
+        # Put kwargs last so any parameters will overwrite the defaults
+        # we've provided
+        **kwargs,
+        })
+
+    return fig
+
 def plot_snapshots_terms_template(data_arrays, **kwargs):
 
     # Use parameters from first data_array since we assume they're all
@@ -1713,6 +1738,33 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             ax_title=ax_title)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
+
+def plot_locations_solitary_production(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshot-Locations'
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((2,1),dtype=object)
+
+    P = float(kwargs.get('P'))
+
+    for indx_num, P_val in enumerate([P,-P]):
+        filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs,
+                'P' : P_val})
+
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        indx = np.unravel_index(indx_num,data_arrays.shape)
+        data_arrays[indx] = data_array
+
+    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon) = {P}$'],
+        [r'$P k_E/(\rho_w g \epsilon) = {P}$']])
+
+    fig = plot_locations_template(data_arrays, norm_by_wavelength=False,
+            ax_title=ax_title)
+
+    texplot.savefig(fig,save_prefix+'Snapshot-Locations-Production')
 
 def plot_pos_neg_solitary_terms(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Terms'
@@ -3171,6 +3223,7 @@ def main():
             'neg_solitary' : plot_neg_solitary,
             'pos_neg_solitary' : plot_pos_neg_solitary,
             'pos_neg_solitary_production' : plot_pos_neg_solitary_production,
+            'locations_solitary_production' : plot_locations_solitary_production,
             'pos_neg_solitary_terms' : plot_pos_neg_solitary_terms,
             'print_solitary_unforced_difference': print_solitary_unforced_difference,
             'pos_neg_solitary_tail' : plot_pos_neg_solitary_tail,
