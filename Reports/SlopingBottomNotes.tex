@@ -908,7 +908,7 @@ energy $E$ and skewness $\Sk$ by their initial values.
 \section{Energy growth rate \label{sec:energy_growth_rate}}
 As a useful check on our earlier estimation of the magnitude of $P'$, we
 can derive the energy growth rate.
-Multiplying \cref{eq:kdv_burgers} by $\eta_0$ and denoting $\xi_+$
+Multiplying \cref{eq:kdv_burgers} by $\eta_0$ and denoting $x_0$
 derivatives with primes, we find
 \begin{equation}
   \begin{split}
@@ -923,28 +923,30 @@ derivatives with primes, we find
   = 0 \,.
 \end{split}
 \end{equation}
-Then, integrating over a wavelength gives
+Then, integrating over a (possibly infinite) wavelength in $x_0$
+(analogous to a Boussinesq approximation where $c(x_1)$ is assumed
+constant except for explicit derivatives $c'(x_1)$) gives
 \begin{equation}
   \begin{split}
     &\int_{-L/2}^{L/2}
     \pqty{ \pdv{t_1} + c \pdv{x_1}}
-    \frac{1}{2} \eta_0^2 \dd{\xi_+} \\
+    \frac{1}{2} \eta_0^2 \dd{x_0} \\
     &\qquad= \int_{-L/2}^{L/2}
     \frac{1}{2 c} P_J (\eta_0')^2
     + \frac{1}{2} \eta_0^2 \pdv{c}{x_1}
-    \dd{\xi_+}
+    \dd{x_0}
     + \int_{-L/2}^{L/2}
     -P_J \frac{1}{4 c} (\eta_0^2)''
     - \frac{1}{2 c^2} (\eta_0^3)'
     \\&\qquad\qquad
     - \frac{1}{12} \frac{\mu}{\epsilon} c^2 (\eta_0^2)'''
-    + \frac{1}{4} \frac{\mu}{\epsilon} c^2 \bqty{\pqty{\eta_0'}^2}' \dd{\xi_+}
+    + \frac{1}{4} \frac{\mu}{\epsilon} c^2 \bqty{\pqty{\eta_0'}^2}' \dd{x_0}
   \\
   &\qquad=
   \int_{-L/2}^{L/2}
     \frac{1}{2 c} P_J (\eta_0')^2
     + \frac{1}{2} \eta_0^2 \pdv{c}{x_1}
-    \dd{\xi_+}
+    \dd{x_0}
   \\&\qquad\qquad+ \eval{\bqty{
       -P_J \frac{1}{4 c} (\eta_0^2)'
       - \frac{1}{2 c^2} (\eta_0^3)
@@ -954,7 +956,7 @@ Then, integrating over a wavelength gives
   &\qquad=
   \int_{-L/2}^{L/2}
     \frac{1}{2 c} P_J (\eta_0')^2
-    + \frac{1}{2} \eta_0^2 \pdv{c}{x_1} \dd{\xi_+} \,.
+    + \frac{1}{2} \eta_0^2 \pdv{c}{x_1} \dd{x_0} \,.
   \end{split}
 \end{equation}
 Redimensionalizing, we find
