@@ -389,9 +389,9 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
     # Set axis labels and titles
 
     ax_xlabel = r'Distance $x/\lambda$' if norm_by_wavelength else\
-            r'Distance $x/h$'
+            r'Distance $x/h_0$'
 
-    ax_ylabel = 'Wave'+'\n'+r'profile $\eta / h$'
+    ax_ylabel = 'Wave'+'\n'+r'profile $\eta / h_0$'
 
     title_string =  r'$\epsilon = {eps}$,'+\
             r' $\mu_E = {mu}$,'+\
@@ -412,7 +412,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
 
     x_coordinate = 'x/lambda' if norm_by_wavelength else 'x/h'
 
-    legend_title = r'Time'+'\n'+r'$t \sqrt{g / h}$'
+    legend_title = r'Time'+'\n'+r'$t \sqrt{g / h_0}$'
 
     if norm_by_wavelength:
         data_arrays = convert_x_norm(data_arrays)
@@ -522,11 +522,11 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
     if plot_peak_pos:
         # Insert after Energy
         ax_ylabel_list.insert(1,
-                'Wave'+'\n'+'Location'+'\n'+r'$x/h$')
+                'Wave'+'\n'+'Location'+'\n'+r'$x/h_0$')
     if plot_peak_speed:
         # Insert before Skewness
         ax_ylabel_list.insert(2,
-                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h}}$')
+                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h_0}}$')
 
     ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
 
@@ -593,7 +593,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
         if plot_peak_speed:
             # Put horizontal line at y=0
             ax[ax_ylabel_list.index(
-                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h}}$'),
+                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h_0}}$'),
                     ix].item().axhline(0, color='0.75', zorder=-1)
 
         if plot_biphase:
@@ -673,7 +673,7 @@ def plot_shape_statistics_vs_depth_template(data_arrays, **kwargs):
     ax_xlabel = r'Depth $k_E h$'
 
     title_string =  r'$\epsilon = {eps}$, '+\
-            r'$t \sqrt{{g / h}} = {t*sqrt(g/h)}$'+\
+            r'$t \sqrt{{g / h_0}} = {t*sqrt(g/h)}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -738,9 +738,9 @@ def plot_energy_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Distance $x / h$'
+    ax_xlabel = r'Distance $x / h_0$'
 
-    ax_ylabel = r'Normalized Energy $Ek/(\rho_w g h^2)$'
+    ax_ylabel = r'Normalized Energy $Ek/(\rho_w g h_0^2)$'
 
     data_arrays_rearranged = np.empty((1,data_arrays.size),dtype=object)
 
@@ -811,7 +811,7 @@ def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
 
     # Plot power spectrum \abs{\hat'{eps*eta'}}^2 = \abs{\hat{eta}}^2*k^2_E/h^2
     # (Primes denote the nondim variables used throughout this solver)
-    ax_ylabel = r'Energy $\abs{{\hat{{\eta}}}}^2 k_E^2/h^2$'
+    ax_ylabel = r'Energy $\abs{{\hat{{\eta}}}}^2 k_E^2/h_0^2$'
 
     # Use parameters from first data_array since we assume they're all
     # the same
@@ -892,7 +892,7 @@ def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
     # Use values from first dataset since we assume they all use the same
     # values
     leg = fig.legend(np.around(data_arrays[0,0]['t*sqrt(g/h)'].values,1),
-            title=r'Time'+'\n'+r'$t \sqrt{g / h}$',
+            title=r'Time'+'\n'+r'$t \sqrt{g / h_0}$',
             loc='right')
     leg.get_title().set_multialignment('center')
 
@@ -907,10 +907,10 @@ def plot_power_spec_vs_time_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Time $t \sqrt{{g / h}}$'
+    ax_xlabel = r'Time $t \sqrt{{g / h_0}}$'
 
     ax_ylabel = r'\begin{{tabular}}{{c}} Normalized \\'+\
-            r'Energy $\abs{{\hat{{\eta}}}}^2 k_E^2/h^2$\end{{tabular}}'
+            r'Energy $\abs{{\hat{{\eta}}}}^2 k_E^2/h_0^2$\end{{tabular}}'
 
     # Use parameters from first data_array since we assume they're all
     # the same
@@ -962,7 +962,7 @@ def plot_wavenum_freq_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Harmonic $\kappa/k$'
 
-    ax_ylabel = r'Frequency $\omega/(\epsilon \sqrt{{g / h}})$'
+    ax_ylabel = r'Frequency $\omega/(\epsilon \sqrt{{g / h_0}})$'
 
     # Use parameters from first data_array since we assume they're all
     # the same
@@ -1058,10 +1058,10 @@ def plot_spacetime_mesh_template(data_arrays, norm_by_wavelength=False,
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Time $t \sqrt{{g / h}}$'
+    ax_xlabel = r'Time $t \sqrt{{g / h_0}}$'
 
     ax_ylabel = r'Distance $x/\lambda$' if norm_by_wavelength else\
-            r'Distance $x/h$'
+            r'Distance $x/h_0$'
 
     title_string =  r'$\epsilon = {eps}$,'+\
             r' $\mu_E = {mu}$,'+\
@@ -1082,7 +1082,7 @@ def plot_spacetime_mesh_template(data_arrays, norm_by_wavelength=False,
 
     x_coordinate = 'x/lambda' if norm_by_wavelength else 'x/h'
 
-    legend_title = r'Time'+'\n'+r'$t \sqrt{g / h}$'
+    legend_title = r'Time'+'\n'+r'$t \sqrt{g / h_0}$'
 
     # Convert psiP to fractions of pi
     pi_parameters = ['psiP']
@@ -1612,7 +1612,7 @@ def plot_validation(load_prefix, save_prefix, *args, **kwargs):
             plotter=point_plotter, plot_bathymetry=True,
             x_coordinate='x/L_0',
             ax_xlabel=r'Distance $x/L_0$',
-            legend_title = r'Time'+'\n'+r'$t \sqrt{g h}/L_0$',
+            legend_title = r'Time'+'\n'+r'$t \sqrt{g h_0}/L_0$',
             bathymetry_x_scale=bathymetry_x_scale,
             )
 
@@ -1916,8 +1916,8 @@ def plot_pos_neg_solitary_tail(load_prefix, save_prefix, *args, **kwargs):
 
     ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon) = {P}$'],
         [r'$P k_E/(\rho_w g \epsilon) = {P}$']])
-    ax_xlabel=r'Reference wave-centered distance $\tilde{{x}}/h$'
-    ax_ylabel='Profile'+'\n'+r'change $\Delta \eta/h$'
+    ax_xlabel=r'Reference wave-centered distance $\tilde{{x}}/h_0$'
+    ax_ylabel='Profile'+'\n'+r'change $\Delta \eta/h_0$'
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             ax_title=ax_title,
@@ -2018,7 +2018,7 @@ def plot_pos_neg_solitary_and_sech(load_prefix, save_prefix, *args, **kwargs):
 
     ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon) = {P}$'],
         [r'$P k_E/(\rho_w g \epsilon) = {P}$']])
-    ax_xlabel=r'Reference wave-centered distance $\tilde{{x}}/h$'
+    ax_xlabel=r'Reference wave-centered distance $\tilde{{x}}/h_0$'
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             line_coord='t*sqrt(g/h)',
