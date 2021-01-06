@@ -733,8 +733,12 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     # Normalize by initial energy
     energies_normalized = energies/energies[{'x/h':0}]
 
-    # Calculate peak time
+    # Calculate peak times t_peak'(x') = t_peak*sqrt(g*h)*k_E
     peak_times = peak_coordinate(data_array)
+    # Convert from t_peak'(x') = t_peak*sqrt(g*h)*k_E
+    # to
+    # t_peak'/sqrt(mu) = t_peak*sqrt(g/h)
+    peak_times = peak_times/np.sqrt(data_array.attrs['mu'])
 
     # Calculate speed of the peak
     peak_speeds = peak_speed(data_array)
@@ -751,7 +755,7 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
             save_biphase else {}),
         'E/E_0' : ('x/h' ,
             energies_normalized),
-        'x_peak/h' : ('x/h' , peak_times),
+        't_peak*sqrt(g/h)' : ('x/h' , peak_times),
         'c_peak/sqrt(g*h)' : ('x/h' , peak_speeds),
         },
         coords = {'x/h' :

@@ -537,17 +537,17 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
     # Set axis labels and titles
 
     plot_biphase = 'biphase' in data_arrays[0].data_vars
-    plot_peak_pos = 'x_peak/h' in data_arrays[0].data_vars
+    plot_peak_time = 't_peak*sqrt(g/h)' in data_arrays[0].data_vars
     plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
 
     ax_ylabel_list = ['Height'+'\n'+r'$\max(\eta)/h_0$', 'Skewness'+'\n'+r'$\Sk/\Sk_0$',
             'Asymmetry'+'\n'+'$\As$']
     if plot_biphase:
         ax_ylabel_list.append('Biphase')
-    if plot_peak_pos:
+    if plot_peak_time:
         # Insert after Energy
         ax_ylabel_list.insert(1,
-                'Peak'+'\n'+'Location'+'\n'+r'$x_{{\text{{peak}}}}/h_0$')
+                'Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
     if plot_peak_speed:
         # Insert before Skewness
         ax_ylabel_list.insert(2,
@@ -570,10 +570,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
                 ]
         if plot_biphase:
             split_data_arrays.append(data_arrays[shape_group]['biphase'])
-        if plot_peak_pos:
+        if plot_peak_time:
             # Insert after Energy
             split_data_arrays.insert(1,
-                    data_arrays[shape_group]['x_peak/h'])
+                    data_arrays[shape_group]['t_peak*sqrt(g/h)'])
         if plot_peak_speed:
             # Insert before Skewness
             split_data_arrays.insert(2,
@@ -2518,8 +2518,8 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
 
         P_val_list.append(P_val)
 
-        # Remove peak position
-        data_array = data_array.drop('x_peak/h')
+        # Remove peak time
+        data_array = data_array.drop('t_peak*sqrt(g/h)')
 
         # Remove peak speed
         data_array = data_array.drop('c_peak/sqrt(g*h)')
