@@ -1544,6 +1544,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
     xLeft = -xLen/2-xOffset
     xRight = xLen/2-xOffset
 
+    initial_peak = -10
     Height = 2
 
     for forcing_type in ['Jeffreys']:
@@ -1611,6 +1612,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                             'xLen' : xLen,
                             'xOffset' : xOffset,
                             'max_height' : max_height,
+                            'initial_peak' : initial_peak,
                             'tLen' : tLen,
                             'periodic' : False,
                             'slope' : physical_slope,
