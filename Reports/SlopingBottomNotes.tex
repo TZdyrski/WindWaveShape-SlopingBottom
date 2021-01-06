@@ -932,20 +932,26 @@ constant except for explicit derivatives $c'(x_1)$) gives
     \pqty{ \pdv{t_1} + c \pdv{x_1}}
     \frac{1}{2} \eta_0^2 \dd{x_0} \\
     &\qquad= \int_{-L/2}^{L/2}
+    \bqty{
     \frac{1}{2 c} P_J (\eta_0')^2
     + \frac{1}{2} \eta_0^2 \pdv{c}{x_1}
+    }
     \dd{x_0}
     + \int_{-L/2}^{L/2}
+    \biggl\{
     -P_J \frac{1}{4 c} (\eta_0^2)''
     - \frac{1}{2 c^2} (\eta_0^3)'
     \\&\qquad\qquad
     - \frac{1}{12} \frac{\mu}{\epsilon} c^2 (\eta_0^2)'''
-    + \frac{1}{4} \frac{\mu}{\epsilon} c^2 \bqty{\pqty{\eta_0'}^2}' \dd{x_0}
+    + \frac{1}{4} \frac{\mu}{\epsilon} c^2 \bqty{\pqty{\eta_0'}^2}'
+    \biggr\} \dd{x_0}
   \\
   &\qquad=
   \int_{-L/2}^{L/2}
+    \bqty{
     \frac{1}{2 c} P_J (\eta_0')^2
     + \frac{1}{2} \eta_0^2 \pdv{c}{x_1}
+    }
     \dd{x_0}
   \\&\qquad\qquad+ \eval{\bqty{
       -P_J \frac{1}{4 c} (\eta_0^2)'
@@ -955,8 +961,9 @@ constant except for explicit derivatives $c'(x_1)$) gives
   \\
   &\qquad=
   \int_{-L/2}^{L/2}
+    \bqty{
     \frac{1}{2 c} P_J (\eta_0')^2
-    + \frac{1}{2} \eta_0^2 \pdv{c}{x_1} \dd{x_0} \,.
+    + \frac{1}{2} \eta_0^2 \pdv{c}{x_1} } \dd{x_0} \,.
   \end{split}
 \end{equation}
 Redimensionalizing, we find
