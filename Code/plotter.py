@@ -759,6 +759,55 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     return fig
 
+def plot_break_locations_template(data_arrays, breaking_slope, **kwargs):
+
+    # Set axis labels and titles
+
+    ax_xlabel = r'Pressure Magnitude $P k_E/(\rho_w g \epsilon)$'
+
+    ax_ylabel = r'Breakpoint from'+'\n'+r'Shore $-\Delta x_{{\text{{break}}}}/h_0$'
+
+    ax_title = r'Breakpoint for slope $\abs{{{{\partial_x \eta}}}}_{{{{\text{{{{max}}}}}}}}={slope}$'.format(slope=breaking_slope)
+
+    x_coordinate = 'P'
+
+    # Negate distance since the offshore-direction is in the
+    # $-x$-direction
+    for iy,ix in np.ndindex(data_arrays.shape):
+        data_arrays[iy,ix] = -data_arrays[iy,ix]
+
+    def scatter_plotter(data_array, x_name, axis):
+        axis.scatter(data_array[x_name], data_array)
+
+    # Change xmargin to default
+    prior_xmargin = mpl.rcParams['axes.xmargin']
+    prior_ymargin = mpl.rcParams['axes.ymargin']
+    mpl.rcParams['axes.xmargin'] = mpl.rcParamsDefault['axes.xmargin']
+    mpl.rcParams['axes.ymargin'] = 3*mpl.rcParamsDefault['axes.ymargin']
+
+    # Plot data
+    fig = plot_multiplot_template(**{
+        'data_arrays':data_arrays,
+        'x_coordinate':x_coordinate,
+        'format_title':True,
+        'ax_xlabel':ax_xlabel,
+        'ax_ylabel':ax_ylabel,
+        'ax_title':ax_title,
+        'plotter':scatter_plotter,
+        'show_legend':False,
+        'plot_bathymetry':False,
+        'color_class':'cyclic',
+        # Put kwargs last so any parameters will overwrite the defaults
+        # we've provided
+        **kwargs,
+        })
+
+    # Revert to prior xmargin
+    mpl.rcParams['axes.xmargin'] = prior_xmargin
+    mpl.rcParams['axes.ymargin'] = prior_ymargin
+
+    return fig
+
 def plot_energy_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
@@ -2362,6 +2411,51 @@ def plot_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Max-Slopes')
 
+def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Slope-Maximums'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    P_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=False)
+
+        P_val = float(data_array.attrs['P'])
+
+        P_val_list.append(P_val)
+        data_array = data_array.to_array()
+        data_array = data_array.drop_vars('variable')
+        data_array = data_array.squeeze()
+        data_array_list.append(data_array)
+
+    data_arrays[0,0] = xr.concat(data_array_list,
+            dim=xr.DataArray(P_val_list, name='P', dims='P'))
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+
+    breaking_slope = 0.08
+    break_locations = np.fabs(data_arrays[0,0]-breaking_slope).idxmin(dim='x/h')
+    centered_break_locations = break_locations - break_locations[{'P':0}]
+    centered_break_locations.attrs = data_arrays[0,0].attrs
+
+    data_arrays[0,0] = centered_break_locations
+
+    fig = plot_break_locations_template(data_arrays, breaking_slope=breaking_slope)
+
+    texplot.savefig(fig,save_prefix+'Break-Locations')
+
 def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
@@ -3239,6 +3333,7 @@ def main():
             'slope_statistics_solitary' : plot_slope_statistics_solitary,
 #            'slope_statistics_cnoidal' : plot_slope_statistics_cnoidal,
             'slope_max' : plot_slope_maximums,
+            'break_locations' : plot_break_locations,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
 #            'shape_statistics_cnoidal' : plot_shape_statistics_cnoidal,
