@@ -157,12 +157,63 @@ def slope(profile):
 def peak_location(profile, dim_to_search='t*sqrt(g/h)'):
 
     if dim_to_search == 'x/h':
-        peak_locations = find_peak_coords(profile, dim_to_search=dim_to_search,
+        peak_indxs = find_peak_coords(profile, dim_to_search=dim_to_search,
                 only_nonneg_coords=False, num_peaks=1,
-                periodic=profile.attrs.get('periodic',True))
+                periodic=profile.attrs.get('periodic',True),
+                return_indxs=True)
     else:
-        peak_locations = find_peak_coords(profile, dim_to_search=dim_to_search,
-                only_nonneg_coords=False, num_peaks=1)
+        peak_indxs = find_peak_coords(profile, dim_to_search=dim_to_search,
+                only_nonneg_coords=False, num_peaks=1, return_indxs=True)
+
+    # We can do better than simply evaluating profile at the index of
+    # its peak to get the peak location by interpolating
+
+    # Get the peak location using a quadratic spline
+    def interpolated_peak_location(vals, xs, peak_indx, pad=2):
+
+        # Get the roots of the quadratic spline
+        # Source: https://stackoverflow.com/a/50373953
+        def quadratic_spline_roots(spl):
+            roots = []
+            knots = spl.get_knots()
+            for a, b in zip(knots[:-1], knots[1:]):
+                u, v, w = spl(a), spl((a+b)/2), spl(b)
+                t = np.roots([u+w-2*v, w-u, 2*v])
+                t = t[np.isreal(t) & (np.abs(t) <= 1)]
+                roots.extend(t*(b-a)/2 + (b+a)/2)
+            return np.array(roots)
+
+        min_indx = max(peak_indx-pad,0)
+        max_indx = min(peak_indx+pad+1, vals.size)
+        clipped_slice = slice(min_indx,max_indx)
+        vals = vals[clipped_slice]
+        xs = xs[clipped_slice]
+        k = min(xs.size-1,3)
+
+        from scipy.interpolate import InterpolatedUnivariateSpline
+        f = InterpolatedUnivariateSpline(xs, vals, k=k)
+        cr_pts = quadratic_spline_roots(f.derivative())
+        cr_pts = np.append(cr_pts, (xs[0], xs[-1]))  # also check the endpoints of the interval
+        cr_vals = f(cr_pts)
+        max_index = np.argmax(cr_vals)
+        peak_location = cr_pts[max_index]
+
+        peak_location = np.array([peak_location])
+
+        return peak_location
+
+    peak_locations = xr.apply_ufunc(
+            interpolated_peak_location,
+            profile,
+            profile[dim_to_search],
+            peak_indxs,
+            input_core_dims=[[dim_to_search],[dim_to_search],[]],
+            output_core_dims=[['peak_mag_high_to_low']],
+            vectorize=True,
+            )
+
+    # Reduce number of dimensions
+    peak_locations = peak_locations.squeeze(drop=True)
 
     return peak_locations
 
@@ -411,7 +462,8 @@ def bicoherence(profile):
     return bicoherence
 
 def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
-        only_nonneg_coords=True, center_domain=False, periodic=False):
+        only_nonneg_coords=True, center_domain=False, periodic=False,
+        return_indxs=False):
 
     if only_nonneg_coords:
         # Only keep peaks where the corresponding dim_to_search
@@ -488,13 +540,16 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
             vectorize=True,
             )
 
-    # Convert from indices to coordinates
-    peak_coords = signal[dim_to_search][peak_indices]
+    if not return_indxs:
+        # Convert from indices to coordinates
+        peak_coords = signal[dim_to_search][peak_indices]
+    else:
+        peak_coords = peak_indices
 
     # Reduce number of dimensions
     peak_coords = peak_coords.squeeze(drop=True)
 
-    if peak_coords.data.size > 1:
+    if peak_coords.data.size > 1 and not return_indxs:
         # Remove extraneous dimension
         peak_coords = peak_coords.reset_coords(names=dim_to_search, drop=True)
 
