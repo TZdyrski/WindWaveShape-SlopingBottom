@@ -2688,7 +2688,7 @@ def plot_shape_statistics_vs_press_cnoidal(load_prefix, save_prefix, *args, **kw
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Cnoidal-P')
 
-def plot_energy(load_prefix, save_prefix, *args, **kwargs):
+def plot_energy(load_prefix, save_prefix, fit_energy=False, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
     # Remove 'P' parameter
@@ -2720,40 +2720,41 @@ def plot_energy(load_prefix, save_prefix, *args, **kwargs):
 
     fig = plot_energy_template(data_arrays)
 
-    # Interpolate data
-    for iy in range(data_arrays.shape[0]):
-        data_arrays[iy] = data_arrays[iy].interpolate_na(
-                't*sqrt(g/h)', method='spline')
+    if fit_energy:
+        # Interpolate data
+        for iy in range(data_arrays.shape[0]):
+            data_arrays[iy] = data_arrays[iy].interpolate_na(
+                    't*sqrt(g/h)', method='spline')
 
-    # Plot best fit exponential
-    ax = fig.axes[0]
-    t = data_arrays[0]['x/h']
-    Ps = data_arrays[0]['P']
-    # Get E
-    energy = data_arrays[0]['E/E_0']
-    # Fit with exponential
-    fit = np.empty(Ps.size)
-    variance = np.empty(Ps.size)
-    for elem,_ in enumerate(Ps):
-        if Ps[elem] == 0.0:
-            # Can't calculate covariance for unforced case
-            fit[elem] = np.nan
-            variance[elem] = np.nan
-            continue
-        result = curve_fit(lambda t,b:
-                np.exp(b*Ps[elem]*t), t, energy[:,elem], p0=(1/2))
-        fit[elem] = result[0][0] # store slope
-        variance[elem] = result[1][0,0] # store slope variance
-    print('Mean exponential factor (Jeffreys, cnoidal): '+str(np.nanmean(fit)))
-    print('Maximum STD of exponential factor: '+str(np.sqrt(np.nanmax(variance))))
-    # Calculate energy using best fit
-    energy_fit = np.exp(np.outer(t,Ps*fit))
-    # Plot
-    ax.plot(t, energy_fit, color='y', zorder=-1)
+        # Plot best fit exponential
+        ax = fig.axes[0]
+        t = data_arrays[0]['x/h']
+        Ps = data_arrays[0]['P']
+        # Get E
+        energy = data_arrays[0]['E/E_0']
+        # Fit with exponential
+        fit = np.empty(Ps.size)
+        variance = np.empty(Ps.size)
+        for elem,_ in enumerate(Ps):
+            if Ps[elem] == 0.0:
+                # Can't calculate covariance for unforced case
+                fit[elem] = np.nan
+                variance[elem] = np.nan
+                continue
+            result = curve_fit(lambda t,b:
+                    np.exp(b*Ps[elem]*t), t, energy[:,elem], p0=(1/2))
+            fit[elem] = result[0][0] # store slope
+            variance[elem] = result[1][0,0] # store slope variance
+        print('Mean exponential factor (Jeffreys, cnoidal): '+str(np.nanmean(fit)))
+        print('Maximum STD of exponential factor: '+str(np.sqrt(np.nanmax(variance))))
+        # Calculate energy using best fit
+        energy_fit = np.exp(np.outer(t,Ps*fit))
+        # Plot
+        ax.plot(t, energy_fit, color='y', zorder=-1)
 
     texplot.savefig(fig,save_prefix+'Total-Energy-Jeffreys')
 
-def plot_energy_solitary(load_prefix, save_prefix, *args, **kwargs):
+def plot_energy_solitary(load_prefix, save_prefix, fit_energy=False, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
     # Remove 'P' parameter
@@ -2785,40 +2786,41 @@ def plot_energy_solitary(load_prefix, save_prefix, *args, **kwargs):
 
     fig = plot_energy_template(data_arrays)
 
-    # Interpolate data
-    for iy in range(data_arrays.shape[0]):
-        data_arrays[iy] = data_arrays[iy].interpolate_na(
-                'x/h', method='spline')
+    if fit_energy:
+        # Interpolate data
+        for iy in range(data_arrays.shape[0]):
+            data_arrays[iy] = data_arrays[iy].interpolate_na(
+                    'x/h', method='spline')
 
-    # Plot best fit exponential
-    ax = fig.axes[0]
-    t = data_arrays[0]['x/h']
-    Ps = data_arrays[0]['P']
-    # Get E
-    energy = data_arrays[0]['E/E_0']
-    # Fit with exponential
-    fit = np.empty(Ps.size)
-    variance = np.empty(Ps.size)
-    for elem,_ in enumerate(Ps):
-        if Ps[elem] == 0.0:
-            # Can't calculate covariance for unforced case
-            fit[elem] = np.nan
-            variance[elem] = np.nan
-            continue
-        result = curve_fit(lambda t,b:
-                1/(1-b*Ps[elem]*t)**2, t, energy[:,elem], p0=(1/5))
-        fit[elem] = result[0][0] # store slope
-        variance[elem] = result[1][0,0] # store slope variance
-    print('Mean b factor (Jeffreys, solitary): '+str(np.nanmean(fit)))
-    print('Maximum STD of exponential factor: '+str(np.sqrt(np.nanmax(variance))))
-    # Calculate energy using best fit
-    energy_fit = 1/(1-np.outer(t,Ps*fit))**2
-    # Plot
-    ax.plot(t, energy_fit, color='y', zorder=-1)
+        # Plot best fit exponential
+        ax = fig.axes[0]
+        t = data_arrays[0]['x/h']
+        Ps = data_arrays[0]['P']
+        # Get E
+        energy = data_arrays[0]['E/E_0']
+        # Fit with exponential
+        fit = np.empty(Ps.size)
+        variance = np.empty(Ps.size)
+        for elem,_ in enumerate(Ps):
+            if Ps[elem] == 0.0:
+                # Can't calculate covariance for unforced case
+                fit[elem] = np.nan
+                variance[elem] = np.nan
+                continue
+            result = curve_fit(lambda t,b:
+                    1/(1-b*Ps[elem]*t)**2, t, energy[:,elem], p0=(1/5))
+            fit[elem] = result[0][0] # store slope
+            variance[elem] = result[1][0,0] # store slope variance
+        print('Mean b factor (Jeffreys, solitary): '+str(np.nanmean(fit)))
+        print('Maximum STD of exponential factor: '+str(np.sqrt(np.nanmax(variance))))
+        # Calculate energy using best fit
+        energy_fit = 1/(1-np.outer(t,Ps*fit))**2
+        # Plot
+        ax.plot(t, energy_fit, color='y', zorder=-1)
 
     texplot.savefig(fig,save_prefix+'Total-Energy-Jeffreys-Solitary')
 
-def plot_energy_GM(load_prefix, save_prefix, *args, **kwargs):
+def plot_energy_GM(load_prefix, save_prefix, fit_energy=False, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
     # Remove 'P' parameter
@@ -2852,36 +2854,37 @@ def plot_energy_GM(load_prefix, save_prefix, *args, **kwargs):
 
     fig = plot_energy_template(data_arrays)
 
-    # Interpolate data
-    for iy in range(data_arrays.shape[0]):
-        data_arrays[iy] = data_arrays[iy].interpolate_na(
-                'x/h', method='spline')
+    if fit_energy:
+        # Interpolate data
+        for iy in range(data_arrays.shape[0]):
+            data_arrays[iy] = data_arrays[iy].interpolate_na(
+                    'x/h', method='spline')
 
-    # Plot best fit exponential
-    ax = fig.axes[0]
-    t = data_arrays[0]['x/h']
-    Ps = data_arrays[0]['P']
-    # Get E
-    energy = data_arrays[0]['E/E_0']
-    # Fit with exponential
-    from scipy.optimize import curve_fit
-    fit = np.empty(Ps.size)
-    variance = np.empty(Ps.size)
-    for elem,_ in enumerate(Ps):
-        if Ps[elem] == 0.0:
-            # Can't calculate covariance for unforced case
-            fit[elem] = np.nan
-            variance[elem] = np.nan
-            continue
-        result = curve_fit(lambda t,b:
-                np.exp(b*Ps[elem]*t), t, energy[:,elem], p0=(1/2))
-        fit[elem] = result[0][0] # store slope
-        variance[elem] = result[1][0,0] # store slope variance
-    print('Mean exponential factor (GM, cnoidal): '+str(np.nanmean(fit)))
-    print('Maximum STD of exponential factor: '+str(np.sqrt(np.nanmax(variance))))
-    energy_fit = np.exp(np.outer(t,Ps*fit))
-    # Plot
-    ax.plot(t, energy_fit, color='y', zorder=-1)
+        # Plot best fit exponential
+        ax = fig.axes[0]
+        t = data_arrays[0]['x/h']
+        Ps = data_arrays[0]['P']
+        # Get E
+        energy = data_arrays[0]['E/E_0']
+        # Fit with exponential
+        from scipy.optimize import curve_fit
+        fit = np.empty(Ps.size)
+        variance = np.empty(Ps.size)
+        for elem,_ in enumerate(Ps):
+            if Ps[elem] == 0.0:
+                # Can't calculate covariance for unforced case
+                fit[elem] = np.nan
+                variance[elem] = np.nan
+                continue
+            result = curve_fit(lambda t,b:
+                    np.exp(b*Ps[elem]*t), t, energy[:,elem], p0=(1/2))
+            fit[elem] = result[0][0] # store slope
+            variance[elem] = result[1][0,0] # store slope variance
+        print('Mean exponential factor (GM, cnoidal): '+str(np.nanmean(fit)))
+        print('Maximum STD of exponential factor: '+str(np.sqrt(np.nanmax(variance))))
+        energy_fit = np.exp(np.outer(t,Ps*fit))
+        # Plot
+        ax.plot(t, energy_fit, color='y', zorder=-1)
 
     texplot.savefig(fig,save_prefix+'Total-Energy-GM')
 
