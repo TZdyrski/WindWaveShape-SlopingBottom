@@ -547,7 +547,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
     if plot_peak_pos:
         # Insert after Energy
         ax_ylabel_list.insert(1,
-                'Wave'+'\n'+'Location'+'\n'+r'$x/h_0$')
+                'Peak'+'\n'+'Location'+'\n'+r'$x_{{\text{{peak}}}}/h_0$')
     if plot_peak_speed:
         # Insert before Skewness
         ax_ylabel_list.insert(2,
@@ -658,7 +658,7 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Wave Location $x/h_0$'
+    ax_xlabel = r'Peak Location $x_{{\text{{peak}}}}/h_0$'
 
     # Change coordinates
     for iy in range(data_arrays.shape[0]):
@@ -723,7 +723,7 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Wave Location $x/h_0$'
+    ax_xlabel = r'Peak Location $x_{{\text{{peak}}}}/h_0$'
 
     ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\abs{{\partial \eta/ \partial x}}$'
 
