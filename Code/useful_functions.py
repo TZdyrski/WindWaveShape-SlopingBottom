@@ -1,4 +1,6 @@
 import numpy as np
+import scipy as sp
+import xarray as xr
 from scipy.fftpack import diff as psdiff
 
 def round_sig_figs(number, num_sig_figs=3):
@@ -270,3 +272,97 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06)
             + 0*flat_shore
 
     return depth_deriv
+
+def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
+        only_nonneg_coords=True, center_domain=False, periodic=False):
+
+    if only_nonneg_coords:
+        # Only keep peaks where the corresponding dim_to_search
+        # coordinate is nonnegative
+        signal = signal.where(signal[dim_to_search] >= 0, drop=True)
+
+    if center_domain:
+        # Only look for peaks in the middle half of the (assumed)
+        # half-open domain [a,b).
+        # Useful when the domain contains two full waves, with peaks at
+        # the left boundary, middle, and right boundary)
+        domain = signal[dim_to_search].values
+
+        _,_,dvar = get_var_stats(signal, var=dim_to_search,
+                periodic=periodic)
+
+        # We assume the domain is a half-open interval; temporarily add
+        # the upper limit to simplify the calculations
+        domain = np.append(domain, domain[-1]+dvar)
+
+        domain_center = (domain.max()+domain.min())/2
+        domain_range = (domain.max()-domain.min())
+        new_domain_range = domain_range/2
+        new_domain_upper_lim = domain_center+new_domain_range/2
+        new_domain_lower_lim = domain_center-new_domain_range/2
+
+        # Now remove the upper limit
+        new_domain_upper_lim = new_domain_upper_lim - dvar
+
+        signal = signal.where(np.logical_and(
+            signal[dim_to_search] >= new_domain_lower_lim,
+            signal[dim_to_search] < new_domain_upper_lim
+            ), drop=True)
+
+
+    def find_peak_indices_ufunc(signal, num_peaks, periodic=False):
+        # Need to do this to fix a bug in scipy
+        signal = signal.copy()
+
+        if periodic:
+            # Wrap signal periodically
+            signal = np.insert(signal, [0,len(signal)], [signal[-1], signal[0]])
+
+        # Find peaks
+        peak_indices = sp.signal.find_peaks(signal)[0]
+
+        if periodic:
+            # Decrease indices by one since we inserted an extra element at
+            # the beginning while wrapping
+            peak_indices = peak_indices - 1
+
+        # Sort the peaks by the value of signal at that location
+        peak_indices = peak_indices[np.argsort(
+            signal[peak_indices]
+            )[::-1]]
+
+        # Only include num_peaks peaks
+        peak_indices = peak_indices[:num_peaks]
+
+        if peak_indices.size < num_peaks:
+            # Just return the last index
+            return -1*np.ones(num_peaks)
+
+        return peak_indices
+
+    peak_indices = xr.apply_ufunc(
+            find_peak_indices_ufunc,
+            signal,
+            kwargs={'num_peaks':num_peaks,
+                **({'periodic':periodic} if periodic is not None else
+                    {})},
+            input_core_dims=[[dim_to_search]],
+            output_core_dims=[['peak_mag_high_to_low']],
+            vectorize=True,
+            )
+
+    # Reduce number of dimensions
+    peak_indices = peak_indices.squeeze(drop=True)
+
+    return peak_indices
+
+def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
+
+    peak_indices = find_peak_indices(signal, **kwargs)
+    peak_coords = signal[dim_to_search][peak_indices]
+
+    if peak_coords.data.size > 1:
+        # Remove extraneous dimension
+        peak_coords = peak_coords.reset_coords(names=dim_to_search, drop=True)
+
+    return peak_coords
