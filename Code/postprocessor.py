@@ -17,7 +17,8 @@ import numpy as np
 import scipy.special as spec
 import xarray as xr
 import data_csv
-from useful_functions import round_sig_figs, derivative, get_var_stats,\
+from useful_functions import round_sig_figs, derivative, \
+        spatial_xarray_derivative, get_var_stats,\
         find_peak_indices, find_peak_coords
 
 def skewness(profile):
@@ -125,35 +126,6 @@ def energy(profile):
             attrs=profile.attrs)
 
     return energy
-
-def slope(profile):
-    _,_,dx = get_var_stats(profile,
-            periodic=profile.attrs.get('periodic',True))
-
-    mu = profile.attrs['mu']
-
-    # Calculate slope
-    # Convert from
-    # \partial eta'/\partial x' = \partial eta/(\partial x*h*k_E)
-    # to
-    # sqrt(mu) \partial eta'/\partial x' = \partial eta/(\partial x)
-    # (Primes denote the nondim variables used throughout this solver)
-    if type(dx) == float or type(dx) == int:
-        if profile.attrs.get('periodic',True):
-            slope = derivative(profile, dx=dx,
-                    deriv_type='periodic_fd')*np.sqrt(mu)
-        else:
-            slope = derivative(profile, dx=dx,
-                    deriv_type='gradient')*np.sqrt(mu)
-    else:
-        # If dx is an array, use gradient
-        slope = derivative(profile, x=profile['x/h'],
-                deriv_type='gradient')*np.sqrt(mu)
-
-    slope = xr.DataArray(slope, dims=profile.dims,
-            coords=profile.coords, attrs=profile.attrs)
-
-    return slope
 
 def interpolated_peak_coordinate(profile, dim_to_search='t*sqrt(g/h)'):
 
@@ -1172,7 +1144,7 @@ def process_snapshot_slopes(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_csv.load_data(filename, stack_coords=True)
 
         # Calculate slopes
-        data_array = slope(data_array)
+        data_array = spatial_xarray_derivative(data_array)
 
         # Trim times
         data_array = time_fractions(data_array)
@@ -1193,7 +1165,7 @@ def process_slope_statistics(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_csv.load_data(filename, stack_coords=True)
 
         # Calculate slopes
-        slopes = slope(data_array)
+        slopes = spatial_xarray_derivative(data_array)
 
         # Create shape statistics
         statistics = generate_statistics(data_array=slopes)
@@ -1214,7 +1186,7 @@ def process_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_csv.load_data(filename, stack_coords=True)
 
         # Calculate slopes
-        slopes = slope(data_array)
+        slopes = spatial_xarray_derivative(data_array)
 
         # Take the absolute value
         slopes = np.abs(slopes)
@@ -1250,7 +1222,7 @@ def print_slope_ratios(load_prefix, save_prefix, *args, **kwargs):
                 data_array.attrs['mu'] == 0.6:
 
             # Calculate slopes
-            data_array = slope(data_array)
+            data_array = spatial_xarray_derivative(data_array)
 
             ## Print ratio of highest slope peak to second-highest
             peak_coords = find_peak_coords(np.abs(data_array), dim_to_search='x/h', num_peaks=2,

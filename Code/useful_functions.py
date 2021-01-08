@@ -366,3 +366,32 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
         peak_coords = peak_coords.reset_coords(names=dim_to_search, drop=True)
 
     return peak_coords
+
+def spatial_xarray_derivative(profile):
+    _,_,dx = get_var_stats(profile,
+            periodic=profile.attrs.get('periodic',True))
+
+    mu = profile.attrs['mu']
+
+    # Calculate spatial derivative
+    # Convert from
+    # \partial eta'/\partial x' = \partial eta/(\partial x*h*k_E)
+    # to
+    # sqrt(mu) \partial eta'/\partial x' = \partial eta/(\partial x)
+    # (Primes denote the nondim variables used throughout this solver)
+    if type(dx) == float or type(dx) == int:
+        if profile.attrs.get('periodic',True):
+            spatial_derivative = derivative(profile, dx=dx,
+                    deriv_type='periodic_fd')*np.sqrt(mu)
+        else:
+            spatial_derivative = derivative(profile, dx=dx,
+                    deriv_type='gradient')*np.sqrt(mu)
+    else:
+        # If dx is an array, use gradient
+        spatial_derivative = derivative(profile, x=profile['x/h'],
+                deriv_type='gradient')*np.sqrt(mu)
+
+    spatial_derivative = xr.DataArray(spatial_derivative, dims=profile.dims,
+            coords=profile.coords, attrs=profile.attrs)
+
+    return spatial_derivative
