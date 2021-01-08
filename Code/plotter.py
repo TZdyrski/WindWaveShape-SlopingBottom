@@ -445,6 +445,24 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
     else:
         ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
 
+    # Share all y-axes (don't use sharey=True in plot_multiplot_template
+    # since that will make plot_bathymetry share a y-axes also, which we
+    # don't want)
+    for iy,ix in np.ndindex(ax.shape):
+        # It is possible an axis is already being shared
+        # Eg. 2x2 axes with sharey='rows' so ax[0,0] and ax[0,1] share
+        # y-axis, and ax[1,0] and ax[1,1] share y-axes
+        # Then, when doing the following ax[iy,ix].sharey command,
+        # ax[0,1] will share with ax[0,0] (no change); ax[1,0] will
+        # share with ax[0,0] (good); ax[1,1] will throw and error since
+        # it is already sharing with ax[1,0]. However, this is OK since
+        # ax[1,0] is now sharing with ax[0,0], so by the transitive
+        # property, ax[1,1] is already sharing with ax[0,0]
+        try:
+            ax[iy,ix].sharey(ax[0,0])
+        except:
+            pass
+
 #    # Zoom in on solitary wave
 #    for iy, ix in np.ndindex(ax.shape):
 #        if data_arrays[iy,ix].attrs.get('wave_type',None) == 'solitary':
