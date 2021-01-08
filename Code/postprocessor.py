@@ -157,13 +157,12 @@ def slope(profile):
 def peak_coordinate(profile, dim_to_search='t*sqrt(g/h)'):
 
     if dim_to_search == 'x/h':
-        peak_indxs = find_peak_coords(profile, dim_to_search=dim_to_search,
+        peak_indxs = find_peak_indices(profile, dim_to_search=dim_to_search,
                 only_nonneg_coords=False, num_peaks=1,
-                periodic=profile.attrs.get('periodic',True),
-                return_indxs=True)
+                periodic=profile.attrs.get('periodic',True))
     else:
-        peak_indxs = find_peak_coords(profile, dim_to_search=dim_to_search,
-                only_nonneg_coords=False, num_peaks=1, return_indxs=True)
+        peak_indxs = find_peak_indices(profile, dim_to_search=dim_to_search,
+                only_nonneg_coords=False, num_peaks=1)
 
     # We can do better than simply evaluating profile at the index of
     # its peak to get the peak location by interpolating
@@ -462,9 +461,8 @@ def bicoherence(profile):
 
     return bicoherence
 
-def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
-        only_nonneg_coords=True, center_domain=False, periodic=False,
-        return_indxs=False):
+def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
+        only_nonneg_coords=True, center_domain=False, periodic=False):
 
     if only_nonneg_coords:
         # Only keep peaks where the corresponding dim_to_search
@@ -500,7 +498,7 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
             ), drop=True)
 
 
-    def find_peak_indices(signal, num_peaks, periodic=False):
+    def find_peak_indices_ufunc(signal, num_peaks, periodic=False):
         # Need to do this to fix a bug in scipy
         signal = signal.copy()
 
@@ -531,7 +529,7 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
         return peak_indices
 
     peak_indices = xr.apply_ufunc(
-            find_peak_indices,
+            find_peak_indices_ufunc,
             signal,
             kwargs={'num_peaks':num_peaks,
                 **({'periodic':periodic} if periodic is not None else
@@ -541,16 +539,17 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
             vectorize=True,
             )
 
-    if not return_indxs:
-        # Convert from indices to coordinates
-        peak_coords = signal[dim_to_search][peak_indices]
-    else:
-        peak_coords = peak_indices
-
     # Reduce number of dimensions
-    peak_coords = peak_coords.squeeze(drop=True)
+    peak_indices = peak_indices.squeeze(drop=True)
 
-    if peak_coords.data.size > 1 and not return_indxs:
+    return peak_indices
+
+def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
+
+    peak_indices = find_peak_indices(signal, **kwargs)
+    peak_coords = signal[dim_to_search][peak_indices]
+
+    if peak_coords.data.size > 1:
         # Remove extraneous dimension
         peak_coords = peak_coords.reset_coords(names=dim_to_search, drop=True)
 
