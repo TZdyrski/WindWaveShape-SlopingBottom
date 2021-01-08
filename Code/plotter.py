@@ -479,6 +479,7 @@ def plot_locations_template(data_arrays, **kwargs):
         'plot_bathymetry':False,
         'ax_xlabel':ax_xlabel,
         'legend_title':legend_title,
+        'wind_arrows':False,
         # Put kwargs last so any parameters will overwrite the defaults
         # we've provided
         **kwargs,
