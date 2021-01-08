@@ -784,9 +784,9 @@ def plot_break_locations_template(data_arrays, breaking_slope, **kwargs):
 
     ax_xlabel = r'Pressure Magnitude $P k_E/(\rho_w g \epsilon)$'
 
-    ax_ylabel = r'Breakpoint from'+'\n'+r'Shore $-\Delta x_{{\text{{break}}}}/h_0$'
+    ax_ylabel = r'Distance from Shore'+'\n'+r'$-\Delta x_{{{{\text{{{{slope}}}}={slope}}}}}/h_0$'.format(slope=breaking_slope)
 
-    ax_title = r'Breakpoint for slope $\abs{{{{\partial_x \eta}}}}_{{{{\text{{{{max}}}}}}}}={slope}$'.format(slope=breaking_slope)
+    ax_title = r'First location where local slope $\abs{{{{\partial_x \eta}}}}={slope}$'.format(slope=breaking_slope)
 
     x_coordinate = 'P'
 
