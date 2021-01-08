@@ -155,7 +155,7 @@ def slope(profile):
 
     return slope
 
-def peak_coordinate(profile, dim_to_search='t*sqrt(g/h)'):
+def interpolated_peak_coordinate(profile, dim_to_search='t*sqrt(g/h)'):
 
     if dim_to_search == 'x/h':
         peak_indxs = find_peak_indices(profile, dim_to_search=dim_to_search,
@@ -169,7 +169,7 @@ def peak_coordinate(profile, dim_to_search='t*sqrt(g/h)'):
     # its peak to get the peak location by interpolating
 
     # Get the peak location using a quadratic spline
-    def interpolated_peak_coordinate(vals, xs, peak_indx, pad=2):
+    def interpolated_peak_coordinate_ufunc(vals, xs, peak_indx, pad=2):
 
         # Get the roots of the quadratic spline
         # Source: https://stackoverflow.com/a/50373953
@@ -203,7 +203,7 @@ def peak_coordinate(profile, dim_to_search='t*sqrt(g/h)'):
         return peak_coordinate
 
     peak_coordinates = xr.apply_ufunc(
-            interpolated_peak_coordinate,
+            interpolated_peak_coordinate_ufunc,
             profile,
             profile[dim_to_search],
             peak_indxs,
@@ -220,7 +220,7 @@ def peak_coordinate(profile, dim_to_search='t*sqrt(g/h)'):
 def peak_speed(profile):
 
     # Find location of peaks
-    peak_times = peak_coordinate(profile)
+    peak_times = interpolated_peak_coordinate(profile)
 
     with np.errstate(divide='ignore'):
         # Calculate speed
@@ -641,7 +641,7 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     energies_normalized = energies/energies[{'x/h':0}]
 
     # Calculate peak times t_peak'(x') = t_peak*sqrt(g*h)*k_E
-    peak_times = peak_coordinate(data_array)
+    peak_times = interpolated_peak_coordinate(data_array)
     # Convert from t_peak'(x') = t_peak*sqrt(g*h)*k_E
     # to
     # t_peak'/sqrt(mu) = t_peak*sqrt(g/h)
@@ -670,9 +670,9 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
         attrs=data_array.attrs)
 
     # Only consider signal between the starting peak and the ending peak
-    initial_peak = peak_coordinate(data_array[{'t*sqrt(g/h)':0}],
+    initial_peak = interpolated_peak_coordinate(data_array[{'t*sqrt(g/h)':0}],
             dim_to_search='x/h')
-    final_peak = peak_coordinate(data_array[{'t*sqrt(g/h)':-1}],
+    final_peak = interpolated_peak_coordinate(data_array[{'t*sqrt(g/h)':-1}],
             dim_to_search='x/h')
     statistics = statistics.where(np.logical_and(
         data_array['x/h'] >= initial_peak+5,
