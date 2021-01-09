@@ -479,15 +479,8 @@ def find_initial_peak_indices(signal, **kwargs):
         coordinate = coordinate[0]
 
     # Find coordinates of peaks
-    signal_peak_coords = find_peak_coords(signal_initial,
-            dim_to_search=coordinate, **kwargs).values
-
-    # Convert from coordinates to indices
-    # Source: https://stackoverflow.com/questions/32191029/32191125#32191125
-    sorter = np.argsort(signal_initial[coordinate].values)
-    signal_peak_indices = sorter[np.searchsorted(
-        signal_initial[coordinate].values,
-        signal_peak_coords, sorter=sorter)]
+    signal_peak_indices = find_peak_indices(signal_initial,
+            dim_to_search=coordinate, **kwargs)
 
     return signal_peak_indices
 
