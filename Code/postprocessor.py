@@ -633,12 +633,8 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     # Normalize by initial energy
     energies_normalized = energies/energies[{'x/h':0}]
 
-    # Calculate peak times t_peak'(x') = t_peak*sqrt(g*h)*k_E
+    # Calculate peak times
     peak_times = interpolated_peak_coordinate(data_array)
-    # Convert from t_peak'(x') = t_peak*sqrt(g*h)*k_E
-    # to
-    # t_peak'/sqrt(mu) = t_peak*sqrt(g/h)
-    peak_times = peak_times/np.sqrt(data_array.attrs['mu'])
 
     # Calculate speed of the peak
     peak_speeds = peak_speed(data_array)
