@@ -635,10 +635,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
                 color='0.75', zorder=-1)
 
         if plot_peak_speed:
-            # Put horizontal line at y=0
+            # Put horizontal line at y=1
             ax[ax_ylabel_list.index(
                 r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h_0}}$'),
-                    ix].item().axhline(0, color='0.75', zorder=-1)
+                    ix].item().axhline(1, color='0.75', zorder=-1)
 
         if plot_biphase:
             # Put horizontal line at y=0
