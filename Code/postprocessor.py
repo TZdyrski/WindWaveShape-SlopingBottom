@@ -143,6 +143,12 @@ def interpolated_peak_coordinate(profile, dim_to_search='t*sqrt(g/h)'):
     # Get the peak location using a quadratic spline
     def interpolated_peak_coordinate_ufunc(vals, xs, peak_indx, pad=2):
 
+        if peak_indx == -1:
+            # find_peak_indices returns -1 for any peak not found (ie, if only 2
+            # peaks are found but num_peaks=3, the last peak index will be -1)
+            # Replace any -1 indices with -np.inf coordinates
+            return -np.inf
+
         # Get the roots of the quadratic spline
         # Source: https://stackoverflow.com/a/50373953
         def quadratic_spline_roots(spl):
@@ -194,9 +200,15 @@ def peak_speed(profile):
     # Find location of peaks
     peak_times = interpolated_peak_coordinate(profile)
 
-    with np.errstate(divide='ignore'):
+    with np.errstate(divide='ignore',invalid='ignore'):
         # Calculate speed
         peak_speed = np.gradient(profile['x/h'])/np.gradient(peak_times)
+
+        # interpolated_peak_coordinate returns -np.inf for any peak not found (ie, if only 2
+        # peaks are found but num_peaks=3, the last peak index will be -1)
+        # Return -np.inf for the speed at any of these corresponding
+        # times
+        peak_speed[peak_times == -np.inf] = -np.inf
 
     return peak_speed
 

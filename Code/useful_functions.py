@@ -361,6 +361,11 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
     peak_indices = find_peak_indices(signal, dim_to_search=dim_to_search, **kwargs)
     peak_coords = signal[dim_to_search][peak_indices]
 
+    # find_peak_indices returns -1 for any peak not found (ie, if only 2
+    # peaks are found but num_peaks=3, the last peak index will be -1)
+    # Replace any -1 indices with -np.inf coordinates
+    peak_coords = xr.where(peak_indices == -1, -np.inf, peak_coords)
+
     if peak_coords.data.size > 1:
         # Remove extraneous dimension
         peak_coords = peak_coords.reset_coords(names=dim_to_search, drop=True)
