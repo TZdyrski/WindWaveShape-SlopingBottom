@@ -358,7 +358,7 @@ def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
 
 def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
 
-    peak_indices = find_peak_indices(signal, **kwargs)
+    peak_indices = find_peak_indices(signal, dim_to_search=dim_to_search, **kwargs)
     peak_coords = signal[dim_to_search][peak_indices]
 
     if peak_coords.data.size > 1:
