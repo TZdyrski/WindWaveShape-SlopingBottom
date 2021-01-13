@@ -402,7 +402,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
 
     title_string =  r'$\epsilon = {eps}$,'+\
             r' $\mu_E = {mu}$,'+\
-            r' $P k_E/(\rho_w g \epsilon) = {P}$'+\
+            r' $P k_E/(\rho_w g \epsilon) = {P}$,'+\
             r' $\gamma = {gamma}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
