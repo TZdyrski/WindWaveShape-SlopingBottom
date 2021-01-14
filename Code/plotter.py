@@ -15,7 +15,7 @@ import itertools
 import texplot
 import data_csv
 from useful_functions import round_sig_figs, get_var_stats, depth, \
-        find_other_dimension
+        find_other_dimension, find_inflection_heights
 
 def property_cycle(num_lines,color_class='sequential'):
     """Generates a property cycle.
@@ -384,7 +384,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
     return fig
 
 def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
-        wind_arrows=True, axes_single_col=True, **kwargs):
+        wind_arrows=True, axes_single_col=True,
+        show_inflection_points=False, **kwargs):
 
     # Set axis labels and titles
 
@@ -485,6 +486,23 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
                         data_arrays[iy,ix].attrs['P']>0,
                         wave_type=data_arrays[iy,ix].attrs['wave_type'])
 
+    if show_inflection_points:
+        for iy,ix in np.ndindex(ax.shape):
+            # Use calculated x_coordinate if one wasn't passed to
+            # plot_snapshots_template
+            x_coordinate = kwargs.get('x_coordinate', x_coordinate)
+
+            # Determine other coordinate
+            dim_to_search = find_other_dimension(data_arrays[iy,ix], x_coordinate)
+
+            choose_min = (x_coordinate != 'x/h') and (x_coordinate != 'x/L_0')
+            inflection_heights = find_inflection_heights(
+                    data_arrays[iy,ix], dim_to_search=x_coordinate,
+                    var=x_coordinate,
+                    choose_min=choose_min)
+
+            ax[iy,ix].scatter(inflection_heights[x_coordinate], inflection_heights)
+
     return fig
 
 def plot_locations_template(data_arrays, **kwargs):
@@ -542,6 +560,7 @@ def plot_snapshots_terms_template(data_arrays, **kwargs):
         'legend_title':'',
         'axes_single_col':False,
         'decrease_col_padding':True,
+        'show_inflection_points':False,
         # Put kwargs last so any parameters will overwrite the defaults
         # we've provided
         **kwargs,
@@ -1165,6 +1184,7 @@ def plot_xt_offset_template(data_arrays, **kwargs):
         'wind_arrows':False,
         'plotter':black_plotter,
         'norm_by_wavelength':norm_by_wavelength,
+        'show_inflection_points':False,
         # Put kwargs last so any parameters will overwrite the defaults
         # we've provided
         **kwargs,
@@ -1668,7 +1688,7 @@ def plot_verf_solitary(load_prefix, save_prefix, *args, **kwargs):
         axis.plot(data_array[x_name], data_array,'.')
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            plotter=point_plotter)
+            plotter=point_plotter, show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Solitary-Verf')
 
@@ -1736,6 +1756,7 @@ def plot_validation(load_prefix, save_prefix, *args, **kwargs):
             ax_xlabel=r'Distance $x/L_0$',
             legend_title = r'Time'+'\n'+r'$t \sqrt{g h_0}/L_0$',
             bathymetry_x_scale=bathymetry_x_scale,
+            show_inflection_points=True,
             )
 
     # Zoom in on wave
@@ -1764,7 +1785,8 @@ def plot_pos_solitary(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.empty((1,1),dtype=object)
     data_arrays[0,0] = data_array
 
-    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False)
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Snapshots')
 
@@ -1782,7 +1804,8 @@ def plot_neg_solitary(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.empty((1,1),dtype=object)
     data_arrays[0,0] = data_array
 
-    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False)
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Negative')
 
@@ -1805,7 +1828,8 @@ def plot_pos_neg_solitary(load_prefix, save_prefix, *args, **kwargs):
         indx = np.unravel_index(indx_num,data_arrays.shape)
         data_arrays[indx] = data_array
 
-    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False)
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative')
 
@@ -1832,7 +1856,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
         [r'$P k_E/(\rho_w g \epsilon) = {P}$']])
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            ax_title=ax_title)
+            ax_title=ax_title, show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
@@ -1859,7 +1883,7 @@ def plot_locations_solitary_production(load_prefix, save_prefix, *args, **kwargs
         [r'$P k_E/(\rho_w g \epsilon) = {P}$']])
 
     fig = plot_locations_template(data_arrays, norm_by_wavelength=False,
-            ax_title=ax_title)
+            ax_title=ax_title, show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Snapshot-Locations-Production')
 
@@ -2212,7 +2236,8 @@ def plot_neg_cnoidal(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.empty((1,1),dtype=object)
     data_arrays[0,0] = data_array
 
-    fig = plot_snapshots_template(data_arrays)
+    fig = plot_snapshots_template(data_arrays,
+            show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Negative-Cnoidal')
 
@@ -2238,7 +2263,7 @@ def plot_pos_neg_cnoidal(load_prefix, save_prefix, *args, **kwargs):
         indx = np.unravel_index(indx_num,data_arrays.shape)
         data_arrays[indx] = data_array
 
-    fig = plot_snapshots_template(data_arrays)
+    fig = plot_snapshots_template(data_arrays, show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Cnoidal')
 
@@ -2263,7 +2288,7 @@ def plot_pos_neg_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
         indx = np.unravel_index(indx_num,data_arrays.shape)
         data_arrays[indx] = data_array
 
-    fig = plot_snapshots_template(data_arrays)
+    fig = plot_snapshots_template(data_arrays, show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Cnoidal-GM')
 
@@ -2288,7 +2313,8 @@ def plot_pos_neg_slope_solitary(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx].attrs = data_array.attrs
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$')
+            ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$',
+            show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative')
 
@@ -2316,7 +2342,8 @@ def plot_pos_neg_slope_cnoidal(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx].attrs = data_array.attrs
 
     fig = plot_snapshots_template(data_arrays,
-            ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$')
+            ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$',
+            show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal')
 
@@ -2343,7 +2370,8 @@ def plot_pos_neg_slope_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx].attrs = data_array.attrs
 
     fig = plot_snapshots_template(data_arrays,
-            ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$')
+            ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$',
+            show_inflection_points=True)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal-GM')
 

@@ -446,8 +446,8 @@ def interpolated_peak_coords(profile, dim_to_search='t*sqrt(g/h)',
 
     return peak_coordinates
 
-def spatial_xarray_derivative(profile, **kwargs):
-    _,_,dx = get_var_stats(profile,
+def spatial_xarray_derivative(profile, var='x/h', **kwargs):
+    _,_,dx = get_var_stats(profile, var=var,
             periodic=profile.attrs.get('periodic',True))
 
     mu = profile.attrs['mu']
@@ -467,7 +467,7 @@ def spatial_xarray_derivative(profile, **kwargs):
                     deriv_type='gradient', **kwargs)*np.sqrt(mu)
     else:
         # If dx is an array, use gradient
-        spatial_derivative = derivative(profile, x=profile['x/h'],
+        spatial_derivative = derivative(profile, x=profile[var],
                 deriv_type='gradient', **kwargs)*np.sqrt(mu)
 
     spatial_derivative = xr.DataArray(spatial_derivative, dims=profile.dims,
@@ -501,7 +501,9 @@ def find_inflection_coords(signal, dim_to_search='x/h',
     max_values = signal.max(dim=dim_to_search)
 
     # Take a derivative
-    deriv_signal = spatial_xarray_derivative(signal, order=1, **kwargs)
+    # Use nested dictionary in case kwargs contains 'var'
+    deriv_signal = spatial_xarray_derivative(signal,
+            **{'var':dim_to_search, 'order':1, **kwargs})
 
     deriv_xarray = signal.copy(data=deriv_signal)
 
@@ -571,19 +573,29 @@ def find_inflection_heights(signal, dim_to_search='x/h', **kwargs):
     inflection_heights = inflection_heights.swap_dims(
             {other_dim:dim_to_search})
 
+    # Define tolerance as half the (maximum) distance between the dim_to_search
+    # coordinates; this should prevent filling in values extraneous grid
+    # points
+    d_dim_to_search = signal[dim_to_search].diff(dim_to_search).max()/2
+
     # Reindex like signal
     inflection_heights = inflection_heights.reindex_like(
-            signal[dim_to_search], method='nearest')
+            signal[dim_to_search], method='nearest',
+            tolerance=d_dim_to_search)
 
     # Determine min and max inflection_coordinates
     min_inflection_coordinate = inflection_coordinates.min()
     max_inflection_coordinate = inflection_coordinates.max()
 
     # Set inflection_heights to np.nan outside of this
+    # Since we used a d_dim_to_search tolerance when re-indexing, use
+    # the same tolerance here to ensure we catch the boundary points
     inflection_heights = inflection_heights.where(
             np.logical_and(
-            inflection_heights[dim_to_search] >= min_inflection_coordinate,
-            inflection_heights[dim_to_search] <= max_inflection_coordinate,
+            inflection_heights[dim_to_search]
+                >= min_inflection_coordinate - d_dim_to_search,
+            inflection_heights[dim_to_search]
+                <= max_inflection_coordinate + d_dim_to_search,
             ))
 
     return inflection_heights
