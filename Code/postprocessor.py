@@ -1169,8 +1169,7 @@ def print_slope_ratios(load_prefix, save_prefix, *args, **kwargs):
             data_array = spatial_xarray_derivative(data_array)
 
             ## Print ratio of highest slope peak to second-highest
-            peak_coords = find_peak_coords(np.abs(data_array), dim_to_search='x/h', num_peaks=2,
-                    only_nonneg_coords=False)
+            peak_coords = find_peak_coords(np.abs(data_array), dim_to_search='x/h', num_peaks=2)
 
             peaks = data_array.loc[{'x/h':peak_coords}]
 
