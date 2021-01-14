@@ -335,9 +335,12 @@ def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
         # Only include num_peaks peaks
         peak_indices = peak_indices[:num_peaks]
 
+        # If not enough peaks were found, fill in the remaining peak
+        # indices with -1
         if peak_indices.size < num_peaks:
-            # Just return the last index
-            return -1*np.ones(num_peaks, dtype=int)
+            return_indices = -1*np.ones(num_peaks, dtype=int)
+            return_indices[:peak_indices.size] = peak_indices
+            return return_indices
 
         return peak_indices
 
