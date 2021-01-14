@@ -515,7 +515,7 @@ def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
     deriv_xarray.attrs = signal.attrs
 
     # Find initial and final inflection points
-    first_and_last_inflection_coordinates = find_peak_coords(
+    first_and_last_inflection_coordinates = interpolated_peak_coords(
             np.abs(deriv_xarray[{dim_to_search:[0,-1]}]),
             dim_to_search=other_dim)
 
@@ -531,7 +531,7 @@ def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
             deriv_xarray, 0)
 
     # Find peak of (absolute value) of derivative
-    inflection_coordinates = find_peak_coords(np.abs(deriv_xarray),
+    inflection_coordinates = interpolated_peak_coords(np.abs(deriv_xarray),
             dim_to_search=dim_to_search)
 
     # Take left/right-most peak (ie maximum/minimum dim_to_search)
@@ -553,8 +553,8 @@ def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
 
     with np.errstate(invalid='ignore'):
         # Convert from (other dimension besides dim_to_search) to height
-        inflection_heights = signal.sel(
-                {dim_to_search:inflection_coordinates_masked})
+        inflection_heights = signal.sel({dim_to_search:inflection_coordinates},
+                method='nearest')
 
     # Replace place holders with np.inf
     inflection_heights = xr.where(inflection_coordinates == np.inf,
