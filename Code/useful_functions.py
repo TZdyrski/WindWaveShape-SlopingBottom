@@ -404,3 +404,10 @@ def spatial_xarray_derivative(profile, **kwargs):
             coords=profile.coords, attrs=profile.attrs)
 
     return spatial_derivative
+
+def find_other_dimension(profile, given_dim):
+    # Assuming there are only two dimensions, find the dimension other
+    # than given_dim
+    other_dim = [val for val in profile.dims if val != given_dim][0]
+
+    return other_dim

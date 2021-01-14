@@ -14,7 +14,8 @@ from pi_formatter import pi_multiple_ticks, float_to_pi
 import itertools
 import texplot
 import data_csv
-from useful_functions import round_sig_figs, get_var_stats, depth
+from useful_functions import round_sig_figs, get_var_stats, depth, \
+        find_other_dimension
 
 def property_cycle(num_lines,color_class='sequential'):
     """Generates a property cycle.
@@ -311,9 +312,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
 
         if atleast_2d(data_arrays[iy,ix]).shape[1] > 1 and sort_lines:
             if line_coord is None:
-                # Sort lines
-                line_coord = [val for val in data_arrays[iy,ix].dims if val
-                        != x_name][0]
+                # Get other dimension to sort lines
+                line_coord = find_other_dimension(data_arrays[iy,ix], x_name)
             data_array_sorted = \
                     data_arrays[iy,ix].sortby(line_coord)
         else:
