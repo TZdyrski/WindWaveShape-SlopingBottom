@@ -542,6 +542,18 @@ def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
 
 def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
 
+    # Get the peak location using a quadratic spline
+    def interpolated_inflection_heights_ufunc(vals, xs,
+            inflection_coord):
+
+        f = sp.interpolate.interp1d(xs, vals, bounds_error=False,
+                fill_value=np.inf)
+        inflection_height = f(inflection_coord)
+
+        inflection_height = np.array([inflection_height])
+
+        return inflection_height
+
     inflection_coordinates = find_inflection_coords(signal,
             dim_to_search=dim_to_search, **kwargs)
 
@@ -553,8 +565,15 @@ def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
 
     with np.errstate(invalid='ignore'):
         # Convert from (other dimension besides dim_to_search) to height
-        inflection_heights = signal.sel({dim_to_search:inflection_coordinates},
-                method='nearest')
+        inflection_heights = xr.apply_ufunc(
+            interpolated_inflection_heights_ufunc,
+            signal,
+            signal[dim_to_search],
+            inflection_coordinates,
+            input_core_dims=[[dim_to_search],[dim_to_search],[]],
+            output_core_dims=[[]],
+            vectorize=True,
+            )
 
     # Replace place holders with np.inf
     inflection_heights = xr.where(inflection_coordinates == np.inf,
