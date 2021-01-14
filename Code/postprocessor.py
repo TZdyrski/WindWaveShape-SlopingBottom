@@ -19,7 +19,7 @@ import xarray as xr
 import data_csv
 from useful_functions import round_sig_figs, derivative, \
         spatial_xarray_derivative, get_var_stats,\
-        find_peak_indices, find_peak_coords
+        find_peak_indices, find_peak_coords, interpolated_peak_coords
 
 def skewness(profile):
     """Get the skewness of the solution calculated with
@@ -127,84 +127,16 @@ def energy(profile):
 
     return energy
 
-def interpolated_peak_coordinate(profile, dim_to_search='t*sqrt(g/h)'):
-
-    if dim_to_search == 'x/h':
-        peak_indxs = find_peak_indices(profile, dim_to_search=dim_to_search,
-                only_nonneg_coords=False, num_peaks=1,
-                periodic=profile.attrs.get('periodic',True))
-    else:
-        peak_indxs = find_peak_indices(profile, dim_to_search=dim_to_search,
-                only_nonneg_coords=False, num_peaks=1)
-
-    # We can do better than simply evaluating profile at the index of
-    # its peak to get the peak location by interpolating
-
-    # Get the peak location using a quadratic spline
-    def interpolated_peak_coordinate_ufunc(vals, xs, peak_indx, pad=2):
-
-        if peak_indx == -1:
-            # find_peak_indices returns -1 for any peak not found (ie, if only 2
-            # peaks are found but num_peaks=3, the last peak index will be -1)
-            # Replace any -1 indices with -np.inf coordinates
-            return -np.inf
-
-        # Get the roots of the quadratic spline
-        # Source: https://stackoverflow.com/a/50373953
-        def quadratic_spline_roots(spl):
-            roots = []
-            knots = spl.get_knots()
-            for a, b in zip(knots[:-1], knots[1:]):
-                u, v, w = spl(a), spl((a+b)/2), spl(b)
-                t = np.roots([u+w-2*v, w-u, 2*v])
-                t = t[np.isreal(t) & (np.abs(t) <= 1)]
-                roots.extend(t*(b-a)/2 + (b+a)/2)
-            return np.array(roots)
-
-        min_indx = max(peak_indx-pad,0)
-        max_indx = min(peak_indx+pad+1, vals.size)
-        clipped_slice = slice(min_indx,max_indx)
-        vals = vals[clipped_slice]
-        xs = xs[clipped_slice]
-        k = min(xs.size-1,3)
-
-        from scipy.interpolate import InterpolatedUnivariateSpline
-        f = InterpolatedUnivariateSpline(xs, vals, k=k)
-        cr_pts = quadratic_spline_roots(f.derivative())
-        cr_pts = np.append(cr_pts, (xs[0], xs[-1]))  # also check the endpoints of the interval
-        cr_vals = f(cr_pts)
-        max_index = np.argmax(cr_vals)
-        peak_coordinate = cr_pts[max_index]
-
-        peak_coordinate = np.array([peak_coordinate])
-
-        return peak_coordinate
-
-    peak_coordinates = xr.apply_ufunc(
-            interpolated_peak_coordinate_ufunc,
-            profile,
-            profile[dim_to_search],
-            peak_indxs,
-            input_core_dims=[[dim_to_search],[dim_to_search],[]],
-            output_core_dims=[['peak_mag_high_to_low']],
-            vectorize=True,
-            )
-
-    # Reduce number of dimensions
-    peak_coordinates = peak_coordinates.squeeze(drop=True)
-
-    return peak_coordinates
-
 def peak_speed(profile):
 
     # Find location of peaks
-    peak_times = interpolated_peak_coordinate(profile)
+    peak_times = interpolated_peak_coords(profile)
 
     with np.errstate(divide='ignore',invalid='ignore'):
         # Calculate speed
         peak_speed = np.gradient(profile['x/h'])/np.gradient(peak_times)
 
-        # interpolated_peak_coordinate returns -np.inf for any peak not found (ie, if only 2
+        # interpolated_peak_coords returns -np.inf for any peak not found (ie, if only 2
         # peaks are found but num_peaks=3, the last peak index will be -1)
         # Return -np.inf for the speed at any of these corresponding
         # times
@@ -618,7 +550,7 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     energies_normalized = energies/energies[{'x/h':0}]
 
     # Calculate peak times
-    peak_times = interpolated_peak_coordinate(data_array)
+    peak_times = interpolated_peak_coords(data_array)
 
     # Calculate speed of the peak
     peak_speeds = peak_speed(data_array)
@@ -643,9 +575,9 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
         attrs=data_array.attrs)
 
     # Only consider signal between the starting peak and the ending peak
-    initial_peak = interpolated_peak_coordinate(data_array[{'t*sqrt(g/h)':0}],
+    initial_peak = interpolated_peak_coords(data_array[{'t*sqrt(g/h)':0}],
             dim_to_search='x/h')
-    final_peak = interpolated_peak_coordinate(data_array[{'t*sqrt(g/h)':-1}],
+    final_peak = interpolated_peak_coords(data_array[{'t*sqrt(g/h)':-1}],
             dim_to_search='x/h')
     statistics = statistics.where(np.logical_and(
         data_array['x/h'] >= initial_peak+5,
