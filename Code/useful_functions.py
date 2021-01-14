@@ -275,7 +275,13 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06)
     return depth_deriv
 
 def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
-        only_nonneg_coords=True, center_domain=False, periodic=False):
+        only_nonneg_coords=True, center_domain=False, periodic=None):
+
+    if periodic is None:
+        if dim_to_search == 'x/h':
+            periodic = signal.attrs.get('periodic',True)
+        else:
+            periodic = False
 
     if only_nonneg_coords:
         # Only keep peaks where the corresponding dim_to_search
@@ -378,13 +384,8 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
 
 def interpolated_peak_coords(profile, dim_to_search='t*sqrt(g/h)'):
 
-    if dim_to_search == 'x/h':
-        peak_indxs = find_peak_indices(profile, dim_to_search=dim_to_search,
-                only_nonneg_coords=False, num_peaks=1,
-                periodic=profile.attrs.get('periodic',True))
-    else:
-        peak_indxs = find_peak_indices(profile, dim_to_search=dim_to_search,
-                only_nonneg_coords=False, num_peaks=1)
+    peak_indxs = find_peak_indices(profile, dim_to_search=dim_to_search,
+            only_nonneg_coords=False, num_peaks=1)
 
     # We can do better than simply evaluating profile at the index of
     # its peak to get the peak location by interpolating
