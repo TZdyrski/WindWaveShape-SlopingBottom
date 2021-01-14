@@ -382,10 +382,11 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
 
     return peak_coords
 
-def interpolated_peak_coords(profile, dim_to_search='t*sqrt(g/h)'):
+def interpolated_peak_coords(profile, dim_to_search='t*sqrt(g/h)',
+        **kwargs):
 
     peak_indxs = find_peak_indices(profile, dim_to_search=dim_to_search,
-            only_nonneg_coords=False, num_peaks=1)
+            only_nonneg_coords=False, num_peaks=1, **kwargs)
 
     # We can do better than simply evaluating profile at the index of
     # its peak to get the peak location by interpolating
