@@ -1,5 +1,6 @@
 import numpy as np
 import scipy as sp
+import scipy.signal
 import xarray as xr
 from scipy.fftpack import diff as psdiff
 
