@@ -130,7 +130,7 @@ def energy(profile):
 def peak_speed(profile):
 
     # Find location of peaks
-    peak_times = interpolated_peak_coords(profile)
+    peak_times = interpolated_peak_coords(profile, num_peaks=1)
 
     with np.errstate(divide='ignore',invalid='ignore'):
         # Calculate speed
@@ -550,7 +550,7 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     energies_normalized = energies/energies[{'x/h':0}]
 
     # Calculate peak times
-    peak_times = interpolated_peak_coords(data_array)
+    peak_times = interpolated_peak_coords(data_array, num_peaks=1)
 
     # Calculate speed of the peak
     peak_speeds = peak_speed(data_array)
@@ -576,9 +576,9 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
 
     # Only consider signal between the starting peak and the ending peak
     initial_peak = interpolated_peak_coords(data_array[{'t*sqrt(g/h)':0}],
-            dim_to_search='x/h')
+            dim_to_search='x/h', num_peaks=1)
     final_peak = interpolated_peak_coords(data_array[{'t*sqrt(g/h)':-1}],
-            dim_to_search='x/h')
+            dim_to_search='x/h', num_peaks=1)
     statistics = statistics.where(np.logical_and(
         data_array['x/h'] >= initial_peak+5,
         data_array['x/h'] <= final_peak-5), drop=True)

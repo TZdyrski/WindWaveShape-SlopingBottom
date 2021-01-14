@@ -386,7 +386,7 @@ def interpolated_peak_coords(profile, dim_to_search='t*sqrt(g/h)',
         **kwargs):
 
     peak_indxs = find_peak_indices(profile, dim_to_search=dim_to_search,
-            num_peaks=1, **kwargs)
+            **kwargs)
 
     # We can do better than simply evaluating profile at the index of
     # its peak to get the peak location by interpolating
@@ -437,7 +437,7 @@ def interpolated_peak_coords(profile, dim_to_search='t*sqrt(g/h)',
             profile[dim_to_search],
             peak_indxs,
             input_core_dims=[[dim_to_search],[dim_to_search],[]],
-            output_core_dims=[['peak_mag_high_to_low']],
+            output_core_dims=[[]],
             vectorize=True,
             )
 
