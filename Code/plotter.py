@@ -575,6 +575,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
     plot_biphase = 'biphase' in data_arrays[0].data_vars
     plot_peak_time = 't_peak*sqrt(g/h)' in data_arrays[0].data_vars
     plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
+    plot_inflection_points = 'z_inflection/h' in data_arrays[0].data_vars
 
     ax_ylabel_list = ['Height'+'\n'+r'$\max(\eta)/h_0$',
             'Relative'+'\n'+'Height'+'\n'+r'$\max(\eta)/h(x)$',
@@ -590,6 +591,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
         # Insert before Skewness
         ax_ylabel_list.insert(3,
                 r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h_0}}$')
+    if plot_inflection_points:
+        # Insert before Skewness
+        ax_ylabel_list.insert(3,
+                r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/h_0$')
 
     ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
 
@@ -617,6 +622,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
             # Insert before Skewness
             split_data_arrays.insert(3,
                     data_arrays[shape_group]['c_peak/sqrt(g*h)' ])
+        if plot_inflection_points:
+            # Insert before Skewness
+            split_data_arrays.insert(3,
+                    data_arrays[shape_group]['z_inflection/h' ])
 
         data_arrays_rearranged[:,shape_group] = split_data_arrays
         for iy in range(data_arrays_rearranged.shape[0]):

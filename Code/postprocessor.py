@@ -19,7 +19,8 @@ import xarray as xr
 import data_csv
 from useful_functions import round_sig_figs, derivative, \
         spatial_xarray_derivative, get_var_stats,\
-        find_peak_indices, find_peak_coords, interpolated_peak_coords
+        find_peak_indices, find_peak_coords, interpolated_peak_coords,\
+        find_inflection_heights
 
 def skewness(profile):
     """Get the skewness of the solution calculated with
@@ -555,6 +556,10 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     # Calculate speed of the peak
     peak_speeds = peak_speed(data_array)
 
+    # Determine inflection heights
+    inflection_heights = find_inflection_heights(data_array,
+            dim_to_search='t*sqrt(g/h)')
+
     # Combine shape statistics
     statistics = xr.Dataset(data_vars = {
         'max(eta)/h' : ('x/h' , maximums),
@@ -569,6 +574,7 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
             energies_normalized),
         't_peak*sqrt(g/h)' : ('x/h' , peak_times),
         'c_peak/sqrt(g*h)' : ('x/h' , peak_speeds),
+        'z_inflection/h' : ('x/h' , inflection_heights),
         },
         coords = {'x/h' :
             data_array['x/h']},

@@ -481,3 +481,82 @@ def find_other_dimension(profile, given_dim):
     other_dim = [val for val in profile.dims if val != given_dim][0]
 
     return other_dim
+
+def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
+        choose_min=True, rel_min_height=1e-2, **kwargs):
+
+    def choose_extremum_peak(peaks, choose_min=True):
+        if choose_min:
+            # Replace -np.inf with +np.inf
+            peaks = xr.where(peaks == -np.inf, np.inf, peaks)
+
+            # Take right-most peak (ie minimum dim_to_search)
+            extremum_peak = peaks.min(dim='peak_mag_high_to_low')
+        else:
+            # Take right-most peak (ie maximum dim_to_search)
+            extremum_peak = peaks.max(dim='peak_mag_high_to_low')
+        return extremum_peak
+
+    # Find other dimension
+    other_dim = find_other_dimension(signal, dim_to_search)
+
+    # Find maximum value in other_dim
+    max_values = signal.max(dim=other_dim)
+
+    # Set any value below max_values*rel_min_height to zero to mask out
+    # small amplitude noise which would give spurious inflection points
+    signal_filtered = xr.where(signal < max_values*rel_min_height, 0, signal)
+    signal_filtered.attrs = signal.attrs
+
+    # Take a derivative
+    deriv_signal = spatial_xarray_derivative(signal_filtered, order=2, **kwargs)
+
+    deriv_xarray = signal.copy(data=deriv_signal)
+
+    # Find initial and final inflection points
+    first_and_last_inflection_coordinates = find_peak_coords(
+            np.abs(deriv_xarray[{dim_to_search:[0,-1]}]),
+            dim_to_search=other_dim)
+
+    # Select right/left-most initial and final inflection points
+    boundary_inflections = choose_extremum_peak(
+            first_and_last_inflection_coordinates, not choose_min)
+
+    # Restrict deriv_xarray to between boundary_inflections
+    deriv_xarray = xr.where(
+            xr.ufuncs.logical_and(
+                deriv_xarray[other_dim] >= boundary_inflections[0],
+                deriv_xarray[other_dim] <= boundary_inflections[-1]),
+            deriv_xarray, 0)
+
+    # Find peak of (absolute value) of derivative
+    inflection_coordinates = find_peak_coords(np.abs(deriv_xarray),
+            dim_to_search=dim_to_search)
+
+    # Take left/right-most peak (ie maximum/minimum dim_to_search)
+    inflection_coordinates = choose_extremum_peak(inflection_coordinates,
+            choose_min)
+
+    return inflection_coordinates
+
+def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
+
+    inflection_coordinates = find_inflection_coords(signal,
+            dim_to_search=dim_to_search, **kwargs)
+
+    # Replace np.inf values with first inflection coordinate as a place
+    # holder
+    inflection_coordinates_masked = inflection_coordinates.where(
+            inflection_coordinates != np.inf,
+            other=signal[dim_to_search][0])
+
+    with np.errstate(invalid='ignore'):
+        # Convert from (other dimension besides dim_to_search) to height
+        inflection_heights = signal.sel(
+                {dim_to_search:inflection_coordinates_masked})
+
+    # Replace place holders with np.inf
+    inflection_heights = xr.where(inflection_coordinates == np.inf,
+            np.inf, inflection_heights)
+
+    return inflection_heights
