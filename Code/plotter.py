@@ -613,7 +613,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
     if plot_inflection_points:
         # Insert before Skewness
         ax_ylabel_list.insert(3,
-                r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/h_0$')
+                r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/\max(\eta)$')
 
     ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
 
@@ -644,7 +644,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
         if plot_inflection_points:
             # Insert before Skewness
             split_data_arrays.insert(3,
-                    data_arrays[shape_group]['z_inflection/h' ])
+                    data_arrays[shape_group]['z_inflection/h']\
+                            /data_arrays[shape_group]['max(eta)/h'])
 
         data_arrays_rearranged[:,shape_group] = split_data_arrays
         for iy in range(data_arrays_rearranged.shape[0]):
