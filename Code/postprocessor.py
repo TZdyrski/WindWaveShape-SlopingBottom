@@ -521,7 +521,8 @@ def time_downsample(signal, downsample_factor=1, keep_last=True):
 
     return signal_downsampled
 
-def generate_statistics(filename=None, data_array=None, asymmetry_partitions=None):
+def generate_statistics(filename=None, data_array=None,
+        asymmetry_partitions=None, save_inflection_heights=True):
     if filename is not None:
         # Extract data
         data_array = data_csv.load_data(filename)
@@ -556,9 +557,10 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
     # Calculate speed of the peak
     peak_speeds = peak_speed(data_array)
 
-    # Determine inflection heights
-    inflection_heights = find_inflection_heights(data_array,
-            dim_to_search='t*sqrt(g/h)')
+    if save_inflection_heights:
+        # Determine inflection heights
+        inflection_heights = find_inflection_heights(data_array,
+                dim_to_search='x/h')
 
     # Combine shape statistics
     statistics = xr.Dataset(data_vars = {
@@ -574,7 +576,8 @@ def generate_statistics(filename=None, data_array=None, asymmetry_partitions=Non
             energies_normalized),
         't_peak*sqrt(g/h)' : ('x/h' , peak_times),
         'c_peak/sqrt(g*h)' : ('x/h' , peak_speeds),
-        'z_inflection/h' : ('x/h' , inflection_heights),
+        **({'z_inflection/h' : ('x/h' , inflection_heights)} if
+            save_inflection_heights else {}),
         },
         coords = {'x/h' :
             data_array['x/h']},
@@ -1118,7 +1121,11 @@ def process_slope_statistics(load_prefix, save_prefix, *args, **kwargs):
         slopes = spatial_xarray_derivative(data_array)
 
         # Create shape statistics
-        statistics = generate_statistics(data_array=slopes)
+        # Don't calculate inflection height since the inflection point
+        # of the slope is where the 3rd derivative of the profile is
+        # zero and this is not easily calculated (due to noise)
+        statistics = generate_statistics(data_array=slopes,
+                save_inflection_heights=False)
 
         # Save statistics
         data_csv.save_data(statistics, save_prefix+'Slope-Statistics',

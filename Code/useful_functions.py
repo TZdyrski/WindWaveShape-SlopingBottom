@@ -482,8 +482,8 @@ def find_other_dimension(profile, given_dim):
 
     return other_dim
 
-def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
-        choose_min=True, rel_min_height=1e-2, **kwargs):
+def find_inflection_coords(signal, dim_to_search='x/h',
+        choose_min=False, rel_min_height=1e-2, **kwargs):
 
     def choose_extremum_peak(peaks, choose_min=True):
         if choose_min:
@@ -497,8 +497,8 @@ def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
     # Find other dimension
     other_dim = find_other_dimension(signal, dim_to_search)
 
-    # Find maximum value in other_dim
-    max_values = signal.max(dim=other_dim)
+    # Find maximum value in dim_to_search
+    max_values = signal.max(dim=dim_to_search)
 
     # Take a derivative
     deriv_signal = spatial_xarray_derivative(signal, order=1, **kwargs)
@@ -511,22 +511,6 @@ def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
             deriv_xarray)
     deriv_xarray.attrs = signal.attrs
 
-    # Find initial and final inflection points
-    first_and_last_inflection_coordinates = interpolated_peak_coords(
-            np.abs(deriv_xarray[{dim_to_search:[0,-1]}]),
-            dim_to_search=other_dim)
-
-    # Select right/left-most initial and final inflection points
-    boundary_inflections = choose_extremum_peak(
-            first_and_last_inflection_coordinates, not choose_min)
-
-    # Restrict deriv_xarray to between boundary_inflections
-    deriv_xarray = xr.where(
-            xr.ufuncs.logical_and(
-                deriv_xarray[other_dim] >= boundary_inflections[0],
-                deriv_xarray[other_dim] <= boundary_inflections[-1]),
-            deriv_xarray, 0)
-
     # Find peak of (absolute value) of derivative
     inflection_coordinates = interpolated_peak_coords(np.abs(deriv_xarray),
             dim_to_search=dim_to_search)
@@ -537,7 +521,7 @@ def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
 
     return inflection_coordinates
 
-def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
+def find_inflection_heights(signal, dim_to_search='x/h', **kwargs):
 
     # Get the peak location using a quadratic spline
     def interpolated_inflection_heights_ufunc(vals, xs,
@@ -551,6 +535,9 @@ def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
 
         return inflection_height
 
+    # Find other dimension
+    other_dim = find_other_dimension(signal, dim_to_search)
+
     inflection_coordinates = find_inflection_coords(signal,
             dim_to_search=dim_to_search, **kwargs)
 
@@ -558,10 +545,10 @@ def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
     # holder
     inflection_coordinates_masked = inflection_coordinates.where(
             inflection_coordinates != np.nan,
-            other=signal[dim_to_search][0])
+            other=signal[other_dim][0])
 
     with np.errstate(invalid='ignore'):
-        # Convert from (other dimension besides dim_to_search) to height
+        # Convert from dim_to_search to height
         inflection_heights = xr.apply_ufunc(
             interpolated_inflection_heights_ufunc,
             signal,
@@ -575,5 +562,28 @@ def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
     # Replace place holders with np.nan
     inflection_heights = xr.where(inflection_coordinates == np.nan,
             np.nan, inflection_heights)
+
+    # Add dim_to_search coordinates
+    inflection_heights = inflection_heights.assign_coords(
+                    {dim_to_search:inflection_coordinates})
+
+    # Switch to dim_to_search coordinates
+    inflection_heights = inflection_heights.swap_dims(
+            {other_dim:dim_to_search})
+
+    # Reindex like signal
+    inflection_heights = inflection_heights.reindex_like(
+            signal[dim_to_search], method='nearest')
+
+    # Determine min and max inflection_coordinates
+    min_inflection_coordinate = inflection_coordinates.min()
+    max_inflection_coordinate = inflection_coordinates.max()
+
+    # Set inflection_heights to np.nan outside of this
+    inflection_heights = inflection_heights.where(
+            np.logical_and(
+            inflection_heights[dim_to_search] >= min_inflection_coordinate,
+            inflection_heights[dim_to_search] <= max_inflection_coordinate,
+            ))
 
     return inflection_heights
