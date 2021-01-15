@@ -503,15 +503,16 @@ def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
     # Find maximum value in other_dim
     max_values = signal.max(dim=other_dim)
 
-    # Set any value below max_values*rel_min_height to zero to mask out
-    # small amplitude noise which would give spurious inflection points
-    signal_filtered = xr.where(signal < max_values*rel_min_height, 0, signal)
-    signal_filtered.attrs = signal.attrs
-
     # Take a derivative
-    deriv_signal = spatial_xarray_derivative(signal_filtered, order=2, **kwargs)
+    deriv_signal = spatial_xarray_derivative(signal, order=2, **kwargs)
 
     deriv_xarray = signal.copy(data=deriv_signal)
+
+    # Set any value below max_values*rel_min_height to zero to mask out
+    # small amplitude noise which would give spurious inflection points
+    deriv_xarray = xr.where(signal < max_values*rel_min_height, 0,
+            deriv_xarray)
+    deriv_xarray.attrs = signal.attrs
 
     # Find initial and final inflection points
     first_and_last_inflection_coordinates = find_peak_coords(
