@@ -373,8 +373,8 @@ def find_peak_coords(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
 
     # find_peak_indices returns -1 for any peak not found (ie, if only 2
     # peaks are found but num_peaks=3, the last peak index will be -1)
-    # Replace any -1 indices with -np.inf coordinates
-    peak_coords = xr.where(peak_indices == -1, -np.inf, peak_coords)
+    # Replace any -1 indices with np.nan coordinates
+    peak_coords = xr.where(peak_indices == -1, np.nan, peak_coords)
 
     if peak_coords.data.size > 1:
         # Remove extraneous dimension
@@ -397,8 +397,8 @@ def interpolated_peak_coords(profile, dim_to_search='t*sqrt(g/h)',
         if peak_indx == -1:
             # find_peak_indices returns -1 for any peak not found (ie, if only 2
             # peaks are found but num_peaks=3, the last peak index will be -1)
-            # Replace any -1 indices with -np.inf coordinates
-            return -np.inf
+            # Replace any -1 indices with np.nan coordinates
+            return np.nan
 
         # Get the roots of the quadratic spline
         # Source: https://stackoverflow.com/a/50373953
@@ -487,9 +487,6 @@ def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
 
     def choose_extremum_peak(peaks, choose_min=True):
         if choose_min:
-            # Replace -np.inf with +np.inf
-            peaks = xr.where(peaks == -np.inf, np.inf, peaks)
-
             # Take right-most peak (ie minimum dim_to_search)
             extremum_peak = peaks.min(dim='peak_mag_high_to_low')
         else:
@@ -547,7 +544,7 @@ def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
             inflection_coord):
 
         f = sp.interpolate.interp1d(xs, vals, bounds_error=False,
-                fill_value=np.inf)
+                fill_value=np.nan)
         inflection_height = f(inflection_coord)
 
         inflection_height = np.array([inflection_height])
@@ -557,10 +554,10 @@ def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
     inflection_coordinates = find_inflection_coords(signal,
             dim_to_search=dim_to_search, **kwargs)
 
-    # Replace np.inf values with first inflection coordinate as a place
+    # Replace np.nan values with first inflection coordinate as a place
     # holder
     inflection_coordinates_masked = inflection_coordinates.where(
-            inflection_coordinates != np.inf,
+            inflection_coordinates != np.nan,
             other=signal[dim_to_search][0])
 
     with np.errstate(invalid='ignore'):
@@ -575,8 +572,8 @@ def find_inflection_heights(signal, dim_to_search='t*sqrt(g/h)', **kwargs):
             vectorize=True,
             )
 
-    # Replace place holders with np.inf
-    inflection_heights = xr.where(inflection_coordinates == np.inf,
-            np.inf, inflection_heights)
+    # Replace place holders with np.nan
+    inflection_heights = xr.where(inflection_coordinates == np.nan,
+            np.nan, inflection_heights)
 
     return inflection_heights
