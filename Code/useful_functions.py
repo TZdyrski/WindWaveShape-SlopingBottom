@@ -504,7 +504,7 @@ def find_inflection_coords(signal, dim_to_search='t*sqrt(g/h)',
     max_values = signal.max(dim=other_dim)
 
     # Take a derivative
-    deriv_signal = spatial_xarray_derivative(signal, order=2, **kwargs)
+    deriv_signal = spatial_xarray_derivative(signal, order=1, **kwargs)
 
     deriv_xarray = signal.copy(data=deriv_signal)
 
