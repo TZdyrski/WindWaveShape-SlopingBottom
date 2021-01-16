@@ -385,7 +385,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
 
 def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
         wind_arrows=True, axes_single_col=True,
-        show_inflection_points=False, **kwargs):
+        show_inflection_points=False, inflections_to_check=None, **kwargs):
 
     # Set axis labels and titles
 
@@ -499,7 +499,9 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
             inflection_heights = find_inflection_heights(
                     data_arrays[iy,ix], dim_to_search=x_coordinate,
                     var=x_coordinate,
-                    choose_min=choose_min)
+                    choose_min=choose_min,
+                    **({'inflections_to_check':inflections_to_check} if
+                        inflections_to_check is not None else {}))
 
             ax[iy,ix].scatter(inflection_heights[x_coordinate], inflection_heights)
 
@@ -2315,7 +2317,7 @@ def plot_pos_neg_slope_solitary(load_prefix, save_prefix, *args, **kwargs):
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$',
-            show_inflection_points=True)
+            show_inflection_points=True, inflections_to_check=5)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative')
 
@@ -2344,7 +2346,7 @@ def plot_pos_neg_slope_cnoidal(load_prefix, save_prefix, *args, **kwargs):
 
     fig = plot_snapshots_template(data_arrays,
             ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$',
-            show_inflection_points=True)
+            show_inflection_points=True, inflections_to_check=5)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal')
 
@@ -2372,7 +2374,7 @@ def plot_pos_neg_slope_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
 
     fig = plot_snapshots_template(data_arrays,
             ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$',
-            show_inflection_points=True)
+            show_inflection_points=True, inflections_to_check=5)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal-GM')
 

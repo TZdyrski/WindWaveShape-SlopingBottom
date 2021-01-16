@@ -483,7 +483,8 @@ def find_other_dimension(profile, given_dim):
     return other_dim
 
 def find_inflection_coords(signal, dim_to_search='x/h',
-        choose_min=False, rel_min_height=1e-2, **kwargs):
+        choose_min=False, rel_min_height=1e-2, inflections_to_check=2,
+        **kwargs):
 
     def choose_extremum_peak(peaks, choose_min=True):
         if choose_min:
@@ -513,9 +514,10 @@ def find_inflection_coords(signal, dim_to_search='x/h',
             deriv_xarray)
     deriv_xarray.attrs = signal.attrs
 
-    # Find peak of (absolute value) of derivative
+    # Find peak of (absolute value) of derivative; look for two peaks
+    # since there should be one on the front and the back of the wave
     inflection_coordinates = interpolated_peak_coords(np.abs(deriv_xarray),
-            dim_to_search=dim_to_search)
+            dim_to_search=dim_to_search, num_peaks=inflections_to_check)
 
     # Take left/right-most peak (ie maximum/minimum dim_to_search)
     inflection_coordinates = choose_extremum_peak(inflection_coordinates,
