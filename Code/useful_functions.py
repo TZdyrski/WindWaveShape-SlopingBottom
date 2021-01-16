@@ -236,21 +236,21 @@ def get_var_stats(profile, var='x/h',periodic=True):
 # k_E*h should be passed to depth_ratio to convert from physical slope
 # to (rise in h_0)/(run in 1/k_E)
 def depth(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
-    # Define depth; must have depth(0) = 1
+    # Define depth; must have depth(-np.inf) = 1
 
     slope = physical_slope/depth_ratio
 
-    nearshore_break = (1-min_depth)/slope+shelf_break
-
     x = np.array(x)
 
-    flat_bottom = x <= shelf_break
-    flat_shore = x >= nearshore_break
-    sloping = np.logical_and(x > shelf_break, x<nearshore_break)
+    GammaInc = lambda n,x : sp.special.gammainc(1/n, x**n)*np.sign(x)
 
-    depth = 1*flat_bottom \
-            + (1-slope*(x-shelf_break))*sloping \
-            + (1-slope*(nearshore_break-shelf_break))*flat_shore \
+    # Choose generalized error function parameter; larger values give a
+    # sharper transition between flat and sloping sections
+    # Note: must be an even integer to allow for negative arguments x
+    n = 10
+
+    depth = (1+min_depth)/2-(1-min_depth)/2*GammaInc(n,
+            slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)-1)
 
     return depth
 
@@ -260,17 +260,20 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06)
 
     slope = physical_slope/depth_ratio
 
-    nearshore_break = (1-min_depth)/slope+shelf_break
-
     x = np.array(x)
 
-    flat_bottom = x <= shelf_break
-    flat_shore = x >= nearshore_break
-    sloping = np.logical_and(x > shelf_break, x<nearshore_break)
+    # Note: gammainc is the regularized incomplete gamma function
+    # gammain(n,x) = 1/Gamma(n)*int_0^x e^(-t)*t^(n-1) dt
+    # So, it is already divided by Gamma(n)
+    GammaIncDeriv = lambda n,x : n*np.exp(-x**n)/sp.special.gamma(1/n)
 
-    depth_deriv = 0*flat_bottom \
-            - slope*sloping \
-            + 0*flat_shore
+    # Choose generalized error function parameter; larger values give a
+    # sharper transition between flat and sloping sections
+    # Note: must be an even integer to allow for negative arguments x
+    n = 10
+
+    depth_deriv = -slope/n*sp.special.gamma(1/n)*GammaIncDeriv(n,
+            slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)-1)
 
     return depth_deriv
 

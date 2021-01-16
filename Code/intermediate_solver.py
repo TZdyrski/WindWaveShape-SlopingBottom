@@ -155,7 +155,7 @@ class kdvSystem():
         if Height is not None:
             self.Height = Height
         else:
-            self.Height = 2*np.sign(self.B(0,0)*self.C(0,0))
+            self.Height = 2*np.sign(self.B(-np.inf,0)*self.C(-np.inf,0))
 
         if t_ramp is not None:
             self.t_ramp = t_ramp
@@ -173,7 +173,7 @@ class kdvSystem():
 
     def _calculate_m(self):
         # If B and C are specified, then m is fixed
-        m = self.Height*self.B(0,0)/(3*self.C(0,0))
+        m = self.Height*self.B(-np.inf,0)/(3*self.C(-np.inf,0))
 
         # Round to num_sig_figs significant figures (to prevent
         # machine precision causing, eg, m = 1.0000000000000002 to
@@ -306,7 +306,7 @@ class kdvSystem():
 
         # Offset origin from display window
         if xOffset == 'nice_value':
-            self.xOffset = 8*np.sqrt(abs(self.C(0,0))/abs(self.B(0,0)))
+            self.xOffset = 8*np.sqrt(abs(self.C(-np.inf,0))/abs(self.B(-np.inf,0)))
         elif xOffset is not None:
             self.xOffset = xOffset
         else:
@@ -407,7 +407,7 @@ class kdvSystem():
 
         # If we are using 'kdv' initial conditions, ensure that the
         # previously set height has the correct sign
-        if np.sign(self.Height) != np.sign(self.B(0,0)*self.C(0,0)) \
+        if np.sign(self.Height) != np.sign(self.B(-np.inf,0)*self.C(-np.inf,0)) \
                 and y0 == 'kdv':
             raise(ValueError("sgn(H) must equal sgn(B*C)"))
 
@@ -422,7 +422,7 @@ class kdvSystem():
 
             if m == 1:
                 self.y0 = self.Height*1/np.cosh(np.sqrt(
-                    self.Height*self.B(0,0)/self.C(0,0)/12)*(self.x-initial_peak))**2
+                    self.Height*self.B(-np.inf,0)/self.C(-np.inf,0)/12)*(self.x-initial_peak))**2
             else:
                 K = spec.ellipk(m)
                 E = spec.ellipe(m)
@@ -456,9 +456,9 @@ class kdvSystem():
             K = spec.ellipk(m)
             E = spec.ellipe(m)
 
-            self.F = -2/3*self.B(0,0)*self.Height/m*(1-1/2*m-3/2*E/K)
+            self.F = -2/3*self.B(-np.inf,0)*self.Height/m*(1-1/2*m-3/2*E/K)
         else:
-            self.F = -boostVelocity*self.A(0,0)
+            self.F = -boostVelocity*self.A(-np.inf,0)
 
         # Make coefficients into functions
         self.F = self.functionalize(self.F)
@@ -485,16 +485,16 @@ class kdvSystem():
         """
 
         if xMin == 'nice_value':
-            self.xMin = -17.5*np.sqrt(abs(self.C(0,0))/
-                    abs(self.B(0,0)))-self.xOffset
+            self.xMin = -17.5*np.sqrt(abs(self.C(-np.inf,0))/
+                    abs(self.B(-np.inf,0)))-self.xOffset
         elif xMin is not None:
             self.xMin = xMin
         else:
             self.xMin = -self.xLen/2-self.xOffset
 
         if xMax == 'nice_value':
-            self.xMax = 20*np.sqrt(abs(self.C(0,0))/
-                    abs(self.B(0,0)))-self.xOffset
+            self.xMax = 20*np.sqrt(abs(self.C(-np.inf,0))/
+                    abs(self.B(-np.inf,0)))-self.xOffset
         elif xMax is not None:
             self.xMax = xMax
         else:
@@ -850,7 +850,7 @@ class kdvSystem():
         c[2]=1/2
 
         # RK matrix
-        a = np.array([[0,0,0],[1,0,0],[1/4,1/4,0]])
+        a = np.array([[-np.inf,0,0],[1,-np.inf,0],[1/4,1/4,0]])
 
         dt = self.dt
 
@@ -966,7 +966,7 @@ class kdvSystem():
         # and initial conditions
         # U(x,0) = (u0, d(u0)/dx, d^2(u0)/dx^2)
         # If domain is not periodic, also impose (3) boundary conditions
-        # (1,0,0)*U(xmin,t) = 0,
+        # (1,-np.inf,0)*U(xmin,t) = 0,
         # (0,1,0)*U(xmin,t) = 0,
         # (0,1,0)*U(xmax,t) = 0,
 
@@ -1326,8 +1326,8 @@ class kdvSystem():
             K = spec.ellipk(m)
             E = spec.ellipe(m)
 
-            boostVelocity = -(self.F+2/3*self.B(0,0)*Height/m\
-                    *(1-1/2*m-3/2*E/K))/self.A(0,0)
+            boostVelocity = -(self.F+2/3*self.B(-np.inf,0)*Height/m\
+                    *(1-1/2*m-3/2*E/K))/self.A(-np.inf,0)
 
         # Convert the physical velocity to a coordinate velocity
         coord_vel = boostVelocity/self.dx*self.dt
