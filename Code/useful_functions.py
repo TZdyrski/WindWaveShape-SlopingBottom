@@ -274,6 +274,14 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06)
 
     return depth_deriv
 
+# derivative of depth, calculated automatically (normalized by the initial depth h_0)
+def depth_deriv_auto(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
+
+    depth_deriv = sp.misc.derivative(depth, x, dx=1e-6, args=(physical_slope,
+        depth_ratio, shelf_break, min_depth))
+
+    return depth_deriv
+
 def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
         only_nonneg_coords=False, center_domain=False, periodic=None):
 
