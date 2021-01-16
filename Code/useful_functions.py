@@ -580,6 +580,11 @@ def find_inflection_heights(signal, dim_to_search='x/h', **kwargs):
     # points
     d_dim_to_search = signal[dim_to_search].diff(dim_to_search).max()/2
 
+    # Sort by dim_to_search coordinate to ensure it is monotonic for
+    # reindex
+    inflection_heights = inflection_heights.sortby(
+            inflection_heights[dim_to_search])
+
     # Reindex like signal
     inflection_heights = inflection_heights.reindex_like(
             signal[dim_to_search], method='nearest',
