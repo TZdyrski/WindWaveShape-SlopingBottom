@@ -1506,7 +1506,7 @@ def gen_long_verf(save_prefix, mu=0.8, nu_bi=3e-2):
                     **parameters)
 
 def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
-        nu_bi=3e-2):
+        nu_bi=3e-2, sponge_strength=1e-3):
     """ Generate snapshots for range of parameters. Save the results to
     the directory given by 'save_prefix'.
 
@@ -1576,8 +1576,8 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                     # Define absorbing boundary layers at left and right sides
                     sponge_width = 5
                     sponge_ramp = 1
-                    nu_bi_func = lambda x,t : nu_bi*(1
-                            +np.exp((x-xRight+sponge_width)/sponge_ramp)
+                    sponge = lambda x : sponge_strength*(
+                            np.exp((x-xRight+sponge_width)/sponge_ramp)
                             +np.exp(-(x-xLeft-sponge_width)/sponge_ramp)
                             )
 
@@ -1585,9 +1585,11 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                     A = lambda x,t : 1
                     B = lambda x,t : 3/2*eps/depth(x,
                             physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
+                    # Add sponge layer to J corresponding to a -sponge_strength*eta damping term
                     J = lambda x,t : 1/4*depth_deriv(x,
                             physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))\
-                            /np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
+                            /np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))\
+                            +sponge(x)
 
                     # This is the leading order (t_0) movement
                     F = lambda x,t : A(x,t)*speed(x)
@@ -1595,7 +1597,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                     C = lambda x,t : mu_val/eps*1/6*eps*depth(x,
                         physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
                     G = lambda x,t : -1/2*eps*P_val_func(x,t)
-                    H = lambda x,t : eps*nu_bi_func(x,t)
+                    H = lambda x,t : eps*nu_bi
 
                     parameters = {
                             'A' : A,
@@ -1657,7 +1659,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
 
 
 def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
-        mirror_domain=False):
+        mirror_domain=False, sponge_strength=1e-3):
     """ Generate snapshots for range of parameters. Save the results to
     the directory given by 'save_prefix'.
 
@@ -1706,6 +1708,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
         xRight = xLen/2-xOffset
         periodic = True
         deriv_type = 'FFT'
+        sponge_strength = 0
     else:
         depth_local = depth
         depth_local_deriv = depth_deriv
@@ -1731,18 +1734,20 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
     # Define absorbing boundary layers at left and right sides
     sponge_width = 5
     sponge_ramp = 1
-    nu_bi_func = lambda x_1 : nu_bi*(1
-            +np.exp((x_1-xRight+sponge_width)/sponge_ramp)
-            +np.exp(-(x_1-xLeft-sponge_width)/sponge_ramp)
+    sponge = lambda x : sponge_strength*(
+            np.exp((x-xRight+sponge_width)/sponge_ramp)
+            +np.exp(-(x-xLeft-sponge_width)/sponge_ramp)
             )
 
     # Define depth_local-dependent coefficients
     A = lambda x,t : 1
     B = lambda x,t : 3/2*eps/depth_local(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
+    # Add sponge layer to J corresponding to a -sponge_strength*eta damping term
     J = lambda x,t : 1/4*depth_local_deriv(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))/\
-                np.sqrt(depth_local(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
-    H = lambda x,t : eps*nu_bi_func(x)
+                np.sqrt(depth_local(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))\
+                +sponge(x)
     G = lambda x,t : -1/2*eps*P
+    H = lambda x,t : eps*nu_bi
 
     # This is the leading order (t_0) movement
     F = lambda x,t : A(x,t)*speed(x)
