@@ -14,8 +14,8 @@ from pi_formatter import pi_multiple_ticks, float_to_pi
 import itertools
 import texplot
 import data_csv
-from useful_functions import round_sig_figs, get_var_stats, depth, \
-        find_other_dimension, find_inflection_heights
+from useful_functions import round_sig_figs, get_var_stats, \
+        depth, depth_deriv, find_other_dimension, find_inflection_heights
 
 def property_cycle(num_lines,color_class='sequential'):
     """Generates a property cycle.
@@ -845,7 +845,9 @@ def plot_break_locations_template(data_arrays, breaking_slope, **kwargs):
 
     ax_xlabel = r'Pressure Magnitude $P k_E/(\rho_w g \epsilon)$'
 
-    ax_ylabel = r'Distance from Shore'+'\n'+r'$-\Delta x_{{{{\text{{{{slope}}}}={slope}}}}}/h_0$'.format(slope=breaking_slope)
+    ax_ylabel = r'Distance from Shore'+'\n'+\
+            r'$-\Delta x_{{{{\text{{{{slope}}}}={slope}}}}}/'.format(slope=breaking_slope)+\
+            r'(\Delta x_{{\text{{surfzone}}}})$'
 
     ax_title = r'First location where local slope $\abs{{{{\partial_x \eta}}}}={slope}$'.format(slope=breaking_slope)
 
@@ -2540,6 +2542,23 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     break_locations = np.fabs(data_arrays[0,0]-breaking_slope).idxmin(dim='x/h')
     centered_break_locations = break_locations - break_locations[{'P':0}]
     centered_break_locations.attrs = data_arrays[0,0].attrs
+
+    # Calculate the shoreline by assuming the local slope is constant
+    shoreline = xr.apply_ufunc(depth, break_locations\
+            *np.sqrt(data_arrays[0,0].attrs['mu']),
+            kwargs={'physical_slope' : data_arrays[0,0].attrs['slope'],
+                'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu'])})\
+    / xr.apply_ufunc(depth_deriv, break_locations\
+        *np.sqrt(data_arrays[0,0].attrs['mu']), kwargs={'physical_slope' :
+        data_arrays[0,0].attrs['slope'], 'depth_ratio' :
+        np.sqrt(data_arrays[0,0].attrs['mu'])})
+
+    # Convert centered_break_location from
+    # \Delta x_break/h_0
+    # to
+    # (\Delta x_break/h_0)/((x(h=0)-x_break)/h_0) = (\Delta x_break/h_0)/(x(h=0)-x_break)
+    surfzone_width = surfzone_width = shoreline-break_locations
+    centered_break_locations = centered_break_locations/surfzone_width
 
     data_arrays[0,0] = centered_break_locations
 
