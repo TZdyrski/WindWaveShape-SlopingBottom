@@ -11,7 +11,7 @@ def save_data(data, suffix, stack_coords=False, **kwargs):
 
     # Only include a subset of parameters which could feasibly appear in
     # filename naming scheme
-    filename_param_subset = ['eps', 'mu', 'P', 'forcing_type', 'wave_type']
+    filename_param_subset = ['eps', 'mu', 'P', 'forcing_type', 'wave_type', 'slope']
     filename_params = {k:v for k,v in kwargs.items() if k in
             filename_param_subset}
 
@@ -112,7 +112,7 @@ def find_filenames(load_prefix, filename_base, required_words=[],
 
     # Only include a subset of parameters which could feasibly appear in
     # filename naming scheme
-    filename_params = ['eps', 'mu', 'P', 'forcing_type', 'wave_type']
+    filename_params = ['eps', 'mu', 'P', 'forcing_type', 'wave_type', 'slope']
     parameters = {k:v for k,v in parameters.items() if k in
             filename_params}
 

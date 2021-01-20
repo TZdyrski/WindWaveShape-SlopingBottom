@@ -1689,7 +1689,7 @@ def plot_verf_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
     filename = data_csv.find_filenames(load_prefix, filename_base,
-            parameters={'wave_type':'solitary', 'P':0})
+            parameters={**kwargs, 'wave_type':'solitary', 'P':0})
 
     # Extract data
     data_array = data_csv.load_data(filename, stack_coords=True)
@@ -3409,6 +3409,7 @@ def main():
             'nu_bi' : 3e-3,
             'psi_P' : 3/4*np.pi,
             'forcing_type' : 'Jeffreys',
+            'slope' : 0.015,
             }
 
     callable_functions = {

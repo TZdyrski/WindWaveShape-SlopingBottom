@@ -596,6 +596,10 @@ def find_inflection_heights(signal, dim_to_search='x/h', **kwargs):
     inflection_heights = inflection_heights.sortby(
             inflection_heights[dim_to_search])
 
+    # Only use unique values of dim_to_search
+    _, index = np.unique(inflection_heights[dim_to_search], return_index=True)
+    inflection_heights = inflection_heights.isel({dim_to_search:index})
+
     # Reindex like signal
     inflection_heights = inflection_heights.reindex_like(
             signal[dim_to_search], method='nearest',

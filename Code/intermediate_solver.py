@@ -1558,104 +1558,105 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                     physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
 
                 for counter, mu_val in enumerate(mu*np.array([1,7/8])):
+                    base_physical_slope = 0.015
 
-                    # Use default mu for solitary waves
-                    if wave_type == 'solitary':
-                        if counter == 0:
-                            mu_val = 3*eps*Height
-                        else:
-                            # Since solitary waves all use the same mu,
-                            # don't duplicate the calculation
-                            continue
+                    for physical_slope in base_physical_slope*np.array([2,1.5,1,2/3,1/2]):
 
-                    physical_slope = 0.015
+                        # Use default mu for solitary waves
+                        if wave_type == 'solitary':
+                            if counter == 0:
+                                mu_val = 3*eps*Height
+                            else:
+                                # Since solitary waves all use the same mu,
+                                # don't duplicate the calculation
+                                continue
 
-                    speed = lambda x : np.sqrt(depth(x,
-                        physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
+                        speed = lambda x : np.sqrt(depth(x,
+                            physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
 
-                    # Define absorbing boundary layers at left and right sides
-                    sponge_width = 5
-                    sponge_ramp = 1
-                    sponge = lambda x : sponge_strength*(
-                            np.exp((x-xRight+sponge_width)/sponge_ramp)
-                            +np.exp(-(x-xLeft-sponge_width)/sponge_ramp)
-                            )
+                        # Define absorbing boundary layers at left and right sides
+                        sponge_width = 5
+                        sponge_ramp = 1
+                        sponge = lambda x : sponge_strength*(
+                                np.exp((x-xRight+sponge_width)/sponge_ramp)
+                                +np.exp(-(x-xLeft-sponge_width)/sponge_ramp)
+                                )
 
-                    # Define depth-dependent coefficients
-                    A = lambda x,t : 1
-                    B = lambda x,t : 3/2*eps/depth(x,
+                        # Define depth-dependent coefficients
+                        A = lambda x,t : 1
+                        B = lambda x,t : 3/2*eps/depth(x,
+                                physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
+                        # Add sponge layer to J corresponding to a -sponge_strength*eta damping term
+                        J = lambda x,t : 1/4*depth_deriv(x,
+                                physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))\
+                                /np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))\
+                                +sponge(x)
+
+                        # This is the leading order (t_0) movement
+                        F = lambda x,t : A(x,t)*speed(x)
+
+                        C = lambda x,t : mu_val/eps*1/6*eps*depth(x,
                             physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
-                    # Add sponge layer to J corresponding to a -sponge_strength*eta damping term
-                    J = lambda x,t : 1/4*depth_deriv(x,
-                            physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))\
-                            /np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))\
-                            +sponge(x)
+                        G = lambda x,t : -1/2*eps*P_val_func(x,t)
+                        H = lambda x,t : eps*nu_bi
 
-                    # This is the leading order (t_0) movement
-                    F = lambda x,t : A(x,t)*speed(x)
+                        parameters = {
+                                'A' : A,
+                                'B' : B,
+                                'C' : C,
+                                'F' : F,
+                                'J' : J,
+                                'H' : H,
+                                'Height' : Height,
+                                'eps' : eps,
+                                'mu' : mu_val,
+                                'wave_type' : wave_type,
+                                'forcing_type' : forcing_type,
+                                'G' : G,
+                                'psiP' : psiP,
+                                'xLen' : xLen,
+                                'xOffset' : xOffset,
+                                'max_height' : max_height,
+                                'initial_peak' : initial_peak,
+                                'tLen' : tLen,
+                                'periodic' : False,
+                                'slope' : physical_slope,
+                                }
 
-                    C = lambda x,t : mu_val/eps*1/6*eps*depth(x,
-                        physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
-                    G = lambda x,t : -1/2*eps*P_val_func(x,t)
-                    H = lambda x,t : eps*nu_bi
+                        # Jeffreys does not just psiP
+                        if forcing_type == 'Jeffreys':
+                            parameters.pop('psiP')
 
-                    parameters = {
-                            'A' : A,
-                            'B' : B,
-                            'C' : C,
-                            'F' : F,
-                            'J' : J,
-                            'H' : H,
-                            'Height' : Height,
-                            'eps' : eps,
-                            'mu' : mu_val,
-                            'wave_type' : wave_type,
-                            'forcing_type' : forcing_type,
-                            'G' : G,
-                            'psiP' : psiP,
-                            'xLen' : xLen,
-                            'xOffset' : xOffset,
-                            'max_height' : max_height,
-                            'initial_peak' : initial_peak,
-                            'tLen' : tLen,
-                            'periodic' : False,
-                            'slope' : physical_slope,
-                            }
+                        # Run model
+                        data, dataClass = default_solver(**parameters)
 
-                    # Jeffreys does not just psiP
-                    if forcing_type == 'Jeffreys':
-                        parameters.pop('psiP')
+                        if dataClass.tLen < tLen and \
+                                np.max(data[:,-1]) > max_height*eps:
+                            # Stop all simulations at the same time
+                            tLen = dataClass.tLen
+                            print('Maximum height occurs at t='+str(tLen))
 
-                    # Run model
-                    data, dataClass = default_solver(**parameters)
+                        # Get default mu for solitary waves
+                        if wave_type == 'solitary':
+                            parameters['mu'] = dataClass.mu
 
-                    if dataClass.tLen < tLen and \
-                            np.max(data[:,-1]) > max_height*eps:
-                        # Stop all simulations at the same time
-                        tLen = dataClass.tLen
-                        print('Maximum height occurs at t='+str(tLen))
+                        # Add P_val to parameters for saving
+                        parameters['P'] = P_val
 
-                    # Get default mu for solitary waves
-                    if wave_type == 'solitary':
-                        parameters['mu'] = dataClass.mu
+                        # Save data
+                        data_csv.save_data(data, save_prefix+'Snapshots',
+                                wave_length=dataClass.WaveLength,
+                                **parameters, stack_coords=True)
 
-                    # Add P_val to parameters for saving
-                    parameters['P'] = P_val
+                        # Extract xarray of data
+                        terms = convert_array_to_xarray(dataClass,
+                                dataClass.PDEterms, DataSet=True)
 
-                    # Save data
-                    data_csv.save_data(data, save_prefix+'Snapshots',
-                            wave_length=dataClass.WaveLength,
-                            **parameters, stack_coords=True)
-
-                    # Extract xarray of data
-                    terms = convert_array_to_xarray(dataClass,
-                            dataClass.PDEterms, DataSet=True)
-
-                    # Save individual terms of PDE
-                    data_csv.save_data(terms[{'t*sqrt(g/h)':-1}],
-                            save_prefix+'Terms',
-                            wave_length=dataClass.WaveLength,
-                            **parameters, stack_coords=False)
+                        # Save individual terms of PDE
+                        data_csv.save_data(terms[{'t*sqrt(g/h)':-1}],
+                                save_prefix+'Terms',
+                                wave_length=dataClass.WaveLength,
+                                **parameters, stack_coords=False)
 
 
 def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
