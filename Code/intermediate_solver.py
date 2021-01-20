@@ -1427,7 +1427,7 @@ def default_solver(y0_func=None, solver='Builtin', *args, **kwargs):
 
     return data, solverSystem
 
-def gen_trig_verf(save_prefix, nu_bi=3e-3):
+def gen_trig_verf(save_prefix, nu_bi=3e-2):
     # Generate verification data by using sinusoidal initial conditions
     # with the Burgers equation
     NumWaves = 1
@@ -1468,7 +1468,7 @@ def gen_trig_verf(save_prefix, nu_bi=3e-3):
                     save_prefix+'TrigVerf-'+solver+'_nu_bi'+str(nu_bi_val),
                     **parameters, solver=solver, stack_coords = True)
 
-def gen_long_verf(save_prefix, mu=0.8, nu_bi=3e-3):
+def gen_long_verf(save_prefix, mu=0.8, nu_bi=3e-2):
     # Generate verification data by running a solitary wave profile
     # without forcing for a long time
 
@@ -1506,7 +1506,7 @@ def gen_long_verf(save_prefix, mu=0.8, nu_bi=3e-3):
                     **parameters)
 
 def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
-        nu_bi=3e-3):
+        nu_bi=3e-2):
     """ Generate snapshots for range of parameters. Save the results to
     the directory given by 'save_prefix'.
 
@@ -1527,7 +1527,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
         to actually use P~1, so decrease it for stability
     nu_bi : float
         Nondimensional biviscosity needed for numerical stability.
-        Default is 3e-3.
+        Default is 3e-2.
     """
 
     # Maximum height according to Brun, Mats K., and Henrik Kalisch. Anal. Math Phys. 8.1 (2018): 57-75.
@@ -1595,12 +1595,15 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                     C = lambda x,t : mu_val/eps*1/6*eps*depth(x,
                         physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
                     G = lambda x,t : -1/2*eps*P_val_func(x,t)
+                    H = lambda x,t : eps*nu_bi_func(x,t)
+
                     parameters = {
                             'A' : A,
                             'B' : B,
                             'C' : C,
                             'F' : F,
                             'J' : J,
+                            'H' : H,
                             'Height' : Height,
                             'eps' : eps,
                             'mu' : mu_val,
@@ -1608,7 +1611,6 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                             'forcing_type' : forcing_type,
                             'G' : G,
                             'psiP' : psiP,
-                            'nu_bi' : nu_bi_func,
                             'xLen' : xLen,
                             'xOffset' : xOffset,
                             'max_height' : max_height,
@@ -1654,7 +1656,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                             **parameters, stack_coords=False)
 
 
-def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3,
+def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
         mirror_domain=False):
     """ Generate snapshots for range of parameters. Save the results to
     the directory given by 'save_prefix'.
@@ -1673,7 +1675,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3,
         to actually use P~1, so decrease it for stability
     nu_bi : float
         Nondimensional biviscosity needed for numerical stability.
-        Default is 3e-3.
+        Default is 3e-2.
     """
 
     # Set domain length
@@ -1784,7 +1786,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-3,
             **parameters, stack_coords=True)
 
 def gen_depth_varying(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
-        nu_bi=3e-3, forcing_type='Jeffreys'):
+        nu_bi=3e-2, forcing_type='Jeffreys'):
 
     # Linearly space khs
     kh_vals = np.sqrt(mu)*np.linspace(1,np.sqrt(2),num=30)
@@ -1818,7 +1820,7 @@ def gen_depth_varying(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                 **parameters, stack_coords=True)
 
 def gen_press_varying(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
-        nu_bi=3e-3, forcing_type='Jeffreys'):
+        nu_bi=3e-2, forcing_type='Jeffreys'):
 
     # Linearly space Ps
     P_vals = P*np.linspace(-1,1,num=30)
@@ -1853,7 +1855,7 @@ def gen_press_varying(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                     **parameters, stack_coords=True)
 
 def gen_biviscosity_variation(save_prefix, eps=0.1, mu=0.8, P=0, psiP=3/4*np.pi,
-        nu_bi=3e-3, forcing_type='Jeffreys', wave_type='cnoidal'):
+        nu_bi=3e-2, forcing_type='Jeffreys', wave_type='cnoidal'):
 
     nu_bi_vals = np.vectorize(round_sig_figs)(nu_bi*np.logspace(-2,1,4),3)
     # Also include nu_bi=0
@@ -1939,7 +1941,7 @@ def gen_decaying_no_nu_bi(save_prefix, eps=0.1, mu=0.8, P=0.25,
                  break
 
 def gen_validity_domain(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
-        nu_bi=3e-3, xStep=1e-1, tStep=1e-2, max_tLen=100,
+        nu_bi=3e-2, xStep=1e-1, tStep=1e-2, max_tLen=100,
         max_slope=10000):
 
     nu_bi_vals = np.array([0])
