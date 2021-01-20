@@ -2018,7 +2018,7 @@ def fit_sech(profile):
         # Require that H be positive
         bounds = ((0,None),(None,None))
 
-        result = minimize(cost, x0=(max_height,max_loc),
+        result = minimize(cost, x0=(max_height/eps,max_loc),
                 args=(x.values,
                     profile[{'t*sqrt(g/h)':elem}].values),
                 bounds=bounds)
