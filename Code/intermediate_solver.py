@@ -1568,7 +1568,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                             # don't duplicate the calculation
                             continue
 
-                    physical_slope = 0.2*np.sqrt(mu_val)*eps
+                    physical_slope = 0.015
 
                     speed = lambda x : np.sqrt(depth(x,
                         physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
