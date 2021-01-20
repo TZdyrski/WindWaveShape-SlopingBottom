@@ -2101,7 +2101,8 @@ def plot_pos_neg_solitary_tail(load_prefix, save_prefix, *args, **kwargs):
             ax_ylabel=ax_ylabel,
             x_coordinate='(x-x_center)/h',
             line_coord='t*sqrt(g/h)',
-            sharey=True)
+            sharey=True,
+            plot_bathymetry=False)
 
 #    # Zoom in on wave
 #    for ax in fig.axes:
@@ -2146,7 +2147,8 @@ def plot_pos_neg_solitary_tail_thumbnail(load_prefix, save_prefix, *args, **kwar
             x_coordinate='(x-x_center)/h',
             line_coord='t*sqrt(g/h)',
             show_legend=False,
-            wind_arrows=False)
+            wind_arrows=False,
+            plot_bathymetry=False)
 
     fig_size_cm = np.array([2.4,2])
     fig_size_in = fig_size_cm/2.54
