@@ -598,6 +598,16 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
     plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
     plot_inflection_points = 'z_inflection/h' in data_arrays[0].data_vars
 
+    if plot_peak_speed:
+        for ix in np.ndindex(data_arrays.shape):
+            data_arrays[ix]['c_peak/sqrt(g*h(x))'] = \
+                    data_arrays[ix]['c_peak/sqrt(g*h)']/\
+                    xr.apply_ufunc(depth,
+                        data_arrays[ix]['x/h']\
+                        *np.sqrt(data_arrays[ix].attrs['mu']),
+                        kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
+                        'depth_ratio' : np.sqrt(data_arrays[ix].attrs['mu'])})
+
     ax_ylabel_list = ['Height'+'\n'+r'$\max(\eta)/h_0$',
             'Relative'+'\n'+'Height'+'\n'+r'$\max(\eta)/h(x)$',
             'Skewness'+'\n'+r'$\Sk/\Sk_0$',
@@ -611,7 +621,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
     if plot_peak_speed:
         # Insert before Skewness
         ax_ylabel_list.insert(3,
-                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h_0}}$')
+                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
     if plot_inflection_points:
         # Insert before Skewness
         ax_ylabel_list.insert(3,
@@ -642,7 +652,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
         if plot_peak_speed:
             # Insert before Skewness
             split_data_arrays.insert(3,
-                    data_arrays[shape_group]['c_peak/sqrt(g*h)' ])
+                    data_arrays[shape_group]['c_peak/sqrt(g*h(x))' ])
         if plot_inflection_points:
             # Insert before Skewness
             split_data_arrays.insert(3,
@@ -688,7 +698,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
         if plot_peak_speed:
             # Put horizontal line at y=1
             ax[ax_ylabel_list.index(
-                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h_0}}$'),
+                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$'),
                     ix].item().axhline(1, color='0.75', zorder=-1)
 
         if plot_biphase:
