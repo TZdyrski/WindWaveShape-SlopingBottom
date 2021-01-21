@@ -859,13 +859,31 @@ def plot_break_locations_template(data_arrays, breaking_slope, **kwargs):
         data_arrays[iy,ix] = -data_arrays[iy,ix]
 
     def scatter_plotter(data_array, x_name, axis):
-        axis.scatter(data_array[x_name], data_array)
+
+        legend_dim = list(data_array.dims)
+        legend_dim.remove(x_name)
+        legend_dim = tuple(legend_dim)
+        legend_dim = legend_dim[0]
+
+        # Set property cycle
+        prop_cycle = property_cycle( data_array[legend_dim].size,
+                color_class='cyclic')
+        axis.set_prop_cycle(prop_cycle)
+
+        for legend_coord in data_array[legend_dim]:
+
+            axis.scatter(data_array[x_name],
+                    data_array.sel({legend_dim:legend_coord}),
+                    label=legend_coord)
 
     # Change xmargin to default
     prior_xmargin = mpl.rcParams['axes.xmargin']
     prior_ymargin = mpl.rcParams['axes.ymargin']
     mpl.rcParams['axes.xmargin'] = mpl.rcParamsDefault['axes.xmargin']
     mpl.rcParams['axes.ymargin'] = 3*mpl.rcParamsDefault['axes.ymargin']
+
+    # Legend title
+    legend_title = r'Slope $\frac{d h}{d x}$'
 
     # Plot data
     fig = plot_multiplot_template(**{
@@ -876,7 +894,8 @@ def plot_break_locations_template(data_arrays, breaking_slope, **kwargs):
         'ax_ylabel':ax_ylabel,
         'ax_title':ax_title,
         'plotter':scatter_plotter,
-        'show_legend':False,
+        'show_legend':True,
+        'legend_title':legend_title,
         'plot_bathymetry':False,
         'color_class':'cyclic',
         # Put kwargs last so any parameters will overwrite the defaults
@@ -2510,6 +2529,9 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     # Remove 'P' parameter
     kwargs.pop('P', None)
 
+    # Remove slope parameter
+    kwargs.pop('slope', None)
+
     filenames = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type' : 'solitary', **kwargs},
             allow_multiple_files=True)
@@ -2518,25 +2540,29 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.empty((1,1),dtype=object)
 
     data_array_list = []
-    P_val_list = []
     for filename in filenames:
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=False)
 
-        P_val = float(data_array.attrs['P'])
+        data_array = data_array.expand_dims({
+            'P':[data_array.attrs['P']],
+            'slope':[data_array.attrs['slope']]})
 
-        P_val_list.append(P_val)
-        data_array = data_array.to_array()
-        data_array = data_array.drop_vars('variable')
-        data_array = data_array.squeeze()
+        # Remove P parameter attribute
+        data_array.attrs.pop('P', None)
+        # Remove slope parameter attribute
+        data_array.attrs.pop('slope', None)
+
         data_array_list.append(data_array)
 
-    data_arrays[0,0] = xr.concat(data_array_list,
-            dim=xr.DataArray(P_val_list, name='P', dims='P'))
-    # Transpose to put P coordinate at end; this makes plotting easier
+    data_sets = xr.merge(data_array_list,
+            combine_attrs='identical')
+
+    data_arrays[0,0] = data_sets['Slope Maximum']
+    data_arrays[0,0].attrs = data_sets.attrs
+
+    # Transpose to put P and slope coordinates at end; this makes plotting easier
     data_arrays[0,0] = data_arrays[0,0].transpose()
-    # Remove P parameter attribute
-    data_arrays[0,0].attrs.pop('P', None)
 
     breaking_slope = 0.08
     break_locations = np.fabs(data_arrays[0,0]-breaking_slope).idxmin(dim='x/h')
@@ -2544,14 +2570,14 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     centered_break_locations.attrs = data_arrays[0,0].attrs
 
     # Calculate the shoreline by assuming the local slope is constant
-    shoreline = xr.apply_ufunc(depth, break_locations\
-            *np.sqrt(data_arrays[0,0].attrs['mu']),
-            kwargs={'physical_slope' : data_arrays[0,0].attrs['slope'],
-                'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu'])})\
-    / xr.apply_ufunc(depth_deriv, break_locations\
-        *np.sqrt(data_arrays[0,0].attrs['mu']), kwargs={'physical_slope' :
-        data_arrays[0,0].attrs['slope'], 'depth_ratio' :
-        np.sqrt(data_arrays[0,0].attrs['mu'])})
+    shoreline = xr.apply_ufunc(depth,
+            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+            break_locations['slope'],
+            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu'])})\
+    / xr.apply_ufunc(depth_deriv,
+            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+            break_locations['slope'],
+            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu'])})
 
     # Convert centered_break_location from
     # \Delta x_break/h_0
