@@ -2566,7 +2566,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
 
     breaking_slope = 0.08
     break_locations = np.fabs(data_arrays[0,0]-breaking_slope).idxmin(dim='x/h')
-    centered_break_locations = break_locations - break_locations[{'P':0}]
+    centered_break_locations = break_locations - break_locations.sel({'P':0})
     centered_break_locations.attrs = data_arrays[0,0].attrs
 
     # Calculate the shoreline by assuming the local slope is constant
