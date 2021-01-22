@@ -17,7 +17,9 @@ class kdvSystem():
 
     def __init__(self, A=1, B=3/2, C=None, F=None, G=None, P=None,
             H=None, J=0, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1,
-            mu=None, Height=None, t_ramp=0, *args, **kwargs):
+            mu=None, Height=None, t_ramp=0, periodic=True,
+            mirror_domain=False, mirror_domain_boundary=0,
+            *args, **kwargs):
         """Initialize kdvSystem class instance.
 
         Solves a KdV-Burgers equation of the form
@@ -74,6 +76,16 @@ class kdvSystem():
             KdV. Default is'KdVB'.
         t_ramp : float or None
             Time for forcing G to ramp up. Default is 0.
+        periodic : boolean
+            If True, omit last point to enable periodic wrapping.
+            Also, use periodic derivatives and boundary conditions.
+            Default is True.
+        mirror_domain : boolean
+            If True, mirror functional coefficients A, B, C, etc.
+            Implies periodic=True. Default is False.
+        mirror_domain_boundary : float
+            The x location at which the domain is mirrored. Default is
+            0.
         """
 
         ## Physical parameters
@@ -164,6 +176,26 @@ class kdvSystem():
 
         self.m = self._calculate_m()
 
+        self.mirror_domain = mirror_domain
+        if self.mirror_domain:
+            def mirror_func(func, mirror_domain_boundary):
+                temp = lambda x,t : func(x, t)\
+                        *(x <= mirror_domain_boundary) \
+                        + func(2*mirror_domain_boundary-x,t) \
+                        *(x > mirror_domain_boundary)
+                return temp
+            self.A = mirror_func(self.A, mirror_domain_boundary=mirror_domain_boundary)
+            self.B = mirror_func(self.B, mirror_domain_boundary=mirror_domain_boundary)
+            self.C = mirror_func(self.C, mirror_domain_boundary=mirror_domain_boundary)
+            self.G = mirror_func(self.G, mirror_domain_boundary=mirror_domain_boundary)
+            self.F = mirror_func(self.F, mirror_domain_boundary=mirror_domain_boundary)
+            self.H = mirror_func(self.H, mirror_domain_boundary=mirror_domain_boundary)
+            self.J = mirror_func(self.J, mirror_domain_boundary=mirror_domain_boundary)
+
+            self.periodic = True
+        else:
+            self.periodic = periodic
+
     @staticmethod
     def functionalize(obj):
         if not callable(obj):
@@ -212,7 +244,7 @@ class kdvSystem():
         return WaveLength
 
     def set_spatial_grid(self, xLen=60, xNum=None,
-            xStep=None, xOffset=None, WaveType=None, periodic=True,
+            xStep=None, xOffset=None, WaveType=None,
             WaveLength=2*np.pi,NumWaves=1, spectral=False, *args,
             **kwargs):
         """Set the x coordinate grid.
@@ -233,10 +265,6 @@ class kdvSystem():
         xStep : float or None
             Spacing between grid points in x domain. If
             None, xNum must be specified. Default is 0.1.
-        periodic: boolean
-            If True, omit last point to enable periodic wrapping.
-            Also, use periodic derivatives and boundary conditions.
-            Default is False.
         xOffset : float, 'nice_value', or None
             Distance that origin is offset from the center of the
             domain. 'nice_value' gives a nice shift slightly to the
@@ -254,7 +282,6 @@ class kdvSystem():
         """
 
         self.NumWaves = NumWaves
-        self.periodic = periodic
 
         if self.periodic:
             self.deriv_type = 'periodic_fd'
@@ -276,7 +303,11 @@ class kdvSystem():
         if WaveType == 'int_wave_lengths' or WaveType == 'cnoidal':
             self.xLen = self.NumWaves*regularized_wave_length
         else:
-            self.xLen = xLen
+            if self.mirror_domain:
+                # Double xLen if the domain should be mirrored
+                self.xLen = 2*xLen
+            else:
+                self.xLen = xLen
 
         if xNum is not None:
             if xStep is not None:
@@ -1691,29 +1722,15 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
     xRight = xLen/2-xOffset
 
     if mirror_domain:
-        domain_split = xRight
-        def depth_local(x,**kwargs):
-            x_normal = x<=domain_split
-            x_flipped = x>domain_split
-            temp = depth(x, **kwargs)*x_normal
-            temp = temp + depth(2*domain_split-x, **kwargs)*x_flipped
-            return temp
-        def depth_local_deriv(x, **kwargs):
-            x_normal = x<=domain_split
-            x_flipped = x>domain_split
-            temp = depth_deriv(x, **kwargs)*x_normal
-            temp = temp + depth_deriv(2*domain_split-x, **kwargs)*x_flipped
-            return temp
+        mirror_domain_boundary = xRight
         xOffset = xOffset-xLen/2
-        xLen = 2*xLen
-        xLeft = -xLen/2-xOffset
-        xRight = xLen/2-xOffset
+        xLeft = -(2*xLen)/2-xOffset
+        xRight = (2*xLen)/2-xOffset
         periodic = True
         deriv_type = 'FFT'
         sponge_strength = 0
     else:
-        depth_local = depth
-        depth_local_deriv = depth_deriv
+        mirror_domain_boundary = None
         periodic = False
         deriv_type = None
 
@@ -1730,7 +1747,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
 
     initial_peak = -50*np.sqrt(mu)
 
-    speed = lambda x : np.sqrt(depth_local(x,
+    speed = lambda x : np.sqrt(depth(x,
         physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
 
     # Define absorbing boundary layers at left and right sides
@@ -1741,12 +1758,12 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
             +np.exp(-(x-xLeft-sponge_width)/sponge_ramp)
             )
 
-    # Define depth_local-dependent coefficients
+    # Define depth-dependent coefficients
     A = lambda x,t : 1
-    B = lambda x,t : 3/2*eps/depth_local(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
+    B = lambda x,t : 3/2*eps/depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
     # Add sponge layer to J corresponding to a -sponge_strength*eta damping term
-    J = lambda x,t : 1/4*depth_local_deriv(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))/\
-                np.sqrt(depth_local(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))\
+    J = lambda x,t : 1/4*depth_deriv(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))/\
+                np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))\
                 +sponge(x)
     G = lambda x,t : -1/2*eps*P
     H = lambda x,t : eps*nu_bi
@@ -1754,7 +1771,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
     # This is the leading order (t_0) movement
     F = lambda x,t : A(x,t)*speed(x)
 
-    C = lambda x,t : mu/eps*1/6*eps*depth_local(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
+    C = lambda x,t : mu/eps*1/6*eps*depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
 
     parameters = {
             'A' : A,
@@ -1775,6 +1792,9 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
             'initial_peak' : initial_peak,
             'slope' : physical_slope,
             'periodic' : periodic,
+            'mirror_domain' : mirror_domain,
+            **({'mirror_domain_boundary' : mirror_domain_boundary} if
+                mirror_domain_boundary is not None else {}),
             **({'deriv_type' : deriv_type} if deriv_type is not None else {}),
             }
 
