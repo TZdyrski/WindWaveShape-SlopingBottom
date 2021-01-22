@@ -401,9 +401,9 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
                 /data_arrays[iy,ix].attrs['eps'])
         data_arrays[iy,ix].attrs['gamma'] = gamma
 
-    title_string =  r'$\epsilon = {eps}$,'+\
+    title_string =  r'$\epsilon_0 = {eps}$,'+\
             r' $\mu_E = {mu}$,'+\
-            r' $P k_E/(\rho_w g \epsilon) = {P}$,'+\
+            r' $P k_E/(\rho_w g \epsilon_0) = {P}$,'+\
             r' $\gamma = {gamma}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
@@ -417,7 +417,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
         if iy == 0:
             ax_title[0,ix] = title_string
         else:
-            ax_title[iy,ix] = r'$P k_E/(\rho_w g \epsilon) = {P}$'
+            ax_title[iy,ix] = r'$P k_E/(\rho_w g \epsilon_0) = {P}$'
 
     x_coordinate = 'x/lambda' if norm_by_wavelength else 'x/h'
 
@@ -745,7 +745,7 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
         data_arrays[iy] = data_arrays[iy].interpolate_na(
                 't*sqrt(g/h)', method='linear')
 
-    title_string =  r'$\epsilon = {eps}$, $\mu_E = {mu}$'+\
+    title_string =  r'$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -757,7 +757,7 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
     x_coordinate = 'x/h'
 
     legend_title = r'Pressure'+'\n'+r'Magnitude'+'\n'+\
-                        r'$P k_E/(\rho_w g \epsilon)$'
+                        r'$P k_E/(\rho_w g \epsilon_0)$'
 
     fig = plot_shape_statistics_template(data_arrays,
             **{
@@ -777,7 +777,7 @@ def plot_shape_statistics_vs_depth_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Depth $k_E h$'
 
-    title_string =  r'$\epsilon = {eps}$, '+\
+    title_string =  r'$\epsilon_0 = {eps}$, '+\
             r'$t \sqrt{{g / h_0}} = {t*sqrt(g/h)}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
@@ -814,7 +814,7 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     # Plot P' = P*k/(rho_w*g)/eps
     # (Primes denote the nondim variables used throughout this solver)
-    legend_title=r'Pressure Magnitude $P k_E/(\rho_w g \epsilon)$'
+    legend_title=r'Pressure Magnitude $P k_E/(\rho_w g \epsilon_0)$'
 
     # Plot data
     fig = plot_multiplot_template(**{
@@ -843,7 +843,7 @@ def plot_break_locations_template(data_arrays, breaking_slope, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Pressure Magnitude $P k_E/(\rho_w g \epsilon)$'
+    ax_xlabel = r'Pressure Magnitude $P k_E/(\rho_w g \epsilon_0)$'
 
     ax_ylabel = r'Distance from Shore'+'\n'+\
             r'$-\Delta x_{{{{\text{{{{slope}}}}={slope}}}}}/'.format(slope=breaking_slope)+\
@@ -931,7 +931,7 @@ def plot_energy_template(data_arrays, **kwargs):
 
     # Use parameters from first data_array since we assume they're all
     # the same
-    title_string = r'Total Energy: $\epsilon = {eps}$, $\mu_E = {mu}$'+\
+    title_string = r'Total Energy: $\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -950,7 +950,7 @@ def plot_energy_template(data_arrays, **kwargs):
 
     # Plot P' = P*k/(rho_w*g)/eps
     # (Primes denote the nondim variables used throughout this solver)
-    legend_title=r'Pressure'+'\n'+r'Magnitude'+'\n'+r'$P k_E/(\rho_w g \epsilon)$'
+    legend_title=r'Pressure'+'\n'+r'Magnitude'+'\n'+r'$P k_E/(\rho_w g \epsilon_0)$'
 
     # Plot data
     fig = plot_multiplot_template(**{
@@ -990,7 +990,7 @@ def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
 
     # Use parameters from first data_array since we assume they're all
     # the same
-    suptitle = r'$\epsilon={eps}$, $\mu_E = {mu}$'+\
+    suptitle = r'$\epsilon_0={eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1000,7 +1000,7 @@ def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
 
     # Convert P' = P*k/(rho_w*g)/eps to P'*eps = P*k/(rho_w*g)
     # (Primes denote the nondim variables used throughout this solver)
-    title_string = r'$P k_E/(\rho_w g \epsilon) = {P}$'
+    title_string = r'$P k_E/(\rho_w g \epsilon_0) = {P}$'
 
     ax_title = np.empty(data_arrays.shape,dtype=object)
     for iy, ix in np.ndindex(ax_title.shape):
@@ -1089,7 +1089,7 @@ def plot_power_spec_vs_time_template(data_arrays, **kwargs):
 
     # Use parameters from first data_array since we assume they're all
     # the same
-    suptitle = r'$\epsilon={eps}$, $\mu_E = {mu}$'+\
+    suptitle = r'$\epsilon_0={eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1097,7 +1097,7 @@ def plot_power_spec_vs_time_template(data_arrays, **kwargs):
     # Convert psiP to fractions of pi
     pi_parameters = ['psiP']
 
-    title_string = r'$P k_E/(\rho_w g \epsilon) = {P}$'
+    title_string = r'$P k_E/(\rho_w g \epsilon_0) = {P}$'
 
     ax_title = np.empty(data_arrays.shape,dtype=object)
     for iy, ix in np.ndindex(ax_title.shape):
@@ -1137,11 +1137,11 @@ def plot_wavenum_freq_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Harmonic $\kappa/k$'
 
-    ax_ylabel = r'Frequency $\omega/(\epsilon \sqrt{{g / h_0}})$'
+    ax_ylabel = r'Frequency $\omega/(\epsilon_0 \sqrt{{g / h_0}})$'
 
     # Use parameters from first data_array since we assume they're all
     # the same
-    suptitle = '$\epsilon = {eps}$, $\mu_E = {mu}$'+\
+    suptitle = '$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1149,7 +1149,7 @@ def plot_wavenum_freq_template(data_arrays, **kwargs):
     # Convert psiP to fractions of pi
     pi_parameters = ['psiP']
 
-    title_string = r'$P k_E/(\rho_w g \epsilon) = {P}$'
+    title_string = r'$P k_E/(\rho_w g \epsilon_0) = {P}$'
 
     ax_title = np.empty(data_arrays.shape,dtype=object)
     for iy, ix in np.ndindex(ax_title.shape):
@@ -1239,9 +1239,9 @@ def plot_spacetime_mesh_template(data_arrays, norm_by_wavelength=False,
     ax_ylabel = r'Distance $x/\lambda$' if norm_by_wavelength else\
             r'Distance $x/h_0$'
 
-    title_string =  r'$\epsilon = {eps}$,'+\
+    title_string =  r'$\epsilon_0 = {eps}$,'+\
             r' $\mu_E = {mu}$,'+\
-            r' $P k_E/(\rho_w g \epsilon) = {P}$'+\
+            r' $P k_E/(\rho_w g \epsilon_0) = {P}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')+\
@@ -1312,9 +1312,9 @@ def plot_metrics_mesh_template(data_arrays, norm_by_wavelength=False,
 
     ax_ylabel = r'$t$-step $\Delta t$'
 
-    title_string =  r'$\epsilon = {eps}$,'+\
+    title_string =  r'$\epsilon_0 = {eps}$,'+\
             r' $\mu_E = {mu}$,'+\
-            r' $P k_E/(\rho_w g \epsilon) = {P}$'+\
+            r' $P k_E/(\rho_w g \epsilon_0) = {P}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')+\
@@ -1450,7 +1450,7 @@ def plot_trig_verf_no_nu_bi(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.atleast_2d(np.array(data_arrays))
 
     title_string = r'{solver} Solver after exactly 1 Period: '+\
-                '$\epsilon = {eps}$, $\mu_E = {mu}$'+\
+                '$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1481,7 +1481,7 @@ def plot_trig_statistics_no_nu_bi(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx] = data
 
     title_string = r'Solver after exactly 1 Period: '+\
-                '$\epsilon = {eps}$, $\mu_E = {mu}$'+\
+                '$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1587,7 +1587,7 @@ def plot_trig_verf(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.atleast_2d(np.array(data_arrays))
 
     title_string = r'{solver} Solver after exactly 1 Period: '+\
-                '$\epsilon = {eps}$, $\mu_E = {mu}$'+\
+                '$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1618,7 +1618,7 @@ def plot_trig_statistics(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx] = data
 
     title_string = r'Solver after exactly 1 Period: '+\
-                '$\epsilon = {eps}$, $\mu_E = {mu}$'+\
+                '$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1886,8 +1886,8 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
         indx = np.unravel_index(indx_num,data_arrays.shape)
         data_arrays[indx] = data_array
 
-    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon) = {P}$'],
-        [r'$P k_E/(\rho_w g \epsilon) = {P}$']])
+    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon_0) = {P}$'],
+        [r'$P k_E/(\rho_w g \epsilon_0) = {P}$']])
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             ax_title=ax_title, show_inflection_points=True)
@@ -1913,8 +1913,8 @@ def plot_locations_solitary_production(load_prefix, save_prefix, *args, **kwargs
         indx = np.unravel_index(indx_num,data_arrays.shape)
         data_arrays[indx] = data_array
 
-    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon) = {P}$'],
-        [r'$P k_E/(\rho_w g \epsilon) = {P}$']])
+    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon_0) = {P}$'],
+        [r'$P k_E/(\rho_w g \epsilon_0) = {P}$']])
 
     fig = plot_locations_template(data_arrays, norm_by_wavelength=False,
             ax_title=ax_title, show_inflection_points=True)
@@ -1975,8 +1975,8 @@ def plot_pos_neg_solitary_terms(load_prefix, save_prefix, *args, **kwargs):
         data_array['Dispersion'] = None
         data_arrays[indx] = data_array
 
-    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon) = {P}$',r'$P k_E/(\rho_w g \epsilon) = {P}$'],
-        [r'$P k_E/(\rho_w g \epsilon) = {P}$',r'$P k_E/(\rho_w g \epsilon) = {P}$']])
+    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon_0) = {P}$',r'$P k_E/(\rho_w g \epsilon_0) = {P}$'],
+        [r'$P k_E/(\rho_w g \epsilon_0) = {P}$',r'$P k_E/(\rho_w g \epsilon_0) = {P}$']])
 
     fig = plot_snapshots_terms_template(data_arrays, norm_by_wavelength=False,
             ax_title=ax_title)
@@ -2121,8 +2121,8 @@ def plot_pos_neg_solitary_tail(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx] = data_array - symmetric_approx
         data_arrays[indx].attrs = data_array.attrs
 
-    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon) = {P}$'],
-        [r'$P k_E/(\rho_w g \epsilon) = {P}$']])
+    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon_0) = {P}$'],
+        [r'$P k_E/(\rho_w g \epsilon_0) = {P}$']])
     ax_xlabel=r'Reference wave-centered distance $\tilde{{x}}/h_0$'
     ax_ylabel='Profile'+'\n'+r'change $\Delta \eta/h_0$'
 
@@ -2225,8 +2225,8 @@ def plot_pos_neg_solitary_and_sech(load_prefix, save_prefix, *args, **kwargs):
             data_array, symmetric_approx], dim='t*sqrt(g/h)')
         data_arrays[indx].attrs = data_array.attrs
 
-    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon) = {P}$'],
-        [r'$P k_E/(\rho_w g \epsilon) = {P}$']])
+    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon_0) = {P}$'],
+        [r'$P k_E/(\rho_w g \epsilon_0) = {P}$']])
     ax_xlabel=r'Reference wave-centered distance $\tilde{{x}}/h_0$'
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
@@ -2798,7 +2798,7 @@ def plot_shape_statistics_vs_press_solitary(load_prefix, save_prefix, *args, **k
 
     fig = plot_shape_statistics_vs_depth_template(data_arrays,
             x_coordinate = 'P',
-            ax_xlabel = r'Pressure $P k/(\rho_w g \epsilon)$')
+            ax_xlabel = r'Pressure $P k/(\rho_w g \epsilon_0)$')
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-P')
 
@@ -2820,7 +2820,7 @@ def plot_shape_statistics_vs_press_cnoidal(load_prefix, save_prefix, *args, **kw
 
     fig = plot_shape_statistics_vs_depth_template(data_arrays,
             x_coordinate = 'P',
-            ax_xlabel = r'Pressure $P k/(\rho_w g \epsilon)$')
+            ax_xlabel = r'Pressure $P k/(\rho_w g \epsilon_0)$')
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Cnoidal-P')
 
@@ -3255,9 +3255,9 @@ def plot_biviscosity(load_prefix, save_prefix, *args, **kwargs):
     fig = plot_shape_statistics_vs_time_template(data_arrays,
             color_class='sequential', legend_sig_figs=3,
             legend_title=r'Biviscosity'+'\n'+\
-                    r'$\nu/(\rho_w g k_E \epsilon)$',
-            ax_title=r'$\epsilon = {eps}$, $\mu = {mu}$, '+\
-                    r'$P k_E/(\rho_w g \epsilon)= 0$')
+                    r'$\nu/(\rho_w g k_E \epsilon_0)$',
+            ax_title=r'$\epsilon_0 = {eps}$, $\mu = {mu}$, '+\
+                    r'$P k_E/(\rho_w g \epsilon_0)= 0$')
 
     texplot.savefig(fig,save_prefix+'Biviscosity')
 
