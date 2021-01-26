@@ -466,6 +466,38 @@ class kdvSystem():
         else:
             raise(ValueError("y0 must be array_like or 'kdv'"))
 
+    def add_sponge_layer(self, sponge_strength=0, sponge_absorb_width=5,
+            sponge_ramp_width=1, **kwags):
+        """
+        Adds an exponential sponge layer to the edges of the domain by
+        adding a damping term to self.J, which is linear damping term
+        -self.J*y.
+
+        sponge_strength : float
+            The coefficient of the absorbing sponge boundary layer in
+            the J*u term. Default is 0.
+        sponge_absorb_width : float
+            The width of the sponge bounder layer absorbing region.
+            Default is 5.
+        sponge_ramp_width : float
+            The width of the sponge bounder layer transition region.
+            Default is 1.
+        """
+
+        xLeft = self.x[0]
+        # Calculate xRight using xLen, rather than self.x[-1], to ensure
+        # that half-open, periodic intervals [a,b) use xRight=b
+        xRight = self.xLen + xLeft
+
+        # Define absorbing boundary layers at left and right sides
+        sponge = lambda x : sponge_strength*(
+                np.exp((x-xRight+sponge_absorb_width)/sponge_ramp_width)
+                +np.exp(-(x-xLeft-sponge_absorb_width)/sponge_ramp_width)
+                )
+
+        J_prior = self.J
+        self.J = lambda x,t : J_prior(x,t) + sponge(x)
+
     def boost_frame(self, boostVelocity=0, **kwargs):
         """ Boost frame to boostVelocity.
 
@@ -1430,6 +1462,8 @@ def default_solver(y0_func=None, solver='Builtin', *args, **kwargs):
         solverSystem.set_initial_conditions(y0=y0_func(solverSystem.x), **kwargs)
     else:
         solverSystem.set_initial_conditions(**kwargs)
+    # Add sponge layer
+    solverSystem.add_sponge_layer(**kwargs)
     if kwargs.get('F',None) is None:
         # Boost to co-moving frame
         solverSystem.boost_frame(**kwargs)
@@ -1573,9 +1607,6 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
     # Start wave near left boundary
     xOffset = -10
 
-    xLeft = -xLen/2-xOffset
-    xRight = xLen/2-xOffset
-
     initial_peak = -10
     Height = 2
 
@@ -1606,23 +1637,13 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                         speed = lambda x : np.sqrt(depth(x,
                             physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
 
-                        # Define absorbing boundary layers at left and right sides
-                        sponge_width = 5
-                        sponge_ramp = 1
-                        sponge = lambda x : sponge_strength*(
-                                np.exp((x-xRight+sponge_width)/sponge_ramp)
-                                +np.exp(-(x-xLeft-sponge_width)/sponge_ramp)
-                                )
-
                         # Define depth-dependent coefficients
                         A = lambda x,t : 1
                         B = lambda x,t : 3/2*eps/depth(x,
                                 physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
-                        # Add sponge layer to J corresponding to a -sponge_strength*eta damping term
                         J = lambda x,t : 1/4*depth_deriv(x,
                                 physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))\
-                                /np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))\
-                                +sponge(x)
+                                /np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
 
                         # This is the leading order (t_0) movement
                         F = lambda x,t : A(x,t)*speed(x)
@@ -1653,6 +1674,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                                 'tLen' : tLen,
                                 'periodic' : False,
                                 'slope' : physical_slope,
+                                'sponge_strength' : sponge_strength,
                                 }
 
                         # Jeffreys does not just psiP
@@ -1718,14 +1740,8 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
     # Start wave near left boundary
     xOffset = -0
 
-    xLeft = -xLen/2-xOffset
-    xRight = xLen/2-xOffset
-
     if mirror_domain:
-        mirror_domain_boundary = xRight
-        xOffset = xOffset-xLen/2
-        xLeft = -(2*xLen)/2-xOffset
-        xRight = (2*xLen)/2-xOffset
+        mirror_domain_boundary = xLen/2-xOffset
         periodic = True
         deriv_type = 'FFT'
         sponge_strength = 0
@@ -1750,21 +1766,12 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
     speed = lambda x : np.sqrt(depth(x,
         physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
 
-    # Define absorbing boundary layers at left and right sides
-    sponge_width = 5
-    sponge_ramp = 1
-    sponge = lambda x : sponge_strength*(
-            np.exp((x-xRight+sponge_width)/sponge_ramp)
-            +np.exp(-(x-xLeft-sponge_width)/sponge_ramp)
-            )
-
     # Define depth-dependent coefficients
     A = lambda x,t : 1
     B = lambda x,t : 3/2*eps/depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
     # Add sponge layer to J corresponding to a -sponge_strength*eta damping term
     J = lambda x,t : 1/4*depth_deriv(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))/\
-                np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))\
-                +sponge(x)
+                np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
     G = lambda x,t : -1/2*eps*P
     H = lambda x,t : eps*nu_bi
 
@@ -1793,6 +1800,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
             'slope' : physical_slope,
             'periodic' : periodic,
             'mirror_domain' : mirror_domain,
+            'sponge_strength' : sponge_strength,
             **({'mirror_domain_boundary' : mirror_domain_boundary} if
                 mirror_domain_boundary is not None else {}),
             **({'deriv_type' : deriv_type} if deriv_type is not None else {}),
