@@ -15,14 +15,15 @@ from useful_functions import round_sig_figs, derivative, depth, depth_deriv
 
 class kdvSystem():
 
-    def __init__(self, A=1, B=3/2, C=None, F=None, G=None, P=None,
-            H=None, J=0, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1,
-            mu=None, Height=None, t_ramp=0, periodic=True,
-            mirror_domain=False, mirror_domain_boundary=0,
+    def __init__(self, A=None, B=None, C=None, F=None, G=None, P=None,
+            H=None, J=None, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1,
+            mu=None, Height=None, t_ramp=0,
+            periodic=True, mirror_domain=False,
+            mirror_domain_boundary=0,
             *args, **kwargs):
         """Initialize kdvSystem class instance.
 
-        Solves a KdV-Burgers equation of the form
+        Solves a KdV-Burgers equation in the lab frame of the form
         A*\partial_t y + F*\partial_x y + B*y*\partial_x y +
           C*\partial_xxx y = G \partial_xx y - H \partial_xxxx y
         with y(x,t) the dependent function.
@@ -38,20 +39,20 @@ class kdvSystem():
         A : float or None
             Sets the time scale of problem. Default is 1.
         B : float or None
-            Sets the importance of the nonlinearity. Default is 3/2.
+            Sets the importance of the nonlinearity. Default is 3/2*eps.
         C : float or None
             Sets the importance of the dispersivity. Default is
-            1/6*mu/eps.
+            1/6*mu.
         F : float or None
-            Sets the background current strength. Default is 0.
+            Sets the background current strength. Default is 1.
         G : float or None
             Sets the strength of the damping. If None, determine G from
-            G=-1/2*P, where P is the pressure forcing strength. Default
+            G=-1/2*P*eps, where P is the pressure forcing strength. Default
             is 0.
         H : float or None
             Sets the strength of the higher-order damping. Positive H is
             needed for stability when solving the KdV-Burgers equation
-            with negative G. If None, determine H from H = nu_bi.
+            with negative G. If None, determine H from H = nu_bi*eps.
             Default is 0.
         J : float or None
             Sets the strength of the sloping bottom term. Default is 0.
@@ -60,9 +61,7 @@ class kdvSystem():
             determine P from P=-2*G, where G is the strength of the
             damping. Default is 0.
         nu_bi : float or None
-            Sets the strength of the biviscosity. If None, determine
-            nu_bi from nu_bi=H, where H is the higher-order damping.
-            Default is 0.
+            Sets the strength of the biviscosity. Default is 0.
         psiP : float or None
             The wind phase, or the shift of the pressure relative to the
             surface height p(x,t) = eta(x+psiP,t). This is used for
@@ -95,9 +94,6 @@ class kdvSystem():
         # A/G*C/B = decay time
         # G/sqrt(B*C) = travel time/decay time
 
-        self.A = A
-        self.B = B
-
         self.eps = eps
 
         if mu is not None:
@@ -110,21 +106,32 @@ class kdvSystem():
         self.psiP = psiP
         self.diffeq = diffeq
 
+
+        if A is not None:
+            self.A = A
+        else:
+            self.A = 1
+
+        if B is not None:
+            self.B = B
+        else:
+            self.B = 3/2*self.eps
+
         if C is not None:
             self.C = C
         else:
-            self.C = 1/6*self.mu/self.eps
+            self.C = 1/6*self.mu
 
         if F is not None:
             self.F = F
         else:
-            self.F = 0
+            self.F = 1
 
         if G is not None and P is not None:
             raise ValueError('Cannot provide both G and P to kdvSystem constructor.')
         elif P is not None:
             self.P = P
-            self.G = -1/2*P
+            self.G = -1/2*P*self.eps
         elif G is not None:
             self.G = G
         else:
@@ -134,16 +141,16 @@ class kdvSystem():
         if H is not None and nu_bi is not None:
             raise ValueError('Cannot provide both H and nu_bi to kdvSystem constructor.')
         elif nu_bi is not None:
-            self.nu_bi = nu_bi
-            self.H = nu_bi
+            self.H = nu_bi*self.eps
         elif H is not None:
             self.H = H
-            self.nu_bi = H
         else:
             self.H = 0
-            self.nu_bi = 0
 
-        self.J = J
+        if J is not None:
+            self.J = J
+        else:
+            self.J = 0
 
         if self.diffeq == 'KdVNL' and P<0:
             # For nonlocal KdV (Generalized Miles), we always use P>0.
@@ -1442,9 +1449,6 @@ def default_solver(y0_func=None, solver='Builtin', *args, **kwargs):
         kwargs['diffeq'] = forcing_type_dict[kwargs['forcing_type']]
     if 'xLen' not in kwargs and kwargs.get('wave_type') == 'cnoidal':
         kwargs['WaveType'] = kwargs['wave_type']
-    if 'boostVelocity' not in kwargs and (kwargs.get('wave_type') ==
-            'cnoidal' or kwargs.get('wave_type') == 'solitary'):
-        kwargs['boostVelocity'] = 'kdv'
     if 'y0' not in kwargs and (kwargs.get('wave_type') == 'cnoidal' or
             kwargs.get('wave_type') == 'solitary'):
         kwargs['y0'] = 'kdv'
@@ -1464,7 +1468,7 @@ def default_solver(y0_func=None, solver='Builtin', *args, **kwargs):
         solverSystem.set_initial_conditions(**kwargs)
     # Add sponge layer
     solverSystem.add_sponge_layer(**kwargs)
-    if kwargs.get('F',None) is None:
+    if kwargs.get('boostVelocity',None) is not None:
         # Boost to co-moving frame
         solverSystem.boost_frame(**kwargs)
     # Set snapshot times
