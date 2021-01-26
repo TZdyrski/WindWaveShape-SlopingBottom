@@ -267,8 +267,9 @@ class kdvSystem():
             self.WaveLength = WaveLength
 
         if xLen == 'cnoidal':
-            # Ensure WaveLength isn't larger than xLen
-            regularized_wave_length = min(self.WaveLength, xLen)
+            # Ensure WaveLength isn't larger than default xLen
+            regularized_wave_length = min(self.WaveLength,
+                    set_spatial_grid.__defaults__[0])
         else:
             regularized_wave_length = self.WaveLength
 
