@@ -1776,7 +1776,8 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
     # Add sponge layer to J corresponding to a -sponge_strength*eta damping term
     J = lambda x,t : 1/4*depth_deriv(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))/\
                 np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
-    G = lambda x,t : -1/2*eps*P
+    G = lambda x,t : -1/2*eps*P/\
+                np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
     H = lambda x,t : eps*nu_bi
 
     # This is the leading order (t_0) movement
