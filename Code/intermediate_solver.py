@@ -1652,7 +1652,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                         # This is the leading order (t_0) movement
                         F = lambda x,t : speed(x)
 
-                        C = lambda x,t : mu_val/eps*1/6*eps*depth(x,
+                        C = lambda x,t : 1/6*mu_val*depth(x,
                             physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
                         G = lambda x,t : -1/2*eps*P_val_func(x,t)
                         H = lambda x,t : eps*nu_bi
@@ -1782,7 +1782,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
     # This is the leading order (t_0) movement
     F = lambda x,t : speed(x)
 
-    C = lambda x,t : mu/eps*1/6*eps*depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
+    C = lambda x,t : 1/6*mu*depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
 
     parameters = {
             'A' : A,
