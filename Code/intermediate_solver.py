@@ -1736,7 +1736,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
 
 
 def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
-        mirror_domain=False, sponge_strength=1e-3):
+        mirror_domain=True, sponge_strength=1e-3):
     """ Generate snapshots for range of parameters. Save the results to
     the directory given by 'save_prefix'.
 
