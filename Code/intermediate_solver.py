@@ -1735,8 +1735,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                                 **parameters, stack_coords=False)
 
 
-def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
-        mirror_domain=True, sponge_strength=1e-3):
+def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     """ Generate snapshots for range of parameters. Save the results to
     the directory given by 'save_prefix'.
 
@@ -1762,14 +1761,6 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
     # Start wave near left boundary
     xOffset = -0
 
-    if mirror_domain:
-        periodic = True
-        deriv_type = 'FFT'
-        sponge_strength = 0
-    else:
-        periodic = False
-        deriv_type = None
-
     physical_slope = 1/50
     Height = 1.0
 
@@ -1782,6 +1773,10 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
     tLen = 50
 
     initial_peak = -50*np.sqrt(mu)
+
+    mirror_domain = True
+    sponge_strength = 0
+    deriv_type = 'FFT'
 
     parameters = {
             'Height' : Height,
@@ -1796,10 +1791,9 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
             'tLen' : tLen,
             'initial_peak' : initial_peak,
             'slope' : physical_slope,
-            'periodic' : periodic,
             'mirror_domain' : mirror_domain,
             'sponge_strength' : sponge_strength,
-            **({'deriv_type' : deriv_type} if deriv_type is not None else {}),
+            'deriv_type' : deriv_type,
             }
 
     # Run model
