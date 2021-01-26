@@ -352,11 +352,11 @@ class kdvSystem():
         if WaveType == 'int_wave_lengths' or WaveType == 'cnoidal':
             self.xLen = self.NumWaves*regularized_wave_length
         else:
-            if self.mirror_domain:
-                # Double xLen if the domain should be mirrored
-                self.xLen = 2*xLen
-            else:
-                self.xLen = xLen
+            self.xLen = xLen
+
+        if self.mirror_domain:
+            # Double xLen if the domain should be mirrored
+            self.xLen = 2*self.xLen
 
         if xNum is not None:
             if xStep is not None:
