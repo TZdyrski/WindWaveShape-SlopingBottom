@@ -18,6 +18,8 @@ class kdvSystem():
     def __init__(self, A=None, B=None, C=None, F=None, G=None, P=None,
             H=None, J=None, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1,
             mu=None, Height=None, t_ramp=0,
+            slope=0, slope_nondim_ratio=None,
+            shelf_break=0, min_depth=0.06,
             periodic=True, mirror_domain=False,
             mirror_domain_boundary=0,
             *args, **kwargs):
@@ -39,27 +41,27 @@ class kdvSystem():
         A : float or None
             Sets the time scale of problem. Default is 1.
         B : float or None
-            Sets the importance of the nonlinearity. Default is 3/2*eps.
+            Sets the importance of the nonlinearity. Default is
+            3/2*eps/depth.
         C : float or None
             Sets the importance of the dispersivity. Default is
-            1/6*mu.
+            1/6*mu*depth.
         F : float or None
-            Sets the background current strength. Default is 1.
+            Sets the background current strength. Default is sqrt(depth).
         G : float or None
             Sets the strength of the damping. If None, determine G from
-            G=-1/2*P*eps, where P is the pressure forcing strength. Default
-            is 0.
+            G=-1/2*P*eps/sqrt(depth), where P is the pressure forcing
+            strength. Default is 0.
         H : float or None
             Sets the strength of the higher-order damping. Positive H is
             needed for stability when solving the KdV-Burgers equation
             with negative G. If None, determine H from H = nu_bi*eps.
             Default is 0.
         J : float or None
-            Sets the strength of the sloping bottom term. Default is 0.
+            Sets the strength of the sloping bottom term. Default is
+            1/4*(derivative of depth)/depth.
         P : float or None
-            Sets the strength of the pressure forcing. If None,
-            determine P from P=-2*G, where G is the strength of the
-            damping. Default is 0.
+            Sets the strength of the pressure forcing. Default is 0.
         nu_bi : float or None
             Sets the strength of the biviscosity. Default is 0.
         psiP : float or None
@@ -75,6 +77,22 @@ class kdvSystem():
             KdV. Default is'KdVB'.
         t_ramp : float or None
             Time for forcing G to ramp up. Default is 0.
+        slope : float
+            The (physical) slope of the beach, defined as the rise/run
+            when both are measured in the same units. Note: this will
+            likely not be the same as the slope of the nondimensional
+            coordinates, which is (nondim rise)/(nondim run) = (physical
+            slope)*(run units)/(rise units). Default is 0.
+        slope_nondim_ratio : Float or None
+            The ratio for converting from the physical slope to the
+            coordinate slope, ie (run units)/(rise units). If None,
+            slope_nondim_ratio is sqrt(mu). Default is None.
+        shelf_break : Float
+            The location where the shelf begins to slope upwards.
+            Default is 0.
+        min_depth : Float
+            The minimum depth at which the shelf levels off to a flat
+            plateau. Default is 0.06.
         periodic : boolean
             If True, omit last point to enable periodic wrapping.
             Also, use periodic derivatives and boundary conditions.
@@ -130,13 +148,11 @@ class kdvSystem():
         if G is not None and P is not None:
             raise ValueError('Cannot provide both G and P to kdvSystem constructor.')
         elif P is not None:
-            self.P = P
             self.G = -1/2*P*self.eps
         elif G is not None:
             self.G = G
         else:
             self.G = 0
-            self.P = 0
 
         if H is not None and nu_bi is not None:
             raise ValueError('Cannot provide both H and nu_bi to kdvSystem constructor.')
@@ -182,6 +198,32 @@ class kdvSystem():
             self.t_ramp = 0
 
         self.m = self._calculate_m()
+
+        # Add depth dependence
+        if slope_nondim_ratio is None:
+            depth_ratio = np.sqrt(self.mu)
+        else:
+            depth_ratio = slope_nondim_ratio
+
+        speed = lambda x : np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio))
+
+        B_prior = self.B
+        self.B = lambda x,t : B_prior(x,t)\
+                /depth(x, physical_slope=slope, depth_ratio = depth_ratio)
+        C_prior = self.C
+        self.C = lambda x,t : C_prior(x,t)\
+                *depth(x, physical_slope=slope, depth_ratio = depth_ratio)
+        F_prior = self.F
+        self.F = lambda x,t : F_prior(x,t)*speed(x)
+        G_prior = self.G
+        self.G = lambda x,t : G_prior(x,t)\
+                /np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio))
+        # Note: add depth dependence for J, rather than multiply it,
+        # since the flat bottom case gives J_prior=0
+        J_prior = self.J
+        self.J = lambda x,t : J_prior(x,t)\
+                +1/4*depth_deriv(x, physical_slope=slope, depth_ratio = depth_ratio)/\
+                np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio))
 
         self.mirror_domain = mirror_domain
         if self.mirror_domain:
@@ -1638,38 +1680,14 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                                 # don't duplicate the calculation
                                 continue
 
-                        speed = lambda x : np.sqrt(depth(x,
-                            physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
-
-                        # Define depth-dependent coefficients
-                        A = lambda x,t : 1
-                        B = lambda x,t : 3/2*eps/depth(x,
-                                physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
-                        J = lambda x,t : 1/4*depth_deriv(x,
-                                physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))\
-                                /np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val)))
-
-                        # This is the leading order (t_0) movement
-                        F = lambda x,t : speed(x)
-
-                        C = lambda x,t : 1/6*mu_val*depth(x,
-                            physical_slope=physical_slope, depth_ratio = np.sqrt(mu_val))
-                        G = lambda x,t : -1/2*eps*P_val_func(x,t)
-                        H = lambda x,t : eps*nu_bi
-
                         parameters = {
-                                'A' : A,
-                                'B' : B,
-                                'C' : C,
-                                'F' : F,
-                                'J' : J,
-                                'H' : H,
                                 'Height' : Height,
                                 'eps' : eps,
                                 'mu' : mu_val,
+                                'P' : P_val,
+                                'nu_bi' : nu_bi,
                                 'wave_type' : wave_type,
                                 'forcing_type' : forcing_type,
-                                'G' : G,
                                 'psiP' : psiP,
                                 'xLen' : xLen,
                                 'xOffset' : xOffset,
@@ -1767,34 +1785,11 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
 
     initial_peak = -50*np.sqrt(mu)
 
-    speed = lambda x : np.sqrt(depth(x,
-        physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
-
-    # Define depth-dependent coefficients
-    A = lambda x,t : 1
-    B = lambda x,t : 3/2*eps/depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
-    # Add sponge layer to J corresponding to a -sponge_strength*eta damping term
-    J = lambda x,t : 1/4*depth_deriv(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))/\
-                np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
-    G = lambda x,t : -1/2*eps*P/\
-                np.sqrt(depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
-    H = lambda x,t : eps*nu_bi
-
-    # This is the leading order (t_0) movement
-    F = lambda x,t : speed(x)
-
-    C = lambda x,t : 1/6*mu*depth(x, physical_slope=physical_slope, depth_ratio = np.sqrt(mu))
-
     parameters = {
-            'A' : A,
-            'B' : B,
-            'C' : C,
-            'F' : F,
-            'G' : G,
-            'J' : J,
             'Height' : Height,
-            'H' : H,
             'eps' : eps,
+            'P' : P,
+            'nu_bi' : nu_bi,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
             'xLen' : xLen,
