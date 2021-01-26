@@ -548,8 +548,6 @@ def generate_statistics(filename=None, data_array=None,
 
     # Calculate energy
     energies = energy(data_array)
-    # Normalize by initial energy
-    energies_normalized = energies/energies[{'x/h':0}]
 
     # Calculate peak times
     peak_times = interpolated_peak_coords(data_array, num_peaks=1)
@@ -572,8 +570,7 @@ def generate_statistics(filename=None, data_array=None,
             } if asymmetry_partitions else {}),
         **({'biphase' : ('x/h' , biphases)} if
             save_biphase else {}),
-        'E/E_0' : ('x/h' ,
-            energies_normalized),
+        'E/E_0' : ('x/h' , energies),
         't_peak*sqrt(g/h)' : ('x/h' , peak_times),
         'c_peak/sqrt(g*h)' : ('x/h' , peak_speeds),
         **({'z_inflection/h' : ('x/h' , inflection_heights)} if

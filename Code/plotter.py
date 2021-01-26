@@ -971,11 +971,6 @@ def plot_energy_template(data_arrays, **kwargs):
         **kwargs,
         })
 
-    ax = atleast_2d(fig.axes)
-    for ix in np.ndindex(ax.shape[1]):
-        # Put horizontal line at y=1
-        ax[0,ix].item().axhline(1, color='0.75', zorder=-1)
-
     return fig
 
 def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
