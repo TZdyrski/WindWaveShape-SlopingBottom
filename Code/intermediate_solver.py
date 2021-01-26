@@ -21,7 +21,6 @@ class kdvSystem():
             slope=0, slope_nondim_ratio=None,
             shelf_break=0, min_depth=0.06,
             periodic=True, mirror_domain=False,
-            mirror_domain_boundary=0,
             *args, **kwargs):
         """Initialize kdvSystem class instance.
 
@@ -100,9 +99,6 @@ class kdvSystem():
         mirror_domain : boolean
             If True, mirror functional coefficients A, B, C, etc.
             Implies periodic=True. Default is False.
-        mirror_domain_boundary : float
-            The x location at which the domain is mirrored. Default is
-            0.
         """
 
         ## Physical parameters
@@ -227,19 +223,22 @@ class kdvSystem():
 
         self.mirror_domain = mirror_domain
         if self.mirror_domain:
-            def mirror_func(func, mirror_domain_boundary):
+            def mirror_func(func):
+                # Note that self.mirror_domain_boundary is defined
+                # later, in set_spatial_grid, once we know the original,
+                # non-doubled domain length
                 temp = lambda x,t : func(x, t)\
-                        *(x <= mirror_domain_boundary) \
-                        + func(2*mirror_domain_boundary-x,t) \
-                        *(x > mirror_domain_boundary)
+                        *(x <= self.mirror_domain_boundary) \
+                        + func(2*self.mirror_domain_boundary-x,t) \
+                        *(x > self.mirror_domain_boundary)
                 return temp
-            self.A = mirror_func(self.A, mirror_domain_boundary=mirror_domain_boundary)
-            self.B = mirror_func(self.B, mirror_domain_boundary=mirror_domain_boundary)
-            self.C = mirror_func(self.C, mirror_domain_boundary=mirror_domain_boundary)
-            self.G = mirror_func(self.G, mirror_domain_boundary=mirror_domain_boundary)
-            self.F = mirror_func(self.F, mirror_domain_boundary=mirror_domain_boundary)
-            self.H = mirror_func(self.H, mirror_domain_boundary=mirror_domain_boundary)
-            self.J = mirror_func(self.J, mirror_domain_boundary=mirror_domain_boundary)
+            self.A = mirror_func(self.A)
+            self.B = mirror_func(self.B)
+            self.C = mirror_func(self.C)
+            self.G = mirror_func(self.G)
+            self.F = mirror_func(self.F)
+            self.H = mirror_func(self.H)
+            self.J = mirror_func(self.J)
 
             self.periodic = True
         else:
@@ -342,6 +341,14 @@ class kdvSystem():
         else:
             self.WaveLength = WaveLength
 
+        # Offset origin from display window
+        if xOffset == 'nice_value':
+            self.xOffset = 8*np.sqrt(abs(self.C(-np.inf,0))/abs(self.B(-np.inf,0)))
+        elif xOffset is not None:
+            self.xOffset = xOffset
+        else:
+            self.xOffset = 0
+
         if xLen == 'cnoidal':
             # Ensure WaveLength isn't larger than default xLen
             regularized_wave_length = min(self.WaveLength,
@@ -355,6 +362,7 @@ class kdvSystem():
             self.xLen = xLen
 
         if self.mirror_domain:
+            self.mirror_domain_boundary = xLen/2-self.xOffset
             # Double xLen if the domain should be mirrored
             self.xLen = 2*self.xLen
 
@@ -384,14 +392,6 @@ class kdvSystem():
             self.dx = self.xLen / self.xNum
         else:
             self.dx = self.xLen / (self.xNum -1)
-
-        # Offset origin from display window
-        if xOffset == 'nice_value':
-            self.xOffset = 8*np.sqrt(abs(self.C(-np.inf,0))/abs(self.B(-np.inf,0)))
-        elif xOffset is not None:
-            self.xOffset = xOffset
-        else:
-            self.xOffset = 0
 
         self.x = np.linspace(
                 -0.5*self.xLen-self.xOffset,
@@ -1763,12 +1763,10 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
     xOffset = -0
 
     if mirror_domain:
-        mirror_domain_boundary = xLen/2-xOffset
         periodic = True
         deriv_type = 'FFT'
         sponge_strength = 0
     else:
-        mirror_domain_boundary = None
         periodic = False
         deriv_type = None
 
@@ -1801,8 +1799,6 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2,
             'periodic' : periodic,
             'mirror_domain' : mirror_domain,
             'sponge_strength' : sponge_strength,
-            **({'mirror_domain_boundary' : mirror_domain_boundary} if
-                mirror_domain_boundary is not None else {}),
             **({'deriv_type' : deriv_type} if deriv_type is not None else {}),
             }
 
