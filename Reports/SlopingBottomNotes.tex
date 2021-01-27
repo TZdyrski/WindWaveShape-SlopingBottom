@@ -166,25 +166,25 @@ we have
   \eta &= a_0 \eta' = h_0 \epsilon \eta' \,, \\
   \phi &= \phi'\frac{a_0}{k_E}\sqrt{\frac{g}{h_0}} =
     \frac{\phi'\epsilon}{\sqrt{\mu_E}}\sqrt{g h_0^3} \,, \\
-  h(x) &= \htil(\epsilon x) = \htil'(\epsilon x') h_0 \,.
+  h(x) &= \htil(\beta x) = \htil'(\beta x') h_0 \,.
   \end{aligned}
 \end{equation}
 Our system's dynamics are controlled by three small, non-dimensional
-parameters: $\epsilon \coloneqq a_0/h_0$, $\mu_E \coloneqq (k_E h_0)^2$
-and $P k_E/(\rho_w g)$.
+parameters: $\epsilon \coloneqq a_0/h_0$, $\mu_E \coloneqq (k_E h_0)^2$,
+$P k_E/(\rho_w g)$ and $\beta \coloneqq \partial_x h / k_E h_0$.
 We will later require $\order{\epsilon} = \order{\mu_E} =
-\order{Pk_E/(\rho_w g)}$.
+\order{Pk_E/(\rho_w g)} = \order{\beta}$.
 We have also specified that the depth varies slowly by defining a new
 depth function $\htil$, where the $x$-coordinate is stretched by a
-factor of $\epsilon$; this ensures that all derivatives $\partial_x h'$
-yield another factor of $\epsilon$ (\ie $\htil(q)$ varies on the scale of
-$q \sim 1$).
+factor of $\beta$; this ensures that all derivatives $\partial_x h'$
+yield a factor of $\beta$ (\ie $\htil(q)$ varies on the scale of $q \sim
+1$).
 Now, our non-dimensional equations take the form
 \begin{alignat}{2}
   0 &= \mu_E \phi'_{x'x'} + \mu_E \phi'_{y'y'} + \phi'_{z'z'} &&\qq{on}
     -1 < z' < \epsilon \eta' \,, \label{eq:laplace_nondim} \\
-  \phi'_{z'} &= -\mu \epsilon \htil'_{x'} \phi'_{x'} - \mu \epsilon \htil'_{y'} \phi'_{y'}
-    &&\qq{on} z'=-\htil'(\epsilon x') \,, \label{eq:bottom_bc_nondim} \\
+  \phi'_{z'} &= -\mu \beta \htil'_{x'} \phi'_{x'} - \mu \beta \htil'_{y'} \phi'_{y'}
+    &&\qq{on} z'=-\htil'(\beta x') \,, \label{eq:bottom_bc_nondim} \\
   \phi'_{z'} &= \mu_E \eta'_{t'} +
     \epsilon \mu_E \phi'_{x'} \eta'_{x'} +
     \epsilon \mu_E \phi'_{y'} \eta'_{y'}
@@ -196,17 +196,17 @@ Now, our non-dimensional equations take the form
     \phi_{z'}^{\prime \, 2}} &&\qq{on} z'= \epsilon \eta' \,.
     \label{eq:dynamic_bc_nondim}
 \end{alignat}
-Here, we have used $\partial_x \htil = \epsilon \htil'$ with $\htil'
-\coloneqq \eval{\dv*{\htil(q)}{q}}_{q = \epsilon x}$.
+Here, we have used $\partial_x \htil = \beta \htil'$ with $\htil'
+\coloneqq \eval{\dv*{\htil(q)}{q}}_{q = \beta x}$.
 For our derivation of the modified KdV equation, we will only retain
 the first-order correction $\order{\mu}$ terms.
 Thus, the sloping bottom $\htil'_x$ term will not actually contribute.
 Instead, as we will show in \cref{sec:boussinesq} the weak slope
-assumption $\htil = \htil(\epsilon x)$ means the wave doesn't feel the slope of the
+assumption $\htil = \htil(\beta x)$ means the wave doesn't feel the slope of the
 bottom; rather the water depth decreases adiabatically.
 \textbf{In other words, we will find that it is sufficient to replace the
 constant water depth $h$ in the ordinary Boussinesq equations with $h
-\to \htil(\epsilon x)$.
+\to \htil(\beta x)$.
 We will drop the primes throughout the remainder of this section for
 readability.
 }
@@ -217,9 +217,9 @@ Laplace's equation.
 We will only require solutions accurate to $\order{\mu}$, but we must
 calculate $\phi$ to $\order{\mu^2}$ to deal with cancellations of $\mu$.
 We will do this be expanding $\phi$ in a Taylor series about the bottom
-$z=-\htil(\epsilon x)$:
+$z=-\htil(\beta x)$:
 \begin{equation}
-  \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+\htil(\epsilon x)}^n\phi_n(x,t) \,.
+  \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+\htil(\beta x)}^n\phi_n(x,t) \,.
 \end{equation}
 Derivatives in the $\vu{z}$ direction give
 \begin{equation}
@@ -288,8 +288,8 @@ implies
       \,.
   \end{split}
 \end{equation}
-Note that we removed the factor of $\epsilon$ to convert
-\cref{eq:bottom_bc_nondim} back to $\epsilon \htil' = \grad_X \htil$.
+Note that we removed the factor of $\beta$ to convert
+\cref{eq:bottom_bc_nondim} back to $\beta \htil' = \grad_X \htil$.
 This implies
 \begin{equation}
   \phi_1 = -\mu \frac{(\grad_X \htil) \vdot (\grad_X \phi_0)}{H}
@@ -343,20 +343,21 @@ If we assume $\mu \ll 1$, we have,
   \order{\mu^3} \,.
   \end{split}
 \end{equation}
-Recall that $\htil = \htil(\epsilon x)$.
-Thus, $\grad_X \htil = \epsilon \htil' \vu{x}$ with $\htil' \coloneqq
-\eval{\dv*{\htil(q)}{q}}_{q = \epsilon x}$, and $\phi$ simplifies to
+Recall that $\htil = \htil(\beta x)$.
+Thus, $\grad_X \htil = \beta \htil' \vu{x}$ with $\htil' \coloneqq
+\eval{\dv*{\htil(q)}{q}}_{q = \beta x}$, and $\phi$ simplifies to
 \begin{equation}
   \begin{split}
     \phi &= \phi_0
     - \mu \frac{1}{2} (z+\htil)^2 \grad^2_X \phi_0
     \\&\qquad
     + \mu^2 \bqty{\frac{1}{24}(z+\htil)^4 \grad^4_X \phi_0
-    - \frac{\epsilon}{\mu}(z+\htil) \htil' \vu{x} \vdot (\grad_X \phi_0) } +
+    - \frac{\beta}{\mu}(z+\htil) \htil' \vu{x} \vdot (\grad_X \phi_0) } +
     \order{\mu^3} \,.
   \end{split}
   \label{eq:phi_expansion}
 \end{equation}
+Here, we have assumed $\order{\beta} = \order{\mu}$.
 Notice that this only differs from the flat-bottomed case at
 $\order{\mu^2}$.
 We will use this expansion for the remainder of the manuscript.
@@ -380,7 +381,7 @@ evaluated at $z=\epsilon \eta$, and truncate to $\order{\mu}$.
 Then, we have reduced our system to the Boussinesq equations with a
 pressure forcing term,
 \begin{gather}
-  \eta_t + H \grad^2_X \varphi + \pqty{\epsilon \htil' \vu{x} + \epsilon \grad_X \eta}
+  \eta_t + H \grad^2_X \varphi + \pqty{\beta \htil' \vu{x} + \epsilon \grad_X \eta}
     \vdot \grad_X \varphi
     - \mu \frac{1}{6} H^3 \grad^4_X \varphi
     - \frac{1}{2} \mu \epsilon H^2 (\grad_X \eta) \vdot
@@ -396,7 +397,7 @@ Note that we have used the total depth $H\coloneqq \htil+\epsilon\eta$.
 Restricting our attention to one-dimensional waves,
 \cref{eq:boussinesq_kin,eq:boussinesq_dyn} become
 \begin{gather}
-  \eta_t + H \partial^2_x \varphi + \pqty{\epsilon \htil' + \epsilon \partial_x \eta}
+  \eta_t + H \partial^2_x \varphi + \pqty{\beta \htil' + \epsilon \partial_x \eta}
     \partial_x \varphi
     - \mu \frac{1}{6} H^3 \partial^4_x \varphi
     - \frac{1}{2} \mu \epsilon H^2 (\partial_x \eta)
@@ -411,7 +412,7 @@ Further, we will now assume $\order{\epsilon} = \order{\mu} \ll 1$ which
 implies $\Ur = \order{1}$.
 This further simplifies to
 \begin{gather}
-  \eta_t + H \partial^2_x \varphi + \pqty{\epsilon \htil' + \epsilon \partial_x \eta}
+  \eta_t + H \partial^2_x \varphi + \pqty{\beta \htil' + \epsilon \partial_x \eta}
     \partial_x \varphi
     - \mu \frac{1}{6} H^3 \partial^4_x \varphi
     = \order{\mu^2}
@@ -437,22 +438,22 @@ These are equivalent to the flat-bottom Boussinesq equations
 since we only retained terms up to $\order{\mu}$; the Taylor expansion
 of $\phi$ only differs from the flat-bottomed case at $\order{\mu^2}$,
 and we have dropped higher order terms when re-writing the $H^3$ term.
-This means that---for weak sloping bottoms $\htil = \htil(\epsilon x)$---we could
+This means that---for weak sloping bottoms $\htil = \htil(\beta x)$---we could
 have simply begun from the flat-bottomed Boussinesq equations and
-replaced $h \to \htil(\epsilon x)$; \ie the weak sloping bottom is equivalent to
+replaced $h \to \htil(\beta x)$; \ie the weak sloping bottom is equivalent to
 an adiabatic change of the water depth, without introducing any
 additional ``sloping bottom terms''.
 
 \section{\label{sec:intermediate} Modified KdV equation}
 We will expand our system in multiple time scales $t_n = \epsilon^n t$
-and multiple spatial scales $x_n = \epsilon^n x$ for $n= 0,1,2,\ldots$.
+and multiple spatial scales $x_n = \beta^n x$ for $n= 0,1,2,\ldots$.
 Thus, all time derivative become
 \begin{equation}
   \pdv{t} \to \pdv{t_0} + \epsilon \pdv{t_1} + \ldots \,,
 \end{equation}
 and spatial derivatives become
 \begin{equation}
-  \pdv{x} \to \pdv{x_0} + \epsilon \pdv{x_1} + \ldots \,.
+  \pdv{x} \to \pdv{x_0} + \beta \pdv{x_1} + \ldots \,.
 \end{equation}
 Then, we expand our variables in an asymptotic series of $\epsilon$
 \begin{align}
@@ -471,11 +472,11 @@ The equations now become
     & \pdv{\eta_0}{t_0} + \epsilon \pdv{\eta_0}{t_1}
       + \epsilon \pdv{\eta_1}{t_0}
       + \htil \pdv[2]{\varphi_0}{x_0} + \epsilon \htil \pdv[2]{\varphi_1}{x_0}
-      + \epsilon \htil \pdv{\varphi_0}{x_0}{x_1}
-      + \epsilon \htil \pdv{\varphi_0}{x_1}{x_0}
+      + \beta \htil \pdv{\varphi_0}{x_0}{x_1}
+      + \beta \htil \pdv{\varphi_0}{x_1}{x_0}
       + \epsilon \eta_0 \pdv[2]{\varphi_0}{x_0}
     \\ &\qquad
-      + \epsilon \htil' \pdv{\varphi_0}{x_0}
+      + \beta \htil' \pdv{\varphi_0}{x_0}
       + \epsilon \pdv{\eta_0}{x_0} \pdv{\varphi_0}{x_0}
       - \mu \frac{1}{6} \htil^3 \pdv[4]{\varphi_0}{x_0}
       = \order{\mu^2}
@@ -493,8 +494,8 @@ The equations now become
 It will be useful to boost into a frame (denoted with tildes) moving
 with the linear, shallow-water phase speed $\ctil = \sqrt{\htil(x_1)}$:
 \begin{gather}
-  \tilde{\xi}_+ = - t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\epsilon x'_0)} \,, \\
-  \tilde{\xi}_- = t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\epsilon x'_0)} \,, \\
+  \tilde{\xi}_+ = - t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\beta x'_0)} \,, \\
+  \tilde{\xi}_- = t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\beta x'_0)} \,, \\
   \tilde{x}_1 = x_1 \,, \\
   \tilde{t}_1 = t_1 \,,
 \end{gather}
@@ -538,11 +539,11 @@ This gives
       + \frac{\epsilon}{\ctil^2(x_1)} \htil \pdv[2]{\varphi_1}{\xi_+}
       + 2 \frac{\epsilon}{\ctil^2(x_1)} \htil \pdv{\varphi_1}{\xi_+}{\xi_-}
       + \frac{\epsilon}{\ctil^2(x_1)} \htil \pdv[2]{\varphi_1}{\xi_-}
-      + \frac{\epsilon}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_+}{x_1}
-      + \frac{\epsilon}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_-}{x_1}
+      + \frac{\beta}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_+}{x_1}
+      + \frac{\beta}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_-}{x_1}
     \\ &\qquad
-      + \frac{\epsilon}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_+}{x_1}
-      + \frac{\epsilon}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_-}{x_1}
+      + \frac{\beta}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_+}{x_1}
+      + \frac{\beta}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_-}{x_1}
       - \frac{\epsilon \ctil'(x_1)}{\ctil^2(x_1)} \htil \pdv{\varphi_0}{\xi_+}
       - \frac{\epsilon \ctil'(x_1)}{\ctil^2(x_1)} \htil \pdv{\varphi_0}{\xi_-}
     \\ &\qquad
@@ -550,8 +551,8 @@ This gives
       + 2\frac{\epsilon}{\ctil^2(x_1)} \eta_0 \pdv{\varphi_0}{\xi_+}{\xi_-}
       + \frac{\epsilon}{\ctil^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_-}
     \\ &\qquad
-      + \frac{\epsilon}{\ctil(x_1)} \htil' \pdv{\varphi_0}{\xi_+}
-      + \frac{\epsilon}{\ctil(x_1)} \htil' \pdv{\varphi_0}{\xi_-}
+      + \frac{\beta}{\ctil(x_1)} \htil' \pdv{\varphi_0}{\xi_+}
+      + \frac{\beta}{\ctil(x_1)} \htil' \pdv{\varphi_0}{\xi_-}
     \\ &\qquad
       + \frac{\epsilon}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
       + \frac{\epsilon}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_-}
@@ -645,20 +646,20 @@ order $\order{\epsilon}$.
     =
     \\ &\qquad
       - \pdv{\eta_0}{t_1}
-      - 2 \ctil(x_1) \pdv{\varphi_0}{\xi_+}{x_1}
+      - 2 \frac{\beta}{\epsilon} \ctil(x_1) \pdv{\varphi_0}{\xi_+}{x_1}
       + \ctil'(x_1) \pdv{\varphi_0}{\xi_+}
       - \frac{1}{\ctil^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
-      - \frac{\htil'}{\ctil(x_1)} \pdv{\varphi_0}{\xi_+}
+      - \frac{\beta}{\epsilon} \frac{\htil'}{\ctil(x_1)} \pdv{\varphi_0}{\xi_+}
     \\ &\qquad\qquad
       - \frac{1}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
       + \frac{\mu}{\epsilon} \htil \frac{1}{6} \pdv[4]{\varphi_0}{\xi_+}
     \\ &\qquad
     =
       - \pdv{f_0}{\xi_+}{t_1}
-      - 2 \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
+      - 2 \frac{\beta}{\epsilon} \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
       + \ctil'(x_1) \pdv{f_0}{\xi_+}
       - \frac{1}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
-      - \frac{\htil'}{\ctil(x_1)} \pdv{f_0}{\xi_+}
+      - \frac{\beta}{\epsilon} \frac{\htil'}{\ctil(x_1)} \pdv{f_0}{\xi_+}
     \\ &\qquad\qquad
       + \frac{1}{\ctil^2(x_1)} \pdv[2]{f_0}{\xi_+} \pdv{f_0}{\xi_+}
       + \frac{\mu}{\epsilon} \ctil^2(x_1) \frac{1}{6} \pdv[4]{f_0}{\xi_+}
@@ -690,8 +691,8 @@ We can eliminate $\eta_1$ from these equations to give
   \\ &\qquad
   =
     - 2 \pdv{f_0}{\xi_+}{t_1}
-    - 2 \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
-    - \ctil'(x_1) \pdv{f_0}{\xi_+}
+    - 2 \frac{\beta}{\epsilon} \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
+    - \frac{\beta}{\epsilon} \ctil'(x_1) \pdv{f_0}{\xi_+}
   \\ &\qquad\qquad
     - \frac{3}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
     - \frac{1}{3} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[4]{f_0}{\xi_+}
@@ -708,8 +709,8 @@ particular, this means we will choose
 Thus, the left hand side vanishes:
 \begin{equation}
   2 \pdv{f_0}{\xi_+}{t_1}
-  + 2 \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
-  + \ctil'(x_1) \pdv{f_0}{\xi_+}
+  + 2 \frac{\beta}{\epsilon} \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
+  + \frac{\beta}{\epsilon} \ctil'(x_1) \pdv{f_0}{\xi_+}
   + \frac{3}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
   + \frac{1}{3} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[4]{f_0}{\xi_+}
   + \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_+}
@@ -719,8 +720,8 @@ Thus, the left hand side vanishes:
 Converting back to $\eta_0$ gives
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + \ctil(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \ctil'(x_1) \eta_0
+  + \frac{\beta}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \frac{\beta}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_+}
@@ -739,8 +740,8 @@ If we choose the Generalized Miles forcing type, then
 This gives
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + \ctil(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \ctil'(x_1) \eta_0
+  + \frac{\beta}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \frac{\beta}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \pdv{p_0(\xi_+ + \psi_P)}{\xi_+}
@@ -759,8 +760,8 @@ This gives the damped, variable-coefficient Korteweg-de Vries-Burgers
 equation,
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + \ctil(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \ctil'(x_1) \eta_0
+  + \frac{\beta}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \frac{\beta}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{\xi_+}
@@ -773,7 +774,7 @@ KdV-Burgers (vcKdV-Burgers) equation (\ie without the term proportional
 to $\eta_0$) by defining a new quantity $H = \eta_0/\sqrt{\ctil(x_1)}$:
 \begin{equation}
   \frac{1}{\ctil(x_1)} \pdv{H}{t_1}
-  + \pdv{H}{x_1}
+  + \frac{\beta}{\epsilon} \pdv{H}{x_1}
   + \frac{3}{2} \frac{1}{\sqrt{\ctil^7(x_1)}} H \pdv{H}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil(x_1) \pdv[3]{H}{\xi_+}
   + \frac{1}{2} \frac{P_J}{\ctil^2(x_1)} \pdv[2]{H}{\xi_+}
@@ -794,7 +795,7 @@ of variables
 \end{equation}
 The equation becomes
 \begin{equation}
-  \pdv{H}{X_1}
+  \frac{\beta}{\epsilon} \pdv{H}{X_1}
   + \frac{3}{2} \ctil^{q-p-7/2}(X_1) H \pdv{H}{\Xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^{3q-p+1}(X_1) \pdv[3]{H}{\Xi_+}
   + \frac{1}{2} P_J \ctil^{2q-p-2}(X_1) \pdv[2]{H}{\Xi_+}
@@ -803,7 +804,7 @@ The equation becomes
 If we wish to make the dispersive and wind-forcing terms have constant
 coefficients, we choose $p=-8$ and $q=-3$ to give
 \begin{equation}
-  \pdv{H}{X_1}
+  \frac{\beta}{\epsilon} \pdv{H}{X_1}
   + \frac{3}{2} \ctil^{3/2}(X_1) H \pdv{H}{\Xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \pdv[3]{H}{\Xi_+}
   + \frac{1}{2} P_J \pdv[2]{H}{\Xi_+}
@@ -824,13 +825,13 @@ Since the solution $\eta_0(x_0,t_0) = f_0(\xi_+(x_0,t_0))$ only
 depends on the single coordinate $\xi_+$, we can transform back from
 $\xi_+$ the transformation back to $x_0$ and $t_0$ can be parameterized
 by either $x_0$ or $t_0$, rather than both in the full combination
-$\xi_+ = -t_0 + \int^{x_0}_0 \dd{x}/\ctil(\epsilon x)$.
+$\xi_+ = -t_0 + \int^{x_0}_0 \dd{x}/\ctil(\beta x)$.
 Choosing $x_0$ means replacing $\partial_{\xi_+}$ with $\ctil(x_1)
 \partial_{x_0}$ in \cref{eq:kdv_burgers}:
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + \ctil(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \ctil'(x_1) \eta_0
+  + \frac{\beta}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \frac{\beta}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{x_0}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{x_0}
   + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{x_0}
@@ -849,11 +850,11 @@ yields
   + \frac{1}{2} \epsilon \frac{P_J}{c} \pdv[2]{\eta_0}{x}
   = 0 \,.
 \end{equation}
-Here, we have transformed back to $x = x_0$, $x = x_1/\epsilon$, $t =
+Here, we have transformed back to $x = x_0$, $x = x_1/\beta$, $t =
 t_0$, and $t = t_1/\epsilon$.
-We have also defined $c(x) = \ctil(\epsilon x) = \sqrt{h(x)}$ and used
-$\ctil'(x_1) = \partial_x \ctil(\epsilon x)/\epsilon = \partial_x
-c(x)/\epsilon$.
+We have also defined $c(x) = \ctil(\beta x) = \sqrt{h(x)}$ and used
+$\ctil'(x_1) = \partial_x \ctil(\beta x)/\beta = \partial_x
+c(x)/\beta$.
 
 The solitary wave solutions of the unforced ($P=0$) KdV equation
 balance dispersion $\partial_x^3 \eta_0$ with focusing nonlinearity
