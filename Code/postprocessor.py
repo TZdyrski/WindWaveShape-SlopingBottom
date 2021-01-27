@@ -17,10 +17,11 @@ import numpy as np
 import scipy.special as spec
 import xarray as xr
 import data_csv
+from inspect import signature
 from useful_functions import round_sig_figs, derivative, \
         spatial_xarray_derivative, get_var_stats,\
         find_peak_indices, find_peak_coords, interpolated_peak_coords,\
-        find_inflection_heights
+        find_inflection_heights, depth
 
 def skewness(profile):
     """Get the skewness of the solution calculated with
@@ -581,13 +582,27 @@ def generate_statistics(filename=None, data_array=None,
         attrs=data_array.attrs)
 
     # Only consider signal between the starting peak and the ending peak
+    # (or top of slope, whichever happens first)
     initial_peak = interpolated_peak_coords(data_array[{'t*sqrt(g/h)':0}],
             dim_to_search='x/h', num_peaks=1)
     final_peak = interpolated_peak_coords(data_array[{'t*sqrt(g/h)':-1}],
             dim_to_search='x/h', num_peaks=1)
+
+    slope = data_array.attrs.get('slope',
+            signature(depth).parameters['physical_slope'].default)
+    min_depth = data_array.attrs.get('min_depth',
+            signature(depth).parameters['min_depth'].default)
+    shelf_break = data_array.attrs.get('shelf_break',
+            signature(depth).parameters['shelf_break'].default)
+    if slope != 0:
+        top_of_slope = (1-min_depth)/slope + shelf_break
+    else:
+        top_of_slope = np.inf
+    final_peak = np.minimum(final_peak, top_of_slope)
+
     statistics = statistics.where(np.logical_and(
         data_array['x/h'] >= initial_peak+5,
-        data_array['x/h'] <= final_peak-5), drop=True)
+        data_array['x/h'] <= final_peak-10), drop=True)
 
     return statistics
 
