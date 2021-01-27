@@ -1734,7 +1734,6 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                                 wave_length=dataClass.WaveLength,
                                 **parameters, stack_coords=False)
 
-
 def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     """ Compare to Knowles and Yeh 2018 (doi:10.1017/jfm.2018.395) for
     validation. Save the results to the directory given by
