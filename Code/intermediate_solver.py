@@ -364,6 +364,7 @@ class kdvSystem():
         if self.mirror_domain:
             self.mirror_domain_boundary = xLen/2-self.xOffset
             # Double xLen if the domain should be mirrored
+            self.xOffset = self.xOffset - self.xLen/2
             self.xLen = 2*self.xLen
 
         if xNum is not None:
