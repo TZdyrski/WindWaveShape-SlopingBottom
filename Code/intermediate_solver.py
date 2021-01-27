@@ -518,7 +518,7 @@ class kdvSystem():
     def add_sponge_layer(self, sponge_strength=0, sponge_absorb_width=5,
             sponge_ramp_width=1, **kwags):
         """
-        Adds an exponential sponge layer to the edges of the domain by
+        Adds a tanh sponge layer to the edges of the domain by
         adding a damping term to self.J, which is linear damping term
         -self.J*y.
 
@@ -540,8 +540,8 @@ class kdvSystem():
 
         # Define absorbing boundary layers at left and right sides
         sponge = lambda x : sponge_strength*(
-                np.exp((x-xRight+sponge_absorb_width)/sponge_ramp_width)
-                +np.exp(-(x-xLeft-sponge_absorb_width)/sponge_ramp_width)
+                np.tanh((x-xRight+sponge_absorb_width)/sponge_ramp_width)
+                +np.tanh(-(x-xLeft-sponge_absorb_width)/sponge_ramp_width)
                 )
 
         J_prior = self.J
