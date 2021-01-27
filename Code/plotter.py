@@ -238,7 +238,10 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                     *np.sqrt(data_arrays[0,ix].attrs['mu'])\
                     *bathymetry_x_scale,
                     kwargs={'physical_slope' : data_arrays[0,ix].attrs['slope'],
-                    'depth_ratio' : np.sqrt(data_arrays[0,ix].attrs['mu'])})
+                    'depth_ratio' : np.sqrt(data_arrays[0,ix].attrs['mu']),
+                    'mirror_domain_boundary' :
+                        data_arrays[0,ix].attrs.get('mirror_domain_boundary', None)
+                    })
 
         if ax_ylabel is not None:
             ax_ylabel = new_ax_ylabel
@@ -591,7 +594,11 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
                     data_arrays[ix]['x/h']\
                     *np.sqrt(data_arrays[ix].attrs['mu']),
                     kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
-                    'depth_ratio' : np.sqrt(data_arrays[ix].attrs['mu'])})
+                    'depth_ratio' :
+                    np.sqrt(data_arrays[ix].attrs['mu']),
+                    'mirror_domain_boundary' :
+                        data_arrays[ix].attrs.get('mirror_domain_boundary', None)
+                    })
 
     plot_biphase = 'biphase' in data_arrays[0].data_vars
     plot_peak_time = 't_peak*sqrt(g/h)' in data_arrays[0].data_vars
@@ -606,7 +613,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
                         data_arrays[ix]['x/h']\
                         *np.sqrt(data_arrays[ix].attrs['mu']),
                         kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
-                        'depth_ratio' : np.sqrt(data_arrays[ix].attrs['mu'])})
+                        'depth_ratio' : np.sqrt(data_arrays[ix].attrs['mu']),
+                        'mirror_domain_boundary' :
+                            data_arrays[ix].attrs.get('mirror_domain_boundary', None)
+                        })
 
     ax_ylabel_list = ['Height'+'\n'+r'$\max(\eta)/h_0$',
             'Relative'+'\n'+'Height'+'\n'+r'$\max(\eta)/h(x)$',
@@ -2591,12 +2601,16 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     shoreline = xr.apply_ufunc(depth,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
-            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu'])},
+            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None)
+                },
             vectorize=True)\
     / xr.apply_ufunc(depth_deriv,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
-            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu'])},
+            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None)
+                },
             vectorize=True)
 
     # Convert centered_break_location from

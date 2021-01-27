@@ -196,53 +196,47 @@ class kdvSystem():
         self.m = self._calculate_m()
 
         # Add depth dependence
+        self.mirror_domain = mirror_domain
+        if self.mirror_domain:
+            self.periodic = True
+        else:
+            self.periodic = periodic
+
         if slope_nondim_ratio is None:
             depth_ratio = np.sqrt(self.mu)
         else:
             depth_ratio = slope_nondim_ratio
 
-        speed = lambda x : np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio))
+        # Note that self.mirror_domain_boundary is defined
+        # later, in set_spatial_grid, once we know the original,
+        # non-doubled domain length
+
+        speed = lambda x : np.sqrt(depth(x, physical_slope=slope,
+            depth_ratio = depth_ratio,
+            mirror_domain_boundary=self.mirror_domain_boundary))
 
         B_prior = self.B
         self.B = lambda x,t : B_prior(x,t)\
-                /depth(x, physical_slope=slope, depth_ratio = depth_ratio)
+                /depth(x, physical_slope=slope, depth_ratio = depth_ratio,
+                        mirror_domain_boundary=self.mirror_domain_boundary)
         C_prior = self.C
         self.C = lambda x,t : C_prior(x,t)\
-                *depth(x, physical_slope=slope, depth_ratio = depth_ratio)
+                *depth(x, physical_slope=slope, depth_ratio = depth_ratio,
+                        mirror_domain_boundary=self.mirror_domain_boundary)
         F_prior = self.F
         self.F = lambda x,t : F_prior(x,t)*speed(x)
         G_prior = self.G
         self.G = lambda x,t : G_prior(x,t)\
-                /np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio))
+                /np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio,
+                        mirror_domain_boundary=self.mirror_domain_boundary))
         # Note: add depth dependence for J, rather than multiply it,
         # since the flat bottom case gives J_prior=0
         J_prior = self.J
         self.J = lambda x,t : J_prior(x,t)\
-                +1/4*depth_deriv(x, physical_slope=slope, depth_ratio = depth_ratio)/\
-                np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio))
-
-        self.mirror_domain = mirror_domain
-        if self.mirror_domain:
-            def mirror_func(func):
-                # Note that self.mirror_domain_boundary is defined
-                # later, in set_spatial_grid, once we know the original,
-                # non-doubled domain length
-                temp = lambda x,t : func(x, t)\
-                        *(x <= self.mirror_domain_boundary) \
-                        + func(2*self.mirror_domain_boundary-x,t) \
-                        *(x > self.mirror_domain_boundary)
-                return temp
-            self.A = mirror_func(self.A)
-            self.B = mirror_func(self.B)
-            self.C = mirror_func(self.C)
-            self.G = mirror_func(self.G)
-            self.F = mirror_func(self.F)
-            self.H = mirror_func(self.H)
-            self.J = mirror_func(self.J)
-
-            self.periodic = True
-        else:
-            self.periodic = periodic
+                +1/4*depth_deriv(x, physical_slope=slope, depth_ratio = depth_ratio,
+                        mirror_domain_boundary=self.mirror_domain_boundary)/\
+                np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio,
+                        mirror_domain_boundary=self.mirror_domain_boundary))
 
     @staticmethod
     def functionalize(obj):
@@ -361,6 +355,7 @@ class kdvSystem():
         else:
             self.xLen = xLen
 
+        self.mirror_domain_boundary = None
         if self.mirror_domain:
             self.mirror_domain_boundary = xLen/2-self.xOffset
             # Double xLen if the domain should be mirrored
@@ -1717,8 +1712,9 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                         if wave_type == 'solitary':
                             parameters['mu'] = dataClass.mu
 
-                        # Add P_val to parameters for saving
-                        parameters['P'] = P_val
+                        if dataClass.mirror_domain_boundary is not None:
+                            # Include mirror_domain_boundary
+                            parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
 
                         # Save data
                         data_csv.save_data(data, save_prefix+'Snapshots',
@@ -1803,8 +1799,9 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     # Get default mu for solitary waves
     parameters['mu'] = dataClass.mu
 
-    # Add P to parameters for saving
-    parameters['P'] = P
+    if dataClass.mirror_domain_boundary is not None:
+        # Include mirror_domain_boundary
+        parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
 
     # Save data
     data_csv.save_data(data, save_prefix+'Knowles-Validation',
@@ -1861,6 +1858,10 @@ def gen_flat_bottom_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
 
     # Get default mu for solitary waves
     parameters['mu'] = dataClass.mu
+
+    if dataClass.mirror_domain_boundary is not None:
+        # Include mirror_domain_boundary
+        parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
 
     # Save data
     data_csv.save_data(data, save_prefix+'Flat-Bottom-Validation',

@@ -235,7 +235,8 @@ def get_var_stats(profile, var='x/h',periodic=True):
 # Here, slope is the physical slope (rise in meters)/(run in meters);
 # k_E*h should be passed to depth_ratio to convert from physical slope
 # to (rise in h_0)/(run in 1/k_E)
-def depth(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
+def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
+        min_depth=0.06, mirror_domain_boundary=None):
     # Define depth; must have depth(-np.inf) = 1
 
     slope = physical_slope/depth_ratio
@@ -254,14 +255,21 @@ def depth(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
     # Note: must be an even integer to allow for negative arguments x
     n = 10
 
-    depth = (1+min_depth)/2-(1-min_depth)/2*GammaInc(n,
+    depth_ufunc = lambda x : (1+min_depth)/2-(1-min_depth)/2*GammaInc(n,
             slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)-1)
+
+    if mirror_domain_boundary is not None:
+        depth = depth_ufunc(x)*(x <= mirror_domain_boundary) \
+                + depth_ufunc(2*mirror_domain_boundary-x)*(x > mirror_domain_boundary)
+    else:
+        depth = depth_ufunc(x)
 
     return depth
 
 # This corresponds to h'(x) in the text; that is, this is the
 # derivative of depth (normalized by the initial depth h_0)
-def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
+def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
+        min_depth=0.06, mirror_domain_boundary=None):
 
     slope = physical_slope/depth_ratio
 
@@ -282,16 +290,23 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06)
     # Note: must be an even integer to allow for negative arguments x
     n = 10
 
-    depth_deriv = -slope/n*sp.special.gamma(1/n)*GammaIncDeriv(n,
+    depth_deriv_ufunc = lambda x : -slope/n*sp.special.gamma(1/n)*GammaIncDeriv(n,
             slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)-1)
+
+    if mirror_domain_boundary is not None:
+        depth_deriv = depth_deriv_ufunc(x)*(x <= mirror_domain_boundary) \
+                - depth_deriv_ufunc(2*mirror_domain_boundary-x)*(x > mirror_domain_boundary)
+    else:
+        depth_deriv = depth_deriv_ufunc(x)
 
     return depth_deriv
 
 # derivative of depth, calculated automatically (normalized by the initial depth h_0)
-def depth_deriv_auto(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
+def depth_deriv_auto(x, physical_slope, depth_ratio=1, shelf_break=0,
+        min_depth=0.06, mirror_domain_boundary=None):
 
     depth_deriv = sp.misc.derivative(depth, x, dx=1e-6, args=(physical_slope,
-        depth_ratio, shelf_break, min_depth))
+        depth_ratio, shelf_break, min_depth, mirror_domain_boundary))
 
     return depth_deriv
 
