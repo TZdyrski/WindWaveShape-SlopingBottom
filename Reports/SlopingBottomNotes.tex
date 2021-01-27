@@ -183,7 +183,7 @@ Now, our non-dimensional equations take the form
 \begin{alignat}{2}
   0 &= \mu_E \phi'_{x'x'} + \mu_E \phi'_{y'y'} + \phi'_{z'z'} &&\qq{on}
     -1 < z' < \epsilon \eta' \,, \label{eq:laplace_nondim} \\
-  \phi'_{z'} &= -\mu^2 \htil'_{x'} \phi'_{x'} - \mu^2 \htil'_{y'} \phi'_{y'}
+  \phi'_{z'} &= -\mu \epsilon \htil'_{x'} \phi'_{x'} - \mu \epsilon \htil'_{y'} \phi'_{y'}
     &&\qq{on} z'=-\htil'(\epsilon x') \,, \label{eq:bottom_bc_nondim} \\
   \phi'_{z'} &= \mu_E \eta'_{t'} +
     \epsilon \mu_E \phi'_{x'} \eta'_{x'} +
@@ -196,7 +196,7 @@ Now, our non-dimensional equations take the form
     \phi_{z'}^{\prime \, 2}} &&\qq{on} z'= \epsilon \eta' \,.
     \label{eq:dynamic_bc_nondim}
 \end{alignat}
-Here, we have used $\partial_x \htil = \mu \htil'$ with $\htil'
+Here, we have used $\partial_x \htil = \epsilon \htil'$ with $\htil'
 \coloneqq \eval{\dv*{\htil(q)}{q}}_{q = \epsilon x}$.
 For our derivation of the modified KdV equation, we will only retain
 the first-order correction $\order{\mu}$ terms.
@@ -288,8 +288,8 @@ implies
       \,.
   \end{split}
 \end{equation}
-Note that we removed one factor of $\mu$ since
-\cref{eq:bottom_bc_nondim} was derived assuming $\htil = \htil(\epsilon x)$.
+Note that we removed the factor of $\epsilon$ to convert
+\cref{eq:bottom_bc_nondim} back to $\epsilon \htil' = \grad_X \htil$.
 This implies
 \begin{equation}
   \phi_1 = -\mu \frac{(\grad_X \htil) \vdot (\grad_X \phi_0)}{H}
@@ -344,7 +344,7 @@ If we assume $\mu \ll 1$, we have,
   \end{split}
 \end{equation}
 Recall that $\htil = \htil(\epsilon x)$.
-Thus, $\grad_X \htil = \mu \htil' \vu{x}$ with $\htil' \coloneqq
+Thus, $\grad_X \htil = \epsilon \htil' \vu{x}$ with $\htil' \coloneqq
 \eval{\dv*{\htil(q)}{q}}_{q = \epsilon x}$, and $\phi$ simplifies to
 \begin{equation}
   \begin{split}
@@ -352,7 +352,7 @@ Thus, $\grad_X \htil = \mu \htil' \vu{x}$ with $\htil' \coloneqq
     - \mu \frac{1}{2} (z+\htil)^2 \grad^2_X \phi_0
     \\&\qquad
     + \mu^2 \bqty{\frac{1}{24}(z+\htil)^4 \grad^4_X \phi_0
-    - (z+\htil) \htil' \vu{x} \vdot (\grad_X \phi_0) } +
+    - \frac{\epsilon}{\mu}(z+\htil) \htil' \vu{x} \vdot (\grad_X \phi_0) } +
     \order{\mu^3} \,.
   \end{split}
   \label{eq:phi_expansion}
@@ -380,7 +380,7 @@ evaluated at $z=\epsilon \eta$, and truncate to $\order{\mu}$.
 Then, we have reduced our system to the Boussinesq equations with a
 pressure forcing term,
 \begin{gather}
-  \eta_t + H \grad^2_X \varphi + \pqty{\mu \htil' \vu{x} + \epsilon \grad_X \eta}
+  \eta_t + H \grad^2_X \varphi + \pqty{\epsilon \htil' \vu{x} + \epsilon \grad_X \eta}
     \vdot \grad_X \varphi
     - \mu \frac{1}{6} H^3 \grad^4_X \varphi
     - \frac{1}{2} \mu \epsilon H^2 (\grad_X \eta) \vdot
@@ -396,7 +396,7 @@ Note that we have used the total depth $H\coloneqq \htil+\epsilon\eta$.
 Restricting our attention to one-dimensional waves,
 \cref{eq:boussinesq_kin,eq:boussinesq_dyn} become
 \begin{gather}
-  \eta_t + H \partial^2_x \varphi + \pqty{\mu \htil' + \epsilon \partial_x \eta}
+  \eta_t + H \partial^2_x \varphi + \pqty{\epsilon \htil' + \epsilon \partial_x \eta}
     \partial_x \varphi
     - \mu \frac{1}{6} H^3 \partial^4_x \varphi
     - \frac{1}{2} \mu \epsilon H^2 (\partial_x \eta)
@@ -411,7 +411,7 @@ Further, we will now assume $\order{\epsilon} = \order{\mu} \ll 1$ which
 implies $\Ur = \order{1}$.
 This further simplifies to
 \begin{gather}
-  \eta_t + H \partial^2_x \varphi + \pqty{\mu \htil' + \epsilon \partial_x \eta}
+  \eta_t + H \partial^2_x \varphi + \pqty{\epsilon \htil' + \epsilon \partial_x \eta}
     \partial_x \varphi
     - \mu \frac{1}{6} H^3 \partial^4_x \varphi
     = \order{\mu^2}
@@ -445,7 +445,7 @@ additional ``sloping bottom terms''.
 
 \section{\label{sec:intermediate} Modified KdV equation}
 We will expand our system in multiple time scales $t_n = \epsilon^n t$
-and multiple spatial scales $x_n = \mu^n x$ for $n= 0,1,2,\ldots$.
+and multiple spatial scales $x_n = \epsilon^n x$ for $n= 0,1,2,\ldots$.
 Thus, all time derivative become
 \begin{equation}
   \pdv{t} \to \pdv{t_0} + \epsilon \pdv{t_1} + \ldots \,,
