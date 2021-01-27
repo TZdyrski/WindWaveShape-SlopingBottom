@@ -184,7 +184,7 @@ Now, our non-dimensional equations take the form
   0 &= \mu_E \phi'_{x'x'} + \mu_E \phi'_{y'y'} + \phi'_{z'z'} &&\qq{on}
     -1 < z' < \epsilon \eta' \,, \label{eq:laplace_nondim} \\
   \phi'_{z'} &= -\mu^2 \htil'_{x'} \phi'_{x'} - \mu^2 \htil'_{y'} \phi'_{y'}
-    &&\qq{on} z'=-\htil' \,, \label{eq:bottom_bc_nondim} \\
+    &&\qq{on} z'=-\htil'(\epsilon x') \,, \label{eq:bottom_bc_nondim} \\
   \phi'_{z'} &= \mu_E \eta'_{t'} +
     \epsilon \mu_E \phi'_{x'} \eta'_{x'} +
     \epsilon \mu_E \phi'_{y'} \eta'_{y'}
@@ -217,9 +217,9 @@ Laplace's equation.
 We will only require solutions accurate to $\order{\mu}$, but we must
 calculate $\phi$ to $\order{\mu^2}$ to deal with cancellations of $\mu$.
 We will do this be expanding $\phi$ in a Taylor series about the bottom
-$z=-\htil(x)$:
+$z=-\htil(\epsilon x)$:
 \begin{equation}
-  \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+\htil(x)}^n\phi_n(x,t) \,.
+  \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+\htil(\epsilon x)}^n\phi_n(x,t) \,.
 \end{equation}
 Derivatives in the $\vu{z}$ direction give
 \begin{equation}
