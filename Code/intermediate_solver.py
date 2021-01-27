@@ -20,7 +20,7 @@ class kdvSystem():
             mu=None, Height=None, t_ramp=0,
             slope=0, slope_nondim_ratio=None,
             shelf_break=0, min_depth=0.06,
-            periodic=True, mirror_domain=False,
+            periodic=True, mirror_domain=True,
             *args, **kwargs):
         """Initialize kdvSystem class instance.
 
