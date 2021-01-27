@@ -645,12 +645,14 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
 
     data_arrays_rearranged = np.empty((ax_ylabel.size,data_arrays.size),dtype=object)
 
+    x_coordinate = kwargs.get('x_coordinate')
+
     for shape_group in range(data_arrays_rearranged.shape[1]):
         split_data_arrays = [
                 data_arrays[shape_group]['max(eta)/h'],
                 data_arrays[shape_group]['max(eta)/h(x)'],
                 data_arrays[shape_group]['skewness']/
-                data_arrays[shape_group]['skewness'][{kwargs.get('x_coordinate'):0}],
+                data_arrays[shape_group]['skewness'][{x_coordinate:0}],
                 data_arrays[shape_group]['asymmetry'],
                 ]
         if plot_biphase:
@@ -710,6 +712,12 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
             ax[ax_ylabel_list.index(
                 r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$'),
                     ix].item().axhline(1, color='0.75', zorder=-1)
+            # Add line showing corresponding flat-bottom speed
+            flat_speed = 1 + 1/2*data_arrays[ix]['max(eta)/h(x)']
+            ax[ax_ylabel_list.index(
+                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$'),
+                    ix].item().plot(data_arrays[ix][x_coordinate], flat_speed,
+                            c='y')
 
         if plot_biphase:
             # Put horizontal line at y=0
