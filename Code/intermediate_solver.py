@@ -1642,7 +1642,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
     max_height = 0.6879/eps
 
     # Maximum tLen
-    tLen = 30
+    tLen = 60
 
     # Set domain length
     xLen = 100
@@ -1829,7 +1829,7 @@ def gen_flat_bottom_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
         Default is 3e-2.
     """
 
-    tLen = 50
+    tLen = 60
     xLen = 50
     periodic = True
     sponge_strength = 0
