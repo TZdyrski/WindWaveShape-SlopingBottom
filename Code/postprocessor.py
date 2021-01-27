@@ -942,6 +942,23 @@ def trim_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
         data_csv.save_data(data_array, save_prefix+'Knowles-Validation',
                 **data_array.attrs, stack_coords=True)
 
+def trim_flat_bottom_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Flat-Bottom-Validation'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim times
+        data_array = time_fractions(data_array)
+
+        # Save snapshots
+        data_csv.save_data(data_array, save_prefix+'Flat-Bottom-Validation',
+                **data_array.attrs, stack_coords=True)
 
 def move_terms(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Terms'
@@ -1298,6 +1315,7 @@ def main():
             'trim_snapshots' : trim_snapshots,
             'snapshot_locations' : snapshot_locations,
             'trim_knowles_validation' : trim_knowles_validation,
+            'trim_flat_bottom_validation' : trim_flat_bottom_validation,
             'move_terms' : move_terms,
             'move_metrics' : move_metrics,
 #            'trim_trig_verf' : trim_trig_verf,

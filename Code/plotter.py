@@ -1801,6 +1801,28 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Knowles-Validation')
 
+def plot_flat_bottom_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Flat-Bottom-Validation'
+
+    filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type':'solitary', 'P':0})
+
+    # Extract data
+    data_array = data_csv.load_data(filename, stack_coords=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+    data_arrays[0,0] = data_array
+
+    # Plot points, not lines
+    def point_plotter(data_array, x_name, axis):
+        axis.plot(data_array[x_name], data_array,'.')
+
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            plotter=point_plotter, plot_bathymetry=False)
+
+    texplot.savefig(fig,save_prefix+'Flat-Bottom-Validation')
+
 def plot_pos_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
@@ -1979,13 +2001,14 @@ def plot_pos_neg_solitary_terms(load_prefix, save_prefix, *args, **kwargs):
     texplot.savefig(fig,save_prefix+'Terms-Positive-Negative')
 
 def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs):
-    filename_base = 'Snapshots'
+    filename_base = 'Flat-Bottom-Validation'
 
     P = 0
+    slope = 0
 
     filename = data_csv.find_filenames(load_prefix, filename_base,
         parameters={'wave_type' : 'solitary', **kwargs,
-            'P' : P})
+            'P' : P, 'slope' : slope})
 
     # Extract data
     data_array = data_csv.load_data(filename, stack_coords=True)
@@ -2568,11 +2591,13 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     shoreline = xr.apply_ufunc(depth,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
-            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu'])})\
+            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu'])},
+            vectorize=True)\
     / xr.apply_ufunc(depth_deriv,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
-            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu'])})
+            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu'])},
+            vectorize=True)
 
     # Convert centered_break_location from
     # \Delta x_break/h_0
@@ -3448,6 +3473,7 @@ def main():
 #            'long_statistics_cnoidal' : plot_long_statistics_cnoidal,
             'verf_solitary' : plot_verf_solitary,
             'knowles_validation' : plot_knowles_validation,
+            'flat_bottom_validation' : plot_flat_bottom_validation,
             'pos_solitary' : plot_pos_solitary,
             'neg_solitary' : plot_neg_solitary,
             'pos_neg_solitary' : plot_pos_neg_solitary,

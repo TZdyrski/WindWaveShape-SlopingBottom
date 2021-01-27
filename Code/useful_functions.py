@@ -242,6 +242,11 @@ def depth(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06):
 
     x = np.array(x)
 
+    # The incomplete gamma function is undefined when the second
+    # argument is -1, so hard-code it
+    if slope == 0:
+        return np.ones(x.shape)
+
     GammaInc = lambda n,x : sp.special.gammainc(1/n, x**n)*np.sign(x)
 
     # Choose generalized error function parameter; larger values give a
@@ -261,6 +266,11 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0, min_depth=0.06)
     slope = physical_slope/depth_ratio
 
     x = np.array(x)
+
+    # The incomplete gamma function is undefined when the second
+    # argument is -1, so hard-code it
+    if slope == 0:
+        return np.zeros(x.shape)
 
     # Note: gammainc is the regularized incomplete gamma function
     # gammain(n,x) = 1/Gamma(n)*int_0^x e^(-t)*t^(n-1) dt
