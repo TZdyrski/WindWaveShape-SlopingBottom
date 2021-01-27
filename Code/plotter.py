@@ -1721,8 +1721,8 @@ def plot_verf_solitary(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Solitary-Verf')
 
-def plot_validation(load_prefix, save_prefix, *args, **kwargs):
-    filename_base = 'Validation'
+def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Knowles-Validation'
 
     filename = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type':'solitary', 'P':0})
@@ -1799,7 +1799,7 @@ def plot_validation(load_prefix, save_prefix, *args, **kwargs):
             "rb"), delimiter=",")
         ax[0,0].plot(validation_data[:,0],validation_data[:,1]-1, c='k')
 
-    texplot.savefig(fig,save_prefix+'Validation')
+    texplot.savefig(fig,save_prefix+'Knowles-Validation')
 
 def plot_pos_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
@@ -3447,7 +3447,7 @@ def main():
 #            'long_statistics_solitary' : plot_long_statistics_solitary,
 #            'long_statistics_cnoidal' : plot_long_statistics_cnoidal,
             'verf_solitary' : plot_verf_solitary,
-            'validation' : plot_validation,
+            'knowles_validation' : plot_knowles_validation,
             'pos_solitary' : plot_pos_solitary,
             'neg_solitary' : plot_neg_solitary,
             'pos_neg_solitary' : plot_pos_neg_solitary,

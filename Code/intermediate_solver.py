@@ -1735,9 +1735,10 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                                 **parameters, stack_coords=False)
 
 
-def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
-    """ Generate snapshots for range of parameters. Save the results to
-    the directory given by 'save_prefix'.
+def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
+    """ Compare to Knowles and Yeh 2018 (doi:10.1017/jfm.2018.395) for
+    validation. Save the results to the directory given by
+    'save_prefix'.
 
     Parameters
     ----------
@@ -1806,7 +1807,7 @@ def gen_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     parameters['P'] = P
 
     # Save data
-    data_csv.save_data(data, save_prefix+'Validation',
+    data_csv.save_data(data, save_prefix+'Knowles-Validation',
             wave_length=dataClass.WaveLength,
             **parameters, stack_coords=True)
 
@@ -2084,7 +2085,7 @@ def main():
 #            'trig_verf' : gen_trig_verf,
 #            'long_verf' : gen_long_verf,
             'snapshots' : gen_snapshots,
-            'validation' : gen_validation,
+            'knowles_validation' : gen_knowles_validation,
 #            'depth_varying' : gen_depth_varying,
 #            'press_varying' : gen_press_varying,
 #            'biviscosity' : gen_biviscosity_variation,

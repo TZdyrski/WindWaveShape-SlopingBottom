@@ -905,8 +905,8 @@ def snapshot_locations(load_prefix, save_prefix, *args, **kwargs):
         data_csv.save_data(data_array, save_prefix+'Snapshot-Locations',
                 **data_array.attrs, stack_coords=True)
 
-def trim_validation(load_prefix, save_prefix, *args, **kwargs):
-    filename_base = 'Validation'
+def trim_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Knowles-Validation'
 
     # Find filenames
     filenames = data_csv.find_filenames(load_prefix, filename_base,
@@ -939,7 +939,7 @@ def trim_validation(load_prefix, save_prefix, *args, **kwargs):
         data_array = time_fractions(data_array, fractions=fractions)
 
         # Save snapshots
-        data_csv.save_data(data_array, save_prefix+'Validation',
+        data_csv.save_data(data_array, save_prefix+'Knowles-Validation',
                 **data_array.attrs, stack_coords=True)
 
 
@@ -1297,7 +1297,7 @@ def main():
             'shape_statistics' : process_shape_statistics,
             'trim_snapshots' : trim_snapshots,
             'snapshot_locations' : snapshot_locations,
-            'trim_validation' : trim_validation,
+            'trim_knowles_validation' : trim_knowles_validation,
             'move_terms' : move_terms,
             'move_metrics' : move_metrics,
 #            'trim_trig_verf' : trim_trig_verf,
