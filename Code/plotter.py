@@ -2447,6 +2447,57 @@ def plot_pos_neg_slope_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal-GM')
 
+def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
+    for filename_base in ['Snapshots', 'Knowles-Validation', \
+            'Flat-Bottom-Validation']:
+
+        filenames = data_csv.find_filenames(load_prefix,
+                filename_base, allow_multiple_files=True)
+
+        for filename in filenames:
+
+            ax_ylabel = ['Wave'+'\n'+r'profile $\eta / h_0$']
+
+            # Extract data
+            data_array = data_csv.load_data(filename, stack_coords=True)
+
+            # Did we calculate slopes?
+            try:
+                slope_filename = data_csv.find_filenames(load_prefix,
+                        'Slopes', parameters=data_array.attrs)
+            except:
+                # There were no slope filenames
+
+                # Arrange data and parameters into 2d array for plotting
+                data_arrays = np.empty((1,1),dtype=object)
+
+            else:
+                # There was a slope filenames
+
+                # Arrange data and parameters into 2d array for plotting
+                data_arrays = np.empty((2,1),dtype=object)
+
+                # Extract data
+                slope_array = data_csv.load_data(slope_filename, stack_coords=True)
+
+                data_arrays[1,0] = slope_array
+
+                # Append y-label
+                ax_ylabel.append(r'Wave'+'\n'+r'Slope $\abs{{\partial \eta/ \partial x}}$')
+
+            data_arrays[0,0] = data_array
+
+            ax_ylabel = atleast_2d(ax_ylabel)
+
+            fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+                    ax_ylabel=ax_ylabel, show_inflection_points=True,
+                    plot_bathymetry=True)
+
+            # Rename files
+            base_filename = filename.replace(load_prefix, '').replace('.csv','')
+
+            texplot.savefig(fig,save_prefix+'Quality-Control/'+base_filename)
+
 def plot_slope_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Slope-Statistics'
 
@@ -3513,6 +3564,7 @@ def main():
             'pos_neg_slope_solitary' : plot_pos_neg_slope_solitary,
 #            'pos_neg_slope_cnoidal' : plot_pos_neg_slope_cnoidal,
 #            'pos_neg_slope_cnoidal_GM' : plot_pos_neg_slope_cnoidal_GM,
+            'quality_control' : plot_quality_control,
             'slope_statistics_solitary' : plot_slope_statistics_solitary,
 #            'slope_statistics_cnoidal' : plot_slope_statistics_cnoidal,
             'slope_max' : plot_slope_maximums,
