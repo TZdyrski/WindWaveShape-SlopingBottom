@@ -98,6 +98,9 @@ def find_filenames(load_prefix, filename_base, required_words=[],
         forbidden_words=[], parameters=dict(),
         allow_multiple_files=False):
 
+    # Prevent find_filenames from mutating the passed dictionary
+    parameters = parameters.copy()
+
     if parameters.get('wave_type', None) == 'solitary':
         # Cannot specify both 'wave_type'='solitary' and 'mu'
         parameters.pop('mu', None)
