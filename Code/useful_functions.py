@@ -236,7 +236,7 @@ def get_var_stats(profile, var='x/h',periodic=True):
 # mu = (h/L_0)**2 should be passed to convert from physical slope
 # to gamma = slope/sqrt(mu) = (rise in h_0)/(run in L_0)
 def depth(x, slope, mu=1, shelf_break=0, slope_break_param=10,
-        min_depth=0.1, mirror_domain_boundary=None):
+        min_depth=0.1, mirror_domain_boundary=None, **kwargs):
     # Define depth; must have depth(-np.inf) = 1
 
     # This is the gamma parameter defined by Knowles and Yeh 2018
@@ -352,6 +352,42 @@ def depth_deriv_auto(x, slope, mu=1, shelf_break=0,
 
     return depth_deriv
 
+def find_peak_indices_ufunc(signal, num_peaks, periodic=False, **kwargs):
+    # Need to do this to fix a bug in scipy
+    signal = signal.copy()
+
+    if periodic:
+        # Wrap signal periodically
+        signal = np.insert(signal, [0,len(signal)], [signal[-1], signal[0]])
+    else:
+        # Pad edges with -np.inf to allow find_peaks to check the edges for peaks
+        signal = np.pad(signal, 1, mode='constant', constant_values=-np.inf)
+
+    # Find peaks
+    peak_indices = sp.signal.find_peaks(signal)[0]
+
+    # Sort the peaks by the value of signal at that location
+    peak_indices = peak_indices[np.argsort(
+        signal[peak_indices]
+        )[::-1]]
+
+    # Decrease indices by one since we inserted an extra element at
+    # the beginning (either wrapping for periodic, or padding for
+    # aperiodic)
+    peak_indices = peak_indices - 1
+
+    # Only include num_peaks peaks
+    peak_indices = peak_indices[:num_peaks]
+
+    # If not enough peaks were found, fill in the remaining peak
+    # indices with -1
+    if peak_indices.size < num_peaks:
+        return_indices = -1*np.ones(num_peaks, dtype=int)
+        return_indices[:peak_indices.size] = peak_indices
+        return return_indices
+
+    return peak_indices
+
 def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
         only_nonneg_coords=False, center_domain=False, periodic=None):
 
@@ -393,43 +429,6 @@ def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
             signal[dim_to_search] >= new_domain_lower_lim,
             signal[dim_to_search] < new_domain_upper_lim
             ), drop=True)
-
-
-    def find_peak_indices_ufunc(signal, num_peaks, periodic=False):
-        # Need to do this to fix a bug in scipy
-        signal = signal.copy()
-
-        if periodic:
-            # Wrap signal periodically
-            signal = np.insert(signal, [0,len(signal)], [signal[-1], signal[0]])
-        else:
-            # Pad edges with -np.inf to allow find_peaks to check the edges for peaks
-            signal = np.pad(signal, 1, mode='constant', constant_values=-np.inf)
-
-        # Find peaks
-        peak_indices = sp.signal.find_peaks(signal)[0]
-
-        # Sort the peaks by the value of signal at that location
-        peak_indices = peak_indices[np.argsort(
-            signal[peak_indices]
-            )[::-1]]
-
-        # Decrease indices by one since we inserted an extra element at
-        # the beginning (either wrapping for periodic, or padding for
-        # aperiodic)
-        peak_indices = peak_indices - 1
-
-        # Only include num_peaks peaks
-        peak_indices = peak_indices[:num_peaks]
-
-        # If not enough peaks were found, fill in the remaining peak
-        # indices with -1
-        if peak_indices.size < num_peaks:
-            return_indices = -1*np.ones(num_peaks, dtype=int)
-            return_indices[:peak_indices.size] = peak_indices
-            return return_indices
-
-        return peak_indices
 
     peak_indices = xr.apply_ufunc(
             find_peak_indices_ufunc,
@@ -686,3 +685,72 @@ def find_inflection_heights(signal, dim_to_search='x/h', **kwargs):
             ))
 
     return inflection_heights
+
+def calculate_froude(profile, x, **kwargs):
+
+    water_velocity = calculate_water_velocity(profile, x, **kwargs)
+
+    # Approximate phase speed as c(x,t) = sqrt(h(x_peak)+max(height))
+    phase_speed = calculate_phase_speed(profile, x, **kwargs)
+
+    # The Froude number is defined as
+    # u/c = (u'*c0*eps)/(c'*c0) = u'*eps/(c') with u the water velocity
+    # and c the phase speed
+    # (Primes denote the nondim variables used throughout this solver)
+    eps = kwargs['eps']
+    froude = (water_velocity.T/phase_speed.T*eps).T
+
+    return froude
+
+def calculate_phase_speed(profile, x, **kwargs):
+    # Approximate phase speed as the first-order-corrected shallow-water
+    # phase speed c \approx \sqrt(h(x_peak)+max(height)) with
+    # x_peak the location of max(height)
+
+    # Find peak location
+    peak_indx = find_peak_indices_ufunc(profile, num_peaks=1, **kwargs)
+    peak_coord = x[peak_indx]
+    peak_height = profile[peak_indx]
+    peak_depth = depth(peak_coord, **kwargs)
+
+    # Calculate phase speed
+    c = np.sqrt(peak_depth + kwargs['eps']*peak_height)
+
+    return c
+
+def calculate_water_velocity(profile, x, **kwargs):
+
+    eps = kwargs['eps']
+    mu = kwargs['mu']
+    gamma = kwargs.get('slope', 0)/np.sqrt(mu)
+    P = kwargs.get('P', 0)
+
+    eta = profile
+
+    depths = depth(x, **kwargs)
+    depth_derivs = depth_deriv(x, **kwargs)
+
+    # Calculate linear, shallow water phase speed
+    c0 = np.sqrt(depths)
+    c0x = 1/2/np.sqrt(depths)*depth_derivs
+
+    # Calculate derivatives and integrals
+    etax = derivative(eta, order=1, **kwargs)
+    etaxx = derivative(eta, order=2, **kwargs)
+    # We want \int_{+\infty}^x \eta(x) \dd{x}
+    # = \int_{+\infty}^{-\infty} \eta(x) \dd{x} + \int_{-\infty}^x \eta(x) \dd{x}
+    # = -\int_{-\infty}^{\infty} \eta(x) \dd{x} + \int_{-\infty}^x \eta(x) \dd{x}
+    inteta = sp.integrate.cumulative_trapezoid(profile, x, initial=0,
+            axis=0) - sp.integrate.trapezoid(profile, x, axis=0)
+
+    water_velocity = profile/c0 \
+            + eps*(-1/4/c0**3*eta**2+1/2*P/c0*etax) \
+            - mu/6*c0**3*etaxx \
+            - gamma*c0x/2/c0**2*inteta
+# Note: Brun & Kalisch keep the mu*eps and mu*eps**2 terms even though
+# they are too small
+#            + mu*(c0**3/3-(c0**2+eps*eta)**2/2/c0)*etaxx \
+# instead of
+#            - mu/6*c0**3*etaxx \
+
+    return water_velocity

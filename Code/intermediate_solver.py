@@ -12,7 +12,64 @@ from numpy import gradient
 import xarray as xr
 import data_csv
 from inspect import signature
-from useful_functions import round_sig_figs, derivative, depth, depth_deriv
+from useful_functions import round_sig_figs, derivative, depth, \
+        depth_deriv, calculate_froude
+
+class breaking_class():
+    def __init__(self, breaking_froude=None, eps=None, mu=None,
+            slope=None, P=None, x=None, dx=None,
+            mirror_domain_boundary=None,
+            shelf_break=None, slope_break_param=None,
+            min_depth=None, deriv_type=None):
+
+        self.breaking_froude = breaking_froude
+
+        # Parameters
+        self.eps = eps
+        self.mu = mu
+        self.slope = slope
+        self.P = P
+
+        # Depth kwargs
+        self.x = x
+        self.mirror_domain_boundary = mirror_domain_boundary
+        self.shelf_break = shelf_break
+        self.slope_break_param = slope_break_param
+        self.min_depth = min_depth
+
+        # Derivative kwargs
+        self.dx = dx
+        self.deriv_type = deriv_type
+
+    def breaking_condition(self, y):
+        froude_number = calculate_froude(y, self.x,
+                **({'slope' : self.slope} if
+                    self.slope is not None else {}),
+                **({'mirror_domain_boundary' : self.mirror_domain_boundary} if
+                    self.mirror_domain_boundary is not None else {}),
+                **({'shelf_break' : self.shelf_break} if
+                    self.shelf_break is not None else {}),
+                **({'slope_break_param' : self.slope_break_param} if
+                    self.slope_break_param is not None else {}),
+                **({'min_depth' : self.min_depth} if
+                    self.slope_break_param is not None else {}),
+                dx = self.dx, deriv_type = self.deriv_type,
+                eps=self.eps, mu=self.mu,
+                **({'P' : self.P} if self.P is not None else {}),
+                )
+
+        # breaking_anywhere will be negative for non-breaking locations
+        breaking_anywhere = froude_number - self.breaking_froude
+
+        # Take the "most breaking" value
+        breaking = np.max(breaking_anywhere)
+
+        return breaking
+
+    def breaking_condition_builtin(self, t, y):
+        return self.breaking_condition(y)
+
+    breaking_condition_builtin.terminal = True
 
 class kdvSystem():
 
@@ -23,6 +80,7 @@ class kdvSystem():
             slope=0, slope_break_param=None,
             shelf_break=0, min_depth=0.1,
             periodic=True, mirror_domain=True,
+            breaking_froude=None,
             *args, **kwargs):
         """Initialize kdvSystem class instance.
 
@@ -108,6 +166,11 @@ class kdvSystem():
         mirror_domain : boolean
             If True, mirror functional coefficients A, B, C, etc.
             Implies periodic=True. Default is False.
+        breaking_froude : Float or None
+            The froude number at which breaking is assumed to occur and
+            the simulation should stop. If None, don't check the froude
+            number for determining when to stop the simulation. Default
+            is None.
         """
 
         ## Physical parameters
@@ -127,7 +190,6 @@ class kdvSystem():
 
         self.psiP = psiP
         self.diffeq = diffeq
-
 
         if A is not None:
             self.A = A
@@ -155,6 +217,7 @@ class kdvSystem():
             self.G = -1/2*P*self.eps
         elif G is not None:
             self.G = G
+            P = -2*self.G/self.eps
         else:
             self.G = 0
 
@@ -289,6 +352,21 @@ class kdvSystem():
                             min_depth is not None else {}),
                         ))
 
+        if breaking_froude is not None:
+            self.breaking_froude = breaking_froude
+            self.breaking = breaking_class(
+                    slope=slope,
+                    shelf_break=self.shelf_break,
+                    **({'slope_break_param' : slope_break_param} if
+                        slope_break_param is not None else {}),
+                    **({'min_depth' : min_depth} if
+                        min_depth is not None else {}),
+                    breaking_froude=breaking_froude,
+                    eps=self.eps, mu=self.mu, P=P,
+                    )
+        else:
+            self.breaking = None
+
     @staticmethod
     def functionalize(obj):
         if not callable(obj):
@@ -412,6 +490,10 @@ class kdvSystem():
             self.xOffset = self.xOffset - self.xLen/2
             self.xLen = 2*self.xLen
 
+            if self.breaking is not None:
+                self.breaking.mirror_domain_boundary = \
+                        self.mirror_domain_boundary
+
         if xNum is not None:
             if xStep is not None:
                 raise(ValueError('Exactly one of xNum or xStep must be specified'))
@@ -481,6 +563,12 @@ class kdvSystem():
             print('Grid spacing (avg): '+str(np.mean(self.domain.all_grid_spacings()[0])))
             print('Grid spacing (min): '+str(np.amin(self.domain.all_grid_spacings()[0])))
             print('Grid spacing (max): '+str(np.amax(self.domain.all_grid_spacings()[0])))
+
+        if self.breaking is not None:
+            # Insert the x-coordinate into breaking_condition
+            self.breaking.x = self.x
+            self.breaking.dx = self.dx
+            self.breaking.deriv_type = self.deriv_type
 
     def set_temporal_grid(self, tLen=3, tNum='density', spectral=False,
             *args, **kwargs):
@@ -923,10 +1011,18 @@ class kdvSystem():
                 self.y0,
                 t_eval=self.snapshot_ts,
                 method='RK23',
+                **({'events' :
+                    self.breaking.breaking_condition_builtin} if
+                    self.breaking is not None else {})
                 )
 
-        if sol['status'] != 0:
-            print(sol['message'])
+        if sol['t'].size < self.t.size:
+            # The solver stopped early
+            # Truncate times
+            self.snapshot_ts = sol['t']
+            self.tLen = self.snapshot_ts[-1] - self.t[0]
+            self.t = self.t[self.t <= self.tLen]
+            self.tNum = self.t.size
 
         self.sol = sol['y']
         # Save the contributions of the individual terms
@@ -1028,6 +1124,22 @@ class kdvSystem():
                 if maxHeight > max_height:
                     warnings.warn('Maximum height '+str(maxHeight)+\
                             ' exceeds max_height threshold')
+
+                    # Truncate y to previous value of snapshot_indx
+                    y = y[:snapshot_indx,:]
+
+                    # Truncate times
+                    self.snapshot_ts = self.snapshot_ts[:snapshot_indx]
+                    self.tLen = self.snapshot_ts[-1] - self.t[0]
+                    self.t = self.t[self.t <= self.tLen]
+                    self.tNum = self.t.size
+
+                    break
+
+            # Check if wave has broken
+            if self.breaking is not None:
+                if self.breaking.breaking_condition(yn) > 0:
+                    # Wave has broken
 
                     # Truncate y to previous value of snapshot_indx
                     y = y[:snapshot_indx,:]
@@ -1171,6 +1283,22 @@ class kdvSystem():
                 if maxHeight > max_height:
                     warnings.warn('Maximum height '+str(maxHeight)+\
                             ' exceeds max_height threshold')
+
+                    # Truncate y to previous value of snapshot_indx
+                    y = y[:snapshot_indx,:]
+
+                    # Truncate times
+                    self.snapshot_ts = self.snapshot_ts[:snapshot_indx]
+                    self.tLen = self.snapshot_ts[-1] - self.t[0]
+                    self.t = self.t[self.t <= self.tLen]
+                    self.tNum = self.t.size
+
+                    break
+
+            # Check if wave has broken
+            if self.breaking is not None:
+                if self.breaking.breaking_condition(yn) > 0:
+                    # Wave has broken
 
                     # Truncate y to previous value of snapshot_indx
                     y = y[:snapshot_indx,:]
@@ -1446,6 +1574,16 @@ class kdvSystem():
                 if maxHeight > max_height:
                     warnings.warn('Maximum height '+str(maxHeight)+\
                             ' exceeds max_height threshold')
+
+                    # We want to save after reaching max height
+                    solver.evaluator.evaluate_handlers([analyzer])
+
+                    break
+
+            # Check if wave has broken
+            if self.breaking is not None:
+                if self.breaking.breaking_condition(yn) > 0:
+                    # Wave has broken
 
                     # We want to save after reaching max height
                     solver.evaluator.evaluate_handlers([analyzer])
@@ -1796,10 +1934,10 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
 
     ramp_wind = True
 
-    # Maximum tLen
-    tLen = 45
-
     initial_peak = -20
+
+    # Stop if wave breaks
+    breaking_froude = 1
 
     for forcing_type in ['Jeffreys']:
         for wave_type in ['solitary']:
@@ -1839,6 +1977,14 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                             # Put slope_break at x=0
                             xOffset = -xLen/2 + x_flat_bottom
 
+                            # Approximate c by
+                            # c'=c/sqrt(g*h_0)=sqrt(g*(h_0+H*eps))/sqrt(g*h_0)=1+H*eps/2
+                            # (Primes denote the nondim variables used throughout this solver)
+                            c0 = 1 + eps/2
+                            beach_slope_top = (1-min_depth)/gamma
+                            # Maximum tLen
+                            tLen = (beach_slope_top-initial_peak)/c0
+
                             parameters = {
                                     'eps' : eps_val,
                                     'mu' : mu_val,
@@ -1855,6 +2001,7 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                     'tLen' : tLen,
                                     'mirror_domain' : True,
                                     'slope' : slope,
+                                    'breaking_froude' : breaking_froude,
                                     }
 
                             # Jeffreys does not just psiP
@@ -2016,6 +2163,9 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.2, P=0,
 
     F = -eps/2
 
+    # Stop if wave breaks
+    breaking_froude = 1
+
     parameters = {
             'eps' : eps,
             'P' : P,
@@ -2028,6 +2178,7 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.2, P=0,
             'slope' : slope,
             'mirror_domain' : mirror_domain,
             'deriv_type' : deriv_type,
+            'breaking_froude' : breaking_froude,
             }
 
     # Run model
@@ -2170,6 +2321,9 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.2,
     deriv_type = 'periodic_fd'
     slope = 0
 
+    # Stop if wave breaks
+    breaking_froude = 1
+
     F = -eps/2
     for P_val in P*np.array([1,0.5,0,-0.5,-1]):
 
@@ -2185,6 +2339,7 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.2,
                 'slope' : slope,
                 'mirror_domain' : mirror_domain,
                 'deriv_type' : deriv_type,
+                'breaking_froude' : breaking_froude,
                 }
 
         # Run model

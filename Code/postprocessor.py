@@ -21,7 +21,8 @@ from inspect import signature
 from useful_functions import round_sig_figs, derivative, \
         spatial_xarray_derivative, get_var_stats,\
         find_peak_indices, find_peak_coords, interpolated_peak_coords,\
-        find_inflection_heights, depth, find_other_dimension
+        find_inflection_heights, depth, find_other_dimension, \
+        calculate_froude
 
 def skewness(profile, var='t*sqrt(g/h)', periodic=False):
     """Get the skewness of the solution calculated with
@@ -152,6 +153,76 @@ def full_width_half_maximum(profile, var='t*sqrt(g/h)', periodic=False):
     full_width_half_maximum = half_max_coord_right - half_max_coord_left
 
     return full_width_half_maximum
+
+def trim_pre_breaking(profile, var='t*sqrt(g/h)', periodic=None,
+        breaking_froude=0.5):
+
+    if breaking_froude is None:
+        return profile
+
+    if periodic is None:
+        periodic=profile.attrs.get('periodic',True)
+
+    other_var = find_other_dimension(profile, var)
+
+    breaking_time = breaking_froude_time(profile,
+            breaking_froude=breaking_froude, var=other_var,
+            periodic=periodic)
+
+    if np.isnan(breaking_time):
+        # breaking_froude was not reached
+        return profile
+    else:
+        trimmed_profile = profile.where(profile[var] <=
+                breaking_time, drop=True)
+
+        return trimmed_profile
+
+def breaking_froude_time(profile, breaking_froude=None, var='x/h',
+        periodic=True):
+
+    _,_,dx = get_var_stats(profile, var=var, periodic=periodic)
+    if periodic:
+        deriv_type = 'periodic_fd'
+    else:
+        deriv_type = 'gradient'
+
+    def calculate_froude_shim(profile, x, **kwargs):
+        # apply_ufunc inflates a 1D array into a 2D array, but
+        # calculate_froude expects a 1D array, so squeeze it first
+        x = np.squeeze(x)
+        froude = calculate_froude(profile, x, **kwargs)
+        return froude
+
+    # Calculate the froude numbers at each location and time
+    # Note: froude_number takes values normalized in the manner of the
+    # manuscript: eta'=eta/h/eps and x'=x/L_0, so we need to rescale the
+    # current variables eta'=eta/h to eta'/eps=eta/h/eps and x'=x/h to
+    # x'/sqrt(mu)=x/h/(h/L_0)=x/L_0
+    # (Primes denote the nondim variables used throughout this solver)
+    froude_nums = xr.apply_ufunc(calculate_froude_shim,
+            profile/profile.attrs['eps'],
+            profile[var]*np.sqrt(profile.attrs['mu']),
+            input_core_dims=[[var],[var]],
+            output_core_dims=[[var]],
+            kwargs={'deriv_type' : deriv_type,
+                **profile.attrs,
+                'slope' : profile.attrs['slope'],
+                'dx' : dx*np.sqrt(profile.attrs['mu'])},
+            vectorize=True
+            )
+
+    max_froude_over_space = froude_nums.max(dim=var)
+
+    # Check if breaking_froude is ever reached
+    if (max_froude_over_space < breaking_froude).all():
+        return np.nan
+    else:
+        # argmax will stop at the first True, corresponding to the first
+        # break time
+        breaking_time = (max_froude_over_space >= breaking_froude).idxmax()
+
+    return breaking_time
 
 def spatial_fourier_transform(profile, repeat_times = 5):
     xLen,xNum,dx = get_var_stats(profile,
@@ -602,6 +673,10 @@ def generate_statistics(filename=None, data_array=None,
             periodic_primary_var = data_array.attrs.get('periodic',
                     True)
 
+    # Trim to pre-breaking
+    data_array = trim_pre_breaking(data_array,
+            periodic=periodic_primary_var)
+
     # Calculate max height
     maximums = maximum(data_array, var=integration_var)
 
@@ -762,6 +837,9 @@ def process_power_spec_vs_kappa(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename)
 
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
+
         # Calculate power spectrum
         power_spec = power_spectrum(spatial_fourier_transform(
             data_array))
@@ -793,6 +871,9 @@ def process_power_spec_vs_time(load_prefix, save_prefix, *args, **kwargs):
     for filename in filenames:
         # Extract data
         data_array = data_csv.load_data(filename)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
 
         # Calculate power spectrum
         power_spec = power_spectrum(spatial_fourier_transform(
@@ -829,6 +910,9 @@ def process_wavenumber_frequency(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename)
 
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
+
         # Calculate spatial fourier transform
         fourier = spatial_fourier_transform(data_array, repeat_times=20)
 
@@ -856,6 +940,9 @@ def process_bicoherence(load_prefix, save_prefix, *args, **kwargs):
     for filename in filenames:
         # Extract data
         data_array = data_csv.load_data(filename)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
 
         # Calculate the bicoherence
         bicoh = bicoherence(data_array)
@@ -960,6 +1047,9 @@ def process_xt_offset(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
+
         # Down sample time
         num_lines = 20
         downsample_factor = int(round(
@@ -1024,6 +1114,9 @@ def trim_snapshots(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
+
         # Trim times
         data_array = trim_time(data_array)
 
@@ -1041,6 +1134,9 @@ def snapshot_locations(load_prefix, save_prefix, *args, **kwargs):
     for filename in filenames:
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
 
         # Restrict to certain locations
         locations = [0,10,20]
@@ -1099,6 +1195,9 @@ def trim_flat_bottom_comoving_validation(load_prefix, save_prefix, *args, **kwar
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
+
         # Trim times
         data_array = trim_time(data_array)
 
@@ -1154,6 +1253,9 @@ def trim_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs
     for filename in filenames:
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
 
         # Trim times
         data_array = trim_time(data_array)
@@ -1227,6 +1329,9 @@ def process_spacetime_mesh(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
+
         # Trim space
         data_array = trim_space(data_array)
 
@@ -1244,6 +1349,9 @@ def trim_trig_verf(load_prefix, save_prefix, *args, **kwargs):
     for filename in filenames:
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
 
         # Trim times
         data_array = trim_time(data_array)
@@ -1268,6 +1376,9 @@ def trim_long_verf(load_prefix, save_prefix, *args, **kwargs):
     for filename in filenames:
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
 
         # Trim times
         data_array = trim_time(data_array)
@@ -1332,6 +1443,9 @@ def process_snapshot_slopes(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
+
         # Calculate slopes
         data_array = spatial_xarray_derivative(data_array)
 
@@ -1352,6 +1466,9 @@ def process_slope_statistics(load_prefix, save_prefix, *args, **kwargs):
     for filename in filenames:
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
 
         # Calculate slopes
         slopes = spatial_xarray_derivative(data_array)
@@ -1377,6 +1494,9 @@ def process_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
     for filename in filenames:
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
 
         # Calculate slopes
         slopes = spatial_xarray_derivative(data_array)
@@ -1410,6 +1530,9 @@ def print_slope_ratios(load_prefix, save_prefix, *args, **kwargs):
 
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
 
         if data_array.attrs['forcing_type'] == 'Jeffreys' and \
                 data_array.attrs['mu'] == \
