@@ -10,7 +10,7 @@ def round_sig_figs(number, num_sig_figs=3):
     # Source:
     # https://stackoverflow.com/questions/3410976/
     def round_single_num(number, num_sig_figs):
-        if number == 0:
+        if number == 0 or number == np.inf:
             return number
         else:
             result = round(number, num_sig_figs-1-
