@@ -82,7 +82,7 @@ class kdvSystem():
             likely not be the same as the slope of the nondimensional
             coordinates, which is (nondim rise)/(nondim run) = (physical
             slope)*(run units)/(rise units). Default is 0.
-        slope_nondim_ratio : Float or None
+        slope_nondim_ratio : float or None
             The ratio for converting from the physical slope to the
             coordinate slope, ie (run units)/(rise units). If None,
             slope_nondim_ratio is sqrt(mu). Default is None.
