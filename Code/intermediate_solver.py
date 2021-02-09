@@ -18,7 +18,7 @@ class kdvSystem():
     def __init__(self, A=None, B=None, C=None, F=None, G=None, P=None,
             H=None, J=None, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1,
             mu=None, Height=None, t_ramp=0,
-            slope=0, slope_nondim_ratio=None,
+            slope=0, slope_nondim_ratio=None, slope_break_param=None,
             shelf_break=0, min_depth=0.06,
             periodic=True, mirror_domain=True,
             *args, **kwargs):
@@ -86,6 +86,9 @@ class kdvSystem():
             The ratio for converting from the physical slope to the
             coordinate slope, ie (run units)/(rise units). If None,
             slope_nondim_ratio is sqrt(mu). Default is None.
+        slope_break_param: int or None
+            The parameter determining the sharpness of the transition
+            from flat-bottom to sloping bottom. Default is None.
         shelf_break : Float
             The location where the shelf begins to slope upwards.
             Default is 0.
@@ -213,30 +216,42 @@ class kdvSystem():
 
         speed = lambda x : np.sqrt(depth(x, physical_slope=slope,
             depth_ratio = depth_ratio,
-            mirror_domain_boundary=self.mirror_domain_boundary))
+            mirror_domain_boundary=self.mirror_domain_boundary,
+            **({'slope_break_param' : slope_break_param} if
+                slope_break_param is not None else {})))
 
         B_prior = self.B
         self.B = lambda x,t : B_prior(x,t)\
                 /depth(x, physical_slope=slope, depth_ratio = depth_ratio,
-                        mirror_domain_boundary=self.mirror_domain_boundary)
+                        mirror_domain_boundary=self.mirror_domain_boundary,
+                        **({'slope_break_param' : slope_break_param} if
+                            slope_break_param is not None else {}))
         C_prior = self.C
         self.C = lambda x,t : C_prior(x,t)\
                 *depth(x, physical_slope=slope, depth_ratio = depth_ratio,
-                        mirror_domain_boundary=self.mirror_domain_boundary)
+                        mirror_domain_boundary=self.mirror_domain_boundary,
+                        **({'slope_break_param' : slope_break_param} if
+                            slope_break_param is not None else {}))
         F_prior = self.F
         self.F = lambda x,t : F_prior(x,t)*speed(x)
         G_prior = self.G
         self.G = lambda x,t : G_prior(x,t)\
                 /np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio,
-                        mirror_domain_boundary=self.mirror_domain_boundary))
+                        mirror_domain_boundary=self.mirror_domain_boundary,
+                        **({'slope_break_param' : slope_break_param} if
+                            slope_break_param is not None else {})))
         # Note: add depth dependence for J, rather than multiply it,
         # since the flat bottom case gives J_prior=0
         J_prior = self.J
         self.J = lambda x,t : J_prior(x,t)\
                 +1/4*depth_deriv(x, physical_slope=slope, depth_ratio = depth_ratio,
-                        mirror_domain_boundary=self.mirror_domain_boundary)/\
+                        mirror_domain_boundary=self.mirror_domain_boundary,
+                        **({'slope_break_param' : slope_break_param} if
+                            slope_break_param is not None else {}))/\
                 np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio,
-                        mirror_domain_boundary=self.mirror_domain_boundary))
+                        mirror_domain_boundary=self.mirror_domain_boundary,
+                        **({'slope_break_param' : slope_break_param} if
+                            slope_break_param is not None else {})))
 
     @staticmethod
     def functionalize(obj):

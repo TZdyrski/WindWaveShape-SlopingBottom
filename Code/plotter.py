@@ -240,7 +240,12 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                     kwargs={'physical_slope' : data_arrays[0,ix].attrs['slope'],
                     'depth_ratio' : np.sqrt(data_arrays[0,ix].attrs['mu']),
                     'mirror_domain_boundary' :
-                        data_arrays[0,ix].attrs.get('mirror_domain_boundary', None)
+                        data_arrays[0,ix].attrs.get('mirror_domain_boundary', None),
+                    **({'slope_break_param' :
+                        data_arrays[0,ix].attrs.get('slope_break_param',
+                            None)} if
+                        data_arrays[0,ix].attrs.get('slope_break_param',
+                            None) is not None else {})
                     })
 
         if ax_ylabel is not None:
@@ -597,7 +602,12 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
                     'depth_ratio' :
                     np.sqrt(data_arrays[ix].attrs['mu']),
                     'mirror_domain_boundary' :
-                        data_arrays[ix].attrs.get('mirror_domain_boundary', None)
+                        data_arrays[ix].attrs.get('mirror_domain_boundary', None),
+                    **({'slope_break_param' :
+                        data_arrays[ix].attrs.get('slope_break_param',
+                            None)} if
+                        data_arrays[ix].attrs.get('slope_break_param',
+                            None) is not None else {})
                     })
 
     plot_biphase = 'biphase' in data_arrays[0].data_vars
@@ -615,7 +625,12 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
                         kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
                         'depth_ratio' : np.sqrt(data_arrays[ix].attrs['mu']),
                         'mirror_domain_boundary' :
-                            data_arrays[ix].attrs.get('mirror_domain_boundary', None)
+                            data_arrays[ix].attrs.get('mirror_domain_boundary', None),
+                        **({'slope_break_param' :
+                            data_arrays[ix].attrs.get('slope_break_param',
+                                None)} if
+                            data_arrays[ix].attrs.get('slope_break_param',
+                                None) is not None else {})
                         })
 
     ax_ylabel_list = ['Height'+'\n'+r'$\max(\eta)/h_0$',
@@ -2661,14 +2676,24 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
             kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
-                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None)
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'slope_break_param' :
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {})
                 },
             vectorize=True)\
     / xr.apply_ufunc(depth_deriv,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
             kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
-                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None)
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'slope_break_param' :
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {})
                 },
             vectorize=True)
 
