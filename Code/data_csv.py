@@ -9,10 +9,14 @@ def save_data(data, suffix, stack_coords=False, **kwargs):
 
     extension = '.csv'
 
+    # Replace all np.inf with inf
+    parameters = {k : (v if v != np.inf else 'inf') for k,v in \
+            kwargs.items()}
+
     # Only include a subset of parameters which could feasibly appear in
     # filename naming scheme
     filename_param_subset = ['eps', 'mu', 'P', 'forcing_type', 'wave_type', 'slope']
-    filename_params = {k:v for k,v in kwargs.items() if k in
+    filename_params = {k:v for k,v in parameters.items() if k in
             filename_param_subset}
 
     filename = suffix +\
@@ -25,7 +29,8 @@ def save_data(data, suffix, stack_coords=False, **kwargs):
             extension
 
     parameter_comment = '#'+\
-            ''.join(' {}={}'.format(str(k),str(v)) for k,v in sorted(kwargs.items()))
+            ''.join(' {}={}'.format(str(k),str(v)) for k,v in
+                    sorted(parameters.items()))
 
     with open(filename, 'w') as f:
         # Write comment to top of file
@@ -86,7 +91,7 @@ def load_data(filename, extension='.csv', stack_coords=True,
         except ValueError:
             return string
 
-    parameters = {k : (conv_to_float(v) if v != 'inf' else 'np.inf') for k,v in
+    parameters = {k : (conv_to_float(v) if v != 'inf' else np.inf) for k,v in
             parameters.items()}
 
     # Add parameters to attributes field of data
