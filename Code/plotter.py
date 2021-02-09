@@ -2314,6 +2314,76 @@ def plot_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs
 
     texplot.savefig(fig,save_prefix+'Flat-Bottom-Forced-Validation')
 
+def plot_greens_law_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Greens-Law-Validation'
+
+    filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type':'solitary', 'P':0})
+
+    # Extract data
+    data_array = data_csv.load_data(filename, stack_coords=False)
+
+    # Show ratio of final unforced energy to initial unforced
+    # energy
+    energy_change = data_array['E/E_0'][{'x/h':-1}] \
+            / data_array['E/E_0'][{'x/h':0}]
+    print('One minus ratio of final unforced energy to '+\
+            'initial energy:'+str(1-energy_change.values))
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1),dtype=object)
+    data_arrays[0] = data_array
+
+    ax_title = 'Green\'s Law'
+
+    fig = plot_shape_statistics_vs_time_template(data_arrays,
+            ax_title=ax_title,
+            show_legend=False, plot_peak_speed=False,
+            plot_max_relative_height=False, plot_peak_time=False,
+            plot_peak_speed_integrated=False, plot_inflection_points=False,
+            plot_fwhm=False, plot_relative_fwhm=False,
+            plot_skewness=False, plot_asymmetry=False)
+
+    ax = atleast_2d(fig.axes)
+    for ix in range(ax.shape[1]):
+        x = data_arrays[0]['x/h']
+        eps = data_arrays[0].attrs['eps']
+        H_0 = data_arrays[0].attrs.get('height',1)
+        depths = xr.apply_ufunc(depth,
+            x*np.sqrt(data_arrays[0].attrs['mu']),
+            data_arrays[0].attrs['slope'],
+            kwargs={'mu' : data_arrays[0].attrs['mu'],
+                'mirror_domain_boundary' : data_arrays[0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0].attrs.get('shelf_break',
+                        None) is not None else {}),
+                **({'slope_break_param' :
+                    data_arrays[0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0].attrs.get('min_depth', None)}
+                    if data_arrays[0].attrs.get('min_depth',
+                        None) is not None else {})
+                },
+            vectorize=True)
+
+        greens = eps*H_0*depths**(-1/4)
+        ax[0,ix].plot(x, greens, ':', c='r')
+
+        xLen,_,dx = get_var_stats(data_arrays[ix],
+                periodic=data_arrays[ix].attrs.get('periodic', True))
+        rms_error = np.sqrt(scipy.integrate.trapz(
+                    (data_arrays[ix]['max(eta)/h']-greens)**2, dx=dx,
+                    axis=0)/(xLen))
+        print('Normalized, RMS between mine and Green\'s: '\
+                +str(rms_error))
+
+    texplot.savefig(fig,save_prefix+'Greens-Law-Validation')
+
 def plot_pos_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
@@ -4748,6 +4818,7 @@ def main():
             'flat_bottom_comoving_validation' : plot_flat_bottom_comoving_validation,
             'flat_bottom_knowles_validation' : plot_flat_bottom_knowles_validation,
             'flat_bottom_forced_validation' : plot_flat_bottom_forced_validation,
+            'greens_law_validation' : plot_greens_law_validation,
             'pos_solitary' : plot_pos_solitary,
             'neg_solitary' : plot_neg_solitary,
             'pos_neg_solitary' : plot_pos_neg_solitary,

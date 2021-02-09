@@ -2357,6 +2357,78 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.2,
                 wave_length=dataClass.wave_length,
                 **parameters, stack_coords=True)
 
+def gen_greens_law_validation(save_prefix, eps=0.2, P=0, nu_bi=0):
+    """ Generate an unforced solitary wave propagating on a slope
+    without nonlinearity or dispersion to verify Green's law. Save the
+    results to the directory given by 'save_prefix'.
+
+    Parameters
+    ----------
+    eps : float
+        Nondimensional height a/h. Default is 0.2
+    P : float
+        Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
+        0. Note: P should be O(1) since we already pulled out the
+        epsilon-factor. However, the system is too numerically unstable
+        to actually use P~1, so decrease it for stability
+    nu_bi : float
+        Nondimensional biviscosity needed for numerical stability.
+        Default is 0.
+    """
+
+    C = 0
+    B = 0
+
+    xLen = 40
+    slope = 0.015
+    tLen = 20
+
+    initial_peak = -5
+
+    # Stop if wave breaks
+    breaking_froude = 1
+
+    parameters = {
+            'solver' : 'RK3',
+            'eps' : eps,
+            'P' : P,
+            'max_xLen' : xLen,
+            'nu_bi' : nu_bi,
+            'slope' : slope,
+            'wave_type' : 'solitary',
+            'wave_length' : np.inf,
+            'initial_peak' : initial_peak,
+            'tLen' : tLen,
+            'breaking_froude' : breaking_froude,
+            }
+
+    # Generate initial condition
+    solverSystem = kdvSystem(**parameters)
+    solverSystem.set_spatial_grid(**parameters)
+    solverSystem.set_initial_conditions(**parameters)
+
+    # Update with actual parameters
+    parameters['B'] = B
+    parameters['C'] = C
+    parameters.pop('wave_length')
+    parameters['y0'] = solverSystem.y0
+
+    # Run model
+    data, dataClass = default_solver(**parameters)
+
+    parameters.pop('y0')
+    # Get default mu for solitary waves
+    parameters['mu'] = dataClass.mu
+
+    if dataClass.mirror_domain_boundary is not None:
+        # Include mirror_domain_boundary
+        parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
+
+    # Save data
+    data_csv.save_data(data, save_prefix+'Greens-Law-Validation',
+            wave_length=dataClass.wave_length,
+            **parameters, stack_coords=True)
+
 def gen_depth_varying(save_prefix, eps=0.2, mu=0.6, P=0.05, psiP=3/4*np.pi,
         nu_bi=2e-3, forcing_type='Jeffreys'):
 
@@ -2635,6 +2707,7 @@ def main():
             'flat_bottom_comoving_validation' : gen_flat_bottom_comoving_validation,
             'flat_bottom_knowles_validation' : gen_flat_bottom_knowles_validation,
             'flat_bottom_forced_validation' : gen_flat_bottom_forced_validation,
+            'greens_law_validation' : gen_greens_law_validation,
 #            'depth_varying' : gen_depth_varying,
 #            'press_varying' : gen_press_varying,
 #            'biviscosity' : gen_biviscosity_variation,

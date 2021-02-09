@@ -1284,6 +1284,19 @@ def process_shape_statistics_flat_bottom_forced_validation(load_prefix, save_pre
         data_csv.save_data(statistics, save_prefix+'Flat-Bottom-Forced-Shape-Statistics',
                 **statistics.attrs)
 
+def process_greens_law_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Greens-Law-Validation'
+
+    # Find filenames
+    filename = data_csv.find_filenames(load_prefix, filename_base)
+
+    # Create shape statistics
+    statistics = generate_statistics(filename)
+
+    # Save statistics
+    data_csv.save_data(statistics, save_prefix+'Greens-Law-Validation',
+            **statistics.attrs)
+
 def move_terms(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Terms'
     # Simply move the terms data from the load directory to the
@@ -1666,6 +1679,7 @@ def main():
             'trim_flat_bottom_knowles_validation' : trim_flat_bottom_knowles_validation,
             'trim_flat_bottom_forced_validation' : trim_flat_bottom_forced_validation,
             'shape_statistics_flat_bottom_forced_validation' : process_shape_statistics_flat_bottom_forced_validation,
+            'greens_law_validation' : process_greens_law_validation,
             'move_terms' : move_terms,
             'move_metrics' : move_metrics,
 #            'trim_trig_verf' : trim_trig_verf,
