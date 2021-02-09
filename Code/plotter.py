@@ -1850,6 +1850,11 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
             coords={'x/m':validation_x,
                't/sec':validation_t})
 
+    # Only show times t/sec = 13.8,17.3,20.7, and 24.2
+    times = [13.8,17.25,20.7,24.15]
+    validation = validation.reindex({'t/sec':times},
+            method='nearest')
+
     h0_div_by_m = 1 # initial depth in meters
     a0_div_by_m = 0.1 # initial amplitude in meters
     L0_div_by_m = h0_div_by_m*np.sqrt(4/3*h0_div_by_m/a0_div_by_m) # L0 in meters
@@ -1864,11 +1869,6 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
 
     validation = validation.swap_dims({'x/m':'x/L_0','t/sec':'t*sqrt(g*h)/L_0'})
     validation = validation.drop_vars(['x/m','t/sec'])
-
-    # Only show times t*sqrt(g*h)/L_0 = 13.8,17.3,20.7, and 24.2
-    times = [13.8,17.3,20.7,24.2]
-    validation = validation.reindex({'t*sqrt(g*h)/L_0':times},
-            method='nearest')
 
     ax[0,0].plot(validation['x/L_0'],validation.T, c='k')
 

@@ -931,25 +931,25 @@ def trim_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
-        # Times to save, as nondimensionalized by
-        # Knowles & Yeh (2018)
+        # Times to save, in seconds, used by Knowles & Yeh (2018)
 
-        times_Knowles_nondim = np.array([13.8,17.3,20.7,24.2])
+        times_div_by_sec = np.array([13.8,17.25,20.7,24.15])
 
         tLen_my_dim, _, _ = get_var_stats(data_array, var='t*sqrt(g/h)',
                 periodic=False)
 
+        g_div_by_m_per_sec_sq = 9.81 # gravity in meters per second
+        h0_div_by_m = 1 # initial depth in meters used by Knowles (2018)
         # Convert from t'/sqrt(mu) = t*sqrt(g/h) to
-        # Knowles & Yeh (2018) nondim
-        # t'/sqrt(mu)*sqrt(3*H_0*eps/4) = t*sqrt(g*h)/L_0 with
-        # L_0 = h sqrt(4/(3*H_0*eps))
+        # seconds
+        # t'/sqrt(mu)*sqrt((h/m)/(g*sec^2/m)) = t/sec
+        # with m = 1 meter and sec = 1 second
         # (Primes denote the nondim variables used throughout this
         # solver)
-        tLen_Knowles_nondim = tLen_my_dim*np.sqrt(3*\
-                float(data_array.attrs['Height'])*\
-                float(data_array.attrs['eps'])/4)
+        tLen_div_by_sec = tLen_my_dim*np.sqrt(
+                h0_div_by_m/g_div_by_m_per_sec_sq)
 
-        fractions = times_Knowles_nondim/tLen_Knowles_nondim
+        fractions = times_div_by_sec/tLen_div_by_sec
 
         # Trim times
         data_array = time_fractions(data_array, fractions=fractions)
