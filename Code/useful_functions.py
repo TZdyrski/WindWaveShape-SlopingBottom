@@ -254,14 +254,24 @@ def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
     # Choose generalized error function parameter; larger values give a
     # sharper transition between flat and sloping sections
     # Note: must be an even integer to allow for negative arguments x
-    if slope_break_param % 2 == 0:
+    if (slope_break_param == np.inf) or (slope_break_param % 2 == 0):
         n = slope_break_param
     else:
         raise(ValueError('slope_break_parameter must be an even'+\
-                ' integer, but '+str(slope_break_param)+' was passed'))
+                ' integer or np.inf, but '+str(slope_break_param)+\
+                ' was passed'))
 
-    depth_ufunc = lambda x : (1+min_depth)/2-(1-min_depth)/2*GammaInc(n,
-            slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)-1)
+    if n != np.inf:
+        depth_ufunc = lambda x : (1+min_depth)/2-(1-min_depth)/2*GammaInc(n,
+                slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)-1)
+    else:
+        # For np.inf, GammaInc reduces to a piecewise linear function
+        PiecewiseLinear = lambda x : -1*(x <= -1) + 1*(x >= 1) +\
+                np.where(np.logical_and(np.logical_and(x < 1, x > -1),
+                    np.logical_not(np.isinf(x))), x, 0)
+        # Simplify 1/n*gamma(1/n) -> 1 as n -> inf limit
+        depth_ufunc = lambda x : (1+min_depth)/2-(1-min_depth)/2*PiecewiseLinear(
+                slope/(1-min_depth)*2*(x-shelf_break)-1)
 
     if mirror_domain_boundary is not None:
         depth = depth_ufunc(x)*(x <= mirror_domain_boundary) \
@@ -294,14 +304,24 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
     # Choose generalized error function parameter; larger values give a
     # sharper transition between flat and sloping sections
     # Note: must be an even integer to allow for negative arguments x
-    if slope_break_param % 2 == 0:
+    if (slope_break_param == np.inf) or (slope_break_param % 2 == 0):
         n = slope_break_param
     else:
         raise(ValueError('slope_break_parameter must be an even'+\
-                ' integer, but '+str(slope_break_param)+' was passed'))
+                ' integer or np.inf, but '+str(slope_break_param)+\
+                ' was passed'))
 
-    depth_deriv_ufunc = lambda x : -slope/n*sp.special.gamma(1/n)*GammaIncDeriv(n,
-            slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)-1)
+    if n != np.inf:
+        depth_deriv_ufunc = lambda x : -slope/n*sp.special.gamma(1/n)*GammaIncDeriv(n,
+                slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)-1)
+    else:
+        # For np.inf, GammaIncDeriv reduces to a piecewise linear function
+        PiecewiseLinearDeriv = lambda x : 0*(x <= -1) + 0*(x >= 1) +\
+                np.where(np.logical_and(np.logical_and(x < 1, x > -1),
+                    np.logical_not(np.isinf(x))), 1, 0)
+        # Simplify 1/n*gamma(1/n) -> 1 as n -> inf limit
+        depth_deriv_ufunc = lambda x : -slope*PiecewiseLinearDeriv(
+                slope/(1-min_depth)*2*(x-shelf_break)-1)
 
     if mirror_domain_boundary is not None:
         depth_deriv = depth_deriv_ufunc(x)*(x <= mirror_domain_boundary) \

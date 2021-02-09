@@ -1774,6 +1774,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     xOffset = -0
 
     physical_slope = 1/50
+    slope_break_param = np.inf
     Height = 1.0
 
     mu = 3*eps*Height
@@ -1803,6 +1804,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'tLen' : tLen,
             'initial_peak' : initial_peak,
             'slope' : physical_slope,
+            'slope_break_param' : slope_break_param,
             'mirror_domain' : mirror_domain,
             'sponge_strength' : sponge_strength,
             'deriv_type' : deriv_type,
