@@ -262,8 +262,17 @@ def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
                 ' was passed'))
 
     if n != np.inf:
+        # Shift and stretch GammaInc to ensure it goes to 1 for x ->
+        # -np.inf, to min_depth for x -> np.inf, has a maximum
+        # derivative of slope, and it is achieved at
+        # shelf_break + (1-min_depth)/2/slope, independent of
+        # slope_break_param (ie, the halfway down the beach slope if it
+        # were a piecewise linear function with the same parameters)
+        # That is, ensure the mid-slope x-location occurs at a constant
+        # position.
         depth_ufunc = lambda x : (1+min_depth)/2-(1-min_depth)/2*GammaInc(n,
-                slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)-1)
+                slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)\
+                        -sp.special.gamma(1/n)/n)
     else:
         # For np.inf, GammaInc reduces to a piecewise linear function
         PiecewiseLinear = lambda x : -1*(x <= -1) + 1*(x >= 1) +\
@@ -313,7 +322,8 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
 
     if n != np.inf:
         depth_deriv_ufunc = lambda x : -slope/n*sp.special.gamma(1/n)*GammaIncDeriv(n,
-                slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)-1)
+                slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)\
+                        -sp.special.gamma(1/n)/n)
     else:
         # For np.inf, GammaIncDeriv reduces to a piecewise linear function
         PiecewiseLinearDeriv = lambda x : 0*(x <= -1) + 0*(x >= 1) +\
