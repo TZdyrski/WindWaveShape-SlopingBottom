@@ -2506,7 +2506,8 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
 
             fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
                     ax_ylabel=ax_ylabel, show_inflection_points=True,
-                    plot_bathymetry=True)
+                    plot_bathymetry=True, wind_arrows=False,
+                    )
 
             # Rename files
             base_filename = filename.replace(load_prefix, '').replace('.csv','')
