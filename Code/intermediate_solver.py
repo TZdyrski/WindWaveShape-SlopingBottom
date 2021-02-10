@@ -483,7 +483,8 @@ class kdvSystem():
 
         self.t, self.dt = np.linspace(0, self.tLen, self.tNum, retstep=True)
 
-    def set_initial_conditions(self, y0='kdv', initial_peak=0, *args, **kwargs):
+    def set_initial_conditions(self, y0='kdv', initial_peak=0,
+            solitary_order=1, *args, **kwargs):
         """Set the initial conditions.
         Parameters
         ----------
@@ -513,8 +514,31 @@ class kdvSystem():
             m = self.m
 
             if m == 1:
-                self.y0 = self.Height*1/np.cosh(np.sqrt(
-                    self.Height*self.B(-np.inf,0)/self.C(-np.inf,0)/12)*(self.x-initial_peak))**2
+                k0 = np.sqrt(self.Height*self.B(-np.inf,0)/self.C(-np.inf,0)/12)
+                if solitary_order == 1:
+                    waveNum = k0
+                elif solitary_order == 2:
+                    waveNum = k0*(1-5/8*self.Height*self.eps)
+                elif solitary_order == 3:
+                    waveNum = k0*(1-5/8*self.Height*self.eps+\
+                            71/128*self.Height**2*self.eps**2)
+                else:
+                    raise(ValueError('solitary_order must be 1, 2, or '\
+                            '3, but '+str(solitary_order)+' was given'))
+
+                S = 1/np.cosh(waveNum*(self.x-initial_peak))
+                if solitary_order == 1:
+                    self.y0 = self.Height*S**2
+                elif solitary_order == 2:
+                    self.y0 = self.Height*(S**2 - 3/4*self.Height*self.eps*(S**2-S**4))
+                elif solitary_order == 3:
+                    self.y0 = self.Height*(S**2 - 3/4*self.Height*self.eps*(S**2-S**4)
+                            + self.Height**2*self.eps**2*(5/8*S**2 -
+                                151/80*S**4 + 101/80*S**6))
+                else:
+                    raise(ValueError('solitary_order must be 1, 2, or '\
+                            '3, but '+str(solitary_order)+' was given'))
+
             else:
                 K = spec.ellipk(m)
                 E = spec.ellipe(m)
@@ -1791,6 +1815,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     tLen = 50
 
     initial_peak = -50*np.sqrt(mu)
+    solitary_order = 3
 
     mirror_domain = True
     sponge_strength = 0
@@ -1808,6 +1833,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'max_height' : max_height,
             'tLen' : tLen,
             'initial_peak' : initial_peak,
+            'solitary_order' : solitary_order,
             'slope' : physical_slope,
             'slope_break_param' : slope_break_param,
             'mirror_domain' : mirror_domain,
