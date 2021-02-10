@@ -3549,7 +3549,7 @@ def main():
     default_params = {
             'eps' : 0.1,
             'mu' : 0.8,
-            'P' : 0.25,
+            'P' : 0.2,
             'nu_bi' : 3e-3,
             'psi_P' : 3/4*np.pi,
             'forcing_type' : 'Jeffreys',
