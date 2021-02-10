@@ -2479,6 +2479,13 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
             # Extract data
             data_array = data_csv.load_data(filename, stack_coords=True)
 
+            # Append additional parameters
+            data_array.attrs['L_0/h_0'] = np.sqrt(4/3/data_array.attrs['eps'])
+            if data_array.attrs.get('slope',0)  == 0:
+                data_array.attrs['L_beach/h_0'] = np.inf
+            else:
+                data_array.attrs['L_beach/h_0'] = 1/data_array.attrs['slope']
+
             # Did we calculate slopes?
             try:
                 slope_filename = data_csv.find_filenames(load_prefix,
@@ -2498,6 +2505,13 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
                 # Extract data
                 slope_array = data_csv.load_data(slope_filename, stack_coords=True)
 
+                # Append additional parameters
+                slope_array.attrs['L_0/h_0'] = np.sqrt(4/3/slope_array.attrs['eps'])
+                if slope_array.attrs.get('slope',0)  == 0:
+                    slope_array.attrs['L_beach/h_0'] = np.inf
+                else:
+                    slope_array.attrs['L_beach/h_0'] = 1/slope_array.attrs['slope']
+
                 data_arrays[1,0] = slope_array
 
                 # Append y-label
@@ -2506,11 +2520,18 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
             data_arrays[0,0] = data_array
 
             ax_ylabel = atleast_2d(ax_ylabel)
+            ax_title = r'$\epsilon_0 = {eps}$,'+\
+                    r' $P = {P}$,'+\
+                    r' $\beta = {slope}$,'+\
+                    r' $L_0/h_0 = {L_0/h_0}$,'+\
+                    r' $L_b/h_0 = {L_beach/h_0}$,'+\
+                    '\n'+\
+                    r' $\gamma = {gamma}$'
 
             fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
                     ax_ylabel=ax_ylabel, show_inflection_points=True,
                     plot_bathymetry=True, wind_arrows=False,
-                    title_pos=(0,1.2),
+                    title_pos=(0,1.2), ax_title=ax_title,
                     )
 
             # Rename files
