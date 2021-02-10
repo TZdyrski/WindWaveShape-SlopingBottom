@@ -249,16 +249,16 @@ def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
     if slope == 0:
         return np.ones(x.shape)
 
-    GammaInc = lambda n,x : sp.special.gammainc(1/n, x**n)*np.sign(x)
+    GammaInc = lambda n,x : sp.special.gammainc(1/n, np.abs(x)**n)*np.sign(x)
 
     # Choose generalized error function parameter; larger values give a
     # sharper transition between flat and sloping sections
-    # Note: must be an even integer to allow for negative arguments x
-    if (slope_break_param == np.inf) or (slope_break_param % 2 == 0):
+    # Note: Must be a positive number of np.inf
+    if slope_break_param > 0:
         n = slope_break_param
     else:
-        raise(ValueError('slope_break_parameter must be an even'+\
-                ' integer or np.inf, but '+str(slope_break_param)+\
+        raise(ValueError('slope_break_parameter must be a positive'+\
+                ' number or np.inf, but '+str(slope_break_param)+\
                 ' was passed'))
 
     if n != np.inf:
@@ -308,16 +308,16 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
     # Note: gammainc is the regularized incomplete gamma function
     # gammain(n,x) = 1/Gamma(n)*int_0^x e^(-t)*t^(n-1) dt
     # So, it is already divided by Gamma(n)
-    GammaIncDeriv = lambda n,x : n*np.exp(-x**n)/sp.special.gamma(1/n)
+    GammaIncDeriv = lambda n,x : n*np.exp(-np.abs(x)**n)/sp.special.gamma(1/n)
 
     # Choose generalized error function parameter; larger values give a
     # sharper transition between flat and sloping sections
-    # Note: must be an even integer to allow for negative arguments x
-    if (slope_break_param == np.inf) or (slope_break_param % 2 == 0):
+    # Note: Must be a positive number of np.inf
+    if slope_break_param > 0:
         n = slope_break_param
     else:
-        raise(ValueError('slope_break_parameter must be an even'+\
-                ' integer or np.inf, but '+str(slope_break_param)+\
+        raise(ValueError('slope_break_parameter must be a positive'+\
+                ' number or np.inf, but '+str(slope_break_param)+\
                 ' was passed'))
 
     if n != np.inf:
