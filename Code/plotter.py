@@ -118,8 +118,8 @@ def annotate_arrow(ax, windLeft=True, wave_type='solitary'):
                 'arrowstyle': ('<-' if windLeft else '->'),
                 'shrinkA':1,'shrinkB':0})
 
-def annotate_title(ax, title):
-    textUpperLeft = (0.025,0.95)
+def annotate_title(ax, title, title_pos=(0.025,0.95)):
+    textUpperLeft = title_pos
     ax.annotate(title, xy=textUpperLeft, xycoords='axes fraction',
             ha='left',va='top',ma='left')
 
@@ -191,6 +191,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         ax_xlabel=None, ax_ylabel=None, color_class=None,
         decrease_col_padding=None,
         sort_lines=True, show_legend=False, legend_title=None,
+        title_pos=None,
         round_legend=True, plotter=default_plotter, label_plots=True,
         subplot_adjust_params={}, label_sig_figs=3, legend_sig_figs=2,
         trim_times=None, sharex=True, sharey='row',
@@ -304,8 +305,10 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                         .format(**parameters[iy,ix]),rotation=ylabel_rotation,
                         va=ylabel_va, ha=ylabel_ha)
         if ax_title is not None:
-            annotate_title(ax[iy,ix], fill_to_shape(ax_title,ax.shape)[iy,ix]\
-                    .format(**parameters[iy,ix]))
+            annotate_title(ax[iy,ix], fill_to_shape(ax_title,
+                ax.shape)[iy,ix].format(**parameters[iy,ix]),
+                **({'title_pos':title_pos} if title_pos is not None else
+                    {}))
 
         # Set property cycle
         prop_cycle = property_cycle(
