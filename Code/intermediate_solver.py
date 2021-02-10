@@ -1777,7 +1777,9 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     xOffset = -0
 
     physical_slope = 1/50
-    slope_break_param = np.inf
+    # This value most closely matches (in an RMS sense) the matlab
+    # smooth'ed piecewise linear function used by Knowles and Yeh
+    slope_break_param = 112
     Height = 1.0
 
     mu = 3*eps*Height
