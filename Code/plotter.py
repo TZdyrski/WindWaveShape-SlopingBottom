@@ -2510,6 +2510,7 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
             fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
                     ax_ylabel=ax_ylabel, show_inflection_points=True,
                     plot_bathymetry=True, wind_arrows=False,
+                    title_pos=(0,1.2),
                     )
 
             # Rename files
