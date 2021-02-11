@@ -407,7 +407,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
 
     for iy,ix in np.ndindex(data_arrays.shape):
         # Calculate gamma parameter from Knowles and Yeh 2018
-        gamma = np.sqrt(4/3\
+        gamma = np.sqrt(2/3\
                 *data_arrays[iy,ix].attrs['slope']**2\
                 /data_arrays[iy,ix].attrs['eps'])
         data_arrays[iy,ix].attrs['gamma'] = gamma
@@ -2480,7 +2480,7 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
             data_array = data_csv.load_data(filename, stack_coords=True)
 
             # Append additional parameters
-            data_array.attrs['L_0/h_0'] = np.sqrt(4/3/data_array.attrs['eps'])
+            data_array.attrs['L_0/h_0'] = np.sqrt(2/3/data_array.attrs['eps'])
             if data_array.attrs.get('slope',0)  == 0:
                 data_array.attrs['L_beach/h_0'] = np.inf
             else:
@@ -2506,7 +2506,7 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
                 slope_array = data_csv.load_data(slope_filename, stack_coords=True)
 
                 # Append additional parameters
-                slope_array.attrs['L_0/h_0'] = np.sqrt(4/3/slope_array.attrs['eps'])
+                slope_array.attrs['L_0/h_0'] = np.sqrt(2/3/slope_array.attrs['eps'])
                 if slope_array.attrs.get('slope',0)  == 0:
                     slope_array.attrs['L_beach/h_0'] = np.inf
                 else:
