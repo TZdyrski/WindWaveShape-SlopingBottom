@@ -1706,7 +1706,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
 
                     for physical_slope in base_physical_slope*np.array([5/3,4/3,1,2/3,1/3]):
 
-                        for eps_val in eps*np.array([1,0.5]):
+                        for eps_val in eps*np.array([1,1/4]):
 
                             # Use default mu for solitary waves
                             if wave_type == 'solitary':
