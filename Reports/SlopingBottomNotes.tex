@@ -816,7 +816,8 @@ Note that, for a constant beach slope $\beta$, \cref{eq:kdv_burgers} has
 a rescaling symmetry, with $\mu_E \to \lambda^2 \mu_E$ equivalent to
 taking $(x_0,t_0,x_1,t_1,1/\beta,P) \to (x_0,t_0,x_1,1/\beta,t_1,P)/\lambda$.
 Therefore, we fix the length scale (equivalently, $k_E$) by choosing
-$\mu_E = 6 \epsilon$.
+$\mu_E = 3 H_0 \epsilon$ (with $H_0$ the order-1 parameter defined
+below).
 
 Since a nonlinear boost on a discrete grid is challenging and requires
 interpolations, we will instead convert the equations back to the lab
@@ -932,6 +933,27 @@ energy $E$ and skewness $\Sk$ by their initial values.
     Range of nondimensional parameters simulated.
   }
 \end{table}
+
+Note that \citet{knowles2018shoaling} introduces additional
+non-dimensional parameters which can be expressed in terms of our
+$\epsilon$ and $\beta$ parameters.
+First, they defined a characteristic width of the soliton, $L_0$, in
+terms of the soliton height $a_0$ as
+\begin{equation}
+  \frac{L_0}{h_0} \coloneqq \sqrt{\frac{4 h_0}{3 a_0}}
+  = \frac{2}{\sqrt{3 H_0 \epsilon_0}}
+  = \frac{2}{\sqrt{\mu_E}} \,.
+\end{equation}
+They also defined a characteristic beach width
+\begin{equation}
+  \frac{L_b}{h_0} \coloneqq \frac{1}{\beta} \,.
+\end{equation}
+Finally, they defined the ratio of these two widths as
+\begin{equation}
+  \gamma \coloneqq \frac{L_0}{L_b}
+  = \frac{2 \beta}{\sqrt{\mu_E}}
+  = \frac{2 \beta}{k_E h_0} \,.
+\end{equation}
 
 \appendix
 
