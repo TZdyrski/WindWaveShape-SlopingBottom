@@ -1815,7 +1815,6 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     tLen = 50
 
     initial_peak = -50*np.sqrt(mu)
-    solitary_order = 3
 
     mirror_domain = True
     sponge_strength = 0
@@ -1833,7 +1832,6 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'max_height' : max_height,
             'tLen' : tLen,
             'initial_peak' : initial_peak,
-            'solitary_order' : solitary_order,
             'slope' : physical_slope,
             'slope_break_param' : slope_break_param,
             'mirror_domain' : mirror_domain,
@@ -1957,7 +1955,6 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     tLen = 50
 
     initial_peak = -50*np.sqrt(mu)
-    solitary_order = 3
 
     mirror_domain = True
     sponge_strength = 0
@@ -1975,7 +1972,6 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'max_height' : max_height,
             'tLen' : tLen,
             'initial_peak' : initial_peak,
-            'solitary_order' : solitary_order,
             'slope' : physical_slope,
             'mirror_domain' : mirror_domain,
             'sponge_strength' : sponge_strength,

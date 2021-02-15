@@ -933,7 +933,7 @@ def trim_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
 
         # Times to save, in seconds, used by Knowles & Yeh (2018)
 
-        times_div_by_sec = 4.03*np.array([4,5,6,7])
+        times_div_by_sec = np.array([13.8,17.25,20.7,24.15])
 
         tLen_my_dim, _, _ = get_var_stats(data_array, var='t*sqrt(g/h)',
                 periodic=False)
@@ -989,7 +989,7 @@ def trim_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
 
         # Times to save, in seconds, used by Knowles & Yeh (2018)
 
-        times_div_by_sec = 4.03*np.arange(start=1,stop=8)
+        times_div_by_sec = np.array([3.45,6.9,10.35,13.8,17.25,20.7,24.15,27.6])
 
         tLen_my_dim, _, _ = get_var_stats(data_array, var='t*sqrt(g/h)',
                 periodic=False)
