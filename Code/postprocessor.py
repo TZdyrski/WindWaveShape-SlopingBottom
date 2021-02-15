@@ -958,8 +958,8 @@ def trim_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
         data_csv.save_data(data_array, save_prefix+'Knowles-Validation',
                 **data_array.attrs, stack_coords=True)
 
-def trim_flat_bottom_validation(load_prefix, save_prefix, *args, **kwargs):
-    filename_base = 'Flat-Bottom-Validation'
+def trim_flat_bottom_comoving_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Flat-Bottom-Comoving-Validation'
 
     # Find filenames
     filenames = data_csv.find_filenames(load_prefix, filename_base,
@@ -973,7 +973,45 @@ def trim_flat_bottom_validation(load_prefix, save_prefix, *args, **kwargs):
         data_array = time_fractions(data_array)
 
         # Save snapshots
-        data_csv.save_data(data_array, save_prefix+'Flat-Bottom-Validation',
+        data_csv.save_data(data_array, save_prefix+'Flat-Bottom-Comoving-Validation',
+                **data_array.attrs, stack_coords=True)
+
+def trim_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Flat-Bottom-Knowles-Validation'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Times to save, in seconds, used by Knowles & Yeh (2018)
+
+        times_div_by_sec = np.array([3.45,6.9,10.35,13.8,17.25,20.7,24.15,27.6])
+
+        tLen_my_dim, _, _ = get_var_stats(data_array, var='t*sqrt(g/h)',
+                periodic=False)
+
+        g_div_by_m_per_sec_sq = 9.81 # gravity in meters per second
+        h0_div_by_m = 1 # initial depth in meters used by Knowles (2018)
+        # Convert from t'/sqrt(mu) = t*sqrt(g/h) to
+        # seconds
+        # t'/sqrt(mu)*sqrt((h/m)/(g*sec^2/m)) = t/sec
+        # with m = 1 meter and sec = 1 second
+        # (Primes denote the nondim variables used throughout this
+        # solver)
+        tLen_div_by_sec = tLen_my_dim*np.sqrt(
+                h0_div_by_m/g_div_by_m_per_sec_sq)
+
+        fractions = times_div_by_sec/tLen_div_by_sec
+
+        # Trim times
+        data_array = time_fractions(data_array, fractions=fractions)
+
+        # Save snapshots
+        data_csv.save_data(data_array, save_prefix+'Flat-Bottom-Knowles-Validation',
                 **data_array.attrs, stack_coords=True)
 
 def move_terms(load_prefix, save_prefix, *args, **kwargs):
@@ -1331,7 +1369,8 @@ def main():
             'trim_snapshots' : trim_snapshots,
             'snapshot_locations' : snapshot_locations,
             'trim_knowles_validation' : trim_knowles_validation,
-            'trim_flat_bottom_validation' : trim_flat_bottom_validation,
+            'trim_flat_bottom_comoving_validation' : trim_flat_bottom_comoving_validation,
+            'trim_flat_bottom_knowles_validation' : trim_flat_bottom_knowles_validation,
             'move_terms' : move_terms,
             'move_metrics' : move_metrics,
 #            'trim_trig_verf' : trim_trig_verf,

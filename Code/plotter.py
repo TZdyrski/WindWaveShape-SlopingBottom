@@ -1874,8 +1874,8 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Knowles-Validation')
 
-def plot_flat_bottom_validation(load_prefix, save_prefix, *args, **kwargs):
-    filename_base = 'Flat-Bottom-Validation'
+def plot_flat_bottom_comoving_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Flat-Bottom-Comoving-Validation'
 
     filename = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type':'solitary', 'P':0})
@@ -1894,7 +1894,124 @@ def plot_flat_bottom_validation(load_prefix, save_prefix, *args, **kwargs):
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             plotter=point_plotter, plot_bathymetry=False)
 
-    texplot.savefig(fig,save_prefix+'Flat-Bottom-Validation')
+    texplot.savefig(fig,save_prefix+'Flat-Bottom-Comoving-Validation')
+
+def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Flat-Bottom-Knowles-Validation'
+
+    filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type':'solitary', 'P':0})
+
+    # Extract data
+    data_array = data_csv.load_data(filename, stack_coords=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+    data_arrays[0,0] = data_array
+
+    for iy,ix in np.ndindex(data_arrays.shape):
+        # Convert from x'/sqrt(mu) = x/h to
+        # Knowles & Yeh (2018) nondim
+        # x/h*sqrt(3*H_0*eps/4) = x/L_0 with
+        # L_0 = h sqrt(4/(3*H_0*eps))
+        # (Primes denote the nondim variables used throughout this
+        # solver)
+        data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
+                {'x/L_0' : data_arrays[iy,ix]['x/h']*\
+                        np.sqrt(3*\
+                        float(data_arrays[iy,ix].attrs['Height'])*\
+                        float(data_arrays[iy,ix].attrs['eps'])/4)
+                        })
+        # Replace x/h with x/L_0 as dimensional coordinate
+        data_arrays[iy,ix] = data_arrays[iy,ix].swap_dims({'x/h' :
+                'x/L_0'})
+        # Remove x/h coordinate
+        data_arrays[iy,ix] = data_arrays[iy,ix].drop('x/h')
+
+        # Convert from t'/sqrt(mu) = t*sqrt(g/h) to
+        # Knowles & Yeh (2018) nondim
+        # t*sqrt(g/h)*sqrt(3*H_0*eps/4) = t*sqrt(g*h)/L_0 with
+        # L_0 = h sqrt(4/(3*H_0*eps))
+        # (Primes denote the nondim variables used throughout this
+        # solver)
+        data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
+                {'t*sqrt(g*h)/L_0' : data_arrays[iy,ix]['t*sqrt(g/h)']*\
+                        np.sqrt(3*\
+                        float(data_arrays[iy,ix].attrs['Height'])*\
+                        float(data_arrays[iy,ix].attrs['eps'])/4)
+                        })
+        # Replace t*sqrt(g/h) with t*sqrt(g*h)/L_0 as dimensional coordinate
+        data_arrays[iy,ix] = data_arrays[iy,ix].swap_dims({'t*sqrt(g/h)' :
+                't*sqrt(g*h)/L_0'})
+        # Remove t*sqrt(g/h) coordinate
+        data_arrays[iy,ix] = data_arrays[iy,ix].drop('t*sqrt(g/h)')
+
+    # Convert from Knowles & Yeh (2018) nondim
+    # x'/sqrt(mu)*sqrt(3*H_0*eps/4) = x/L_0 with
+    # L_0 = h sqrt(4/(3*H_0*eps)) to
+    # x/L_0*sqrt(4/3/H_0/eps)  = x/h
+    # (Primes denote the nondim variables used throughout this
+    # solver)
+    bathymetry_x_scale = np.sqrt(4/3/(
+        float(data_arrays[iy,ix].attrs['Height'])*\
+        float(data_arrays[0,0].attrs['eps'])))
+
+    # Plot points, not lines
+    def point_plotter(data_array, x_name, axis):
+        axis.plot(data_array[x_name], data_array,'.')
+
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            plotter=point_plotter, plot_bathymetry=False,
+            x_coordinate='x/L_0',
+            ax_xlabel=r'Distance $x/L_0$',
+            legend_title = r'Time'+'\n'+r'$t \sqrt{g h_0}/L_0$',
+            bathymetry_x_scale=bathymetry_x_scale,
+            show_inflection_points=True,
+            )
+
+    # Zoom in on wave
+    ax = atleast_2d(fig.axes)
+    for iy, ix in np.ndindex(ax.shape):
+        ax[iy,ix].set_xlim(-5,15)
+
+    validation_data = np.loadtxt(open(
+        "FlatBottomKnowlesValidation/KnowlesYehValidationEta.csv",
+        "rb"), delimiter=",")
+    validation_x = np.loadtxt(open(
+        "FlatBottomKnowlesValidation/KnowlesYehValidationX.csv",
+        "rb"), delimiter=",")
+    validation_t = np.loadtxt(open(
+        "FlatBottomKnowlesValidation/KnowlesYehValidationT.csv",
+        "rb"), delimiter=",")
+
+    validation = xr.DataArray(validation_data,
+            dims=['t/sec','x/m'],
+            coords={'x/m':validation_x,
+               't/sec':validation_t})
+
+    # Only show times t/sec = 13.8,17.3,20.7, and 24.2
+    times = [13.8,17.25,20.7,24.15]
+    validation = validation.reindex({'t/sec':times},
+            method='nearest')
+
+    h0_div_by_m = 1 # initial depth in meters
+    a0_div_by_m = 0.1 # initial amplitude in meters
+    L0_div_by_m = h0_div_by_m*np.sqrt(4/3*h0_div_by_m/a0_div_by_m) # L0 in meters
+
+    g_div_by_m_per_sec_sq = 9.81 # gravity in meters per second
+
+    validation = validation.assign_coords(
+            {'x/L_0':validation['x/m']/L0_div_by_m,
+             't*sqrt(g*h)/L_0':
+                validation['t/sec']*np.sqrt(g_div_by_m_per_sec_sq*h0_div_by_m)/L0_div_by_m
+                    })
+
+    validation = validation.swap_dims({'x/m':'x/L_0','t/sec':'t*sqrt(g*h)/L_0'})
+    validation = validation.drop_vars(['x/m','t/sec'])
+
+    ax[0,0].plot(validation['x/L_0'],validation.T, c='k')
+
+    texplot.savefig(fig,save_prefix+'Flat-Bottom-Knowles-Validation')
 
 def plot_pos_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
@@ -2074,7 +2191,7 @@ def plot_pos_neg_solitary_terms(load_prefix, save_prefix, *args, **kwargs):
     texplot.savefig(fig,save_prefix+'Terms-Positive-Negative')
 
 def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs):
-    filename_base = 'Flat-Bottom-Validation'
+    filename_base = 'Flat-Bottom-Comoving-Validation'
 
     P = 0
     slope = 0
@@ -2504,7 +2621,8 @@ def plot_pos_neg_slope_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
 
 def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
     for filename_base in ['Snapshots', 'Knowles-Validation', \
-            'Flat-Bottom-Validation']:
+            'Flat-Bottom-Comoving-Validation',
+            'Flat-Bottom-Knowles-Validation']:
 
         filenames = data_csv.find_filenames(load_prefix,
                 filename_base, allow_multiple_files=True)
@@ -3634,7 +3752,8 @@ def main():
 #            'long_statistics_cnoidal' : plot_long_statistics_cnoidal,
             'verf_solitary' : plot_verf_solitary,
             'knowles_validation' : plot_knowles_validation,
-            'flat_bottom_validation' : plot_flat_bottom_validation,
+            'flat_comoving_bottom_validation' : plot_flat_bottom_comoving_validation,
+            'flat_bottom_knowles_validation' : plot_flat_bottom_knowles_validation,
             'pos_solitary' : plot_pos_solitary,
             'neg_solitary' : plot_neg_solitary,
             'pos_neg_solitary' : plot_pos_neg_solitary,
