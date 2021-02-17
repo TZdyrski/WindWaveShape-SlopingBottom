@@ -1972,7 +1972,7 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
     # Zoom in on wave
     ax = atleast_2d(fig.axes)
     for iy, ix in np.ndindex(ax.shape):
-        ax[iy,ix].set_xlim(-5,15)
+        ax[iy,ix].set_xlim(-25,25)
 
     validation_data = np.loadtxt(open(
         "FlatBottomKnowlesValidation/KnowlesYehValidationEta.csv",
@@ -1989,10 +1989,6 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
             coords={'x/m':validation_x,
                't/sec':validation_t})
 
-    # Only show times t/sec = 13.8,17.3,20.7, and 24.2
-    times = [13.8,17.25,20.7,24.15]
-    validation = validation.reindex({'t/sec':times},
-            method='nearest')
 
     h0_div_by_m = 1 # initial depth in meters
     a0_div_by_m = 0.1 # initial amplitude in meters
