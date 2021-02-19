@@ -1989,6 +1989,10 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
             coords={'x/m':validation_x,
                't/sec':validation_t})
 
+    # Only show times t/sec = 4.03,8.06,12.09,16.12,20.15,24.18
+    times = 4.03*np.arange(start=1,stop=8)
+    validation = validation.reindex({'t/sec':times},
+            method='nearest')
 
     h0_div_by_m = 1 # initial depth in meters
     a0_div_by_m = 0.1 # initial amplitude in meters
