@@ -1850,8 +1850,8 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
             coords={'x/m':validation_x,
                't/sec':validation_t})
 
-    # Only show times t/sec = 13.8,17.3,20.7, and 24.2
-    times = [13.8,17.25,20.7,24.15]
+    # Only show times t/sec = 16.12,20.15,24.18,28.21
+    times = 4.03*np.array([4,5,6,7])
     validation = validation.reindex({'t/sec':times},
             method='nearest')
 
