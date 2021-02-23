@@ -483,6 +483,54 @@ def time_fractions(signal,fractions=[0,1/2,1]):
 
     return signal
 
+def trim_time(signal):
+    # Determine signal half-width divided by h_0 (or 1/2*L_0/h_0 in
+    # terms of Knowles and Yeh's L_0 parameter)
+    half_width = 1/np.sqrt(float(signal.attrs['mu']))
+
+    # Calculate offshore beach break and onshore beach break
+    slope = signal.attrs.get('slope',
+            signature(depth).parameters['physical_slope'].default)
+    min_depth = signal.attrs.get('min_depth',
+            signature(depth).parameters['min_depth'].default)
+    shelf_break = signal.attrs.get('shelf_break',
+            signature(depth).parameters['shelf_break'].default)
+    if slope != 0:
+        top_of_slope = (1-min_depth)/slope + shelf_break
+    else:
+        top_of_slope = np.inf
+
+    # Calculate peak times
+    peak_times = interpolated_peak_coords(signal, num_peaks=1)
+
+    # Get time when wave is a half_width away from shelf_break
+    shelf_break_time = peak_times.sel({'x/h':shelf_break-half_width},
+        method='nearest')
+
+    # Get time when wave is a half_width away from shelf_break
+    top_of_slope_time = peak_times.sel({'x/h':top_of_slope-half_width},
+        method='nearest')
+
+    # Check that the peak actually reaches the slope (otherwise,
+    # top_of_slope_time will simply be the "peak" observed at the top of
+    # the slope, arising from either noise or the front of the wave)
+    final_peak_location = interpolated_peak_coords(signal[{'t*sqrt(g/h)':-1}],
+            dim_to_search='x/h', num_peaks=1)
+    if final_peak_location < top_of_slope:
+        final_peak_time = signal['t*sqrt(g/h)'][-1]
+    else:
+        final_peak_time = top_of_slope_time
+
+    mid_time = (shelf_break_time + final_peak_time)/2
+
+    snapshot_ts = [shelf_break_time, mid_time, final_peak_time]
+
+    # Find nearest match
+    signal = signal.sel({'t*sqrt(g/h)':snapshot_ts},
+            method='nearest')
+
+    return signal
+
 def trim_space(signal):
     # Trim extent
     leftLimit = -55
@@ -641,7 +689,7 @@ def process_power_spec_vs_kappa(load_prefix, save_prefix, *args, **kwargs):
         power_spec = convert_k_E_to_k(power_spec)
 
         # Trim times
-        power_spec = time_fractions(power_spec)
+        power_spec = trim_time(power_spec)
 
         # Trim to num_peaks modes
         power_spec = truncate_after_peak(power_spec)
@@ -895,7 +943,7 @@ def trim_snapshots(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_csv.load_data(filename, stack_coords=True)
 
         # Trim times
-        data_array = time_fractions(data_array)
+        data_array = trim_time(data_array)
 
         # Save snapshots
         data_csv.save_data(data_array, save_prefix+'Snapshots',
@@ -970,7 +1018,7 @@ def trim_flat_bottom_comoving_validation(load_prefix, save_prefix, *args, **kwar
         data_array = data_csv.load_data(filename, stack_coords=True)
 
         # Trim times
-        data_array = time_fractions(data_array)
+        data_array = trim_time(data_array)
 
         # Save snapshots
         data_csv.save_data(data_array, save_prefix+'Flat-Bottom-Comoving-Validation',
@@ -1078,7 +1126,7 @@ def trim_trig_verf(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_csv.load_data(filename, stack_coords=True)
 
         # Trim times
-        data_array = time_fractions(data_array)
+        data_array = trim_time(data_array)
 
         # If nu_bi is float-0, replace it with int-0
         nu_bi = data_array.attrs['nu_bi']
@@ -1102,7 +1150,7 @@ def trim_long_verf(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_csv.load_data(filename, stack_coords=True)
 
         # Trim times
-        data_array = time_fractions(data_array)
+        data_array = trim_time(data_array)
 
         # If nu_bi is float-0, replace it with int-0
         nu_bi = data_array.attrs['nu_bi']
@@ -1168,7 +1216,7 @@ def process_snapshot_slopes(load_prefix, save_prefix, *args, **kwargs):
         data_array = spatial_xarray_derivative(data_array)
 
         # Trim times
-        data_array = time_fractions(data_array)
+        data_array = trim_time(data_array)
 
         # Save snapshots
         data_csv.save_data(data_array, save_prefix+'Slopes',
