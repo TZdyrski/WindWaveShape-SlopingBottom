@@ -14,6 +14,7 @@ from pi_formatter import pi_multiple_ticks, float_to_pi
 import itertools
 import texplot
 import data_csv
+from inspect import signature
 from useful_functions import round_sig_figs, get_var_stats, \
         depth, depth_deriv, find_other_dimension, find_inflection_heights
 
@@ -82,7 +83,7 @@ def annotate_arrow(ax, windLeft=True, wave_type='solitary'):
             arrowRight = arrowRight + [0,0.1]
             spacing = np.array([0,-0.225])
         else:
-            spacing = np.array([0.75,0])
+            spacing = np.array([0.75,0.0])
     elif wave_type == 'cnoidal':
         arrowLeft = np.array([0.025,0.35])
         arrowRight = np.array([0.225,0.35])
@@ -483,10 +484,36 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
         except:
             pass
 
-#    # Zoom in on solitary wave
-#    for iy, ix in np.ndindex(ax.shape):
-#        if data_arrays[iy,ix].attrs.get('wave_type',None) == 'solitary':
-#            ax[iy,ix].set_xlim(-10,10)
+    # Zoom in on solitary wave
+    for iy, ix in np.ndindex(ax.shape):
+        if data_arrays[iy,ix].attrs.get('wave_type',None) == 'solitary':
+            midpoint = \
+                    (data_arrays[iy,ix][kwargs.get('x_coordinate',x_coordinate)][-1]
+                            +
+                            data_arrays[iy,ix][kwargs.get('x_coordinate',x_coordinate)][0])/2
+            # Determine half-width
+            half_width = 1/np.sqrt(data_arrays[iy,ix].attrs['mu'])
+
+            # Calculate offshore beach break and onshore beach break
+            slope = data_arrays[iy,ix].attrs.get('slope',
+                    signature(depth).parameters['physical_slope'].default)
+            min_depth = data_arrays[iy,ix].attrs.get('min_depth',
+                    signature(depth).parameters['min_depth'].default)
+            shelf_break = data_arrays[iy,ix].attrs.get('shelf_break',
+                    signature(depth).parameters['shelf_break'].default)
+            if slope != 0:
+                top_of_slope = (1-min_depth)/slope + shelf_break
+            else:
+                top_of_slope = None
+
+            # Zoom into slope area
+            leftLim = shelf_break - 25*half_width
+            if (top_of_slope is not None) and (top_of_slope < midpoint):
+                rightLim = top_of_slope + 3*half_width
+            else:
+                rightLim = midpoint
+
+            ax[iy,ix].set_xlim(leftLim,rightLim)
 
     # Add arrow depicting wind and wave directions
     if wind_arrows:
