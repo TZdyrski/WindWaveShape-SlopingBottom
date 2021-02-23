@@ -2918,6 +2918,128 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Break-Locations')
 
+def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Slope-Maximums'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove slope parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=False)
+
+        data_array = data_array.expand_dims({
+            'P':[data_array.attrs['P']],
+            'slope':[data_array.attrs['slope']]})
+
+        # Remove P parameter attribute
+        data_array.attrs.pop('P', None)
+        # Remove slope parameter attribute
+        data_array.attrs.pop('slope', None)
+
+        data_array_list.append(data_array)
+
+    data_sets = xr.merge(data_array_list,
+            combine_attrs='identical')
+
+    data_arrays[0,0] = data_sets['Slope Maximum']
+    data_arrays[0,0].attrs = data_sets.attrs
+
+    # Transpose to put P and slope coordinates at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+
+    breaking_slope = 0.08
+    break_locations = np.fabs(data_arrays[0,0]-breaking_slope).idxmin(dim='x/h')
+    centered_break_locations = break_locations - break_locations.sel({'P':0})
+    centered_break_locations.attrs = data_arrays[0,0].attrs
+
+    # Calculate the shoreline by assuming the local slope is constant
+    shoreline = xr.apply_ufunc(depth,
+            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+            break_locations['slope'],
+            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'slope_break_param' :
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {})
+                },
+            vectorize=True)\
+    / xr.apply_ufunc(depth_deriv,
+            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+            break_locations['slope'],
+            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'slope_break_param' :
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {})
+                },
+            vectorize=True)
+
+    # Convert centered_break_location from
+    # \Delta x_break/h_0
+    # to
+    # (\Delta x_break/h_0)/((x(h=0)-x_break)/h_0) = (\Delta x_break/h_0)/(x(h=0)-x_break)
+    surfzone_width = surfzone_width = shoreline-break_locations
+    centered_break_locations = centered_break_locations/surfzone_width.sel({'P':0})
+
+    centered_break_locations = -centered_break_locations
+    centered_break_locations['P'] = -centered_break_locations['P']
+
+    data_arrays[0,0] = centered_break_locations
+
+    ax_xlabel = r'pressure magnitude $P k_E/(\rho_w g \epsilon_0)$'
+    ax_ylabel = r'non-dim breakpoint $\Delta x_{{\text{{b}}}}/\Delta x_{{\text{{b|nw}}}}$'
+    ax_title = ''
+
+    fig = plot_break_locations_template(data_arrays,
+            breaking_slope=breaking_slope,
+            legend_loc='lower right',
+            bbox_to_anchor_legend=(0.975,0.15),
+            title_pos=(0.15,1.09),
+            ax_title=ax_title,
+            ax_xlabel=ax_xlabel,
+            ax_ylabel=ax_ylabel,)
+
+    ax = atleast_2d(fig.axes)
+    import matplotlib.ticker as pltticker
+    loc = pltticker.MultipleLocator(0.1)
+    for iy, ix in np.ndindex(ax.shape):
+        # Change limits
+        ax[iy,ix].set_xlim(-0.25,0.25)
+        ax[iy,ix].set_ylim(-0.2,0.2)
+        # Reverse axes
+        ax[iy,ix].invert_yaxis()
+        # Change tickers
+        ax[iy,ix].xaxis.set_major_locator(loc)
+        ax[iy,ix].yaxis.set_major_locator(loc)
+        # Set aspect ratio
+        ax[iy,ix].set_aspect(1)
+        # Enable grid lines
+        ax[iy,ix].grid()
+
+
+    # Adjust figure height
+    figsize = fig.get_size_inches()
+    fig.set_size_inches(0.9*np.array([figsize[0],0.9*figsize[0]]))
+    fig.subplots_adjust(top=0.95,bottom=0.1,right=0.98)
+
+    texplot.savefig(fig,save_prefix+'Break-Locations-Falk')
+
 def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
@@ -3803,6 +3925,7 @@ def main():
 #            'slope_statistics_cnoidal' : plot_slope_statistics_cnoidal,
             'slope_max' : plot_slope_maximums,
             'break_locations' : plot_break_locations,
+            'break_locations_falk' : plot_break_locations_falk,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
 #            'shape_statistics_cnoidal' : plot_shape_statistics_cnoidal,
