@@ -2128,6 +2128,43 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
+def plot_pos_neg_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshots'
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((2,1),dtype=object)
+
+    P = 0.2
+    eps = 0.1
+    slope = 0.005
+
+    for indx_num, P_val in enumerate([P,-P]):
+        filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs,
+                'P' : P_val, 'eps' : eps, 'slope' : slope})
+
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        indx = np.unravel_index(indx_num,data_arrays.shape)
+        data_arrays[indx] = data_array
+
+    ax_title=np.array([[r'$P k_E/(\rho_w g \epsilon_0) = {P}$'],
+        [r'$P k_E/(\rho_w g \epsilon_0) = {P}$']])
+
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            ax_title=ax_title, show_inflection_points=False,
+            plot_bathymetry=True)
+
+    ax = atleast_2d(fig.axes)
+    import matplotlib.ticker as pltticker
+    loc = pltticker.FixedLocator([-0.2,-0.4,-0.6,-0.8,-1])
+    for ix in np.ndindex(ax.shape[1]):
+        ax[-1,ix].item().set_ylim(-1.1,0)
+        ax[-1,ix].item().yaxis.set_major_locator(loc)
+
+    texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Falk')
+
 def plot_locations_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshot-Locations'
 
@@ -3907,6 +3944,7 @@ def main():
             'neg_solitary' : plot_neg_solitary,
             'pos_neg_solitary' : plot_pos_neg_solitary,
             'pos_neg_solitary_production' : plot_pos_neg_solitary_production,
+            'pos_neg_solitary_falk' : plot_pos_neg_solitary_falk,
             'locations_solitary_production' : plot_locations_solitary_production,
             'pos_neg_solitary_terms' : plot_pos_neg_solitary_terms,
             'print_solitary_unforced_difference': print_solitary_unforced_difference,
