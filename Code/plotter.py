@@ -83,7 +83,7 @@ def annotate_arrow(ax, windLeft=True, wave_type='solitary'):
             arrowRight = arrowRight + [0,0.1]
             spacing = np.array([0,-0.225])
         else:
-            spacing = np.array([0.75,0.0])
+            spacing = np.array([0.75,0.4])
     elif wave_type == 'cnoidal':
         arrowLeft = np.array([0.025,0.35])
         arrowRight = np.array([0.225,0.35])
