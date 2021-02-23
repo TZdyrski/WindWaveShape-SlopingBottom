@@ -549,7 +549,7 @@ def time_downsample(signal, downsample_factor=1, keep_last=True):
     def decimate_signal(signal, q, dim):
         order = 4
         new_f_nyq = 1.0 / q
-        f_crit_norm = np.asarray(new_f_nyq, dtype=np.float)
+        f_crit_norm = np.asarray(new_f_nyq, dtype=float)
         sos = scipy.signal.iirfilter(order, f_crit_norm,
                 output='sos',btype='lowpass')
         ret = xr.apply_ufunc(sosfiltfilt, sos, signal,
