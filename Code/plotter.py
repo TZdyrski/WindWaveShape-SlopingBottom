@@ -2040,6 +2040,60 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
 
     texplot.savefig(fig,save_prefix+'Flat-Bottom-Knowles-Validation')
 
+    validation = validation.reindex_like(data_arrays[0,0],
+            method='nearest')
+
+    # Calculate error between final snapshot of my solution, Knowles'
+    # solution, and the analytic solution
+    k_E_L_0 = 2
+    k0 = np.sqrt(data_arrays[0,0].attrs['Height']*\
+            data_arrays[0,0].attrs['eps']/data_arrays[0,0].attrs['mu']*3/4)
+    k_on_k_E = k0
+    c_on_sqrt_g_h = 1+\
+            data_arrays[0,0].attrs['eps']*data_arrays[0,0].attrs['Height']/2
+    sech =1/np.cosh(k_on_k_E*k_E_L_0*(
+        data_arrays[0,0]['x/L_0'] -
+        data_arrays[0,0].attrs['initial_peak']/k_E_L_0
+        -c_on_sqrt_g_h*data_arrays[0,0]['t*sqrt(g*h)/L_0']))
+    analytic_solution = data_arrays[0,0].attrs['Height']*\
+            data_arrays[0,0].attrs['eps']*sech**2
+
+    # Subtract last time from first time
+    difference_me_analytic = data_arrays[0,0][{'t*sqrt(g*h)/L_0':-1}] - \
+            analytic_solution[{'t*sqrt(g*h)/L_0':-1}]
+    difference_knowles_analytic = validation[{'t*sqrt(g*h)/L_0':-1}] - \
+            analytic_solution[{'t*sqrt(g*h)/L_0':-1}]
+    difference_me_knowles = data_arrays[0,0][{'t*sqrt(g*h)/L_0':-1}] - \
+            validation[{'t*sqrt(g*h)/L_0':-1}]
+
+    xLen,_,dx = get_var_stats(data_arrays[0,0], var='x/L_0')
+
+    # Take the L2 norm
+    L2diff_me_analytic = \
+            scipy.integrate.trapz(difference_me_analytic**2, dx=dx,
+                    axis=0)/(xLen)
+    L2diff_knowles_analytic = \
+            scipy.integrate.trapz(difference_knowles_analytic**2, dx=dx,
+                    axis=0)/(xLen)
+    L2diff_me_knowles = scipy.integrate.trapz(difference_me_knowles**2,
+            dx=dx, axis=0)/(xLen)
+
+    # Normalize by the original L2 norm
+    L2orig = scipy.integrate.trapz(
+            analytic_solution[{'t*sqrt(g*h)/L_0':0}]**2, dx=dx,
+            axis=0)/(xLen)
+
+    L2ratio_me_analytic = np.sqrt(L2diff_me_analytic/L2orig)
+    L2ratio_knowles_analytic = np.sqrt(L2diff_knowles_analytic/L2orig)
+    L2ratio_me_knowles = np.sqrt(L2diff_me_knowles/L2orig)
+
+    print('Normalized, RMS between mine and analytic solution '\
+            'at final time:'+str(L2ratio_me_analytic))
+    print('Normalized, RMS between Knowles and analytic solution '\
+            'at final time:'+str(L2ratio_knowles_analytic))
+    print('Normalized, RMS between mine and Knowles '\
+            'at final time:'+str(L2ratio_me_knowles))
+
 def plot_pos_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
