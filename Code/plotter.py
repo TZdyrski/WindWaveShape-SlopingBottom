@@ -1901,6 +1901,29 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Knowles-Validation')
 
+    validation = validation.reindex_like(data_arrays[0,0],
+            method='nearest')
+
+    # Subtract last time from first time
+    difference_me_knowles = data_arrays[0,0] - validation
+
+    xLen,_,dx = get_var_stats(data_arrays[0,0], var='x/L_0')
+
+    # Take the L2 norm
+    L2diff_me_knowles = scipy.integrate.trapz(difference_me_knowles**2,
+            dx=dx, axis=0)/(xLen)
+
+    # Normalize by the original L2 norm
+    L2orig = scipy.integrate.trapz(
+            data_arrays[0,0][{'t*sqrt(g*h)/L_0':0}]**2, dx=dx,
+            axis=0)/(xLen)
+
+    L2ratio_me_knowles = np.sqrt(L2diff_me_knowles/L2orig)
+
+    print('Normalized, RMS between mine and Knowles '\
+            'at times '+str(data_arrays[0,0]['t*sqrt(g*h)/L_0'].values)+\
+            ' is '+str(L2ratio_me_knowles))
+
 def plot_flat_bottom_comoving_validation(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Flat-Bottom-Comoving-Validation'
 
