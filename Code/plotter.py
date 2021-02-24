@@ -2061,8 +2061,6 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
 
     ax[0,0].plot(validation['x/L_0'],validation.T, c='k')
 
-    texplot.savefig(fig,save_prefix+'Flat-Bottom-Knowles-Validation')
-
     validation = validation.reindex_like(data_arrays[0,0],
             method='nearest')
 
@@ -2116,6 +2114,11 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
             'at final time:'+str(L2ratio_knowles_analytic))
     print('Normalized, RMS between mine and Knowles '\
             'at final time:'+str(L2ratio_me_knowles))
+
+    ax[0,0].plot(analytic_solution['x/L_0'],analytic_solution, c='r',
+            ls=':')
+
+    texplot.savefig(fig,save_prefix+'Flat-Bottom-Knowles-Validation')
 
 def plot_pos_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
