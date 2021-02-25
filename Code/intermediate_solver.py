@@ -998,7 +998,7 @@ class kdvSystem():
         c[2]=1/2
 
         # RK matrix
-        a = np.array([[-np.inf,0,0],[1,-np.inf,0],[1/4,1/4,0]])
+        a = np.array([[0,0,0],[1,0,0],[1/4,1/4,0]])
 
         dt = self.dt
 
@@ -1114,7 +1114,7 @@ class kdvSystem():
         # and initial conditions
         # U(x,0) = (u0, d(u0)/dx, d^2(u0)/dx^2)
         # If domain is not periodic, also impose (3) boundary conditions
-        # (1,-np.inf,0)*U(xmin,t) = 0,
+        # (1,0,0)*U(xmin,t) = 0,
         # (0,1,0)*U(xmin,t) = 0,
         # (0,1,0)*U(xmax,t) = 0,
 
