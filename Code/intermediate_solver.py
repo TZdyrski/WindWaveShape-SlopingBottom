@@ -302,7 +302,8 @@ class kdvSystem():
 
     def set_spatial_grid(self, xLen=60, xNum=None,
             xStep=None, xOffset=None, WaveType=None,
-            WaveLength=2*np.pi,NumWaves=1, spectral=False, *args,
+            WaveLength=2*np.pi,NumWaves=1, spectral=False,
+            deriv_type=None, *args,
             **kwargs):
         """Set the x coordinate grid.
 
@@ -332,6 +333,10 @@ class kdvSystem():
         NumWaves : float or None
             Number of (periodic) waves to include in domain. Default is
             1.
+        deriv_type : 'periodic_fd', 'FFT', 'gradient', or None
+            Which type of derivative to utilize. If None, then choose
+            periodic_fd if self.periodic == True, else 'gradient'.
+            Default is None.
 
         Returns
         -------
@@ -340,10 +345,13 @@ class kdvSystem():
 
         self.NumWaves = NumWaves
 
-        if self.periodic:
-            self.deriv_type = 'periodic_fd'
+        if deriv_type is None:
+            if self.periodic:
+                self.deriv_type = 'periodic_fd'
+            else:
+                self.deriv_type = 'gradient'
         else:
-            self.deriv_type = 'gradient'
+            self.deriv_type = deriv_type
 
         if WaveType == 'cnoidal':
             self.WaveLength = self._cnoidal_wavelength()
