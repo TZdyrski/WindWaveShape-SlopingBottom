@@ -473,7 +473,7 @@ class kdvSystem():
         self.tLen = tLen
 
         if tNum == 'density' and not spectral:
-            self.tNum = int(self.tLen/(self.xLen/self.xNum)**4)
+            self.tNum = int(1/30*self.tLen/(self.xLen/self.xNum)**4)
         elif tNum == 'density' and spectral and not self.periodic:
             self.tNum = int(10*self.tLen/(self.xLen/self.xNum))
         elif tNum == 'density' and spectral and self.periodic:
