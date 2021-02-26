@@ -1544,11 +1544,11 @@ def default_solver(y0_func=None, solver='Builtin', *args, **kwargs):
     solverSystem.set_snapshot_ts(**kwargs)
     # Solve KdV-Burgers system
     if solver == 'Builtin':
-        solverSystem.solve_system_builtin()
+        solverSystem.solve_system_builtin(**kwargs)
     elif solver == 'RK3':
-        solverSystem.solve_system_rk3()
+        solverSystem.solve_system_rk3(**kwargs)
     elif solver == 'AB3':
-        solverSystem.solve_system_ab3()
+        solverSystem.solve_system_ab3(**kwargs)
     elif solver == 'Spectral':
         solverSystem.solve_system_spectral(**kwargs)
     else:
