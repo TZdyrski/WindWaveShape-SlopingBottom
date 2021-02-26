@@ -879,7 +879,7 @@ class kdvSystem():
         nt = self.t.size
         nt_snapshots = self.snapshot_indxs
 
-        y = np.empty((nt_snapshots.size,nx), dtype=np.float128)
+        y = np.empty((nt_snapshots.size,nx), dtype=np.float64)
         y[0,:] = self.y0
 
         if self.diffeq == 'KdVB':
@@ -889,7 +889,7 @@ class kdvSystem():
 
         # Save the contributions of the individual terms
         PDEterms = {k: np.empty((nt_snapshots.size,nx),
-            dtype=np.float128) for k in ['Change', 'Advection',
+            dtype=np.float64) for k in ['Change', 'Advection',
             'Dispersion', 'Current', 'Shoaling', 'Wind', 'Hyperviscosity']}
         terms = rhs_eqn(0, y[0,:], x=self.x, deriv_type=self.deriv_type,
                 terms=True)[1]
@@ -1006,7 +1006,7 @@ class kdvSystem():
         nt = self.t.size
         nt_snapshots = self.snapshot_indxs
 
-        y = np.empty((nt_snapshots.size,nx), dtype=np.float128)
+        y = np.empty((nt_snapshots.size,nx), dtype=np.float64)
         y[0,:] = self.y0
 
         if self.diffeq == 'KdVB':
@@ -1016,7 +1016,7 @@ class kdvSystem():
 
         # Save the contributions of the individual terms
         PDEterms = {k: np.empty((nt_snapshots.size,nx),
-            dtype=np.float128) for k in ['Change', 'Advection',
+            dtype=np.float64) for k in ['Change', 'Advection',
             'Dispersion', 'Current', 'Shoaling', 'Wind', 'Hyperviscosity']}
         terms = rhs_eqn(0, y[0,:], x=self.x, deriv_type=self.deriv_type,
                 terms=True)[1]
@@ -1390,10 +1390,6 @@ class kdvSystem():
             Returns the skewness calculated at each time step.
         """
 
-        # Cast to type double (float64) since fft (used in Hilbert for
-        # asymmetry) is unable to hand long double (float128)
-        sol = np.array(self.sol, dtype=np.float64)
-
         averageSolCubed = sp.integrate.trapz(
                 sol**3,
                 dx=self.dx,
@@ -1417,10 +1413,6 @@ class kdvSystem():
         asymmetry : ndarray(t.size,)
             Returns the asymmetry calculated at each time step.
         """
-
-        # Cast to type double (float64) since fft (used in Hilbert for
-        # asymmetry) is unable to hand long double (float128)
-        sol = np.array(self.sol, dtype=np.float64)
 
         # Calculate the hilbert transform
         # Confusingly, sp.signal.hilbert gives the analytic signal, x -> x + i*H(x)
