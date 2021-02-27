@@ -4018,7 +4018,7 @@ def main():
 #            'long_statistics_cnoidal' : plot_long_statistics_cnoidal,
             'verf_solitary' : plot_verf_solitary,
             'knowles_validation' : plot_knowles_validation,
-            'flat_comoving_bottom_validation' : plot_flat_bottom_comoving_validation,
+            'flat_bottom_comoving_validation' : plot_flat_bottom_comoving_validation,
             'flat_bottom_knowles_validation' : plot_flat_bottom_knowles_validation,
             'pos_solitary' : plot_pos_solitary,
             'neg_solitary' : plot_neg_solitary,
