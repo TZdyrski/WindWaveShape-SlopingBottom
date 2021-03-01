@@ -1807,9 +1807,6 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
 
     mu = 3*eps*Height
 
-    # Maximum height according to Brun, Mats K., and Henrik Kalisch. Anal. Math Phys. 8.1 (2018): 57-75.
-    max_height = 0.6879/eps
-
     # Maximum tLen
     tLen = 50
 
@@ -1828,7 +1825,6 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'forcing_type' : 'Jeffreys',
             'xLen' : xLen,
             'xOffset' : xOffset,
-            'max_height' : max_height,
             'tLen' : tLen,
             'initial_peak' : initial_peak,
             'slope' : physical_slope,
@@ -1949,9 +1945,6 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
 
     mu = 3*eps*Height
 
-    # Maximum height according to Brun, Mats K., and Henrik Kalisch. Anal. Math Phys. 8.1 (2018): 57-75.
-    max_height = 0.6879/eps
-
     # Maximum tLen
     tLen = 50
 
@@ -1970,7 +1963,6 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'forcing_type' : 'Jeffreys',
             'xLen' : xLen,
             'xOffset' : xOffset,
-            'max_height' : max_height,
             'tLen' : tLen,
             'initial_peak' : initial_peak,
             'slope' : physical_slope,
