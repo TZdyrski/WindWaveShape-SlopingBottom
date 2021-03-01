@@ -3157,7 +3157,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = centered_break_locations
 
     ax_xlabel = r'pressure magnitude $P k_E/(\rho_w g \epsilon_0)$'
-    ax_ylabel = r'non-dim breakpoint $\Delta x_{{\text{{b}}}}/\Delta x_{{\text{{b|nw}}}}$'
+    ax_ylabel = r'non-dim breakpoint $\Delta x_{{\text{{b}}}}/\langle x_{{\text{{b|nw}}}} \rangle$'
     ax_title = ''
 
     fig = plot_break_locations_template(data_arrays,
@@ -3275,6 +3275,95 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
 #        ax.set_xlim(right=10)
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Production')
+
+def plot_shape_statistics_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Shape-Statistics'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Set the slope
+    slope = 0.005
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs,
+                'slope' : slope},
+            allow_multiple_files=True)
+
+    data_array_list = []
+    P_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=False)
+
+        P_val = float(data_array.attrs['P'])
+
+        P_val_list.append(P_val)
+
+        # Did we calculate slopes?
+        try:
+            parameters = data_array.attrs
+            # Round parameters to correct number of significant figures
+            parameters = {k: round(v,3) if
+                    isinstance(v,float) else v for k,v in
+                    parameters.items()}
+            # Ensure zeros are ints, not floats
+            parameters = {k: 0 if v == 0 else v for k,v in
+                    parameters.items()}
+
+            slope_filename = data_csv.find_filenames(load_prefix,
+                    'Slope-Statistics', parameters=parameters)
+        except:
+            pass
+        else:
+            # There was a slope filenames
+
+            # Extract data
+            slope_array = data_csv.load_data(slope_filename,
+                    stack_coords=False)
+
+            # Slope d(eta/h)/d(x*k_E)
+            slope = slope_array['max(eta)/h']
+
+            # Convert from d(eta/h)/d(x*k_E) to
+            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
+            # (Primes denote the nondim variables used throughout this
+            # solver)
+            slope = slope*np.sqrt(slope_array.attrs['mu'])
+
+            data_array['d(eta)/dx'] = slope
+
+        data_array_list.append(data_array)
+
+    # Arrange data and parameters into 1d array for plotting
+    data_arrays = np.empty((1),dtype=object)
+    data_arrays[0] = xr.concat(data_array_list, dim=xr.DataArray(P_val_list,
+        name='P', dims='P'))
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0] = data_arrays[0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0].attrs.pop('P', None)
+
+    label_padding = 0.3
+
+    fig = plot_shape_statistics_vs_time_template(data_arrays,
+            ax_title=None, plot_max_height=False,
+            plot_inflection_points=False, plot_peak_time=False,
+            plot_peak_speed=False, plot_skewness=False,
+            plot_asymmetry=False, label_padding=label_padding,
+            legend_loc='lower right',
+            bbox_to_anchor_legend=(1.0,0.15),
+            )
+
+    ax = atleast_2d(fig.axes)
+    for ix in range(ax.shape[1]):
+        ax[0,ix].set_ylim(bottom=0)
+        ax[1,ix].set_ylim(bottom=0)
+        ax[-1,ix].set_ylim(-1,0)
+
+    fig.subplots_adjust(left=0.2,right=0.8)
+
+    texplot.savefig(fig,save_prefix+'Skew-Asymm-Falk')
 
 def plot_shape_statistics_cnoidal(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
@@ -4077,6 +4166,7 @@ def main():
             'break_locations_falk' : plot_break_locations_falk,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
+            'shape_statistics_solitary_falk' : plot_shape_statistics_solitary_falk,
 #            'shape_statistics_cnoidal' : plot_shape_statistics_cnoidal,
 #            'shape_statistics_cnoidal_GM' : plot_shape_statistics_cnoidal_GM,
 #            'shape_statistics_vs_depth' : plot_shape_statistics_vs_depth,
