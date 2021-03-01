@@ -17,7 +17,7 @@ class kdvSystem():
 
     def __init__(self, A=None, B=None, C=None, F=None, G=None, P=None,
             H=None, J=None, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1,
-            mu=None, Height=None, t_ramp=0,
+            mu=None, Height=None, t_wind_start=0, t_ramp=0,
             slope=0, slope_nondim_ratio=None, slope_break_param=None,
             shelf_break=0, min_depth=0.1,
             periodic=True, mirror_domain=True,
@@ -74,6 +74,8 @@ class kdvSystem():
             Specifies for which equation we are generating the sparcity
             matrix. 'KdVB' is KdV-Burgers, while 'KdVNL' is nonlocal
             KdV. Default is'KdVB'.
+        t_wind_start : float or None
+            Time at which the forcing G begins ramping up. Default is 0.
         t_ramp : float or None
             Time for forcing G to ramp up. Default is 0.
         slope : float
@@ -190,6 +192,11 @@ class kdvSystem():
             self.Height = Height
         else:
             self.Height = 2*np.sign(self.B(-np.inf,0)*self.C(-np.inf,0))
+
+        if t_wind_start is not None:
+            self.t_wind_start = t_wind_start
+        else:
+            self.t_wind_start = 0
 
         if t_ramp is not None:
             self.t_ramp = t_ramp
@@ -632,6 +639,35 @@ class kdvSystem():
         # Make coefficients into functions
         self.F = self.functionalize(self.F)
 
+    def ramp_wind(self):
+        # Start wind just as the wave hits the slope, and ramp up over
+        # one "body-crossing time" ("wave width"/c0)
+
+        # Half-width is L_half = 1/k_E = h/sqrt(mu) = L_0/2 (from
+        # Knowles definition)
+        # Nondim half-width is L_half' = L_half*k_E = 1
+        # (Primes denote the nondim variables used throughout this solver)
+        half_width = 1
+
+        m = self.m
+        K = spec.ellipk(m)
+        E = spec.ellipe(m)
+
+        c0 =  self.F(-np.inf,0)/self.A(-np.inf,0) \
+            +2/3*(self.B(-np.inf,0)/self.eps)/self.A(-np.inf,0)\
+            *self.Height*self.eps/m*(1-1/2*m-3/2*E/K)
+
+        start = self.initial_peak
+        stop = self.shelf_break - half_width
+
+        t_wind_start = (stop-start)/c0
+        t_wind_start = max(t_wind_start, 0)
+
+        self.t_wind_start = t_wind_start
+
+        # Ramp up over one "body-crossing time"
+        self.t_ramp = (2*half_width)/c0
+
     def set_x_window(self, xMin=None, xMax=None, xScale=1, *args, **kwargs):
         """Set x_window, the portion of the x domain to plot.
 
@@ -747,9 +783,10 @@ class kdvSystem():
 
         # Ramp the forcing
         if np.isclose(self.t_ramp,0):
-            ramp = 1
+            ramp = np.heaviside(t-self.t_wind_start,1)
         else:
-            ramp = np.minimum(1,t/self.t_ramp)
+            ramp = np.minimum(1,(t-self.t_wind_start)/self.t_ramp)\
+                    *np.heaviside(t-self.t_wind_start,1)
 
         # Compute du/dt
         dudt = -u*ux*self.B(x,t)/self.A(x,t) \
@@ -785,9 +822,10 @@ class kdvSystem():
 
         # Ramp the forcing
         if np.isclose(self.t_ramp,0):
-            ramp = 1
+            ramp = np.heaviside(t-self.t_wind_start,1)
         else:
-            ramp = np.minimum(1,t/self.t_ramp)
+            ramp = np.minimum(1,(t-self.t_wind_start)/self.t_ramp)\
+                    *np.heaviside(t-self.t_wind_start,1)
 
         # Compute du/dt
         dudt = -u*ux*self.B(x,t)/self.A(x,t) \
@@ -1163,6 +1201,7 @@ class kdvSystem():
         if not np.isclose(self.t_ramp, 0):
             ramp = True
             problem.parameters['t_ramp'] = self.t_ramp
+            problem.parameters['t_wind_start'] = self.t_wind_start
             def minOne(*args):
                 value = args[0].value
                 return np.minimum(1,value).astype('float')
@@ -1170,7 +1209,25 @@ class kdvSystem():
                 return de.operators.GeneralFunction(self.domain, layout='g', func=minOne, args=args)
             de.operators.parseables['minOne'] = minOne_gf
 
-            ramp_term = "*minOne(t/t_ramp)"
+            def heaviside(*args):
+                value = args[0].value
+                return np.heaviside(value,1).astype('float')
+            def heaviside_gf(*args):
+                return de.operators.GeneralFunction(self.domain, layout='g', func=heaviside, args=args)
+            de.operators.parseables['heaviside'] = heaviside_gf
+
+            ramp_term = "*minOne((t-t_wind_start)/t_ramp)*heaviside(t-t_wind_start)"
+        elif not np.isclose(self.t_wind_start, 0):
+            ramp = True
+            problem.parameters['t_wind_start'] = self.t_wind_start
+            def heaviside(*args):
+                value = args[0].value
+                return np.heaviside(value,1).astype('float')
+            def heaviside_gf(*args):
+                return de.operators.GeneralFunction(self.domain, layout='g', func=heaviside, args=args)
+            de.operators.parseables['heaviside'] = heaviside_gf
+
+            ramp_term = "heaviside(t-t_wind_start)"
         else:
             ramp = False
 
@@ -1530,7 +1587,8 @@ def convert_array_to_xarray(system, array, DataSet=False):
 
     return data
 
-def default_solver(y0_func=None, solver='Builtin', *args, **kwargs):
+def default_solver(y0_func=None, solver='Builtin', ramp_wind=False,
+        *args, **kwargs):
 
     forcing_type_dict = {'Jeffreys' : 'KdVB', 'GM' : 'KdVNL'}
     if 'forcing_type' in kwargs:
@@ -1542,7 +1600,6 @@ def default_solver(y0_func=None, solver='Builtin', *args, **kwargs):
         kwargs['y0'] = 'kdv'
     if solver == 'Spectral':
         kwargs['spectral'] = True
-
     # Create KdV-Burgers or nonlocal KdV system
     solverSystem = kdvSystem(**kwargs)
     # Set spatial grid
@@ -1556,6 +1613,12 @@ def default_solver(y0_func=None, solver='Builtin', *args, **kwargs):
         solverSystem.set_initial_conditions(**kwargs)
     # Add sponge layer
     solverSystem.add_sponge_layer(**kwargs)
+    # Ramp up wind
+    if ramp_wind and kwargs['wave_type'] == 'solitary' \
+            and kwargs.get('t_ramp',None) is None:
+        # It only makes sense to ramp up wind for a solitary wave since
+        # it is localized
+        solverSystem.ramp_wind()
     if kwargs.get('boostVelocity',None) is not None:
         # Boost to co-moving frame
         solverSystem.boost_frame(**kwargs)
@@ -1691,6 +1754,8 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
     # Maximum height according to Brun, Mats K., and Henrik Kalisch. Anal. Math Phys. 8.1 (2018): 57-75.
     max_height = 0.6879/eps
 
+    ramp_wind = True
+
     # Maximum tLen
     tLen = 60
 
@@ -1736,6 +1801,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
                                     'nu_bi' : nu_bi,
                                     'wave_type' : wave_type,
                                     'forcing_type' : forcing_type,
+                                    'ramp_wind' : ramp_wind,
                                     'psiP' : psiP,
                                     'xLen' : xLen,
                                     'xOffset' : xOffset,
