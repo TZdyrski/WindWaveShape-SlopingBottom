@@ -934,6 +934,50 @@ energy $E$ and skewness $\Sk$ by their initial values.
   }
 \end{table}
 
+\begin{table}
+  \centering
+  \renewcommand\STprintnum[1]{\num[round-mode=figures, round-precision=2]{#1}}
+  \newcommand\gVal{9.8}
+  \newcommand\rhoaOnrhow{0.0011225}
+  \begin{spreadtab}{{tabular}{ c c c | c }}
+    @ $\epsilon$ & @ $P k_E / (\rho_w g \epsilon)$
+               & @ $h [\si{\meter}]$
+               & @ $U [\si{\meter\per\second}]$ \\
+    \hline
+    0.1 & 0.025 & 2.5
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(6*[-3
+,0])^(0.5))^(0.5)) \\
+    0.1 & 0.05 & 2.5
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(6*[-3
+,0])^(0.5))^(0.5)) \\
+    0.1 & 0.1 & 2.5
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(6*[-3
+,0])^(0.5))^(0.5)) \\
+    0.1 & 0.2 & 2.5
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(6*[-3
+,0])^(0.5))^(0.5)) \\
+    0.025 & 0.025 & 2.5
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(6*[-3
+,0])^(0.5))^(0.5)) \\
+    0.025 & 0.05 & 2.5
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(6*[-3
+,0])^(0.5))^(0.5)) \\
+    0.025 & 0.1 & 2.5
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(6*[-3
+,0])^(0.5))^(0.5)) \\
+    0.025 & 0.2 & 2.5
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(6*[-3
+,0])^(0.5))^(0.5)) \\
+  \end{spreadtab}
+  \caption{
+    Wind speeds as functions of $\epsilon$, $h$, and $P k_E/(\epsilon
+    \rho_w g)$ for $\rho_a/\rho_w = \num{\rhoaOnrhow}$, and $g =
+    \SI{\gVal}{\meter\per\second\squared}$.
+  }
+  \undef\gVal
+  \undef\rhoaOnrhow
+\end{table}
+
 Note that \citet{knowles2018shoaling} introduces additional
 non-dimensional parameters which can be expressed in terms of our
 $\epsilon$ and $\beta$ parameters.
