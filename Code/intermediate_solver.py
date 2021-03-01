@@ -19,7 +19,7 @@ class kdvSystem():
             H=None, J=None, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1,
             mu=None, Height=None, t_ramp=0,
             slope=0, slope_nondim_ratio=None, slope_break_param=None,
-            shelf_break=0, min_depth=0.06,
+            shelf_break=0, min_depth=0.1,
             periodic=True, mirror_domain=True,
             *args, **kwargs):
         """Initialize kdvSystem class instance.
@@ -94,7 +94,7 @@ class kdvSystem():
             Default is 0.
         min_depth : Float
             The minimum depth at which the shelf levels off to a flat
-            plateau. Default is 0.06.
+            plateau. Default is 0.1.
         periodic : boolean
             If True, omit last point to enable periodic wrapping.
             Also, use periodic derivatives and boundary conditions.
@@ -1798,6 +1798,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     # Start wave near left boundary
     xOffset = -0
 
+    min_depth = 0.06
     physical_slope = 1/50
     # This value most closely matches (in an RMS sense) the matlab
     # smooth'ed piecewise linear function used by Knowles and Yeh
@@ -1832,6 +1833,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'initial_peak' : initial_peak,
             'slope' : physical_slope,
             'slope_break_param' : slope_break_param,
+            'min_depth' : min_depth,
             'mirror_domain' : mirror_domain,
             'sponge_strength' : sponge_strength,
             'deriv_type' : deriv_type,
@@ -1941,6 +1943,7 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     # Start wave near left boundary
     xOffset = -0
 
+    min_depth = 0.06
     physical_slope = 0
     Height = 1.0
 
@@ -1971,6 +1974,7 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'tLen' : tLen,
             'initial_peak' : initial_peak,
             'slope' : physical_slope,
+            'min_depth' : min_depth,
             'mirror_domain' : mirror_domain,
             'sponge_strength' : sponge_strength,
             'deriv_type' : deriv_type,

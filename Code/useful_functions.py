@@ -236,7 +236,7 @@ def get_var_stats(profile, var='x/h',periodic=True):
 # k_E*h should be passed to depth_ratio to convert from physical slope
 # to (rise in h_0)/(run in 1/k_E)
 def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
-        slope_break_param=10, min_depth=0.06,
+        slope_break_param=10, min_depth=0.1,
         mirror_domain_boundary=None):
     # Define depth; must have depth(-np.inf) = 1
 
@@ -293,7 +293,7 @@ def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
 # This corresponds to h'(x) in the text; that is, this is the
 # derivative of depth (normalized by the initial depth h_0)
 def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
-        slope_break_param=10, min_depth=0.06,
+        slope_break_param=10, min_depth=0.1,
         mirror_domain_boundary=None):
 
     slope = physical_slope/depth_ratio
@@ -343,7 +343,7 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
 
 # derivative of depth, calculated automatically (normalized by the initial depth h_0)
 def depth_deriv_auto(x, physical_slope, depth_ratio=1, shelf_break=0,
-        slope_break_param=10, min_depth=0.06,
+        slope_break_param=10, min_depth=0.1,
         mirror_domain_boundary=None):
 
     depth_deriv = sp.misc.derivative(depth, x, dx=1e-6, args=(physical_slope,
