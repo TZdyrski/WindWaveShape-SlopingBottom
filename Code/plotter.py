@@ -640,10 +640,14 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
                             None) is not None else {})
                     })
 
-    plot_biphase = 'biphase' in data_arrays[0].data_vars
+    plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
+    plot_max_relative_height = 'max(eta)/h(x)' in data_arrays[0].data_vars
     plot_peak_time = 't_peak*sqrt(g/h)' in data_arrays[0].data_vars
-    plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
     plot_inflection_points = 'z_inflection/h' in data_arrays[0].data_vars
+    plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
+    plot_skewness = 'skewness' in data_arrays[0].data_vars
+    plot_asymmetry = 'asymmetry' in data_arrays[0].data_vars
+    plot_biphase = 'biphase' in data_arrays[0].data_vars
 
     if plot_peak_speed:
         for ix in np.ndindex(data_arrays.shape):
@@ -663,24 +667,23 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
                                 None) is not None else {})
                         })
 
-    ax_ylabel_list = ['Height'+'\n'+r'$\max(\eta)/h_0$',
-            'Relative'+'\n'+'Height'+'\n'+r'$\max(\eta)/h(x)$',
-            'Skewness'+'\n'+r'$\Sk/\Sk_0$',
-            'Asymmetry'+'\n'+'$\As$']
+    ax_ylabel_list = []
+    if plot_max_height:
+        ax_ylabel_list.append('Height'+'\n'+r'$\max(\eta)/h_0$')
+    if plot_max_relative_height:
+        ax_ylabel_list.append('Relative'+'\n'+'Height'+'\n'+r'$\max(\eta)/h(x)$')
+    if plot_peak_time:
+        ax_ylabel_list.append('Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
+    if plot_inflection_points:
+        ax_ylabel_list.append(r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/\max(\eta)$')
+    if plot_peak_speed:
+        ax_ylabel_list.append(r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
+    if plot_skewness:
+        ax_ylabel_list.append('Skewness'+'\n'+r'$\Sk/\Sk_0$')
+    if plot_asymmetry:
+        ax_ylabel_list.append('Asymmetry'+'\n'+'$\As$')
     if plot_biphase:
         ax_ylabel_list.append('Biphase')
-    if plot_peak_time:
-        # Insert after Energy
-        ax_ylabel_list.insert(2,
-                'Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
-    if plot_peak_speed:
-        # Insert before Skewness
-        ax_ylabel_list.insert(3,
-                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
-    if plot_inflection_points:
-        # Insert before Skewness
-        ax_ylabel_list.insert(3,
-                r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/\max(\eta)$')
 
     ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
 
@@ -693,28 +696,25 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
     x_coordinate = kwargs.get('x_coordinate')
 
     for shape_group in range(data_arrays_rearranged.shape[1]):
-        split_data_arrays = [
-                data_arrays[shape_group]['max(eta)/h'],
-                data_arrays[shape_group]['max(eta)/h(x)'],
-                data_arrays[shape_group]['skewness']/
-                data_arrays[shape_group]['skewness'][{x_coordinate:0}],
-                data_arrays[shape_group]['asymmetry'],
-                ]
+        split_data_arrays = []
+        if plot_max_height:
+            split_data_arrays.append(data_arrays[shape_group]['max(eta)/h'])
+        if plot_max_relative_height:
+            split_data_arrays.append(data_arrays[shape_group]['max(eta)/h(x)'])
+        if plot_peak_time:
+            split_data_arrays.append(data_arrays[shape_group]['t_peak*sqrt(g/h)'])
+        if plot_inflection_points:
+            split_data_arrays.append(data_arrays[shape_group]['z_inflection/h']\
+                            /data_arrays[shape_group]['max(eta)/h'])
+        if plot_peak_speed:
+            split_data_arrays.append(data_arrays[shape_group]['c_peak/sqrt(g*h(x))'])
+        if plot_skewness:
+            split_data_arrays.append(data_arrays[shape_group]['skewness']/
+                data_arrays[shape_group]['skewness'][{x_coordinate:0}])
+        if plot_asymmetry:
+            split_data_arrays.append(data_arrays[shape_group]['asymmetry'])
         if plot_biphase:
             split_data_arrays.append(data_arrays[shape_group]['biphase'])
-        if plot_peak_time:
-            # Insert after Energy
-            split_data_arrays.insert(2,
-                    data_arrays[shape_group]['t_peak*sqrt(g/h)'])
-        if plot_peak_speed:
-            # Insert before Skewness
-            split_data_arrays.insert(3,
-                    data_arrays[shape_group]['c_peak/sqrt(g*h(x))' ])
-        if plot_inflection_points:
-            # Insert before Skewness
-            split_data_arrays.insert(3,
-                    data_arrays[shape_group]['z_inflection/h']\
-                            /data_arrays[shape_group]['max(eta)/h'])
 
         data_arrays_rearranged[:,shape_group] = split_data_arrays
         for iy in range(data_arrays_rearranged.shape[0]):
