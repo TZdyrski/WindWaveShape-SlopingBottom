@@ -618,7 +618,13 @@ def plot_snapshots_terms_template(data_arrays, **kwargs):
 
     return fig
 
-def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
+def plot_shape_statistics_template(data_arrays, ax_title=None,
+        plot_max_height=None, plot_max_relative_height=None,
+        plot_peak_time=None, plot_inflection_points=None,
+        plot_peak_speed=None, plot_skewness=None,
+        plot_asymmetry=None, plot_biphase=None,
+        plot_ax_title=None,
+        **kwargs):
 
     # Set axis labels and titles
 
@@ -640,14 +646,22 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
                             None) is not None else {})
                     })
 
-    plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
-    plot_max_relative_height = 'max(eta)/h(x)' in data_arrays[0].data_vars
-    plot_peak_time = 't_peak*sqrt(g/h)' in data_arrays[0].data_vars
-    plot_inflection_points = 'z_inflection/h' in data_arrays[0].data_vars
-    plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
-    plot_skewness = 'skewness' in data_arrays[0].data_vars
-    plot_asymmetry = 'asymmetry' in data_arrays[0].data_vars
-    plot_biphase = 'biphase' in data_arrays[0].data_vars
+    if plot_max_height is None:
+        plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
+    if plot_max_relative_height is None:
+        plot_max_relative_height = 'max(eta)/h(x)' in data_arrays[0].data_vars
+    if plot_peak_time is None:
+        plot_peak_time = 't_peak*sqrt(g/h)' in data_arrays[0].data_vars
+    if plot_inflection_points is None:
+        plot_inflection_points = 'z_inflection/h' in data_arrays[0].data_vars
+    if plot_peak_speed is None:
+        plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
+    if plot_skewness is None:
+        plot_skewness = 'skewness' in data_arrays[0].data_vars
+    if plot_asymmetry is None:
+        plot_asymmetry = 'asymmetry' in data_arrays[0].data_vars
+    if plot_biphase is None:
+        plot_biphase = 'biphase' in data_arrays[0].data_vars
 
     if plot_peak_speed:
         for ix in np.ndindex(data_arrays.shape):
@@ -740,17 +754,20 @@ def plot_shape_statistics_template(data_arrays, ax_title=None, **kwargs):
         ax = atleast_2d(fig.axes).reshape((len(ax_ylabel_list),
             data_arrays.size))
     for ix in np.ndindex(ax.shape[1]):
-        # Put horizontal line at y=0.2
-        ax[ax_ylabel_list.index('Height'+'\n'+r'$\max(\eta)/h_0$'),ix].item().axhline(
+        if plot_max_height:
+            # Put horizontal line at y=0.2
+            ax[ax_ylabel_list.index('Height'+'\n'+r'$\max(\eta)/h_0$'),ix].item().axhline(
                 0.2, color='0.75', zorder=-1)
 
-        # Put horizontal line at y=1
-        ax[ax_ylabel_list.index('Skewness'+'\n'+'$\Sk/\Sk_0$'),ix].item().axhline(
-                1, color='0.75', zorder=-1)
+        if plot_skewness:
+            # Put horizontal line at y=1
+            ax[ax_ylabel_list.index('Skewness'+'\n'+'$\Sk/\Sk_0$'),ix].item().axhline(
+                    1, color='0.75', zorder=-1)
 
-        # Put horizontal line at y=0
-        ax[ax_ylabel_list.index('Asymmetry'+'\n'+r'$\As$'),ix].item().axhline(0,
-                color='0.75', zorder=-1)
+        if plot_asymmetry:
+            # Put horizontal line at y=0
+            ax[ax_ylabel_list.index('Asymmetry'+'\n'+r'$\As$'),ix].item().axhline(0,
+                    color='0.75', zorder=-1)
 
         if plot_peak_speed:
             # Put horizontal line at y=1
