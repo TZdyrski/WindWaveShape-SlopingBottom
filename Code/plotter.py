@@ -633,6 +633,7 @@ def plot_snapshots_terms_template(data_arrays, **kwargs):
 
 def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_max_height=None, plot_max_relative_height=None,
+        plot_max_slope=None,
         plot_peak_time=None, plot_inflection_points=None,
         plot_peak_speed=None, plot_skewness=None,
         plot_asymmetry=None, plot_biphase=None,
@@ -663,6 +664,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
     if plot_max_relative_height is None:
         plot_max_relative_height = 'max(eta)/h(x)' in data_arrays[0].data_vars
+    if plot_max_slope is None:
+        plot_max_slope = 'd(eta)/dx' in data_arrays[0].data_vars
     if plot_peak_time is None:
         plot_peak_time = 't_peak*sqrt(g/h)' in data_arrays[0].data_vars
     if plot_inflection_points is None:
@@ -699,6 +702,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         ax_ylabel_list.append('Height'+'\n'+r'$\max(\eta)/h_0$')
     if plot_max_relative_height:
         ax_ylabel_list.append('Relative'+'\n'+'Height'+'\n'+r'$\max(\eta)/h(x)$')
+    if plot_max_slope:
+        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\abs{{\partial \eta / \partial x}}$')
     if plot_peak_time:
         ax_ylabel_list.append('Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
     if plot_inflection_points:
@@ -728,6 +733,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             split_data_arrays.append(data_arrays[shape_group]['max(eta)/h'])
         if plot_max_relative_height:
             split_data_arrays.append(data_arrays[shape_group]['max(eta)/h(x)'])
+        if plot_max_slope:
+            split_data_arrays.append(data_arrays[shape_group]['d(eta)/dx'])
         if plot_peak_time:
             split_data_arrays.append(data_arrays[shape_group]['t_peak*sqrt(g/h)'])
         if plot_inflection_points:
