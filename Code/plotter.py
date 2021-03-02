@@ -3236,12 +3236,6 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
 
         P_val_list.append(P_val)
 
-        # Remove peak time
-        data_array = data_array.drop('t_peak*sqrt(g/h)')
-
-        # Remove peak speed
-        data_array = data_array.drop('c_peak/sqrt(g*h)')
-
         data_array_list.append(data_array)
 
     # Arrange data and parameters into 1d array for plotting
@@ -3254,7 +3248,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     data_arrays[0].attrs.pop('P', None)
 
     fig = plot_shape_statistics_vs_time_template(data_arrays,
-            ax_title=None)
+            ax_title=None, plot_peak_time=False, plot_peak_speed=False)
 
 #    # Make right axis show t=10
 #    for ax in fig.axes:
