@@ -62,7 +62,8 @@ def derivative(u, dx=1, period=2*np.pi, axis=0, order=1,
                     edge_order=2)
     elif deriv_type == 'FFT':
         # Compute the x derivatives using the pseudo-spectral method
-        derivative = psdiff(u, period=period, order=order)
+        derivative = np.apply_along_axis(psdiff, axis=axis, arr=u,
+                period=period, order=order)
     elif deriv_type == 'findiff':
         # Compute the x derivatives using the findiff library's
         # finite-difference method
