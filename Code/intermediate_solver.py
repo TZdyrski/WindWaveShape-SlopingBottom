@@ -719,10 +719,10 @@ class kdvSystem():
 
     def _kdvb(self, t, u, x=0, terms=False, *args, **kwargs):
         """Differential equation for the KdV-Burgers equation."""
-        ux = derivative(u, dx=self.dx, period=self.xLen, order=1, **kwargs)
-        uxx = derivative(u, dx=self.dx, period=self.xLen, order=2, **kwargs)
-        uxxx = derivative(u, dx=self.dx, period=self.xLen, order=3, **kwargs)
-        uxxxx = derivative(u, dx=self.dx, period=self.xLen, order=4, **kwargs)
+        ux = derivative(u, dx=self.dx, order=1, **kwargs)
+        uxx = derivative(u, dx=self.dx, order=2, **kwargs)
+        uxxx = derivative(u, dx=self.dx, order=3, **kwargs)
+        uxxxx = derivative(u, dx=self.dx, order=4, **kwargs)
 
         # Ramp the forcing
         if np.isclose(self.t_ramp,0):
@@ -755,9 +755,9 @@ class kdvSystem():
             **kwargs):
         """Differential equation for the nonlocal-KdV equation."""
 
-        ux = derivative(u, dx=self.dx, period=self.xLen, order=1, **kwargs)
-        uxxx = derivative(u, dx=self.dx, period=self.xLen, order=3, **kwargs)
-        uxxxx = derivative(u, dx=self.dx, period=self.xLen, order=4, **kwargs)
+        ux = derivative(u, dx=self.dx, order=1, **kwargs)
+        uxxx = derivative(u, dx=self.dx, order=3, **kwargs)
+        uxxxx = derivative(u, dx=self.dx, order=4, **kwargs)
         uxnl = np.roll(ux,
                 shift=int(round(-self.psiP*self.WaveLength/(2*np.pi)/self.dx)),
                 axis=0)
@@ -929,8 +929,7 @@ class kdvSystem():
             # Check if maximum slope is less than max_slope
             if max_slope != np.inf:
                 maxSlope = np.max(np.abs(
-                    derivative(yn, dx=self.dx, period=self.xLen,
-                        order=1)))
+                    derivative(yn, dx=self.dx, order=1)))
                 if maxSlope > max_slope:
                     warnings.warn('Local slope '+str(maxSlope)+\
                             ' exceeds max_slope threshold')
@@ -1042,8 +1041,7 @@ class kdvSystem():
             # Check if maximum slope is less than max_slope
             if max_slope != np.inf:
                 maxSlope = np.max(np.abs(
-                    derivative(yn, dx=self.dx, period=self.xLen,
-                        order=1)))
+                    derivative(yn, dx=self.dx, order=1)))
                 if maxSlope > max_slope:
                     warnings.warn('Local slope '+str(maxSlope)+\
                             ' exceeds max_slope threshold')

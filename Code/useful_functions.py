@@ -25,8 +25,7 @@ def round_sig_figs(number, num_sig_figs=3):
 
     return result
 
-def derivative(u, dx=1, period=2*np.pi, axis=0, order=1,
-        accuracy=4,
+def derivative(u, dx=1, axis=0, order=1, accuracy=4,
         deriv_type='gradient', *args, **kwargs):
     """Calculate the derivative of order 'order'.
 
@@ -36,8 +35,6 @@ def derivative(u, dx=1, period=2*np.pi, axis=0, order=1,
         Data of which to take the derivative.
     dx : float
         Spacing between points in u. Default is 1.
-    period : float
-        Period of u used for 'FFT' type calculation. Default is 2*np.pi.
     axis : integer
         Axis along which to take the derivative. Default is 0.
     order : integer
@@ -61,6 +58,8 @@ def derivative(u, dx=1, period=2*np.pi, axis=0, order=1,
             derivative = np.gradient(derivative, dx, axis=axis,
                     edge_order=2)
     elif deriv_type == 'FFT':
+        # We assume u is periodic (ie missing its right endpoint)
+        period = u.shape[axis]*dx
         # Compute the x derivatives using the pseudo-spectral method
         derivative = np.apply_along_axis(psdiff, axis=axis, arr=u,
                 period=period, order=order)
