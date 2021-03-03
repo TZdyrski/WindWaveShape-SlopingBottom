@@ -124,23 +124,21 @@ def annotate_title(ax, title, title_pos=(0.025,0.95)):
     ax.annotate(title, xy=textUpperLeft, xycoords='axes fraction',
             ha='left',va='top',ma='left')
 
-def label_subplots(ax, decrease_col_padding=False):
+def label_subplots(ax, label_padding=0.275):
 
     if ax.size == 1:
         return
+
+    label_padding = fill_to_shape(label_padding, ax.shape)
+
     for indx in np.ndindex(ax.shape):
         # Convert numerical index to lower case letter (0->a, 1->b, etc)
         indx_num = np.ravel_multi_index(indx,ax.shape)
         indxToAlpha = chr(indx_num+ord('a'))
         subplotLabel = indxToAlpha + ')'
 
-        if (not decrease_col_padding) or indx[-1] == 0:
-            padding = 0.275
-        else:
-            padding = 0.15
-
         # Add subplot labels
-        t = ax[indx].text(-padding, 1.0, subplotLabel,
+        t = ax[indx].text(-label_padding[indx], 1.0, subplotLabel,
                 transform=ax[indx].transAxes, va='top',ha='left')
         # Make box behind text semitransparent
         t.set_bbox(dict(facecolor='white', edgecolor='white',
@@ -190,7 +188,7 @@ def default_plotter(data_array, x_name, axis):
 def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         suptitle=None, format_title=False, ax_title=None,
         ax_xlabel=None, ax_ylabel=None, color_class=None,
-        decrease_col_padding=None,
+        label_padding=None,
         sort_lines=True, show_legend=False, legend_title=None,
         title_pos=None,
         round_legend=True, plotter=default_plotter, label_plots=True,
@@ -225,6 +223,11 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
             new_ax_title = np.empty((data_arrays.shape[0]+1,
                 data_arrays.shape[1]), dtype=object)
 
+        if label_padding is not None:
+            label_padding = fill_to_shape(label_padding,data_arrays.shape)
+            new_label_padding = np.empty((data_arrays.shape[0]+1,
+                data_arrays.shape[1]), dtype=object)
+
         for ix in range(data_arrays.shape[1]):
             if ax_ylabel is not None:
                 new_ax_ylabel[:-1,ix] = ax_ylabel[:,ix]
@@ -233,6 +236,10 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
             if ax_title is not None:
                 new_ax_title[:-1,ix] = ax_title[:,ix]
                 new_ax_title[-1,ix] = ''
+
+            if label_padding is not None:
+                new_label_padding[:-1,ix] = label_padding[:,ix]
+                new_label_padding[-1,ix] = label_padding[-1,ix]
 
             new_data_arrays[:-1,ix] = data_arrays[:,ix]
             new_data_arrays[-1,ix] = -xr.apply_ufunc(depth,
@@ -254,6 +261,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
             ax_ylabel = new_ax_ylabel
         if ax_title is not None:
             ax_title = new_ax_title
+        if label_padding is not None:
+            label_padding = new_label_padding
         data_arrays = new_data_arrays
 
     # Initialize figure
@@ -352,8 +361,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
     if label_plots:
         # Add subplot labels
         label_subplots(ax,
-                **({'decrease_col_padding':decrease_col_padding} if
-                    decrease_col_padding is not None else {}))
+                **({'label_padding':label_padding} if
+                    label_padding is not None else {}))
 
     if show_legend:
         # Add legend
@@ -588,6 +597,10 @@ def plot_snapshots_terms_template(data_arrays, **kwargs):
     # Add more padding on right side for large legend
     subplot_adjust_params = {'right': 0.75}
 
+    label_padding = np.zeros(data_arrays.shape)
+    label_padding[:,0] = 0.275
+    label_padding[:,1:] = 0.15
+
     fig = plot_snapshots_template(**{
         'ax_ylabel':ax_ylabel,
         'data_arrays':data_arrays,
@@ -599,7 +612,7 @@ def plot_snapshots_terms_template(data_arrays, **kwargs):
         'line_coord':'variable',
         'legend_title':'',
         'axes_single_col':False,
-        'decrease_col_padding':True,
+        'label_padding':label_padding,
         'show_inflection_points':False,
         # Put kwargs last so any parameters will overwrite the defaults
         # we've provided
