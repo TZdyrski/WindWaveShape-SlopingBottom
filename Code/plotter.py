@@ -2251,7 +2251,7 @@ def plot_pos_neg_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((2,1),dtype=object)
 
-    P = 0.2
+    P = 0.1
     eps = 0.1
     slope = 0.005
 
