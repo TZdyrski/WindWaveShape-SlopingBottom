@@ -250,6 +250,11 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                     'depth_ratio' : np.sqrt(data_arrays[0,ix].attrs['mu']),
                     'mirror_domain_boundary' :
                         data_arrays[0,ix].attrs.get('mirror_domain_boundary', None),
+                    **({'shelf_break' :
+                        data_arrays[0,ix].attrs.get('shelf_break',
+                            None)} if
+                        data_arrays[0,ix].attrs.get('shelf_break',
+                            None) is not None else {}),
                     **({'slope_break_param' :
                         data_arrays[0,ix].attrs.get('slope_break_param',
                             None)} if
@@ -653,6 +658,11 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                     np.sqrt(data_arrays[ix].attrs['mu']),
                     'mirror_domain_boundary' :
                         data_arrays[ix].attrs.get('mirror_domain_boundary', None),
+                    **({'shelf_break' :
+                        data_arrays[ix].attrs.get('shelf_break',
+                            None)} if
+                        data_arrays[ix].attrs.get('shelf_break',
+                            None) is not None else {}),
                     **({'slope_break_param' :
                         data_arrays[ix].attrs.get('slope_break_param',
                             None)} if
@@ -690,6 +700,11 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                         'depth_ratio' : np.sqrt(data_arrays[ix].attrs['mu']),
                         'mirror_domain_boundary' :
                             data_arrays[ix].attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            data_arrays[ix].attrs.get('shelf_break',
+                                None)} if
+                            data_arrays[ix].attrs.get('shelf_break',
+                                None) is not None else {}),
                         **({'slope_break_param' :
                             data_arrays[ix].attrs.get('slope_break_param',
                                 None)} if
@@ -3039,6 +3054,11 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
             break_locations['slope'],
             kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
                 'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None) is not None else {}),
                 **({'slope_break_param' :
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None)} if
@@ -3051,6 +3071,11 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
             break_locations['slope'],
             kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
                 'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None) is not None else {}),
                 **({'slope_break_param' :
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None)} if
@@ -3124,6 +3149,11 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
             break_locations['slope'],
             kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
                 'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None) is not None else {}),
                 **({'slope_break_param' :
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None)} if
@@ -3136,6 +3166,11 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
             break_locations['slope'],
             kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
                 'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None) is not None else {}),
                 **({'slope_break_param' :
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None)} if
