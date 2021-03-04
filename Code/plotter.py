@@ -947,7 +947,7 @@ def plot_break_locations_template(data_arrays, breaking_slope, **kwargs):
 
     ax_ylabel = r'Distance from Shore'+'\n'+\
             r'$-\Delta x_{{{{\text{{{{slope}}}}={slope}}}}}/'.format(slope=breaking_slope)+\
-            r'(\eval{{\Delta x_{{\text{{surfzone}}}}}}_{{P=0}})$'
+            r'(\eval{{\langle x_{{\text{{surfzone}}}} \rangle }}_{{P=0}})$'
 
     ax_title = r'First location where local slope $\abs{{{{\partial_x \eta}}}}={slope}$'.format(slope=breaking_slope)
 
