@@ -506,6 +506,8 @@ class kdvSystem():
         None
         """
 
+        self.initial_peak = initial_peak
+
         # If we are using 'kdv' initial conditions, ensure that the
         # previously set height has the correct sign
         if np.sign(self.Height) != np.sign(self.B(-np.inf,0)*self.C(-np.inf,0)) \
@@ -534,7 +536,7 @@ class kdvSystem():
                     raise(ValueError('solitary_order must be 1, 2, or '\
                             '3, but '+str(solitary_order)+' was given'))
 
-                S = 1/np.cosh(waveNum*(self.x-initial_peak))
+                S = 1/np.cosh(waveNum*(self.x-self.initial_peak))
                 if solitary_order == 1:
                     self.y0 = self.Height*S**2
                 elif solitary_order == 2:
@@ -551,7 +553,7 @@ class kdvSystem():
                 K = spec.ellipk(m)
                 E = spec.ellipe(m)
 
-                cn = spec.ellipj((self.x-initial_peak)/self.WaveLength*2*K,m)[1]
+                cn = spec.ellipj((self.x-self.initial_peak)/self.WaveLength*2*K,m)[1]
                 trough = self.Height/m*(1-m-E/K)
                 self.y0 = trough + self.Height*cn**2
 
