@@ -253,7 +253,7 @@ def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
 
     # Choose generalized error function parameter; larger values give a
     # sharper transition between flat and sloping sections
-    # Note: Must be a positive number of np.inf
+    # Note: Must be a positive number or np.inf
     if slope_break_param > 0:
         n = slope_break_param
     else:
@@ -312,7 +312,7 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
 
     # Choose generalized error function parameter; larger values give a
     # sharper transition between flat and sloping sections
-    # Note: Must be a positive number of np.inf
+    # Note: Must be a positive number or np.inf
     if slope_break_param > 0:
         n = slope_break_param
     else:
