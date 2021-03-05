@@ -2637,7 +2637,8 @@ def plot_pos_neg_solitary_and_sech(load_prefix, save_prefix, *args, **kwargs):
             line_coord='t*sqrt(g/h)',
             x_coordinate='(x-x_center)/h',
             ax_xlabel=ax_xlabel,
-            ax_title=ax_title)
+            ax_title=ax_title,
+            plot_bathymetry=False)
 
 #    # Zoom in on crest
 #    for ax in fig.axes:
