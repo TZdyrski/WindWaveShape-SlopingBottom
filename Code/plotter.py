@@ -3091,7 +3091,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     # \Delta x_break/h_0
     # to
     # (\Delta x_break/h_0)/((x(h=0)-x_break)/h_0) = (\Delta x_break/h_0)/(x(h=0)-x_break)
-    surfzone_width = surfzone_width = shoreline-break_locations
+    surfzone_width = shoreline-break_locations
     centered_break_locations = centered_break_locations/surfzone_width.sel({'P':0})
 
     data_arrays[0,0] = centered_break_locations
@@ -3188,7 +3188,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     # \Delta x_break/h_0
     # to
     # (\Delta x_break/h_0)/((x(h=0)-x_break)/h_0) = (\Delta x_break/h_0)/(x(h=0)-x_break)
-    surfzone_width = surfzone_width = shoreline-break_locations
+    surfzone_width = shoreline-break_locations
     centered_break_locations = centered_break_locations/surfzone_width.sel({'P':0})
 
     centered_break_locations = -centered_break_locations
