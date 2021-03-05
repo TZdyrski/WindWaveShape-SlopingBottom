@@ -3044,7 +3044,9 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = data_arrays[0,0].transpose()
 
     breaking_slope = 0.08
-    break_locations = np.fabs(data_arrays[0,0]-breaking_slope).idxmin(dim='x/h')
+    # Find first index where maximum slope is greater than breaking
+    # slope (idxmax will return the first True index)
+    break_locations = (data_arrays[0,0]-breaking_slope>0).idxmax(dim='x/h')
     centered_break_locations = break_locations - break_locations.sel({'P':0})
     centered_break_locations.attrs = data_arrays[0,0].attrs
 
@@ -3139,7 +3141,9 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = data_arrays[0,0].transpose()
 
     breaking_slope = 0.08
-    break_locations = np.fabs(data_arrays[0,0]-breaking_slope).idxmin(dim='x/h')
+    # Find first index where maximum slope is greater than breaking
+    # slope (idxmax will return the first True index)
+    break_locations = (data_arrays[0,0]-breaking_slope>0).idxmax(dim='x/h')
     centered_break_locations = break_locations - break_locations.sel({'P':0})
     centered_break_locations.attrs = data_arrays[0,0].attrs
 
