@@ -146,6 +146,34 @@ def peak_speed(profile):
 
     return peak_speed
 
+def full_width_half_maximum(profile, var='t*sqrt(g/h)'):
+
+    maximum = profile.max(dim=var)
+    maximum_coord = profile.idxmax(dim=var)
+
+    half_max = maximum/2
+
+    profile_less_half_max = -np.abs(profile - half_max)
+
+    # Find the coordinates where the profile is at half_max
+    half_max_coords = interpolated_peak_coords(profile_less_half_max)
+
+    # Find the half_max_coord closest to maximum_coord, but on its left
+    # (in case there are additional half_max locations further away)
+    half_max_coord_left = half_max_coords.where(
+            half_max_coords < maximum_coord).max(
+                    dim='peak_mag_high_to_low')
+    # Find the half_max_coord closest to maximum_coord, but on its right
+    # (in case there are additional half_max locations further away)
+    half_max_coord_right = half_max_coords.where(
+            half_max_coords > maximum_coord).min(
+                    dim='peak_mag_high_to_low')
+
+    # Calculate the full-width at half-maximum
+    full_width_half_maximum = half_max_coord_right - half_max_coord_left
+
+    return full_width_half_maximum
+
 def spatial_fourier_transform(profile, repeat_times = 5):
     xLen,xNum,dx = get_var_stats(profile,
             periodic=profile.attrs.get('periodic',True))
@@ -610,6 +638,9 @@ def generate_statistics(filename=None, data_array=None,
         inflection_heights = find_inflection_heights(data_array,
                 dim_to_search='x/h')
 
+    # Determine full-width at half maximum t_fwhm*sqrt(g/h)
+    fwhm_time = full_width_half_maximum(data_array)
+
     # Combine shape statistics
     statistics = xr.Dataset(data_vars = {
         'max(eta)/h' : ('x/h' , maximums),
@@ -625,6 +656,7 @@ def generate_statistics(filename=None, data_array=None,
         'c_peak/sqrt(g*h)' : ('x/h' , peak_speeds),
         **({'z_inflection/h' : ('x/h' , inflection_heights)} if
             save_inflection_heights else {}),
+        't_fwhm*sqrt(g/h)' : ('x/h' , fwhm_time),
         },
         coords = {'x/h' :
             data_array['x/h']},
