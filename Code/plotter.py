@@ -648,27 +648,29 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     # Set axis labels and titles
 
     for ix in np.ndindex(data_arrays.shape):
-        data_arrays[ix]['max(eta)/h(x)'] = \
-                data_arrays[ix]['max(eta)/h']/\
-                xr.apply_ufunc(depth,
-                    data_arrays[ix]['x/h']\
-                    *np.sqrt(data_arrays[ix].attrs['mu']),
-                    kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
-                    'depth_ratio' :
-                    np.sqrt(data_arrays[ix].attrs['mu']),
-                    'mirror_domain_boundary' :
-                        data_arrays[ix].attrs.get('mirror_domain_boundary', None),
-                    **({'shelf_break' :
-                        data_arrays[ix].attrs.get('shelf_break',
-                            None)} if
-                        data_arrays[ix].attrs.get('shelf_break',
-                            None) is not None else {}),
-                    **({'slope_break_param' :
-                        data_arrays[ix].attrs.get('slope_break_param',
-                            None)} if
-                        data_arrays[ix].attrs.get('slope_break_param',
-                            None) is not None else {})
-                    })
+        # Define integrated speed (comparable to t_peak)
+        if 'max(eta)/h' in data_arrays[0].data_vars:
+            data_arrays[ix]['max(eta)/h(x)'] = \
+                    data_arrays[ix]['max(eta)/h']/\
+                    xr.apply_ufunc(depth,
+                        data_arrays[ix]['x/h']\
+                        *np.sqrt(data_arrays[ix].attrs['mu']),
+                        kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
+                        'depth_ratio' :
+                        np.sqrt(data_arrays[ix].attrs['mu']),
+                        'mirror_domain_boundary' :
+                            data_arrays[ix].attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            data_arrays[ix].attrs.get('shelf_break',
+                                None)} if
+                            data_arrays[ix].attrs.get('shelf_break',
+                                None) is not None else {}),
+                        **({'slope_break_param' :
+                            data_arrays[ix].attrs.get('slope_break_param',
+                                None)} if
+                            data_arrays[ix].attrs.get('slope_break_param',
+                                None) is not None else {})
+                        })
 
     if plot_max_height is None:
         plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
