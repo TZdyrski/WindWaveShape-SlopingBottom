@@ -2,6 +2,7 @@
 # plotter.py
 import sys
 import numpy as np
+import scipy as sp
 import scipy.integrate
 import xarray as xr
 from cycler import cycler
@@ -638,12 +639,14 @@ def plot_snapshots_terms_template(data_arrays, **kwargs):
 
 def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_max_height=None, plot_max_relative_height=None,
-        plot_max_slope=None,
-        plot_peak_time=None, plot_inflection_points=None,
+        plot_max_slope=None, plot_peak_time=None,
+        plot_peak_speed_integrated=None, plot_inflection_points=None,
         plot_peak_speed=None, plot_skewness=None,
         plot_asymmetry=None, plot_biphase=None,
         plot_ax_title=None,
         **kwargs):
+
+    x_coordinate = kwargs.get('x_coordinate')
 
     # Set axis labels and titles
 
@@ -672,6 +675,16 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                                 None) is not None else {})
                         })
 
+        # Define integrated speed (comparable to t_peak)
+        if 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars:
+            dx = get_var_stats(data_arrays[ix]['c_peak/sqrt(g*h)'],
+                    var=x_coordinate)[2]
+            # Integrate dx/c(x) using cumulative trapezoidal rule
+            data_arrays[ix]['int(dx/c(x,t))'] = \
+                    data_arrays[ix]['c_peak/sqrt(g*h)'].copy(data=\
+                    sp.integrate.cumulative_trapezoid(1/data_arrays[ix]['c_peak/sqrt(g*h)'],
+                           dx=dx,axis=0,initial=0))
+
     if plot_max_height is None:
         plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
     if plot_max_relative_height is None:
@@ -680,6 +693,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_max_slope = 'd(eta)/dx' in data_arrays[0].data_vars
     if plot_peak_time is None:
         plot_peak_time = 't_peak*sqrt(g/h)' in data_arrays[0].data_vars
+    if plot_peak_speed_integrated is None:
+        plot_peak_time = 'int(dx/c(x,t))' in data_arrays[0].data_vars
     if plot_inflection_points is None:
         plot_inflection_points = 'z_inflection/h' in data_arrays[0].data_vars
     if plot_peak_speed is None:
@@ -723,6 +738,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\abs{{\partial \eta / \partial x}}$')
     if plot_peak_time:
         ax_ylabel_list.append('Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
+    if plot_peak_speed_integrated is None:
+        ax_ylabel_list.append('Integrated'+'\n'+'Speed'+'\n'+r'$\int dx \sqrt{{g / h_0}} / c_{{\text{{peak}}}}$')
     if plot_inflection_points:
         ax_ylabel_list.append(r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/\max(\eta)$')
     if plot_peak_speed:
@@ -742,8 +759,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
     data_arrays_rearranged = np.empty((ax_ylabel.size,data_arrays.size),dtype=object)
 
-    x_coordinate = kwargs.get('x_coordinate')
-
     for shape_group in range(data_arrays_rearranged.shape[1]):
         split_data_arrays = []
         if plot_max_height:
@@ -754,6 +769,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             split_data_arrays.append(data_arrays[shape_group]['d(eta)/dx'])
         if plot_peak_time:
             split_data_arrays.append(data_arrays[shape_group]['t_peak*sqrt(g/h)'])
+        if plot_peak_speed_integrated is None:
+            split_data_arrays.append(data_arrays[shape_group]['int(dx/c(x,t))'])
         if plot_inflection_points:
             split_data_arrays.append(data_arrays[shape_group]['z_inflection/h']\
                             /data_arrays[shape_group]['max(eta)/h'])
