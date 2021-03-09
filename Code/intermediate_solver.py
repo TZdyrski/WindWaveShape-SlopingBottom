@@ -649,11 +649,12 @@ class kdvSystem():
         # Start wind just as the wave hits the slope, and ramp up over
         # one "body-crossing time" ("wave width"/c0)
 
-        # Half-width is L_half = 1/k_E = h/sqrt(mu) = L_0/2 (from
-        # Knowles definition)
-        # Nondim half-width is L_half' = L_half*k_E = 1
+        # Half-width is L_0 = 2*h/sqrt(mu) = 2/k_E (from
+        # Knowles definition, with the factor of 2 coming from
+        # sech(x'/2)**2 = sech(x*k_E/2)**2 = sech(x/L_0)**2)
+        # Nondim half-width is L_0' = L_0*k_E = 2
         # (Primes denote the nondim variables used throughout this solver)
-        half_width = 1
+        half_width = 2
 
         m = self.m
         K = spec.ellipk(m)
