@@ -1573,7 +1573,7 @@ def convert_array_to_xarray(system, array, DataSet=False):
     xMasked = xMasked/np.sqrt(system.mu)
 
     # Extract snapshot times
-    # Convert from t' = t*sqrt(g/h) to t'/sqrt(mu) = t*sqrt(g/h)
+    # Convert from t' = t*sqrt(g*h)*k_E to t'/sqrt(mu) = t*sqrt(g/h)
     snapshot_ts = system.snapshot_ts/np.sqrt(system.mu)
 
     if not DataSet:
