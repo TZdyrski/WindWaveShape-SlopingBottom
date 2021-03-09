@@ -1764,9 +1764,9 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
     ramp_wind = True
 
     # Maximum tLen
-    tLen = 60
+    tLen = 90
 
-    initial_peak = -10
+    initial_peak = -40
     Height = 2
 
     for forcing_type in ['Jeffreys']:
