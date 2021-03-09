@@ -3036,7 +3036,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
         data_array_list.append(data_array)
 
     data_sets = xr.merge(data_array_list,
-            combine_attrs='identical')
+            combine_attrs='override')
 
     data_arrays[0,0] = data_sets['Slope Maximum']
     data_arrays[0,0].attrs = data_sets.attrs
@@ -3133,7 +3133,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
         data_array_list.append(data_array)
 
     data_sets = xr.merge(data_array_list,
-            combine_attrs='identical')
+            combine_attrs='override')
 
     data_arrays[0,0] = data_sets['Slope Maximum']
     data_arrays[0,0].attrs = data_sets.attrs
