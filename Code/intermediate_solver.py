@@ -11,6 +11,7 @@ from scipy.fftpack import diff as psdiff
 from numpy import gradient
 import xarray as xr
 import data_csv
+from inspect import signature
 from useful_functions import round_sig_figs, derivative, depth, depth_deriv
 
 class kdvSystem():
@@ -1764,11 +1765,6 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
     # Maximum tLen
     tLen = 60
 
-    # Set domain length
-    xLen = 100
-    # Start wave near left boundary
-    xOffset = -10
-
     initial_peak = -10
     Height = 2
 
@@ -1797,6 +1793,18 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
                                     # Since solitary waves all use the same mu,
                                     # don't duplicate the calculation
                                     continue
+
+                            nondim_slope = physical_slope/np.sqrt(mu_val)
+                            min_depth = signature(kdvSystem.__init__).parameters['min_depth'].default
+
+                            # Set domain length
+                            x_flat_bottom = 40
+                            x_flat_top = 40
+                            xLen = x_flat_bottom + x_flat_top + \
+                                    (1-min_depth)/nondim_slope
+
+                            # Put slope_break at x=0
+                            xOffset = -xLen/2 + x_flat_bottom
 
                             parameters = {
                                     'Height' : Height,
