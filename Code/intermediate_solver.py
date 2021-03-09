@@ -554,7 +554,12 @@ class kdvSystem():
                     raise(ValueError('solitary_order must be 1, 2, or '\
                             '3, but '+str(solitary_order)+' was given'))
 
-                S = 1/np.cosh(waveNum*(self.x-self.initial_peak))
+                if self.periodic:
+                    S_unshifted = 1/np.cosh(waveNum*(self.x))
+                    S = np.roll(S_unshifted,
+                            shift=int(round(self.initial_peak/self.dx)))
+                else:
+                    S = 1/np.cosh(waveNum*(self.x-self.initial_peak))
                 if solitary_order == 1:
                     self.y0 = self.Height*S**2
                 elif solitary_order == 2:
