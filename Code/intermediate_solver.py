@@ -17,7 +17,8 @@ from useful_functions import round_sig_figs, derivative, depth, depth_deriv
 class kdvSystem():
 
     def __init__(self, A=None, B=None, C=None, F=None, G=None, P=None,
-            H=None, J=None, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.2,
+            H=None, J=None, nu_bi=None, k_E_on_k_cutoff=None,
+            filter_width_on_k_E=None, psiP=0, diffeq='KdVB', eps=0.2,
             mu=None, height=1, t_wind_start=0, t_ramp=0,
             slope=0, slope_break_param=None,
             shelf_break=0, min_depth=0.1,
@@ -64,6 +65,13 @@ class kdvSystem():
             Sets the strength of the pressure forcing. Default is 0.
         nu_bi : float or None
             Sets the strength of the biviscosity. Default is 0.
+        k_E_on_k_cutoff : float or None
+            Sets the location of the wavenumber cutoff in (spatial)
+            frequency space. If zero, do not filter in frequency space.
+            Default is 0.
+        filter_width_on_k_E : float or None
+            Determines the width of the tanh wavenumber cutoff function
+            in (spatial) frequency space. Default is 1.
         psiP : float or None
             The wind phase, or the shift of the pressure relative to the
             surface height p(x,t) = eta(x+psiP,t). This is used for
@@ -163,6 +171,16 @@ class kdvSystem():
             self.J = J
         else:
             self.J = 0
+
+        if k_E_on_k_cutoff is not None:
+            self.k_E_on_k_cutoff = k_E_on_k_cutoff
+        else:
+            self.k_E_on_k_cutoff = 0
+
+        if filter_width_on_k_E is not None:
+            self.filter_width_on_k_E = filter_width_on_k_E
+        else:
+            self.filter_width_on_k_E = 1
 
         if self.diffeq == 'KdVNL' and P<0:
             # For nonlocal KdV (Generalized Miles), we always use P>0.
@@ -1055,6 +1073,24 @@ class kdvSystem():
             PDEterms[key][0,:] = terms[key]
 
         yn = y[0,:]
+
+        # Filter in (spatial) frequency space
+        if self.k_E_on_k_cutoff != 0:
+            # Generate spatial FFT conjugate coordinate kappa' =
+            # kappa/k_E
+            # (Primes denote the nondim variables used throughout this solver)
+            # Convert from numpy's wavenumber in cycles per x-unit to our
+            # radians per x-unit by multiplying by 2*pi radians/cycle
+            kappa_on_k_E = np.fft.fftfreq(self.xNum, self.dx)*2*np.pi
+
+            with np.errstate(divide='ignore',invalid='ignore'):
+                kappa_filter = (1-np.tanh(
+                    (np.abs(kappa_on_k_E)-1/self.k_E_on_k_cutoff)/self.filter_width_on_k_E))/2
+                # If a kappa falls exactly on 1/k_E_on_k_cutoff and
+                # filter_width_on_k_E=0, it will return nan. Replace
+                # this with 1/2
+                kappa_filter = np.nan_to_num(kappa_filter,nan=1/2)
+
         for n in range(0,nt-1):
 
             # RK Stages
@@ -1069,6 +1105,19 @@ class kdvSystem():
 
             # Calculate next step
             yn = yn + dt*np.dot(k,b)
+
+            # Filter in (spatial) frequency space
+            if self.k_E_on_k_cutoff != 0:
+                # Take spatial FFT \hat'{eta'} = \hat{eta'}*k_E
+                # (Primes denote the nondim variables used throughout this solver)
+                # (scale FFT by 1/N so the FFT of a sinusoid has unit amplitude;
+                # this also gives it the same units as the continuous Fourier
+                # Transform)
+                yn_fourier = np.fft.fft(yn, axis=0)/self.xNum
+
+                yn_fourier_filtered = yn_fourier*kappa_filter
+
+                yn = np.real(np.fft.ifft(yn_fourier_filtered*self.xNum))
 
             # Check if maximum slope is less than max_slope
             if max_slope != np.inf:
@@ -1876,10 +1925,23 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2/8):
     mirror_domain = True
     deriv_type = 'FFT'
 
+    # Note: this is just for reference; we use nu_bi rather than
+    # k_E_on_k_cutoff for consistency with our other runs
+
+    # Calculate corresponding k_E_on_k_cutoff
+    v_knowles = 1/2
+    k_max_knowles_on_k_E = xNum/2*(2*np.pi/xLen)
+    k_cutoff_on_k_E = v_knowles*k_max_knowles_on_k_E
+    k_E_on_k_cutoff = 1/k_cutoff_on_k_E
+
+    filter_width_on_k_E = 0
+
     parameters = {
             'eps' : eps,
             'P' : P,
             'nu_bi' : nu_bi,
+#            'k_E_on_k_cutoff' : k_E_on_k_cutoff,
+#            'filter_width_on_k_E' : k_E_on_k_cutoff,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
             'xNum' : xNum,
@@ -2022,10 +2084,23 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0,
     mirror_domain = True
     deriv_type = 'FFT'
 
+    # Note: this is just for reference; we use nu_bi rather than
+    # k_E_on_k_cutoff for consistency with our other runs
+
+    # Calculate corresponding k_E_on_k_cutoff
+    v_knowles = 1/2
+    k_max_knowles_on_k_E = xNum/2*(2*np.pi/xLen)
+    k_cutoff_on_k_E = v_knowles*k_max_knowles_on_k_E
+    k_E_on_k_cutoff = 1/k_cutoff_on_k_E
+
+    filter_width_on_k_E = 0
+
     parameters = {
             'eps' : eps,
             'P' : P,
             'nu_bi' : nu_bi,
+#            'k_E_on_k_cutoff' : k_E_on_k_cutoff,
+#            'filter_width_on_k_E' : filter_width_on_k_E,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
             'xNum' : xNum,
