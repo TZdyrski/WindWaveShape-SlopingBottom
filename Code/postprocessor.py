@@ -162,7 +162,7 @@ def spatial_fourier_transform(profile, repeat_times = 5):
             axis=0)/xNum/repeat_times
 
     # Generate spatial FFT conjugate coordinate
-    # Convert from matplotlib's wavenumber in cycles per x-unit to our
+    # Convert from numpy's wavenumber in cycles per x-unit to our
     # radians per x-unit by multiplying by 2*pi radians/cycle
     kappa = np.fft.fftfreq(xNum*repeat_times, dx)*2*np.pi
     # Convert from kappa' = kappa/k_E to
@@ -236,7 +236,7 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
         dt = max_dt
         tNum = new_tNum
 
-    # Convert from matplotlib's wavenumber in cycles per t1-unit to our
+    # Convert from numpy's wavenumber in cycles per t1-unit to our
     # radians per t-unit by multiplying by 2*pi radians/cycle
     omega = np.fft.fftfreq(tNum, dt)*2*np.pi
     # Convert from omega' = omega/k_E/sqrt(g*h)/eps to
