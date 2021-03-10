@@ -1065,6 +1065,7 @@ energy $E$ and skewness $\Sk$ by their initial values.
     \rho_w g)$ for $\rho_a/\rho_w = \num{\rhoaOnrhow}$, and $g =
     \SI{\gVal}{\meter\per\second\squared}$.
   }
+  \label{tab:wind_speeds}
   \undef\gVal
   \undef\rhoaOnrhow
 \end{table}
@@ -1088,6 +1089,16 @@ Finally, they defined the ratio of these two widths as
   \gamma \coloneqq \frac{L_0}{L_b}
   = \frac{2 \beta}{\sqrt{\mu_E}}
   = \frac{2 \beta}{k_E h_0} \,.
+\end{equation}
+
+The wind speed in \cref{tab:wind_speeds}, measured at a height
+$\lambda/2$ (with $\lambda$ the wavelength) can be expressed in terms of
+the pressure magnitude as
+\begin{equation}
+  U_{\lambda/2} = U_{\pi h/\sqrt{6 \epsilon}}
+  = \sqrt{gh}\pqty{1 \pm
+    \sqrt{\frac{1}{5} \abs{\frac{P k_E}{\epsilon \rho_w g}}
+    \frac{\rho_w}{\rho_a} \frac{1}{4.91 \sqrt{6 \epsilon}}}} \,.
 \end{equation}
 
 \appendix
