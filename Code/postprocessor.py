@@ -1112,6 +1112,44 @@ def trim_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
         data_csv.save_data(data_array, save_prefix+'Flat-Bottom-Knowles-Validation',
                 **data_array.attrs, stack_coords=True)
 
+def trim_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Flat-Bottom-Forced-Validation'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim times
+        data_array = trim_time(data_array)
+
+        # Save snapshots
+        data_csv.save_data(data_array, save_prefix+'Flat-Bottom-Forced-Validation',
+                **data_array.attrs, stack_coords=True)
+
+def process_shape_statistics_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Flat-Bottom-Forced-Validation'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Create shape statistics
+        statistics = generate_statistics(filename,
+                primary_var='t*sqrt(g/h)',
+                integration_var='x/h',
+                periodic_primary_var=False,
+                periodic_integration_var=True,
+                save_inflection_heights=False)
+
+        # Save statistics
+        data_csv.save_data(statistics, save_prefix+'Flat-Bottom-Forced-Shape-Statistics',
+                **statistics.attrs)
+
 def move_terms(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Terms'
     # Simply move the terms data from the load directory to the
@@ -1469,6 +1507,8 @@ def main():
             'trim_knowles_validation' : trim_knowles_validation,
             'trim_flat_bottom_comoving_validation' : trim_flat_bottom_comoving_validation,
             'trim_flat_bottom_knowles_validation' : trim_flat_bottom_knowles_validation,
+            'trim_flat_bottom_forced_validation' : trim_flat_bottom_forced_validation,
+            'shape_statistics_flat_bottom_forced_validation' : process_shape_statistics_flat_bottom_forced_validation,
             'move_terms' : move_terms,
             'move_metrics' : move_metrics,
 #            'trim_trig_verf' : trim_trig_verf,

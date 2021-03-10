@@ -2080,6 +2080,68 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             wave_length=dataClass.WaveLength,
             **parameters, stack_coords=True)
 
+def gen_flat_bottom_forced_validation(save_prefix, eps=0.1, P=0.25, nu_bi=3e-3):
+    """ Generate a forced solitary wave propagating over a flat
+    bottom in a comoving reference frame. Save the results to the
+    directory given by 'save_prefix'.
+
+    Parameters
+    ----------
+    eps : float
+        Nondimensional height a/h. Default is 0.1
+    mu : float
+        Nondimensional wavelength (k_E h)**2. Must be greater than or
+        equal to eps*6. Default is 0.8.
+    P : float
+        Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
+        0.25. Note: P should be O(1) since we already pulled out the
+        epsilon-factor. However, the system is too numerically unstable
+        to actually use P~1, so decrease it for stability
+    nu_bi : float
+        Nondimensional biviscosity needed for numerical stability.
+        Default is 3e-3.
+    """
+
+    tLen = 60
+    xLen = 50
+    periodic = True
+    sponge_strength = 0
+    deriv_type = 'periodic_fd'
+    physical_slope = 0
+
+    F = -eps
+    for P_val in P*np.array([1,0.5,0,-0.5,-1]):
+
+        parameters = {
+                'eps' : eps,
+                'P' : P_val,
+                'F' : F,
+                'nu_bi' : nu_bi,
+                'wave_type' : 'solitary',
+                'forcing_type' : 'Jeffreys',
+                'tLen' : tLen,
+                'xLen' : xLen,
+                'slope' : physical_slope,
+                'periodic' : periodic,
+                'sponge_strength' : sponge_strength,
+                'deriv_type' : deriv_type,
+                }
+
+        # Run model
+        data, dataClass = default_solver(**parameters)
+
+        # Get default mu for solitary waves
+        parameters['mu'] = dataClass.mu
+
+        if dataClass.mirror_domain_boundary is not None:
+            # Include mirror_domain_boundary
+            parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
+
+        # Save data
+        data_csv.save_data(data, save_prefix+'Flat-Bottom-Forced-Validation',
+                wave_length=dataClass.WaveLength,
+                **parameters, stack_coords=True)
+
 def gen_depth_varying(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
         nu_bi=3e-2, forcing_type='Jeffreys'):
 
@@ -2357,6 +2419,7 @@ def main():
             'knowles_validation' : gen_knowles_validation,
             'flat_bottom_comoving_validation' : gen_flat_bottom_comoving_validation,
             'flat_bottom_knowles_validation' : gen_flat_bottom_knowles_validation,
+            'flat_bottom_forced_validation' : gen_flat_bottom_forced_validation,
 #            'depth_varying' : gen_depth_varying,
 #            'press_varying' : gen_press_varying,
 #            'biviscosity' : gen_biviscosity_variation,
