@@ -3304,6 +3304,80 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Break-Locations-Falk')
 
+def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Slope-Maximums'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove slope parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=False)
+
+        data_array = data_array.expand_dims({
+            'P':[data_array.attrs['P']],
+            'slope':[data_array.attrs['slope']]})
+
+        # Remove P parameter attribute
+        data_array.attrs.pop('P', None)
+        # Remove slope parameter attribute
+        data_array.attrs.pop('slope', None)
+
+        data_array_list.append(data_array)
+
+    data_sets = xr.merge(data_array_list,
+            combine_attrs='override')
+
+    data_arrays[0,0] = data_sets['Slope Maximum']
+    data_arrays[0,0].attrs = data_sets.attrs
+
+    # Transpose to put P and slope coordinates at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+
+    breaking_slope = 0.08
+    # Find first index where maximum slope is greater than breaking
+    # slope (idxmax will return the first True index)
+    break_locations = (data_arrays[0,0]-breaking_slope>0).idxmax(dim='x/h')
+
+    break_depths = xr.apply_ufunc(depth,
+            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+            break_locations['slope'],
+            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None) is not None else {}),
+                **({'slope_break_param' :
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {})
+                },
+            vectorize=True)
+
+    data_arrays[0,0] = -break_depths
+
+    ax_ylabel = r'Depth at breaking'+'\n'+\
+            r'$h(x_{{{{\text{{{{slope}}}}={slope}}}}})/h_0$'.format(slope=breaking_slope)
+
+    fig = plot_break_locations_template(data_arrays,
+            breaking_slope=breaking_slope, ax_ylabel=ax_ylabel)
+
+    texplot.savefig(fig,save_prefix+'Break-Depths')
+
 def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
@@ -4274,6 +4348,7 @@ def main():
             'slope_max' : plot_slope_maximums,
             'break_locations' : plot_break_locations,
             'break_locations_falk' : plot_break_locations_falk,
+            'break_depths' : plot_break_depths,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
             'shape_statistics_solitary_falk' : plot_shape_statistics_solitary_falk,
