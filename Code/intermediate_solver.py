@@ -1776,8 +1776,6 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
                 # doesn't make as much sense
                 continue
             for P_val in P*np.array([1,0.5,0.25,0.125,0,-0.125,-0.25,-0.5,-1]):
-                P_val_func = lambda x,t : P_val/np.sqrt(depth(x,
-                    physical_slope=physical_slope, depth_ratio = np.sqrt(mu)))
 
                 for counter, mu_val in enumerate(mu*np.array([1,7/8])):
                     base_physical_slope = 0.015
