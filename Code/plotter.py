@@ -657,7 +657,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             data_arrays[ix]['max(eta)/h(x)'] = \
                     data_arrays[ix]['max(eta)/h']/\
                     xr.apply_ufunc(depth,
-                        data_arrays[ix]['x/h']\
+                        data_arrays[ix][x_coordinate]\
                         *np.sqrt(data_arrays[ix].attrs['mu']),
                         kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
                         'depth_ratio' :
@@ -678,15 +678,12 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
         # Define integrated speed (comparable to t_peak)
         if 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars:
-            dx = get_var_stats(data_arrays[ix]['c_peak/sqrt(g*h)'],
-                    var=x_coordinate,
-                    periodic=data_arrays[ix].attrs.get('periodic', True)
-                    )[2]
             # Integrate dx/c(x) using cumulative trapezoidal rule
             data_arrays[ix]['int(dx/c(x,t))'] = \
                     data_arrays[ix]['c_peak/sqrt(g*h)'].copy(data=\
                     sp.integrate.cumulative_trapezoid(1/data_arrays[ix]['c_peak/sqrt(g*h)'],
-                           dx=dx,axis=0,initial=0))
+                           x=data_arrays[ix]['c_peak/sqrt(g*h)'][x_coordinate],
+                           axis=0,initial=0))
 
     if plot_max_height is None:
         plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
@@ -716,7 +713,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             data_arrays[ix]['c_peak/sqrt(g*h(x))'] = \
                     data_arrays[ix]['c_peak/sqrt(g*h)']/\
                     xr.apply_ufunc(depth,
-                        data_arrays[ix]['x/h']\
+                        data_arrays[ix][x_coordinate]\
                         *np.sqrt(data_arrays[ix].attrs['mu']),
                         kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
                         'depth_ratio' : np.sqrt(data_arrays[ix].attrs['mu']),

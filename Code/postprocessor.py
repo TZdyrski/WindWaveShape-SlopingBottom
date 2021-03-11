@@ -21,9 +21,9 @@ from inspect import signature
 from useful_functions import round_sig_figs, derivative, \
         spatial_xarray_derivative, get_var_stats,\
         find_peak_indices, find_peak_coords, interpolated_peak_coords,\
-        find_inflection_heights, depth
+        find_inflection_heights, depth, find_other_dimension
 
-def skewness(profile):
+def skewness(profile, var='t*sqrt(g/h)', periodic=False):
     """Get the skewness of the solution calculated with
     solve_system.
 
@@ -33,28 +33,18 @@ def skewness(profile):
         Returns the skewness calculated at each time step.
     """
 
-    t = profile['t*sqrt(g/h)']
-    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)', periodic=False)
+    t = profile[var]
+    tLen,_,_ = get_var_stats(profile, var=var, periodic=periodic)
 
-    # Cast to type double (float64) since fft (used in Hilbert for
-    # asymmetry) is unable to hand long double (float128)
-    profile = np.array(profile, dtype=np.float64)
-
-    average_sol_cubed = np.trapz(
-            profile**3,
-            x=t,
-            axis=-1
-            )/(tLen)
-    average_sol_squared = np.trapz(
-            profile**2,
-            x=t,
-            axis=-1)/(tLen)
+    average_sol_cubed = (profile**3).integrate(dim=var)/(tLen)
+    average_sol_squared = (profile**2).integrate(dim=var)/(tLen)
 
     skewness = average_sol_cubed/average_sol_squared**(3/2)
 
     return skewness
 
-def asymmetry(profile, asym_half=None):
+def asymmetry(profile, asym_half=None, var='t*sqrt(g/h)',
+        periodic=False):
     """Get the asymmetry of the solution calculated with
     solve_system.
 
@@ -64,32 +54,24 @@ def asymmetry(profile, asym_half=None):
         Returns the asymmetry calculated at each time step.
     """
 
-    t = profile['t*sqrt(g/h)']
-    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)', periodic=False)
-
-    # Cast to type double (float64) since fft (used in Hilbert for
-    # asymmetry) is unable to hand long double (float128)
-    profile = np.array(profile, dtype=np.float64)
+    t = profile[var]
+    tLen,_,_ = get_var_stats(profile, var=var, periodic=periodic)
 
     # Calculate the hilbert transform
     # Confusingly, sp.signal.hilbert gives the analytic signal, x -> x + i*H(x)
     # so take the imaginary part
-    profile_hilbert = np.imag(sp.signal.hilbert(profile,axis=0))
+    var_index = profile.dims.index(var)
+    profile_hilbert = profile.copy(data=
+            np.imag(sp.signal.hilbert(profile,axis=var_index)))
 
-    average_hilbert_cubed = np.trapz(
-            profile_hilbert**3,
-            x=t,
-            axis=-1)/(tLen)
-    average_sol_squared = np.trapz(
-            profile**2,
-            x=t,
-            axis=-1)/(tLen)
+    average_hilbert_cubed = (profile_hilbert**3).integrate(dim=var)/(tLen)
+    average_sol_squared = (profile**2).integrate(dim=var)/(tLen)
 
     asymmetry = average_hilbert_cubed/average_sol_squared**(3/2)
 
     return asymmetry
 
-def maximum(profile):
+def maximum(profile, var='t*sqrt(g/h)'):
     """Get the height of the function at each time step.
 
     Returns
@@ -98,13 +80,13 @@ def maximum(profile):
         Returns the maximum calculated at each time step.
     """
 
-    maximum = np.amax(profile, axis=-1) - np.amin(profile, axis=-1)
+    maximum = profile.max(dim=var) - profile.min(dim=var)
 
     return maximum
 
-def energy(profile):
-    t = profile['t*sqrt(g/h)']
-    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)', periodic=False)
+def energy(profile, var='t*sqrt(g/h)', periodic=False):
+    t = profile[var]
+    tLen,_,_ = get_var_stats(profile, var=var, periodic=periodic)
 
     # Calculate energy
     # Convert from eta'^2 = eta^2/h^2 to energy density (energy per unit
@@ -117,26 +99,21 @@ def energy(profile):
     # E' = E/rho_w/g/h^2 = int dE' = int (eta')^2*dx
     # Note: this is the total energy contained in the domain; ie, if
     # there are n wavelengths, this is n*(energy per wavelength)
-    energy = np.trapz(
-            profile**2,
-            x = profile['t*sqrt(g/h)'],
-            axis=-1)/(tLen)
-
-    energy = xr.DataArray(energy,
-            dims=profile[{'t*sqrt(g/h)':0}].drop_vars('t*sqrt(g/h)').dims,
-            coords=profile.drop_vars('t*sqrt(g/h)').coords,
-            attrs=profile.attrs)
+    energy = (profile**2).integrate(dim=var)/(tLen)
 
     return energy
 
-def peak_speed(profile):
+def peak_speed(profile, var='t*sqrt(g/h)', periodic=False):
 
     # Find location of peaks
-    peak_times = interpolated_peak_coords(profile, num_peaks=1)
+    peak_times = interpolated_peak_coords(profile, num_peaks=1,
+            dim_to_search=var, periodic=periodic)
+
+    other_dim = find_other_dimension(profile, var)
 
     with np.errstate(divide='ignore',invalid='ignore'):
         # Calculate speed
-        peak_speed = np.gradient(profile['x/h'])/np.gradient(peak_times)
+        peak_speed = np.gradient(profile[other_dim])/np.gradient(peak_times)
 
         # interpolated_peak_coords returns -np.inf for any peak not found (ie, if only 2
         # peaks are found but num_peaks=3, the last peak index will be -1)
@@ -146,7 +123,7 @@ def peak_speed(profile):
 
     return peak_speed
 
-def full_width_half_maximum(profile, var='t*sqrt(g/h)'):
+def full_width_half_maximum(profile, var='t*sqrt(g/h)', periodic=False):
 
     maximum = profile.max(dim=var)
     maximum_coord = profile.idxmax(dim=var)
@@ -156,7 +133,8 @@ def full_width_half_maximum(profile, var='t*sqrt(g/h)'):
     profile_less_half_max = -np.abs(profile - half_max)
 
     # Find the coordinates where the profile is at half_max
-    half_max_coords = interpolated_peak_coords(profile_less_half_max)
+    half_max_coords = interpolated_peak_coords(profile_less_half_max,
+            dim_to_search=var, periodic=periodic)
 
     # Find the half_max_coord closest to maximum_coord, but on its left
     # (in case there are additional half_max locations further away)
@@ -605,66 +583,85 @@ def time_downsample(signal, downsample_factor=1, keep_last=True):
 
 def generate_statistics(filename=None, data_array=None,
         asymmetry_partitions=None, save_inflection_heights=True,
-        trim_statistics=True):
+        trim_statistics=True, primary_var=None,
+        integration_var='t*sqrt(g/h)', periodic_primary_var=None,
+        periodic_integration_var=False):
+
     if filename is not None:
         # Extract data
         data_array = data_csv.load_data(filename)
     elif data_array is None:
         raise(ValueError('Must pass either filename or data_array to generate_statistics'))
 
+    if primary_var is None:
+        primary_var = 'x/h'
+        if periodic_primary_var is None:
+            periodic_primary_var = data_array.attrs.get('periodic',
+                    True)
+
     # Calculate max height
-    maximums = maximum(data_array)
+    maximums = maximum(data_array, var=integration_var)
 
     # Calculate skewness
-    skewnesses = skewness(data_array)
+    skewnesses = skewness(data_array, var=integration_var,
+            periodic=periodic_integration_var)
 
     # Calculate asymmetry
-    asymmetries = asymmetry(data_array)
+    asymmetries = asymmetry(data_array, var=integration_var,
+            periodic=periodic_integration_var)
     if asymmetry_partitions:
-        asymmetries_left = asymmetry(data_array, asym_half='left')
-        asymmetries_right = asymmetry(data_array, asym_half='right')
+        asymmetries_left = asymmetry(data_array, asym_half='left',
+                var=integration_var, periodic=periodic_integration_var)
+        asymmetries_right = asymmetry(data_array, asym_half='right',
+                var=integration_var, periodic=periodic_integration_var)
 
     save_biphase = data_array.attrs.get('wave_type',None) == 'cnoidal'
     if save_biphase:
         # Calculate biphase
-        biphases = biphase(data_array)
+        biphases = biphase(data_array, var=integration_var,
+                periodic=periodic_integration_var)
 
     # Calculate energy
-    energies = energy(data_array)
+    energies = energy(data_array, var=integration_var,
+            periodic=periodic_integration_var)
 
     # Calculate peak times
-    peak_times = interpolated_peak_coords(data_array, num_peaks=1)
+    peak_times = interpolated_peak_coords(data_array, num_peaks=1,
+            dim_to_search=integration_var,
+            periodic=periodic_integration_var)
 
     # Calculate speed of the peak
-    peak_speeds = peak_speed(data_array)
+    peak_speeds = peak_speed(data_array, var=integration_var,
+            periodic=periodic_integration_var)
 
     if save_inflection_heights:
         # Determine inflection heights
         inflection_heights = find_inflection_heights(data_array,
-                dim_to_search='x/h')
+                dim_to_search=primary_var, periodic=periodic_primary_var)
 
     # Determine full-width at half maximum t_fwhm*sqrt(g/h)
-    fwhm_time = full_width_half_maximum(data_array)
+    fwhm_time = full_width_half_maximum(data_array, var=integration_var,
+            periodic=periodic_integration_var)
 
     # Combine shape statistics
     statistics = xr.Dataset(data_vars = {
-        'max(eta)/h' : ('x/h' , maximums),
-        'skewness' : ('x/h' , skewnesses),
-        'asymmetry' : ('x/h' , asymmetries),
-        **({'asymmetry_left' : ('x/h' ,asymmetries_left),
-            'asymmetry_right' : ('x/h' ,asymmetries_right),
+        'max(eta)/h' : (primary_var , maximums),
+        'skewness' : (primary_var , skewnesses),
+        'asymmetry' : (primary_var , asymmetries),
+        **({'asymmetry_left' : (primary_var ,asymmetries_left),
+            'asymmetry_right' : (primary_var ,asymmetries_right),
             } if asymmetry_partitions else {}),
-        **({'biphase' : ('x/h' , biphases)} if
+        **({'biphase' : (primary_var , biphases)} if
             save_biphase else {}),
-        'E/E_0' : ('x/h' , energies),
-        't_peak*sqrt(g/h)' : ('x/h' , peak_times),
-        'c_peak/sqrt(g*h)' : ('x/h' , peak_speeds),
-        **({'z_inflection/h' : ('x/h' , inflection_heights)} if
+        'E/E_0' : (primary_var , energies),
+        't_peak*sqrt(g/h)' : (primary_var , peak_times),
+        'c_peak/sqrt(g*h)' : (primary_var , peak_speeds),
+        **({'z_inflection/h' : (primary_var , inflection_heights)} if
             save_inflection_heights else {}),
-        't_fwhm*sqrt(g/h)' : ('x/h' , fwhm_time),
+        't_fwhm*sqrt(g/h)' : (primary_var , fwhm_time),
         },
-        coords = {'x/h' :
-            data_array['x/h']},
+        coords = {primary_var :
+            data_array[primary_var]},
         attrs=data_array.attrs)
 
     slope = data_array.attrs.get('slope',
@@ -673,20 +670,17 @@ def generate_statistics(filename=None, data_array=None,
     if trim_statistics and slope != 0:
         # Only consider signal between the starting peak and the ending peak
         # (or top of slope, whichever happens first)
-        initial_peak = find_peak_coords(data_array[{'t*sqrt(g/h)':0}],
-                dim_to_search='x/h', num_peaks=1)
-        final_peak = find_peak_coords(data_array[{'t*sqrt(g/h)':-1}],
-                dim_to_search='x/h', num_peaks=1)
+        initial_peak = find_peak_coords(data_array[{integration_var:0}],
+                dim_to_search=primary_var, num_peaks=1)
+        final_peak = find_peak_coords(data_array[{integration_var:-1}],
+                dim_to_search=primary_var, num_peaks=1)
 
-        # Ensure initial_peak hasn't wrapped around domain
-        periodic = data_array.attrs.get('periodic', True)
-
-        if periodic:
+        if periodic_primary_var:
             # If initial_peak is in right-half of domain, wrap back to
             # negative coordinates before the left-half of the domain
-            left_edge = data_array['x/h'].min()
-            xLen,_,_ = get_var_stats(data_array, var='x/h',
-                    periodic=periodic)
+            left_edge = data_array[primary_var].min()
+            xLen,_,_ = get_var_stats(data_array, var=primary_var,
+                    periodic=periodic_primary_var)
             midpoint = left_edge + xLen/2
             if initial_peak > midpoint:
                 initial_peak = initial_peak - xLen
@@ -705,8 +699,8 @@ def generate_statistics(filename=None, data_array=None,
         final_peak = np.minimum(final_peak, top_of_slope)
 
         statistics = statistics.where(np.logical_and(
-            data_array['x/h'] >= initial_peak+5,
-            data_array['x/h'] <= final_peak-10), drop=True)
+            data_array[primary_var] >= initial_peak+5,
+            data_array[primary_var] <= final_peak-10), drop=True)
 
     return statistics
 
