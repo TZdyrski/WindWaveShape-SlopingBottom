@@ -859,15 +859,16 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
             c0_k_E_sqrt_g_h = F/A+2/3*(B/eps)/A*Height*eps/m*(1-1/2*m-3/2*E/K)
 
-            unforced_t_fwhm_k_E_sqrt_g_h = unforced_x_fwhm_k_E/c0_k_E_sqrt_g_h
-            # Convert from t_fwhm' to
-            # t_fwhm'/sqrt(mu) = t_fwhm*sqrt(g/h)
-            # (Primes denote the nondim variables used throughout this solver)
-            unforced_t_fwhm_sqrt_g_on_h = unforced_t_fwhm_k_E_sqrt_g_h/np.sqrt(mu)
+            if c0_k_E_sqrt_g_h != 0:
+                unforced_t_fwhm_k_E_sqrt_g_h = unforced_x_fwhm_k_E/c0_k_E_sqrt_g_h
+                # Convert from t_fwhm' to
+                # t_fwhm'/sqrt(mu) = t_fwhm*sqrt(g/h)
+                # (Primes denote the nondim variables used throughout this solver)
+                unforced_t_fwhm_sqrt_g_on_h = unforced_t_fwhm_k_E_sqrt_g_h/np.sqrt(mu)
 
-            ax[ax_ylabel_list.index(
-                'Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$'
-                ),ix].item().axhline(unforced_t_fwhm_sqrt_g_on_h, color='0.75', zorder=-1)
+                ax[ax_ylabel_list.index(
+                    'Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$'
+                    ),ix].item().axhline(unforced_t_fwhm_sqrt_g_on_h, color='0.75', zorder=-1)
 
         if plot_asymmetry:
             # Put horizontal line at y=0
