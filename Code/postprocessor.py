@@ -501,7 +501,7 @@ def trim_time(signal):
         top_of_slope = np.inf
 
     # Calculate peak times
-    peak_times = interpolated_peak_coords(signal, num_peaks=1)
+    peak_times = find_peak_coords(signal, num_peaks=1)
 
     # Get time when wave is a half_width away from shelf_break
     shelf_break_time = peak_times.sel({'x/h':shelf_break-half_width},
@@ -514,7 +514,7 @@ def trim_time(signal):
     # Check that the peak actually reaches the slope (otherwise,
     # top_of_slope_time will simply be the "peak" observed at the top of
     # the slope, arising from either noise or the front of the wave)
-    final_peak_location = interpolated_peak_coords(signal[{'t*sqrt(g/h)':-1}],
+    final_peak_location = find_peak_coords(signal[{'t*sqrt(g/h)':-1}],
             dim_to_search='x/h', num_peaks=1)
     if final_peak_location < top_of_slope:
         final_peak_time = signal['t*sqrt(g/h)'][-1]
@@ -633,9 +633,9 @@ def generate_statistics(filename=None, data_array=None,
     if trim_statistics:
         # Only consider signal between the starting peak and the ending peak
         # (or top of slope, whichever happens first)
-        initial_peak = interpolated_peak_coords(data_array[{'t*sqrt(g/h)':0}],
+        initial_peak = find_peak_coords(data_array[{'t*sqrt(g/h)':0}],
                 dim_to_search='x/h', num_peaks=1)
-        final_peak = interpolated_peak_coords(data_array[{'t*sqrt(g/h)':-1}],
+        final_peak = find_peak_coords(data_array[{'t*sqrt(g/h)':-1}],
                 dim_to_search='x/h', num_peaks=1)
 
         # Ensure initial_peak hasn't wrapped around domain
