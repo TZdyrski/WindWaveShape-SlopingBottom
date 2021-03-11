@@ -1822,7 +1822,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
                                     'max_height' : max_height,
                                     'initial_peak' : initial_peak,
                                     'tLen' : tLen,
-                                    'periodic' : False,
+                                    'periodic' : True,
                                     'slope' : physical_slope,
                                     'sponge_strength' : sponge_strength,
                                     }
