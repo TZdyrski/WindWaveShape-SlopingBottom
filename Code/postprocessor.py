@@ -667,7 +667,10 @@ def generate_statistics(filename=None, data_array=None,
             data_array['x/h']},
         attrs=data_array.attrs)
 
-    if trim_statistics:
+    slope = data_array.attrs.get('slope',
+            signature(depth).parameters['physical_slope'].default)
+
+    if trim_statistics and slope != 0:
         # Only consider signal between the starting peak and the ending peak
         # (or top of slope, whichever happens first)
         initial_peak = find_peak_coords(data_array[{'t*sqrt(g/h)':0}],
@@ -692,16 +695,12 @@ def generate_statistics(filename=None, data_array=None,
             if final_peak < initial_peak:
                 final_peak = final_peak + xLen
 
-        slope = data_array.attrs.get('slope',
-                signature(depth).parameters['physical_slope'].default)
         min_depth = data_array.attrs.get('min_depth',
                 signature(depth).parameters['min_depth'].default)
         shelf_break = data_array.attrs.get('shelf_break',
                 signature(depth).parameters['shelf_break'].default)
-        if slope != 0:
-            top_of_slope = (1-min_depth)/slope + shelf_break
-        else:
-            top_of_slope = np.inf
+        top_of_slope = (1-min_depth)/slope + shelf_break
+
         final_peak = np.minimum(final_peak, top_of_slope)
 
         statistics = statistics.where(np.logical_and(
