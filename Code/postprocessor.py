@@ -34,7 +34,7 @@ def skewness(profile):
     """
 
     t = profile['t*sqrt(g/h)']
-    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)')
+    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)', periodic=False)
 
     # Cast to type double (float64) since fft (used in Hilbert for
     # asymmetry) is unable to hand long double (float128)
@@ -65,7 +65,7 @@ def asymmetry(profile, asym_half=None):
     """
 
     t = profile['t*sqrt(g/h)']
-    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)')
+    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)', periodic=False)
 
     # Cast to type double (float64) since fft (used in Hilbert for
     # asymmetry) is unable to hand long double (float128)
@@ -104,7 +104,7 @@ def maximum(profile):
 
 def energy(profile):
     t = profile['t*sqrt(g/h)']
-    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)')
+    tLen,_,_ = get_var_stats(profile, var='t*sqrt(g/h)', periodic=False)
 
     # Calculate energy
     # Convert from eta'^2 = eta^2/h^2 to energy density (energy per unit
@@ -685,7 +685,8 @@ def generate_statistics(filename=None, data_array=None,
             # If initial_peak is in right-half of domain, wrap back to
             # negative coordinates before the left-half of the domain
             left_edge = data_array['x/h'].min()
-            xLen,_,_ = get_var_stats(data_array, var='x/h')
+            xLen,_,_ = get_var_stats(data_array, var='x/h',
+                    periodic=periodic)
             midpoint = left_edge + xLen/2
             if initial_peak > midpoint:
                 initial_peak = initial_peak - xLen
