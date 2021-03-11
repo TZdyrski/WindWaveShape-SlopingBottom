@@ -638,6 +638,23 @@ def generate_statistics(filename=None, data_array=None,
         final_peak = interpolated_peak_coords(data_array[{'t*sqrt(g/h)':-1}],
                 dim_to_search='x/h', num_peaks=1)
 
+        # Ensure initial_peak hasn't wrapped around domain
+        periodic = data_array.attrs.get('periodic', True)
+
+        if periodic:
+            # If initial_peak is in right-half of domain, wrap back to
+            # negative coordinates before the left-half of the domain
+            left_edge = data_array['x/h'].min()
+            xLen,_,_ = get_var_stats(data_array, var='x/h')
+            midpoint = left_edge + xLen/2
+            if initial_peak > midpoint:
+                initial_peak = initial_peak - xLen
+
+            # If final_peak is before inital_peak, it has likely wrapped
+            # around the domain
+            if final_peak < initial_peak:
+                final_peak = final_peak + xLen
+
         slope = data_array.attrs.get('slope',
                 signature(depth).parameters['physical_slope'].default)
         min_depth = data_array.attrs.get('min_depth',
