@@ -679,7 +679,9 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         # Define integrated speed (comparable to t_peak)
         if 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars:
             dx = get_var_stats(data_arrays[ix]['c_peak/sqrt(g*h)'],
-                    var=x_coordinate)[2]
+                    var=x_coordinate,
+                    periodic=data_arrays[ix].attrs.get('periodic', True)
+                    )[2]
             # Integrate dx/c(x) using cumulative trapezoidal rule
             data_arrays[ix]['int(dx/c(x,t))'] = \
                     data_arrays[ix]['c_peak/sqrt(g*h)'].copy(data=\
@@ -2030,7 +2032,8 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
     # Subtract last time from first time
     difference_me_knowles = data_arrays[0,0] - validation
 
-    xLen,_,dx = get_var_stats(data_arrays[0,0], var='x/L_0')
+    xLen,_,dx = get_var_stats(data_arrays[0,0], var='x/L_0',
+            periodic=data_arrays[0,0].attrs.get('periodic', True))
 
     # Take the L2 norm
     L2diff_me_knowles = scipy.integrate.trapz(difference_me_knowles**2,
@@ -2210,7 +2213,8 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
     difference_me_knowles = data_arrays[0,0][{'t*sqrt(g*h)/L_0':-1}] - \
             validation[{'t*sqrt(g*h)/L_0':-1}]
 
-    xLen,_,dx = get_var_stats(data_arrays[0,0], var='x/L_0')
+    xLen,_,dx = get_var_stats(data_arrays[0,0], var='x/L_0',
+            periodic=data_arrays[0,0].attrs.get('periodic', True))
 
     # Take the L2 norm
     L2diff_me_analytic = \
@@ -2416,7 +2420,8 @@ def plot_pos_neg_solitary_terms(load_prefix, save_prefix, *args, **kwargs):
         indx = np.unravel_index(indx_num,data_arrays.shape)
         data_arrays[indx] = data_array
 
-        xLen,_,dx = get_var_stats(data_arrays[indx])
+        xLen,_,dx = get_var_stats(data_arrays[indx],
+                periodic=data_array.attrs.get('periodic', True))
 
         print('RMS for P='+str(P_val)+' of term:')
         minRMS = np.inf
@@ -2474,7 +2479,8 @@ def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs
     difference = data_array[{'t*sqrt(g/h)':-1}] - \
             data_array[{'t*sqrt(g/h)':0}]
 
-    xLen,_,dx = get_var_stats(data_array)
+    xLen,_,dx = get_var_stats(data_array,
+            periodic=data_array.attrs.get('periodic', True))
 
     # Take the L2 norm
     L2diff = scipy.integrate.trapz(difference**2, dx=dx,
