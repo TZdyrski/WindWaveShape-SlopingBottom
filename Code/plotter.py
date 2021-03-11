@@ -825,7 +825,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             ax[ax_ylabel_list.index('Skewness'+'\n'+'$\Sk/\Sk_0$'),ix].item().axhline(
                     1, color='0.75', zorder=-1)
 
-        if plot_skewness:
+        if plot_fwhm:
             # Put horizontal line at unforced, first-order solitary wave FWHM
             # Effective half-width L_0 = 2*h/sqrt(mu) = 2/k_E (from
             # Knowles definition, with the factor of 2 coming from
