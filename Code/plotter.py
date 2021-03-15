@@ -642,7 +642,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_max_slope=None,
         plot_peak_time=None, plot_peak_speed_integrated=None,
         plot_inflection_points=None, plot_peak_speed=None,
-        plot_fwhm=None, plot_skewness=None,
+        plot_fwhm=None, plot_relative_fwhm=None, plot_skewness=None,
         plot_asymmetry=None, plot_biphase=None,
         plot_ax_title=None,
         **kwargs):
@@ -685,6 +685,30 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                            x=data_arrays[ix]['c_peak/sqrt(g*h)'][x_coordinate],
                            axis=0,initial=0))
 
+        # Define variable-depth maximum
+        if 't_fwhm*sqrt(g/h)' in data_arrays[0].data_vars:
+            data_arrays[ix]['t_fwhm*sqrt(g/h(x))'] = \
+                    data_arrays[ix]['t_fwhm*sqrt(g/h)']/\
+                    np.sqrt(xr.apply_ufunc(depth,
+                        data_arrays[ix][x_coordinate]\
+                        *np.sqrt(data_arrays[ix].attrs['mu']),
+                        kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
+                        'depth_ratio' :
+                        np.sqrt(data_arrays[ix].attrs['mu']),
+                        'mirror_domain_boundary' :
+                            data_arrays[ix].attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            data_arrays[ix].attrs.get('shelf_break',
+                                None)} if
+                            data_arrays[ix].attrs.get('shelf_break',
+                                None) is not None else {}),
+                        **({'slope_break_param' :
+                            data_arrays[ix].attrs.get('slope_break_param',
+                                None)} if
+                            data_arrays[ix].attrs.get('slope_break_param',
+                                None) is not None else {})
+                        }))
+
     if plot_max_height is None:
         plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
     if plot_max_relative_height is None:
@@ -701,6 +725,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
     if plot_fwhm is None:
         plot_fwhm = 't_fwhm*sqrt(g/h)' in data_arrays[0].data_vars
+    if plot_relative_fwhm is None:
+        plot_relative_fwhm = 't_fwhm*sqrt(g/h(x))' in data_arrays[0].data_vars
     if plot_skewness is None:
         plot_skewness = 'skewness' in data_arrays[0].data_vars
     if plot_asymmetry is None:
@@ -748,6 +774,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         ax_ylabel_list.append(r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
     if plot_fwhm:
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$')
+    if plot_relative_fwhm:
+        ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h(x)}}$')
     if plot_skewness:
         ax_ylabel_list.append('Skewness'+'\n'+r'$\Sk/\Sk_0$')
     if plot_asymmetry:
@@ -782,6 +810,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             split_data_arrays.append(data_arrays[shape_group]['c_peak/sqrt(g*h(x))'])
         if plot_fwhm:
             split_data_arrays.append(data_arrays[shape_group]['t_fwhm*sqrt(g/h)'])
+        if plot_relative_fwhm:
+            split_data_arrays.append(data_arrays[shape_group]['t_fwhm*sqrt(g/h(x))'])
         if plot_skewness:
             split_data_arrays.append(data_arrays[shape_group]['skewness']/
                 data_arrays[shape_group]['skewness'][{x_coordinate:0}])
@@ -824,7 +854,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             ax[ax_ylabel_list.index('Skewness'+'\n'+'$\Sk/\Sk_0$'),ix].item().axhline(
                     1, color='0.75', zorder=-1)
 
-        if plot_fwhm:
+        if plot_fwhm or plot_relative_fwhm:
             # Put horizontal line at unforced, first-order solitary wave FWHM
             # Effective half-width L_0 = 2*h/sqrt(mu) = 2/k_E (from
             # Knowles definition, with the factor of 2 coming from
@@ -865,9 +895,14 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                 # (Primes denote the nondim variables used throughout this solver)
                 unforced_t_fwhm_sqrt_g_on_h = unforced_t_fwhm_k_E_sqrt_g_h/np.sqrt(mu)
 
-                ax[ax_ylabel_list.index(
-                    'Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$'
-                    ),ix].item().axhline(unforced_t_fwhm_sqrt_g_on_h, color='0.75', zorder=-1)
+                if plot_fwhm:
+                    ax[ax_ylabel_list.index(
+                        'Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$'
+                        ),ix].item().axhline(unforced_t_fwhm_sqrt_g_on_h, color='0.75', zorder=-1)
+                if plot_relative_fwhm:
+                    ax[ax_ylabel_list.index(
+                        'Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h(x)}}$'
+                        ),ix].item().axhline(unforced_t_fwhm_sqrt_g_on_h, color='0.75', zorder=-1)
 
         if plot_asymmetry:
             # Put horizontal line at y=0
@@ -3562,7 +3597,8 @@ def plot_shape_statistics_solitary_falk(load_prefix, save_prefix, *args, **kwarg
     fig = plot_shape_statistics_vs_time_template(data_arrays,
             ax_title=None, plot_max_height=False,
             plot_inflection_points=False, plot_peak_time=False,
-            plot_peak_speed=False, plot_fwhm=False, plot_skewness=False,
+            plot_peak_speed=False, plot_fwhm=False,
+            plot_relative_fwhm=False, plot_skewness=False,
             plot_asymmetry=False, label_padding=label_padding,
             legend_loc='lower right',
             bbox_to_anchor_legend=(1.0,0.15),
