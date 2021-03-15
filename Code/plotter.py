@@ -652,7 +652,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     # Set axis labels and titles
 
     for ix in np.ndindex(data_arrays.shape):
-        # Define integrated speed (comparable to t_peak)
+        # Define variable-depth maximum
         if 'max(eta)/h' in data_arrays[0].data_vars:
             data_arrays[ix]['max(eta)/h(x)'] = \
                     data_arrays[ix]['max(eta)/h']/\
