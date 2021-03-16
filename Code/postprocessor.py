@@ -160,7 +160,8 @@ def spatial_fourier_transform(profile, repeat_times = 5):
     # Resample (via interpolation) to get a higher FFT resolution
     profileRepeated = np.tile(profile, (repeat_times,1))
 
-    # Take spatial FFT \hat'{eps*eta'} = \hat{eps*eta'}*k_E = \hat{eta}*k_E/h
+    # Take spatial FFT \hat'{eps*eta'} = \hat{eps*eta'}/L_0 =
+    # \hat{eta}/(L_0*h)
     # (Primes denote the nondim variables used throughout this solver)
     # (scale FFT by 1/N so the FFT of a sinusoid has unit amplitude;
     # this also gives it the same units as the continuous Fourier
@@ -172,8 +173,8 @@ def spatial_fourier_transform(profile, repeat_times = 5):
     # Convert from numpy's wavenumber in cycles per x-unit to our
     # radians per x-unit by multiplying by 2*pi radians/cycle
     kappa = np.fft.fftfreq(xNum*repeat_times, dx)*2*np.pi
-    # Convert from kappa' = kappa/k_E to
-    #  kappa'*sqrt(mu) = kappa/k_E*h*k_E = kappa*h
+    # Convert from kappa' = kappa*L_0 to
+    #  kappa'*sqrt(mu) = kappa*L_0*h/L_0 = kappa*h
     kappa = kappa*np.sqrt(float(profile.attrs['mu']))
 
     # Shift zero to center
@@ -188,9 +189,9 @@ def spatial_fourier_transform(profile, repeat_times = 5):
 
     return fourier_timeseries
 
-def convert_k_E_to_k(signal):
-    # Convert from kappa'*h' = kappa/k_E*h*k_E = kappa*h to
-    # kappa'*h'/sqrt(mu)/k' = kappa*h/(k_E*h)/k*k_E = kappa/k
+def convert_one_on_L_0_to_k(signal):
+    # Convert from kappa'*h' = kappa*L_0*h/L_0 = kappa*h to
+    # kappa'*h'/sqrt(mu)/k' = kappa*h*L_0/(h)/(k*L_0) = kappa/k
     signal = signal.assign_coords({'kappa/k' :
         signal['kappa*h']/float(signal.attrs['mu'])/\
                 (2*np.pi/float(signal.attrs['wave_length']))})
@@ -205,7 +206,7 @@ def convert_k_E_to_k(signal):
 
 def power_spectrum(fourier_transformed):
     # Calculate power spectrum (ie abs squared) \abs{\hat'{eps*eta'}}^2 =
-    # \abs{\hat{eta}}^2*k_E^2/h^2
+    # \abs{\hat{eta}}^2/(L_0^2*h^2)
     # (Primes denote the nondim variables used throughout this solver)
     power_spec = np.absolute(fourier_transformed)**2
     power_spec.attrs = fourier_transformed.attrs
@@ -246,8 +247,8 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
     # Convert from numpy's wavenumber in cycles per t1-unit to our
     # radians per t-unit by multiplying by 2*pi radians/cycle
     omega = np.fft.fftfreq(tNum, dt)*2*np.pi
-    # Convert from omega' = omega/k_E/sqrt(g*h)/eps to
-    #  omega'/k' = omega/k_E/sqrt(g*h)/k*k_E = omega/sqrt(g*h)/k
+    # Convert from omega' = omega*L_0/sqrt(g*h)/eps to
+    #  omega'/k' = omega*L_0/sqrt(g*h)/k/L_0 = omega/sqrt(g*h)/k
     omega = omega*float(signal.attrs['wave_length'])/2/np.pi
 
     # Shift zero to center
@@ -291,8 +292,8 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
     signal_modified = (1+signal['t*sqrt(g/h)'].values/td)*signal
 
     # Take temporal FFT \hat'{\hat'{eps*eta'}} =
-    # \hat'{\hat{eps*eta'}}*k_E = \hat{\hat{eps*eta'}}*k_E^2*sqrt(g*h) =
-    # \hat{\hat{eta}} k_E^2*sqrt(g/h)
+    # \hat'{\hat{eps*eta'}}/L_0 = \hat{\hat{eps*eta'}}/L_0^2*sqrt(g*h) =
+    # \hat{\hat{eta}}*sqrt(g/h)/L_0^2
     # (Primes denote the nondim variables used throughout this solver)
     # (scale FFT by 1/N so the FFT of a sinusoid has unit amplitude;
     # this also gives it the same units as the continuous Fourier
@@ -310,7 +311,7 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
     return signal_double_fourier
 
 def biphase(profile):
-    # Take spatial FFT \hat'{eps*eta'} = \hat{eps*eta'}*k_E = \hat{eta}*k_E/h
+    # Take spatial FFT \hat'{eps*eta'} = \hat{eps*eta'}/L_0 = \hat{eta}/L_0/h
     # (Primes denote the nondim variables used throughout this solver)
     # (scale FFT by 1/N so the FFT of a sinusoid has unit amplitude;
     # this also gives it the same units as the continuous Fourier
@@ -342,14 +343,15 @@ def bicoherence(profile):
     # Note: this function is not useful for deterministic outputs (like
     # ours) since the bicoherence is identically unity
 
-    # Take spatial FFT \hat'{eps*eta'} = \hat{eps*eta'}*k_E = \hat{eta}*k_E/h
+    # Take spatial FFT \hat'{eps*eta'} = \hat{eps*eta'}/L_0 =
+    # \hat{eta}/(L_0*h)
     # (Primes denote the nondim variables used throughout this solver)
     # (scale FFT by 1/N so the FFT of a sinusoid has unit amplitude;
     # this also gives it the same units as the continuous Fourier
     # Transform)
     fourier = spatial_fourier_transform(profile)
 
-    fourier = convert_k_E_to_k(fourier)
+    fourier = convert_one_on_L_0_to_k(fourier)
 
     wrap_upper = fourier['kappa/k'].max()
     wrap_lower = fourier['kappa/k'].min()
@@ -765,7 +767,7 @@ def process_power_spec_vs_kappa(load_prefix, save_prefix, *args, **kwargs):
             data_array))
 
         # Convert from kappa*h to kappa/k coordinate
-        power_spec = convert_k_E_to_k(power_spec)
+        power_spec = convert_one_on_L_0_E_to_k(power_spec)
 
         # Trim times
         power_spec = trim_time(power_spec)
@@ -797,7 +799,7 @@ def process_power_spec_vs_time(load_prefix, save_prefix, *args, **kwargs):
             data_array))
 
         # Convert from kappa*h to kappa/k coordinate
-        power_spec = convert_k_E_to_k(power_spec)
+        power_spec = convert_one_on_L_0_E_to_k(power_spec)
 
         # Restrict to first num_peaks modes
         power_spec = power_spec[{'kappa/k':
@@ -831,7 +833,7 @@ def process_wavenumber_frequency(load_prefix, save_prefix, *args, **kwargs):
         fourier = spatial_fourier_transform(data_array, repeat_times=20)
 
         # Convert from kappa*h to kappa/k coordinate
-        fourier = convert_k_E_to_k(fourier)
+        fourier = convert_one_on_L_0_E_to_k(fourier)
 
         # Calculate temporal fourier transform
         wavenum_freq = temporal_fourier_transform(fourier)
@@ -870,18 +872,19 @@ def process_depth_varying(load_prefix, save_prefix, *args, **kwargs):
             allow_multiple_files=True)
 
     statistics_list = []
-    k_Eh_val_list = []
+    h_on_L_0_val_list = []
     for filename in filenames:
         # Create shape statistics
         statistics = generate_statistics(filename)
 
         # Append statistics to list
-        k_Eh_val_list.append(np.sqrt(float(statistics.attrs['mu'])))
+        h_on_L_0_val_list.append(np.sqrt(float(statistics.attrs['mu'])))
         statistics_list.append(statistics)
 
     # Combine statistics Datasets
     statistics_datasets = xr.concat(statistics_list,
-            dim=xr.DataArray(k_Eh_val_list, name='k_E*h', dims='k_E*h'))
+            dim=xr.DataArray(h_on_L_0_val_list, name='h/L_0',
+                dims='h/L_0'))
 
     # Interpolate data
     statistics_datasets = statistics_datasets.interpolate_na(

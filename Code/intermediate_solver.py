@@ -627,8 +627,8 @@ class kdvSystem():
         # Start wind just as the wave hits the slope, and ramp up over
         # one "body-crossing time" ("wave width"/c0)
 
-        # Half-width is L_0 = h/sqrt(mu) = 1/k_E (from Knowles definition)
-        # Nondim half-width is L_0' = L_0*k_E = 1
+        # Half-width is L_0 (from Knowles definition)
+        # Nondim half-width is L_0' = L_0/L_0 = 1
         # (Primes denote the nondim variables used throughout this solver)
         half_width = 1
 
@@ -1545,12 +1545,12 @@ def convert_array_to_xarray(system, array, DataSet=False):
     xMasked = system.get_masked_x()
 
     # Normalize x by wavelength
-    # Convert from x' = x*k_E to x'/sqrt(mu) = x*k_E/k_E/h = x/h
+    # Convert from x' = x*L_0 to x'/sqrt(mu) = x*L_0/L_0/h = x/h
     # (Primes denote the nondim variables used throughout this solver)
     xMasked = xMasked/np.sqrt(system.mu)
 
     # Extract snapshot times
-    # Convert from t' = t*sqrt(g*h)*k_E to t'/sqrt(mu) = t*sqrt(g/h)
+    # Convert from t' = t*sqrt(g*h)/L_0 to t'/sqrt(mu) = t*sqrt(g/h)
     snapshot_ts = system.snapshot_ts/np.sqrt(system.mu)
 
     if not DataSet:
@@ -1725,7 +1725,7 @@ def gen_snapshots(save_prefix, eps=0.1, P=0.2/2, psiP=3/4*np.pi,
         Wind phase, in radians, for (GM) KdVNL equation. Default is
         3/4*pi.
     P : float
-        Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
+        Nondimensional pressure magnitude P/(rhoW*g*L_0). Default is
         0.2/2. Note: P should be O(1) since we already pulled out the
         epsilon-factor. However, the system is too numerically unstable
         to actually use P~1, so decrease it for stability
@@ -1849,7 +1849,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2/8):
     eps : float
         Nondimensional height a/h. Default is 0.1
     P : float
-        Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
+        Nondimensional pressure magnitude P/(rhoW*g*L_0). Default is
         0. Note: P should be O(1) since we already pulled out the
         epsilon-factor. However, the system is too numerically unstable
         to actually use P~1, so decrease it for stability
@@ -1942,7 +1942,7 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0,
     eps : float
         Nondimensional height a/h. Default is 0.1
     P : float
-        Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
+        Nondimensional pressure magnitude P/(rhoW*g*L_0). Default is
         0. Note: P should be O(1) since we already pulled out the
         epsilon-factor. However, the system is too numerically unstable
         to actually use P~1, so decrease it for stability
@@ -2002,7 +2002,7 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0,
     eps : float
         Nondimensional height a/h. Default is 0.1
     P : float
-        Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
+        Nondimensional pressure magnitude P/(rhoW*g*L_0). Default is
         0. Note: P should be O(1) since we already pulled out the
         epsilon-factor. However, the system is too numerically unstable
         to actually use P~1, so decrease it for stability
@@ -2091,7 +2091,7 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.1,
     eps : float
         Nondimensional height a/h. Default is 0.1
     P : float
-        Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
+        Nondimensional pressure magnitude P/(rhoW*g*L_0). Default is
         0.25/2. Note: P should be O(1) since we already pulled out the
         epsilon-factor. However, the system is too numerically unstable
         to actually use P~1, so decrease it for stability

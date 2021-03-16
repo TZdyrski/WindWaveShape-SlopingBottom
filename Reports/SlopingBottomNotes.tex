@@ -140,41 +140,40 @@ Generalized Miles profiles.
 
 \section{\label{sec:nondim} Non-dimensionalization}
 We non-dimensionalize our system with the known characteristic
-scales: the horizontal length scale $L$ over which $\eta$ changes
-rapidly, expressed as an effective wavenumber $k_E \coloneqq 2 \pi/L$;
-the (initial) wave amplitude $a_0 = H_0/2$ (\ie{} half the wave height
-$H_0$); the characteristic depth $h_0$; the gravitational acceleration
-$g$; and the wind speed $U$, expressed as a pressure magnitude $P
-\propto \rho_a (U-c)^2$. Denoting non-dimensional variables with primes,
-we have
+scales: the horizontal length scale $L_0$ over which $\eta$ changes
+rapidly; the (initial) wave amplitude $a_0 = H_0/2$ (\ie{} half the wave
+height $H_0$); the characteristic depth $h_0$; the gravitational
+acceleration $g$; and the wind speed $U$, expressed as a pressure
+magnitude $P \propto \rho_a (U-c)^2$.
+Denoting non-dimensional variables with primes, we have
 \begin{equation}
   \begin{aligned}
-  x &= \frac{x'}{k_E} = h_0 \frac{x'}{\sqrt{\mu_E}}\,, \\
-  y &= \frac{y'}{k_E} = h_0 \frac{y'}{\sqrt{\mu_E}}\,, \\
+  x &= L_0 x' = h_0 \frac{x'}{\sqrt{\mu_E}}\,, \\
+  y &= L_0 y' = h_0 \frac{y'}{\sqrt{\mu_E}}\,, \\
   z &= h_0 z' \,,
   \end{aligned}
   \qquad
   \begin{aligned}
-  t &= \frac{t'}{k_E\sqrt{g h_0}}
+  t &= \frac{t' L_0}{\sqrt{g h_0}}
     = \frac{t'}{\sqrt{\mu_E}} \sqrt{\frac{h_0}{g}} \,, \\
   p &= \epsilon p' \rho_w g a_0
     = \epsilon^2 p' \rho_w g h_0 \,, \\
-  P &= \epsilon P' \frac{\rho_w g}{k_E}
+  P &= \epsilon P' \rho_w g L_0
     = \frac{\epsilon}{\sqrt{\mu_E}} P' \rho_w g h_0 \,,
   \end{aligned}
   \qquad
   \begin{aligned}
   \eta &= a_0 \eta' = h_0 \epsilon \eta' \,, \\
-  \phi &= \phi'\frac{a_0}{k_E}\sqrt{\frac{g}{h_0}} =
+  \phi &= \phi' H_0 L_0 \sqrt{\frac{g}{h_0}} =
     \frac{\phi'\epsilon}{\sqrt{\mu_E}}\sqrt{g h_0^3} \,, \\
   h(x) &= \htil(\beta x) = \htil'(\beta x') h_0 \,.
   \end{aligned}
 \end{equation}
 Our system's dynamics are controlled by three small, non-dimensional
-parameters: $\epsilon \coloneqq a_0/h_0$, $\mu_E \coloneqq (k_E h_0)^2$,
-$P k_E/(\rho_w g)$ and $\beta \coloneqq \partial_x h / k_E h_0$.
+parameters: $\epsilon \coloneqq a_0/h_0$, $\mu_E \coloneqq (h_0/L_0)^2$,
+$P /(\rho_w g L_0)$ and $\beta \coloneqq \partial_x h L_0 / h_0$.
 We will later require $\order{\epsilon} = \order{\mu_E} =
-\order{Pk_E/(\rho_w g)} = \order{\beta}$.
+\order{P/(\rho_w g L_0)} = \order{\beta}$.
 We have also specified that the depth varies slowly by defining a new
 depth function $\htil$, where the $x$-coordinate is stretched by a
 factor of $\beta$; this ensures that all derivatives $\partial_x h'$
@@ -865,40 +864,39 @@ in a co-moving frame with $H_0>0$ an order-1 parameter.
 Consider briefly the non-dimensional parameters we defined (for this
 paragraph only, we again denote non-dimensional variables by primes).
 The dimensional scales of relevance are $P/\rho_w$, $h_0$, $H_0$, $g$,
-$k_E$ (defined in some appropriate sense, such as the inverse
-half-maximum half width of the initial soliton), and the physical slope
-$\beta$.
+$L_0$ (defined in some appropriate sense, such as the half-maximum half
+width of the initial soliton), and the physical slope $\beta$.
 From these, we get the five nondimensional parameters (from the
 Buckingham Pi theorem) $\epsilon \coloneqq H_0/h_0$, $P' \coloneqq
-P k_E/(\rho_w g \epsilon_0)$, $\mu_E \coloneqq (k_E h_0)^2$, and $\gamma
-\coloneqq L_0 \beta/h_0 = 2 \beta/\sqrt{\mu_E}$.
+P /(\rho_w g L_0 \epsilon_0)$, $\mu_E \coloneqq (h_0/L_0)^2$, and
+$\gamma \coloneqq L_0 \beta/h_0 = 2 \beta/\sqrt{\mu_E}$.
 However, we have a constraint between the height $H_0$ and width of the
-soliton $1/k_E$ if it is to propagate without changing shape on a flat
+soliton $L_0$ if it is to propagate without changing shape on a flat
 bottom.
 This reduces the number of free, non-dimensional parameters to three:
 $\epsilon$, $P'$, and $\gamma$.
 Another way of considering this: if we impose the relationship between
 height and width initially, we only have five independent physical
 scales.
-Including the (initially) undetermined horizontal length scale $1/k_E$
+Including the (initially) undetermined horizontal length scale $L_0$
 as another free scale is a gauge redundancy which we fix by choosing the
 form of the initial condition (and therefore, the explicit form of
-$k_E$).
-Since this is a gauge redundancy, changing the definition of $k_E$ (or,
+$L_0$).
+Since this is a gauge redundancy, changing the definition of $L_0$ (or,
 equivalently $\mu_E$) while holding the dimensional variables ($H_0$,
 $x$, $P$, \emph{etc}) constant won't change the (dimensional) results.
 This also implies (in a weaker sense) that holding the other
 non-dimensional parameters constant while changing $\mu_E$ won't change
 the (dimensional) results.
-However, changing $k_E$ \emph{will} change the non-dimensional
+However, changing $L_0$ \emph{will} change the non-dimensional
 variables.
-Taking $k_E \to \lambda k_E$ (and $\mu_E \to \lambda^2 \mu_E$) while
+Taking $L_0 \to L_0/\lambda$ (and $\mu_E \to \lambda^2 \mu_E$) while
 holding the dimensional variables constant is equivalent to taking
 $(x_0',x_1',t_0',t_1',{P'}^2,\beta,{\nu_{bi}'}^{2/3}) \to
 \lambda (x_0',x_1',t_0',t_1',{P'}^2,\beta,{\nu_{bi}'}^{2/3})$ in
 \cref{eq:kdv_burgers} ($\nu_{bi}'$ is the non-dimensional biviscosity
 $\nu_{bi}' \partial_{x'}^4 \eta'$ used for numerical stability).
-Therefore, we fix $k_E$ by choosing $\mu_E = (3/4) H_0' \epsilon$ (with
+Therefore, we fix $L_0$ by choosing $\mu_E = (3/4) H_0' \epsilon$ (with
 $H_0'$ the order-1 parameter defined below).
 
 Then, the initial condition becomes
@@ -965,7 +963,7 @@ energy $E$ and skewness $\Sk$ by their initial values.
     \hline
     $\epsilon$ & 0.025, 0.1 \\
     $\mu = (3/4) H_0 \epsilon$ & -- \\
-    $\abs{P k_E / (\rho_w g \epsilon)}$ & 0.00625, 0.0125, 0.025, 0.05, 0.1 \\
+    $\abs{P / (\rho_w g L_0 \epsilon)}$ & 0.00625, 0.0125, 0.025, 0.05, 0.1 \\
     $\beta$ & 0.005, 0.01, 0.015, 0.02, 0.025
   \end{tabular}
   \caption{
@@ -981,7 +979,7 @@ energy $E$ and skewness $\Sk$ by their initial values.
   \newcommand{\HVal}{2}
   \FPeval{\muOnEps}{3/4*\HVal}
   \begin{spreadtab}{{tabular}{ c c || c | c c || c | c c }}
-    @ $\epsilon$ & @ $\abs{P k_E / (\rho_w g \epsilon)}$
+    @ $\epsilon$ & @ $\abs{P / (\rho_w g L_0 \epsilon)}$
                & @ $h [\si{\meter}]$
                & @ $U_{\text{onshore}} [\si{\meter\per\second}]$
                & @ $U_{\text{offshore}} [\si{\meter\per\second}]$
@@ -1124,13 +1122,24 @@ energy $E$ and skewness $\Sk$ by their initial values.
 ,0])^(0.5))^(0.5))
   \end{spreadtab}
   \caption{
-    Wind speeds as functions of $\epsilon$, $h$, and $P k_E/(\epsilon
-    \rho_w g)$ for $\rho_a/\rho_w = \num{\rhoaOnrhow}$, $g =
+    Wind speeds as functions of $\epsilon$, $h$, and $P /(\epsilon
+    \rho_w g L_0)$ for $\rho_a/\rho_w = \num{\rhoaOnrhow}$, $g =
     \SI{\gVal}{\meter\per\second\squared}$, and $H_0 = \HVal$.
   }
   \label{tab:wind_speeds}
   \undef\gVal
   \undef\rhoaOnrhow
+\end{table}
+
+\begin{table}
+  \centering
+  \begin{tabular}{c | c}
+    \citet{zdyrski2021wind} & Current text \\
+    \hline
+    $k_E$ & $2/L_0$
+  \end{tabular}
+  \caption{Conversion from symbols in \citet{zdyrski2021wind} to
+  the current text.}
 \end{table}
 
 Note that \citet{knowles2018shoaling} introduces additional
@@ -1151,7 +1160,7 @@ Finally, they defined the ratio of these two widths as
 \begin{equation}
   \gamma \coloneqq \frac{L_0}{L_b}
   = \frac{\beta}{\sqrt{\mu_E}}
-  = \frac{\beta}{k_E h_0} \,.
+  = \frac{\beta L_0}{h_0} \,.
 \end{equation}
 
 The wind speed in \cref{tab:wind_speeds}, measured at a height
@@ -1165,8 +1174,8 @@ the pressure magnitude as
     \frac{\rho_w}{\rho_a} \frac{1}{4.91}}}
   \\ &=
   \sqrt{gh}\pqty{1 \pm
-    \sqrt{\frac{1}{5} \abs{\frac{P k_E}{\epsilon \rho_w g}}
-    \frac{\rho_w}{\rho_a} \frac{1}{4.91 \sqrt{\mu_E}}}} \,.
+    \sqrt{\frac{1}{5} \abs{\frac{P}{\epsilon \rho_w g L_0}}
+    \frac{\rho_w}{\rho_a} \frac{1}{4.91 \sqrt{3 H_0 \epsilon/4}}}} \,.
   \end{split}
 \end{equation}
 

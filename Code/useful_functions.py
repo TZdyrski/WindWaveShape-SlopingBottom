@@ -233,8 +233,8 @@ def get_var_stats(profile, var='x/h',periodic=True):
 # This corresponds to h(x) in the text; that is, this is the
 # depth (normalized by the initial depth h_0)
 # Here, slope is the physical slope (rise in meters)/(run in meters);
-# k_E*h should be passed to depth_ratio to convert from physical slope
-# to (rise in h_0)/(run in 1/k_E)
+# h/L_0 should be passed to depth_ratio to convert from physical slope
+# to (rise in h_0)/(run in L_0)
 def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
         slope_break_param=10, min_depth=0.1,
         mirror_domain_boundary=None):
