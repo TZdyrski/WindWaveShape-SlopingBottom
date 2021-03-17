@@ -869,7 +869,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             # L_FWHM'/c0 = t_fwhm'
             # (Primes denote the nondim variables used throughout this solver)
             eps = data_arrays[ix].attrs['eps']
-            Height = data_arrays[ix].attrs.get('Height',2)
+            Height = data_arrays[ix].attrs.get('Height',1)
             mu = data_arrays[ix].attrs.get('mu',(3/4)*Height*eps)
             A = data_arrays[ix].attrs.get('A', 1)
             B = data_arrays[ix].attrs.get('B', 3/2*eps)
@@ -2278,7 +2278,7 @@ def plot_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((2,1),dtype=object)
 
-    P = round(0.25/2,3)
+    P = round(0.25/4,3)
     slope = 0
 
     for indx_num, P_val in enumerate([P,-P]):
@@ -2391,8 +2391,8 @@ def plot_pos_neg_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((2,1),dtype=object)
 
-    P = 0.1/2
-    eps = 0.1
+    P = 0.1/4
+    eps = 0.2
     slope = 0.005
 
     for indx_num, P_val in enumerate([P,-P]):
@@ -3349,7 +3349,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     loc = pltticker.MultipleLocator(0.1)
     for iy, ix in np.ndindex(ax.shape):
         # Change limits
-        ax[iy,ix].set_xlim(-0.15,0.15)
+        ax[iy,ix].set_xlim(-0.1,0.1)
         ax[iy,ix].set_ylim(-0.2,0.2)
         # Reverse axes
         ax[iy,ix].invert_yaxis()
@@ -3357,7 +3357,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
         ax[iy,ix].xaxis.set_major_locator(loc)
         ax[iy,ix].yaxis.set_major_locator(loc)
         # Set aspect ratio
-        ax[iy,ix].set_aspect(3/5)
+        ax[iy,ix].set_aspect(2/5)
         # Enable grid lines
         ax[iy,ix].grid()
 
@@ -4684,10 +4684,10 @@ def main():
     mpl.rcParams['axes.xmargin'] = 0
 
     default_params = {
-            'eps' : 0.1,
+            'eps' : 0.2,
             'mu' : 0.8,
-            'P' : 0.2/2,
-            'nu_bi' : 3e-2/8,
+            'P' : 0.2/4,
+            'nu_bi' : 3e-2/16,
             'psi_P' : 3/4*np.pi,
             'forcing_type' : 'Jeffreys',
             'slope' : 0.015,

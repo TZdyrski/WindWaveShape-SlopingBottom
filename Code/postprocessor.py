@@ -270,7 +270,7 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
     # Save values we will need for a calculation
     A = signal.attrs.get('A',1)
     B = signal.attrs.get('B',3/2)
-    eps = signal.attrs.get('eps', 0.1)
+    eps = signal.attrs.get('eps', 0.2)
     H0 = signal.attrs.get('H0', 2)
     mu = signal.attrs.get('mu', 3/4*H0*eps)
     C = signal.attrs.get('C', 1/6*mu/eps)
