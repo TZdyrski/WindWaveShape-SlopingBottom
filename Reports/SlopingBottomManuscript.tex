@@ -1,0 +1,321 @@
+\documentclass{jfm}
+
+% Compilation
+\usepackage{silence} % Silence latex compiler warnings
+\WarningFilter{latex}{Command \@xhline has changed} % Filter out warning
+  % caused by redefinition between jfm.cls class and array (loaded by
+  % siunitx)
+\WarningFilter{titlesec}{Non standard sectioning command} % Filter out warning
+  % caused by making 'paragraph' work like 'subsubsubsection'
+
+
+% Import custom style file containing common packages and options
+\setlength{\paperheight}{\pdfpageheight} % JFM class removes paperheight definition and hyperref raises a warning
+
+% Make 'paragraph' work like 'subsubsubsection'
+\usepackage{titlesec}
+\setcounter{secnumdepth}{4}
+\titleformat{\paragraph}
+{\normalfont\normalsize}{\theparagraph}{1em}{}
+\titlespacing*{\paragraph}
+{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+\usepackage[section]{placeins} % force floats to appear in their subsection
+\let\Oldsection\section
+\renewcommand{\section}{\FloatBarrier\Oldsection}
+\let\Oldsubsection\subsection
+\renewcommand{\subsection}{\FloatBarrier\Oldsubsection}
+\let\Oldsubsubsection\subsubsection
+\renewcommand{\subsubsection}{\FloatBarrier\Oldsubsubsection}
+
+% Import custom style file containing common packages and options
+\usepackage{preamble}
+\graphicspath{{./Figures/}}
+
+% Useful definitions
+\newcommand{\htil}{\tilde{h}}
+\newcommand{\ctil}{\tilde{c}}
+
+% Discrete Fourier Transform
+\newcommand{\GenP}{\hat{P}_m}
+\newcommand{\POne}{\hat{P}_1}
+\newcommand{\PTwo}{\hat{P}_2}
+\newcommand{\PThree}{\hat{P}_3}
+\newcommand{\PFour}{\hat{P}_4}
+
+% Continuous Fourier Transform
+\newcommand{\GenPk}{\hat{P}(\kappa)}
+\newcommand{\PZerok}{\hat{P}(0)}
+
+% Define custom math symbols
+\DeclareMathOperator{\cn}{Cn}
+\DeclareMathOperator{\sn}{Sn}
+\DeclareMathOperator{\dn}{Dn}
+\DeclareMathOperator{\Heun}{H\textit{l}}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Ur}{Ur}
+\DeclareMathOperator{\Sk}{Sk}
+\DeclareMathOperator{\As}{As}
+\DeclareMathOperator{\Reyn}{Re}
+\DeclareMathOperator{\Stab}{S}
+%\DeclareMathOperator{\Bi}{Bi}
+
+\newcommand{\hilbert}{\mathcal{H}}
+
+% Define custom math functions
+\DeclarePairedDelimiter{\round}\lfloor\rceil
+
+% Define \im as Roman i
+\newcommand{\im}{\mathrm{i}}
+% Replace epsilon with varepsilon
+\renewcommand*{\epsilon}{\varepsilon}
+
+%% Use \thalf and \squart commands from JFM class
+%\newcommand\squart{\ensuremath{{\textstyle\frac{1}{4}}}}
+%\newcommand\thalf{\ensuremath{{\textstyle\frac{1}{2}}}}
+
+\title{Wind-Induced Changes to Surface Gravity Wave Shape on a Shallow,
+Sloping Bottom}
+
+\author{Thomas J. Zdyrski \and Falk Feddersen}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+\begin{itemize}
+  \item Wind-wave interactions
+  \begin{itemize}
+    \item Theory \citep[\eg][]{jeffreys1925formation,miles1957generation}
+    \item Numerical Simulations \citep[\eg][]{hara2015wave,husain2019boundary}
+  \end{itemize}
+  \item Wave shape
+  \begin{itemize}
+    \item Definitions \citep[\eg][]{elgar1985observations}
+    \item Theory \citep[\eg][]{zdyrski2020wind,zdyrski2021wind}
+  \end{itemize}
+  \item Wave shoaling
+  \begin{itemize}
+    \item Past observations and experiments \citep[\eg][]{elgar1985observations,cienfuegos2010wave}
+    \item Numerical simulations \citep[\eg][]{johnson1973development,knowles2018shoaling}
+  \end{itemize}
+\end{itemize}
+
+\section{Derivation of the vKdV-Burgers Equation}
+\subsection{Governing Equations and non-dimensionalization}
+\begin{itemize}
+  \item Euler equations
+  \item Non-dim using Knowles $L_0$
+\end{itemize}
+\subsection{Boussinesq equations, multiple-scale expansion, KdV-Burgers equation
+and initial condition}
+\begin{itemize}
+  \item Derivation combines \citet{johnson1973development} and
+    \citet{zdyrski2021wind}
+  \item Requirement of very weak slope
+  \item Variable coefficient KdV-Burgers
+  \item Transform back from co-moving frame to lab frame and
+    non-multiple-scale coordinates
+\end{itemize}
+\subsection{Numerics, breaking criterion, shape statistics}
+\begin{itemize}
+  \item Numerics
+  \begin{itemize}
+    \item Periodic domain
+    \item Definition of smoothed slope
+    \item RK43 solver
+    \item Validation
+  \end{itemize}
+  \item Breaking criterion
+  \item Shape statistics
+  \begin{itemize}
+    \item Full-width at half maximum definition
+    \item Shape definitions
+\begin{equation}
+  \Sk \coloneqq \frac{\langle \eta_0^3 \rangle}{\langle \eta_0^2
+  \rangle^{3/2}} \
+  \qq{and}
+  \As \coloneqq \frac{\langle \hilbert \Bqty{\eta_0^3} \rangle}{\langle
+    \eta_0^2 \rangle^{3/2}}
+  , \qq{with}
+  \langle f \rangle \coloneqq \frac{1}{L} \int_{-L/2}^{L/2} f
+  \dd{x} .
+  \tag{\theequation\textit{a,b}}
+  \label{eq:shape_stats_def}
+\end{equation}
+  \end{itemize}
+\end{itemize}
+
+\section{Results}
+\begin{figure}
+  \centering
+  { % Put \phantomsubcaption in their own group to prevent it from
+    % affecting the main figure's numbering
+    \phantomsubcaption{}\label{fig:snapshots_solitary:a}
+    \phantomsubcaption{}\label{fig:snapshots_solitary:b}
+    \phantomsubcaption{}\label{fig:snapshots_solitary:c}
+  }
+  \includegraphics{Snapshots-Positive-Negative-Production.eps}
+  \caption{
+    Solitary-wave evolution under
+    \subref{fig:snapshots_solitary:a}
+    onshore and
+    \subref{fig:snapshots_solitary:b}
+    offshore wind-induced surface pressure
+    as the wave travels up the
+    \subref{fig:snapshots_solitary:c}
+    sloping bottom.
+    Non-dimensional wave height $\eta/h_0$ versus
+    non-dimensional distance $x/h_0$ for $\epsilon=0.1$,
+    $\mu_E = 0.6$, $\abs{P k_E/(\rho_w g \epsilon)} = 0.2$ and
+    non-dimensional slow times $t'_1 = t \epsilon \sqrt{gh} k_E = 45.6$,
+    $70.2$ and $94.8$, as indicated in the legend.
+    Only a subset of the full spatial domain is shown.
+    The arrows denote the wave propagation (phase speed) and wind
+    direction.
+  }\label{fig:snapshots_solitary}
+\end{figure}
+
+\begin{figure}
+  \centering
+  { % Put \phantomsubcaption in their own group to prevent it from
+    % affecting the main figure's numbering
+    \phantomsubcaption{}\label{fig:statistics_solitary:a}
+    \phantomsubcaption{}\label{fig:statistics_solitary:b}
+    \phantomsubcaption{}\label{fig:statistics_solitary:c}
+  }
+  \includegraphics{Skew-Asymm-Production.eps}
+  \caption{
+    Local solitary-wave shape statistics under onshore and offshore
+    Jeffreys forcing versus
+    non-dimensional distance $x/h_0$.
+    The
+    \subref{fig:statistics_solitary:a}
+    relative maximum height (normalized by the local water depth) and
+    \subref{fig:statistics_solitary:b}
+    maximum slope are displayed at each location on the
+    \subref{fig:statistics_solitary:c}
+    sloping bottom.
+    Results are shown for $\epsilon=0.1$, $\mu_E = 0.6$ and pressure
+    magnitude $\abs{P k_E/(\rho_w g \epsilon)}$ up to $0.2$, as
+    indicated in the legend.
+    The solid black line is the unforced case, $P = 0$.
+  }\label{fig:statistics_solitary}
+\end{figure}
+
+\begin{figure}
+  \centering
+  { % Put \phantomsubcaption in their own group to prevent it from
+    % affecting the main figure's numbering
+    \phantomsubcaption{}\label{fig:statistics_solitary_bulk:a}
+    \phantomsubcaption{}\label{fig:statistics_solitary_bulk:b}
+    \phantomsubcaption{}\label{fig:statistics_solitary_bulk:c}
+    \phantomsubcaption{}\label{fig:statistics_solitary_bulk:d}
+  }
+  \includegraphics{Skew-Asymm-Bulk-Peak-Location.eps}
+  \caption{
+    Global solitary-wave shape statistics under onshore and offshore
+    Jeffreys forcing versus
+    non-dimensional peak location $x_{\text{peak}}/h_0$.
+    The
+    \subref{fig:statistics_solitary_bulk:a}
+    full width (at) half maximum (normalized by the local water depth) and
+    \subref{fig:statistics_solitary_bulk:b}
+    skewness (normalized by the initial skewness) and
+    \subref{fig:statistics_solitary_bulk:c}
+    asymmetry are displayed at each location on the
+    \subref{fig:statistics_solitary_bulk:d}
+    sloping bottom and are defined in
+    \cref{eq:shape_stats_def}.
+    Results are shown for $\epsilon=0.1$, $\mu_E = 0.6$ and pressure
+    magnitude $\abs{P k_E/(\rho_w g \epsilon)}$ up to $0.2$, as
+    indicated in the legend.
+    The solid black line is the unforced case, $P = 0$.
+  }\label{fig:statistics_solitary_bulk}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \includegraphics{Break-Locations.eps}
+  \caption{
+    The change in non-dimensional distance from shore of the first
+    location where the wave's local slope first reaches \num{0.08}
+    versus the non-dimensional pressure magnitude $P k_E/(\rho_w g
+    \epsilon_0)$.
+    The distance from shore $-\Delta x_{\text{slope}=0.08}$, relative to
+    the unforced case $P k_E/(\rho_w g \epsilon_0) = 0$, is
+    non-dimensionalized by the surfzone width $ \eval{\langle
+    x_{\text{surfzone}} \rangle}_{P=0}$ with no wind $P = 0$.
+    The results are shown for beach slopes $\dv*{h}{x} =
+    \numrange[range-phrase={\text{--}}]{0.005}{0.025}$.
+  }\label{fig:break_locations}
+\end{figure}
+
+\begin{figure}
+  \centering
+  { % Put \phantomsubcaption in their own group to prevent it from
+    % affecting the main figure's numbering
+    \phantomsubcaption{}\label{fig:wave_shapes:a}
+    \phantomsubcaption{}\label{fig:wave_shapes:b}
+  }
+  \includegraphics[height=0.3\linewidth]{example-image-a}
+
+  \includegraphics[height=0.3\linewidth]{example-image-b}
+  \caption{
+    Wave shape at pre-breaking versus non-dimensional position
+    $x_{\text{centered}}/h(x)$ relative to the location
+    of $\eta/h(x) = 1/2$ for different values of the
+    \subref{fig:wave_shapes:a}
+    pressure magnitude $P k_E / (\rho_w g \epsilon_0)$
+    and the
+    \subref{fig:wave_shapes:b}
+    bottom slope $\dv*{h}{x}$, as indicated in the legend.
+    Results are shown for $\epsilon=0.1$, $\mu_E = 0.6$ and
+    \subref{fig:wave_shapes:a}
+    slope $\dv*{h}{x} = 0.015$ or
+    \subref{fig:wave_shapes:b}
+    pressure magnitude $P k_E / (\rho_w g \epsilon_0) = 0.1$.
+  }\label{fig:wave_shapes}
+\end{figure}
+
+\section{Discussion}
+\subsection{Wind Speed}
+\begin{itemize}
+  \item Include table of wind speeds
+  \item Comment on fact that $P \sim U - c$, so $P$ data points
+    symmetric about zero do not correspond to $U$ symmetric about zero
+  \item Comment on fact that, as wave shoals, $c(x)$ changes and
+    $\epsilon$ changes, so $P$ constant implies $U(x)$ changes
+  \item Add plot, related to one in results, but as a function of $U$
+    rather than $P$ to show the difference (recreated so $U$ is
+    symmetric about zero?)
+\end{itemize}
+\subsection{Wave Breaking}
+\subsubsection{Break Location}
+\begin{itemize}
+  \item Relate $a(x)/h(x)$ to break location
+  \item Physical explanation for how wind affects break location
+  \item Relate to unpublished surf ranch data?
+\end{itemize}
+\subsubsection{Breaker Type}
+\begin{itemize}
+  \item Relate $\gamma_{\text{knowles}} = L_0/L_b$ (similar to Iribarren
+    number) to breaker type
+  \item Provide physical motivation for Iribarren as a ratio between
+    nonlinearity and shoaling (can we do this broadly for all waves? Can
+    we do it just for our waves?)
+\end{itemize}
+\subsection{Physical mechanism of shape change}
+\begin{itemize}
+  \item Tail comparison to forced, flat bottom case
+  \item Tail comparison to unforced, shoaling case
+\end{itemize}
+
+\section{Conclusion}
+
+% Bibliography
+\bibliographystyle{jfm}
+\bibliography{references}
+
+\end{document}
