@@ -3461,6 +3461,40 @@ def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
         P_val = float(data_array.attrs['P'])
 
         P_val_list.append(P_val)
+
+        # Did we calculate slopes?
+        try:
+            parameters = data_array.attrs
+            # Round parameters to correct number of significant figures
+            parameters = {k: round(v,3) if
+                    isinstance(v,float) else v for k,v in
+                    parameters.items()}
+            # Ensure zeros are ints, not floats
+            parameters = {k: 0 if v == 0 else v for k,v in
+                    parameters.items()}
+
+            slope_filename = data_csv.find_filenames(load_prefix,
+                    'Slope-Statistics', parameters=parameters)
+        except:
+            pass
+        else:
+            # There was a slope filenames
+
+            # Extract data
+            slope_array = data_csv.load_data(slope_filename,
+                    stack_coords=False)
+
+            # Slope d(eta/h)/d(x*k_E)
+            slope = slope_array['max(eta)/h']
+
+            # Convert from d(eta/h)/d(x*k_E) to
+            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
+            # (Primes denote the nondim variables used throughout this
+            # solver)
+            slope = slope*np.sqrt(slope_array.attrs['mu'])
+
+            data_array['d(eta)/dx'] = slope
+
         data_array_list.append(data_array)
 
         if P_val == 0:
@@ -3503,6 +3537,39 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         P_val = float(data_array.attrs['P'])
 
         P_val_list.append(P_val)
+
+        # Did we calculate slopes?
+        try:
+            parameters = data_array.attrs
+            # Round parameters to correct number of significant figures
+            parameters = {k: round(v,3) if
+                    isinstance(v,float) else v for k,v in
+                    parameters.items()}
+            # Ensure zeros are ints, not floats
+            parameters = {k: 0 if v == 0 else v for k,v in
+                    parameters.items()}
+
+            slope_filename = data_csv.find_filenames(load_prefix,
+                    'Slope-Statistics', parameters=parameters)
+        except:
+            pass
+        else:
+            # There was a slope filenames
+
+            # Extract data
+            slope_array = data_csv.load_data(slope_filename,
+                    stack_coords=False)
+
+            # Slope d(eta/h)/d(x*k_E)
+            slope = slope_array['max(eta)/h']
+
+            # Convert from d(eta/h)/d(x*k_E) to
+            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
+            # (Primes denote the nondim variables used throughout this
+            # solver)
+            slope = slope*np.sqrt(slope_array.attrs['mu'])
+
+            data_array['d(eta)/dx'] = slope
 
         data_array_list.append(data_array)
 
@@ -3636,6 +3703,39 @@ def plot_shape_statistics_flat_bottom_forced_validation(load_prefix, save_prefix
 
         P_val_list.append(P_val)
 
+        # Did we calculate slopes?
+        try:
+            parameters = data_array.attrs
+            # Round parameters to correct number of significant figures
+            parameters = {k: round(v,3) if
+                    isinstance(v,float) else v for k,v in
+                    parameters.items()}
+            # Ensure zeros are ints, not floats
+            parameters = {k: 0 if v == 0 else v for k,v in
+                    parameters.items()}
+
+            slope_filename = data_csv.find_filenames(load_prefix,
+                    'Slope-Statistics', parameters=parameters)
+        except:
+            pass
+        else:
+            # There was a slope filenames
+
+            # Extract data
+            slope_array = data_csv.load_data(slope_filename,
+                    stack_coords=False)
+
+            # Slope d(eta/h)/d(x*k_E)
+            slope = slope_array['max(eta)/h']
+
+            # Convert from d(eta/h)/d(x*k_E) to
+            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
+            # (Primes denote the nondim variables used throughout this
+            # solver)
+            slope = slope*np.sqrt(slope_array.attrs['mu'])
+
+            data_array['d(eta)/dx'] = slope
+
         data_array_list.append(data_array)
 
     # Arrange data and parameters into 1d array for plotting
@@ -3684,7 +3784,41 @@ def plot_shape_statistics_cnoidal(load_prefix, save_prefix, *args, **kwargs):
             P_val = float(data_array.attrs['P'])
 
             P_val_list.append(P_val)
-            data_array_list.append(data_array)
+
+            # Did we calculate slopes?
+            try:
+                parameters = data_array.attrs
+                # Round parameters to correct number of significant figures
+                parameters = {k: round(v,3) if
+                        isinstance(v,float) else v for k,v in
+                        parameters.items()}
+                # Ensure zeros are ints, not floats
+                parameters = {k: 0 if v == 0 else v for k,v in
+                        parameters.items()}
+
+                slope_filename = data_csv.find_filenames(load_prefix,
+                        'Slope-Statistics', parameters=parameters)
+            except:
+                pass
+            else:
+                # There was a slope filenames
+
+                # Extract data
+                slope_array = data_csv.load_data(slope_filename,
+                        stack_coords=False)
+
+                # Slope d(eta/h)/d(x*k_E)
+                slope = slope_array['max(eta)/h']
+
+                # Convert from d(eta/h)/d(x*k_E) to
+                # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
+                # (Primes denote the nondim variables used throughout this
+                # solver)
+                slope = slope*np.sqrt(slope_array.attrs['mu'])
+
+                data_array['d(eta)/dx'] = slope
+
+                data_array_list.append(data_array)
 
         data_arrays[indx_num] = xr.concat(data_array_list,
                 dim=xr.DataArray(P_val_list, name='P', dims='P'))
@@ -3725,6 +3859,40 @@ def plot_shape_statistics_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
             P_val = float(data_array.attrs['P'])
 
             P_val_list.append(P_val)
+
+            # Did we calculate slopes?
+            try:
+                parameters = data_array.attrs
+                # Round parameters to correct number of significant figures
+                parameters = {k: round(v,3) if
+                        isinstance(v,float) else v for k,v in
+                        parameters.items()}
+                # Ensure zeros are ints, not floats
+                parameters = {k: 0 if v == 0 else v for k,v in
+                        parameters.items()}
+
+                slope_filename = data_csv.find_filenames(load_prefix,
+                        'Slope-Statistics', parameters=parameters)
+            except:
+                pass
+            else:
+                # There was a slope filenames
+
+                # Extract data
+                slope_array = data_csv.load_data(slope_filename,
+                        stack_coords=False)
+
+                # Slope d(eta/h)/d(x*k_E)
+                slope = slope_array['max(eta)/h']
+
+                # Convert from d(eta/h)/d(x*k_E) to
+                # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
+                # (Primes denote the nondim variables used throughout this
+                # solver)
+                slope = slope*np.sqrt(slope_array.attrs['mu'])
+
+                data_array['d(eta)/dx'] = slope
+
             data_array_list.append(data_array)
 
         data_arrays[indx_num] = xr.concat(data_array_list,
