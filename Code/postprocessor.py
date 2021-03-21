@@ -719,6 +719,34 @@ def process_shape_statistics(load_prefix, save_prefix, *args, **kwargs):
         data_csv.save_data(statistics, save_prefix+'Shape-Statistics',
                 **statistics.attrs)
 
+def process_shape_statistics_peak_location(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshots'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Create shape statistics
+        statistics = generate_statistics(filename,
+                primary_var='t*sqrt(g/h)', integration_var='x/h',
+                periodic_primary_var=False,
+                periodic_integration_var=True,
+                save_inflection_heights=False, trim_statistics=False)
+
+        # Fix name of variable
+        statistics = statistics.rename({'t_peak*sqrt(g/h)' : 'x_peak/h'})
+
+        # Change independent variable from t*sqrt(g/h) to x_peak/h
+        statistics = statistics.set_coords('x_peak/h')
+        statistics = statistics.swap_dims({'t*sqrt(g/h)':'x_peak/h'})
+        statistics = statistics.drop_vars('t*sqrt(g/h)')
+
+        # Save statistics
+        data_csv.save_data(statistics,
+                save_prefix+'Shape-Statistic-Peak-Locations',
+                **statistics.attrs)
+
 def process_power_spec_vs_kappa(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
@@ -1502,6 +1530,7 @@ def main():
 
     callable_functions = {
             'shape_statistics' : process_shape_statistics,
+            'shape_statistics_peak_location' : process_shape_statistics_peak_location,
             'trim_snapshots' : trim_snapshots,
             'snapshot_locations' : snapshot_locations,
             'trim_knowles_validation' : trim_knowles_validation,
