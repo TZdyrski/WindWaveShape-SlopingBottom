@@ -3583,7 +3583,11 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     data_arrays[0].attrs.pop('P', None)
 
     fig = plot_shape_statistics_vs_time_template(data_arrays,
-            ax_title=None, plot_peak_time=False, plot_peak_speed=False)
+            ax_title=None, plot_peak_speed=False,
+            plot_max_height=False, plot_peak_time=False,
+            plot_peak_speed_integrated=False, plot_inflection_points=False,
+            plot_fwhm=False, plot_relative_fwhm=False,
+            plot_skewness=False, plot_asymmetry=False)
 
 #    # Make right axis show t=10
 #    for ax in fig.axes:
