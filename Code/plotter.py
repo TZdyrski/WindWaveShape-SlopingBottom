@@ -3595,6 +3595,83 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Production')
 
+def plot_shape_statistics_solitary_bulk(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Shape-Statistics'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    data_array_list = []
+    P_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=False)
+
+        P_val = float(data_array.attrs['P'])
+
+        P_val_list.append(P_val)
+
+        # Did we calculate slopes?
+        try:
+            parameters = data_array.attrs
+            # Round parameters to correct number of significant figures
+            parameters = {k: round(v,3) if
+                    isinstance(v,float) else v for k,v in
+                    parameters.items()}
+            # Ensure zeros are ints, not floats
+            parameters = {k: 0 if v == 0 else v for k,v in
+                    parameters.items()}
+
+            slope_filename = data_csv.find_filenames(load_prefix,
+                    'Slope-Statistics', parameters=parameters)
+        except:
+            pass
+        else:
+            # There was a slope filenames
+
+            # Extract data
+            slope_array = data_csv.load_data(slope_filename,
+                    stack_coords=False)
+
+            # Slope d(eta/h)/d(x*k_E)
+            slope = slope_array['max(eta)/h']
+
+            # Convert from d(eta/h)/d(x*k_E) to
+            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
+            # (Primes denote the nondim variables used throughout this
+            # solver)
+            slope = slope*np.sqrt(slope_array.attrs['mu'])
+
+            data_array['d(eta)/dx'] = slope
+
+        data_array_list.append(data_array)
+
+    # Arrange data and parameters into 1d array for plotting
+    data_arrays = np.empty((1),dtype=object)
+    data_arrays[0] = xr.concat(data_array_list, dim=xr.DataArray(P_val_list,
+        name='P', dims='P'))
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0] = data_arrays[0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0].attrs.pop('P', None)
+
+    fig = plot_shape_statistics_vs_time_template(data_arrays,
+            ax_title=None, plot_peak_speed=False,
+            plot_max_height=False, plot_max_relative_height=False,
+            plot_max_slope=False, plot_peak_time=False,
+            plot_peak_speed_integrated=False, plot_inflection_points=False,
+            plot_fwhm=False)
+
+#    # Make right axis show t=10
+#    for ax in fig.axes:
+#        ax.set_xlim(right=10)
+
+    texplot.savefig(fig,save_prefix+'Skew-Asymm-Bulk')
+
 def plot_shape_statistics_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
@@ -4633,6 +4710,7 @@ def main():
             'break_depths' : plot_break_depths,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
+            'shape_statistics_solitary_bulk' : plot_shape_statistics_solitary_bulk,
             'shape_statistics_solitary_falk' : plot_shape_statistics_solitary_falk,
             'shape_statistics_flat_bottom_forced_validation' : plot_shape_statistics_flat_bottom_forced_validation,
 #            'shape_statistics_cnoidal' : plot_shape_statistics_cnoidal,
