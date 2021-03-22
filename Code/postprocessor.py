@@ -126,7 +126,8 @@ def peak_speed(profile, var='t*sqrt(g/h)', periodic=False):
 def full_width_half_maximum(profile, var='t*sqrt(g/h)', periodic=False):
 
     maximum = profile.max(dim=var)
-    maximum_coord = profile.idxmax(dim=var)
+    maximum_coord = interpolated_peak_coords(profile, num_peaks=1,
+            dim_to_search=var, periodic=periodic)
 
     half_max = maximum/2
 
