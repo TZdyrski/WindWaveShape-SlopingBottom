@@ -406,15 +406,15 @@ def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
         # Find peaks
         peak_indices = sp.signal.find_peaks(signal)[0]
 
-        if periodic:
-            # Decrease indices by one since we inserted an extra element at
-            # the beginning while wrapping
-            peak_indices = peak_indices - 1
-
         # Sort the peaks by the value of signal at that location
         peak_indices = peak_indices[np.argsort(
             signal[peak_indices]
             )[::-1]]
+
+        if periodic:
+            # Decrease indices by one since we inserted an extra element at
+            # the beginning while wrapping
+            peak_indices = peak_indices - 1
 
         # Only include num_peaks peaks
         peak_indices = peak_indices[:num_peaks]
