@@ -402,6 +402,9 @@ def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
         if periodic:
             # Wrap signal periodically
             signal = np.insert(signal, [0,len(signal)], [signal[-1], signal[0]])
+        else:
+            # Pad edges with -np.inf to allow find_peaks to check the edges for peaks
+            signal = np.pad(signal, 1, mode='constant', constant_values=-np.inf)
 
         # Find peaks
         peak_indices = sp.signal.find_peaks(signal)[0]
@@ -411,10 +414,10 @@ def find_peak_indices(signal, dim_to_search='t*sqrt(g/h)', num_peaks=5,
             signal[peak_indices]
             )[::-1]]
 
-        if periodic:
-            # Decrease indices by one since we inserted an extra element at
-            # the beginning while wrapping
-            peak_indices = peak_indices - 1
+        # Decrease indices by one since we inserted an extra element at
+        # the beginning (either wrapping for periodic, or padding for
+        # aperiodic)
+        peak_indices = peak_indices - 1
 
         # Only include num_peaks peaks
         peak_indices = peak_indices[:num_peaks]
