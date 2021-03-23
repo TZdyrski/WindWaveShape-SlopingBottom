@@ -2,7 +2,6 @@ import numpy as np
 import scipy as sp
 import scipy.signal
 import xarray as xr
-import warnings
 from scipy.fftpack import diff as psdiff
 
 def round_sig_figs(number, num_sig_figs=3):
@@ -482,56 +481,33 @@ def interpolated_peak_coords(profile, dim_to_search='t*sqrt(g/h)',
             # Replace any -1 indices with np.nan coordinates
             return np.nan
 
+        # Get the roots of the quadratic spline
+        # Source: https://stackoverflow.com/a/50373953
+        def quadratic_spline_roots(spl):
+            roots = []
+            knots = spl.get_knots()
+            for a, b in zip(knots[:-1], knots[1:]):
+                u, v, w = spl(a), spl((a+b)/2), spl(b)
+                t = np.roots([u+w-2*v, w-u, 2*v])
+                t = t[np.isreal(t) & (np.abs(t) <= 1)]
+                roots.extend(t*(b-a)/2 + (b+a)/2)
+            return np.array(roots)
+
         min_indx = max(peak_indx-pad,0)
         max_indx = min(peak_indx+pad+1, vals.size)
         clipped_slice = slice(min_indx,max_indx)
-        vals_clipped = vals[clipped_slice]
-        xs_clipped = xs[clipped_slice]
+        vals = vals[clipped_slice]
+        xs = xs[clipped_slice]
+        k = min(xs.size-1,3)
 
-        # Fit to y = a*(x - x_peak)**2 + y_peak
-        from scipy.optimize import curve_fit, minimize
-        # Make an initial guess of a=-1 (since it is a peak/maximum),
-        # x_peak = xs[peak_indx] and y_peak = vals[peak_indx]
-        x_peak_guess = xs[peak_indx]
-        y_peak_guess = vals[peak_indx]
+        from scipy.interpolate import InterpolatedUnivariateSpline
+        f = InterpolatedUnivariateSpline(xs, vals, k=k)
+        cr_pts = quadratic_spline_roots(f.derivative())
+        cr_pts = np.append(cr_pts, (xs[0], xs[-1]))  # also check the endpoints of the interval
+        cr_vals = f(cr_pts)
+        max_index = np.argmax(cr_vals)
+        peak_coordinate = cr_pts[max_index]
 
-        x_peak_diff = xs_clipped - x_peak_guess
-        y_peak_diff = vals_clipped - y_peak_guess
-        with np.errstate(invalid='ignore'):
-            # Ignore divide by zero errors since we know the peak_indx
-            # gives x_peak_diff=0
-            a_guesses = y_peak_diff/x_peak_diff**2
-        # Remove nans, which are expected for peak_indx since
-        # x_peak_diff=0
-        a_guesses = a_guesses[~np.isnan(a_guesses)]
-        # If the signal is noisy and there is another, higher peak
-        # within the padding window (eg, when find the
-        # interpolated_peak_coordinate for the 2nd or 3rd highest peak
-        # which is near to a higher peak), it is possible y_peak_diff
-        # (and hence a_guesses) will have positive entries, which is not
-        # allowed (we need to ensure a is negative so we find maximums,
-        # rather than minimums)
-        # Since this only applies to noisy data which is likely
-        # irrelevant anyway, the simplest fix is to simply remove
-        # positive values of a_guesses
-        a_guesses = a_guesses[a_guesses<0]
-        a_guess = np.mean(a_guesses)
-        p0 = (a_guess, x_peak_guess, y_peak_guess)
-        # Define jacobian of quadratic
-        def jac(x, a, x_peak, y_peak):
-            da = (x-x_peak)**2
-            dx_peak = -2*a*(x - x_peak)
-            dy_peak = 1*np.ones(x.shape)
-            return np.transpose([da,dx_peak,dy_peak])
-        # Fit to quadratic using least squares
-        with warnings.catch_warnings():
-            warnings.simplefilter('ignore', category=UserWarning)
-            result = curve_fit(lambda x,a,x_peak,y_peak:
-                    a*(x-x_peak)**2+y_peak, xs_clipped, vals_clipped,
-                    p0=p0, jac=jac,
-                    bounds=([-np.inf,xs_clipped[0],-np.inf],[0,xs_clipped[-1],np.inf]))
-
-        peak_coordinate = result[0][1] # store x_peak
         peak_coordinate = np.array([peak_coordinate])
 
         return peak_coordinate
