@@ -18,7 +18,7 @@ class kdvSystem():
 
     def __init__(self, A=None, B=None, C=None, F=None, G=None, P=None,
             H=None, J=None, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1,
-            mu=None, Height=None, t_wind_start=0, t_ramp=0,
+            mu=None, height=None, t_wind_start=0, t_ramp=0,
             slope=0, slope_nondim_ratio=None, slope_break_param=None,
             shelf_break=0, min_depth=0.1,
             periodic=True, mirror_domain=True,
@@ -68,7 +68,7 @@ class kdvSystem():
             The wind phase, or the shift of the pressure relative to the
             surface height p(x,t) = eta(x+psiP,t). This is used for
             Generalized Miles-type forcings. Default is 0.
-        Height : float or None
+        height : float or None
             Height of initial condition. If None, then H is chosen to be
             2*sign(self.B*self.C). Default is None.
         diffeq : 'KdVB' or 'KdVNL'
@@ -118,8 +118,8 @@ class kdvSystem():
 
         if mu is not None:
             self.mu = mu
-        elif mu is None and Height is not None:
-            self.mu = self.eps*3*Height
+        elif mu is None and height is not None:
+            self.mu = self.eps*3*height
         else:
             self.mu = 6*eps
 
@@ -189,10 +189,10 @@ class kdvSystem():
         self.H = self.functionalize(self.H)
         self.J = self.functionalize(self.J)
 
-        if Height is not None:
-            self.Height = Height
+        if height is not None:
+            self.height = height
         else:
-            self.Height = 2*np.sign(self.B(-np.inf,0)*self.C(-np.inf,0))
+            self.height = 2*np.sign(self.B(-np.inf,0)*self.C(-np.inf,0))
 
         if t_wind_start is not None:
             self.t_wind_start = t_wind_start
@@ -281,7 +281,7 @@ class kdvSystem():
 
     def _calculate_m(self):
         # If B and C are specified, then m is fixed
-        m = self.Height*self.B(-np.inf,0)/(3*self.C(-np.inf,0))
+        m = self.height*self.B(-np.inf,0)/(3*self.C(-np.inf,0))
 
         # Round to num_sig_figs significant figures (to prevent
         # machine precision causing, eg, m = 1.0000000000000002 to
@@ -315,13 +315,13 @@ class kdvSystem():
         """Return the wavelength of a cnoidal wave."""
         K = spec.ellipk(self.m)
 
-        WaveLength = 4*K
+        wave_length = 4*K
 
-        return WaveLength
+        return wave_length
 
     def set_spatial_grid(self, max_xLen=None, xNum=None,
             xStep=None, xOffset=None,
-            WaveLength=2*np.pi,NumWaves=1, spectral=False,
+            wave_length=2*np.pi, NumWaves=1, spectral=False,
             deriv_type=None, *args,
             **kwargs):
         """Set the x coordinate grid.
@@ -330,7 +330,7 @@ class kdvSystem():
         ----------
         max_xLen : float or None
             The maximum length of the x domain. The domain size is
-            calculated as min(NumWaves*WaveLength, max_xLen). Default is
+            calculated as min(NumWaves*wave_length, max_xLen). Default is
             None.
         xNum : float or None
             Number of grid points in x domain. If None, xStep
@@ -343,7 +343,7 @@ class kdvSystem():
             domain. 'nice_value' gives a nice shift slightly to the
             right a distance of 8*np.sqrt(abs(self.C)/abs(self.B)).
             Default is 0.
-        WaveLength : float or None
+        wave_length : float or None
             Wave length. Default is 2*np.pi.
         NumWaves : float or None
             Number of (periodic) wavelengths to include in domain. Default is
@@ -376,9 +376,9 @@ class kdvSystem():
         else:
             self.xOffset = 0
 
-        self.WaveLength = WaveLength
+        self.wave_length = wave_length
         # Use generator expressions encase max_xLen is None
-        self.xLen = min((x for x in [self.NumWaves*self.WaveLength,
+        self.xLen = min((x for x in [self.NumWaves*self.wave_length,
             max_xLen] if x is not None))
 
         self.mirror_domain_boundary = None
@@ -396,8 +396,8 @@ class kdvSystem():
             if xStep is None:
                 # Use default value of xStep = 0.1
                 xStep = 0.1
-            # xNum = xLen/xStep = NumWaves*WaveLength/xStep, but to
-            # prevent rounding errors; round WaveLength/xStep, then
+            # xNum = xLen/xStep = NumWaves*wave_length/xStep, but to
+            # prevent rounding errors; round wave_length/xStep, then
             # multiply by NumWaves
             if self.periodic:
                 self.xNum = int(round(self.xLen/xStep))
@@ -509,7 +509,7 @@ class kdvSystem():
 
         # If we are using 'kdv' initial conditions, ensure that the
         # previously set height has the correct sign
-        if np.sign(self.Height) != np.sign(self.B(-np.inf,0)*self.C(-np.inf,0)) \
+        if np.sign(self.height) != np.sign(self.B(-np.inf,0)*self.C(-np.inf,0)) \
                 and y0 == 'kdv':
             raise(ValueError("sgn(H) must equal sgn(B*C)"))
 
@@ -523,14 +523,14 @@ class kdvSystem():
             m = self.m
 
             if m == 1:
-                k0 = np.sqrt(self.Height*self.B(-np.inf,0)/self.C(-np.inf,0)/12)
+                k0 = np.sqrt(self.height*self.B(-np.inf,0)/self.C(-np.inf,0)/12)
                 if solitary_order == 1:
                     waveNum = k0
                 elif solitary_order == 2:
-                    waveNum = k0*(1-5/8*self.Height*self.eps)
+                    waveNum = k0*(1-5/8*self.height*self.eps)
                 elif solitary_order == 3:
-                    waveNum = k0*(1-5/8*self.Height*self.eps+\
-                            71/128*self.Height**2*self.eps**2)
+                    waveNum = k0*(1-5/8*self.height*self.eps+\
+                            71/128*self.height**2*self.eps**2)
                 else:
                     raise(ValueError('solitary_order must be 1, 2, or '\
                             '3, but '+str(solitary_order)+' was given'))
@@ -542,12 +542,12 @@ class kdvSystem():
                 else:
                     S = 1/np.cosh(waveNum*(self.x-self.initial_peak))
                 if solitary_order == 1:
-                    self.y0 = self.Height*S**2
+                    self.y0 = self.height*S**2
                 elif solitary_order == 2:
-                    self.y0 = self.Height*(S**2 - 3/4*self.Height*self.eps*(S**2-S**4))
+                    self.y0 = self.height*(S**2 - 3/4*self.height*self.eps*(S**2-S**4))
                 elif solitary_order == 3:
-                    self.y0 = self.Height*(S**2 - 3/4*self.Height*self.eps*(S**2-S**4)
-                            + self.Height**2*self.eps**2*(5/8*S**2 -
+                    self.y0 = self.height*(S**2 - 3/4*self.height*self.eps*(S**2-S**4)
+                            + self.height**2*self.eps**2*(5/8*S**2 -
                                 151/80*S**4 + 101/80*S**6))
                 else:
                     raise(ValueError('solitary_order must be 1, 2, or '\
@@ -557,9 +557,9 @@ class kdvSystem():
                 K = spec.ellipk(m)
                 E = spec.ellipe(m)
 
-                cn = spec.ellipj((self.x-self.initial_peak)/self.WaveLength*2*K,m)[1]
-                trough = self.Height/m*(1-m-E/K)
-                self.y0 = trough + self.Height*cn**2
+                cn = spec.ellipj((self.x-self.initial_peak)/self.wave_length*2*K,m)[1]
+                trough = self.height/m*(1-m-E/K)
+                self.y0 = trough + self.height*cn**2
 
         else:
             raise(ValueError("y0 must be array_like or 'kdv'"))
@@ -618,7 +618,7 @@ class kdvSystem():
             K = spec.ellipk(m)
             E = spec.ellipe(m)
 
-            self.F = -2/3*self.B(-np.inf,0)*self.Height/m*(1-1/2*m-3/2*E/K)
+            self.F = -2/3*self.B(-np.inf,0)*self.height/m*(1-1/2*m-3/2*E/K)
         else:
             self.F = -boostVelocity*self.A(-np.inf,0)
 
@@ -642,7 +642,7 @@ class kdvSystem():
 
         c0 =  self.F(-np.inf,0)/self.A(-np.inf,0) \
             +2/3*(self.B(-np.inf,0)/self.eps)/self.A(-np.inf,0)\
-            *self.Height*self.eps/m*(1-1/2*m-3/2*E/K)
+            *self.height*self.eps/m*(1-1/2*m-3/2*E/K)
 
         start = self.initial_peak
         stop = self.shelf_break - half_width
@@ -804,7 +804,7 @@ class kdvSystem():
         uxxx = derivative(u, dx=self.dx, order=3, **kwargs)
         uxxxx = derivative(u, dx=self.dx, order=4, **kwargs)
         uxnl = np.roll(ux,
-                shift=int(round(-self.psiP*self.WaveLength/(2*np.pi)/self.dx)),
+                shift=int(round(-self.psiP*self.wave_length/(2*np.pi)/self.dx)),
                 axis=0)
 
         # Ramp the forcing
@@ -877,7 +877,7 @@ class kdvSystem():
         jacSparcity = _fill_banded(zeroArray,1,4)
         if self.diffeq == 'KdVNL':
             shift = np.roll(np.identity(self.x.size),
-                    shift=int(round(-self.psiP*self.WaveLength/(2*np.pi)/self.dx)), axis=0)
+                    shift=int(round(-self.psiP*self.wave_length/(2*np.pi)/self.dx)), axis=0)
             jacSparcity = np.logical_or(jacSparcity,shift)
 
         return jacSparcity
@@ -1239,7 +1239,7 @@ class kdvSystem():
                 # so assume they are equally spaced
                 raise(ValueError('Can only apply KdVNL to using roll'+\
                         ' to evenly spaced data'))
-            problem.parameters['shift'] = int(round(-self.psiP*self.WaveLength/(2*np.pi)/dx))
+            problem.parameters['shift'] = int(round(-self.psiP*self.wave_length/(2*np.pi)/dx))
 
             def roll(*args):
                 field = args[0].data
@@ -1525,11 +1525,11 @@ class kdvSystem():
 
         if boostVelocity == 'kdv':
             m = self.m
-            Height = self.Height
+            height = self.height
             K = spec.ellipk(m)
             E = spec.ellipe(m)
 
-            boostVelocity = -(self.F+2/3*self.B(-np.inf,0)*Height/m\
+            boostVelocity = -(self.F+2/3*self.B(-np.inf,0)*height/m\
                     *(1-1/2*m-3/2*E/K))/self.A(-np.inf,0)
 
         # Convert the physical velocity to a coordinate velocity
@@ -1582,9 +1582,9 @@ def default_solver(y0_func=None, solver='Builtin', ramp_wind=False,
         kwargs['diffeq'] = forcing_type_dict[kwargs['forcing_type']]
     if 'xLen' not in kwargs and kwargs.get('wave_type') == 'cnoidal':
         kwargs['WaveType'] = kwargs['wave_type']
-    if 'WaveLength' not in kwargs and kwargs.get('wave_type') == \
+    if 'wave_length' not in kwargs and kwargs.get('wave_type') == \
             'solitary':
-        kwargs['WaveLength'] = np.inf
+        kwargs['wave_length'] = np.inf
     if 'y0' not in kwargs and (kwargs.get('wave_type') == 'cnoidal' or
             kwargs.get('wave_type') == 'solitary'):
         kwargs['y0'] = 'kdv'
@@ -1666,7 +1666,7 @@ def gen_trig_verf(save_prefix, nu_bi=3e-2):
 
         for solver in ['Builtin','RK3']:
             data, _ = default_solver(**parameters,
-                WaveLength=wave_length, xNum=xNum, y0_func = y0_func,
+                wave_length=wave_length, xNum=xNum, y0_func = y0_func,
                 tLen=(xLen/NumWaves)**3/(2*np.pi)**2*parameters['A']\
                         /parameters['C'],
                 tNum=tNum_trig[solver],
@@ -1750,7 +1750,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
     tLen = 90
 
     initial_peak = -40
-    Height = 2
+    height = 2
 
     for forcing_type in ['Jeffreys']:
         for wave_type in ['solitary']:
@@ -1770,7 +1770,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
                             # Use default mu for solitary waves
                             if wave_type == 'solitary':
                                 if counter == 0:
-                                    mu_val = 3*eps_val*Height
+                                    mu_val = 3*eps_val*height
                                 else:
                                     # Since solitary waves all use the same mu,
                                     # don't duplicate the calculation
@@ -1789,7 +1789,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
                             xOffset = -xLen/2 + x_flat_bottom
 
                             parameters = {
-                                    'Height' : Height,
+                                    'height' : height,
                                     'eps' : eps_val,
                                     'mu' : mu_val,
                                     'P' : P_val,
@@ -1832,7 +1832,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
 
                             # Save data
                             data_csv.save_data(data, save_prefix+'Snapshots',
-                                    wave_length=dataClass.WaveLength,
+                                    wave_length=dataClass.wave_length,
                                     **parameters, stack_coords=True)
 
                             # Extract xarray of data
@@ -1842,7 +1842,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
                             # Save individual terms of PDE
                             data_csv.save_data(terms[{'t*sqrt(g/h)':-1}],
                                     save_prefix+'Terms',
-                                    wave_length=dataClass.WaveLength,
+                                    wave_length=dataClass.wave_length,
                                     **parameters, stack_coords=False)
 
 def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
@@ -1877,9 +1877,9 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     # This value most closely matches (in an RMS sense) the matlab
     # smooth'ed piecewise linear function used by Knowles and Yeh
     slope_break_param = 112
-    Height = 1.0
+    height = 1.0
 
-    mu = 3*eps*Height
+    mu = 3*eps*height
 
     # Maximum tLen
     tLen = 50
@@ -1891,7 +1891,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     deriv_type = 'FFT'
 
     parameters = {
-            'Height' : Height,
+            'height' : height,
             'eps' : eps,
             'P' : P,
             'nu_bi' : nu_bi,
@@ -1921,7 +1921,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
 
     # Save data
     data_csv.save_data(data, save_prefix+'Knowles-Validation',
-            wave_length=dataClass.WaveLength,
+            wave_length=dataClass.wave_length,
             **parameters, stack_coords=True)
 
 def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
@@ -1982,7 +1982,7 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
 
     # Save data
     data_csv.save_data(data, save_prefix+'Flat-Bottom-Comoving-Validation',
-            wave_length=dataClass.WaveLength,
+            wave_length=dataClass.wave_length,
             **parameters, stack_coords=True)
 
 def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
@@ -2015,9 +2015,9 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
 
     min_depth = 0.06
     physical_slope = 0
-    Height = 1.0
+    height = 1.0
 
-    mu = 3*eps*Height
+    mu = 3*eps*height
 
     # Maximum tLen
     tLen = 50
@@ -2029,7 +2029,7 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     deriv_type = 'FFT'
 
     parameters = {
-            'Height' : Height,
+            'height' : height,
             'eps' : eps,
             'P' : P,
             'nu_bi' : nu_bi,
@@ -2058,7 +2058,7 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
 
     # Save data
     data_csv.save_data(data, save_prefix+'Flat-Bottom-Knowles-Validation',
-            wave_length=dataClass.WaveLength,
+            wave_length=dataClass.wave_length,
             **parameters, stack_coords=True)
 
 def gen_flat_bottom_forced_validation(save_prefix, eps=0.1, P=0.25, nu_bi=3e-3):
@@ -2120,7 +2120,7 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.1, P=0.25, nu_bi=3e-3):
 
         # Save data
         data_csv.save_data(data, save_prefix+'Flat-Bottom-Forced-Validation',
-                wave_length=dataClass.WaveLength,
+                wave_length=dataClass.wave_length,
                 **parameters, stack_coords=True)
 
 def gen_depth_varying(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
@@ -2154,7 +2154,7 @@ def gen_depth_varying(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
 
         # Save data
         data_csv.save_data(data, save_prefix+'DepthVarying',
-                wave_length=dataClass.WaveLength,
+                wave_length=dataClass.wave_length,
                 **parameters, stack_coords=True)
 
 def gen_press_varying(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
@@ -2189,7 +2189,7 @@ def gen_press_varying(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
 
             # Save data
             data_csv.save_data(data, save_prefix+'PressVarying',
-                    wave_length=dataClass.WaveLength,
+                    wave_length=dataClass.wave_length,
                     **parameters, stack_coords=True)
 
 def gen_biviscosity_variation(save_prefix, eps=0.1, mu=0.8, P=0, psiP=3/4*np.pi,
@@ -2230,7 +2230,7 @@ def gen_biviscosity_variation(save_prefix, eps=0.1, mu=0.8, P=0, psiP=3/4*np.pi,
        # Save data
        data_csv.save_data(data,
                save_prefix+'Biviscosity_nubi'+str(nu_bi_val),
-               wave_length=dataClass.WaveLength,
+               wave_length=dataClass.wave_length,
                **parameters, stack_coords=True)
 
 def gen_decaying_no_nu_bi(save_prefix, eps=0.1, mu=0.8, P=0.25,
@@ -2269,7 +2269,7 @@ def gen_decaying_no_nu_bi(save_prefix, eps=0.1, mu=0.8, P=0.25,
 
              # Save data
              data_csv.save_data(data, save_prefix+'Decaying-no-NuBi',
-                     wave_length=dataClass.WaveLength,
+                     wave_length=dataClass.wave_length,
                      **parameters, stack_coords=True)
 
              if wave_type == 'solitary':
@@ -2387,7 +2387,7 @@ def gen_validity_domain(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
 
                 # Save data
                 data_csv.save_data(metrics, save_prefix+'Metrics',
-                        wave_length=dataClass.WaveLength,
+                        wave_length=dataClass.wave_length,
                         **parameters, stack_coords=False)
 
 def main():
