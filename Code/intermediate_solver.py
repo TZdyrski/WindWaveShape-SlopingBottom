@@ -319,8 +319,8 @@ class kdvSystem():
 
         return WaveLength
 
-    def set_spatial_grid(self, xLen=60, xNum=None,
-            xStep=None, xOffset=None, WaveType=None,
+    def set_spatial_grid(self, max_xLen=None, xNum=None,
+            xStep=None, xOffset=None,
             WaveLength=2*np.pi,NumWaves=1, spectral=False,
             deriv_type=None, *args,
             **kwargs):
@@ -328,14 +328,10 @@ class kdvSystem():
 
         Parameters
         ----------
-        xLen : float or None
-            Length of x domain, or maximum domain length if WaveType is
-            not None. Default is 60.
-        WaveType : 'int_wave_lengths', 'cnoidal', or None
-            If 'int_wave_lengths', choose domain length to fit NumWaves
-            wavelengths of length WaveLength. If 'cnoidal', choose
-            domain length to fit NumWaves wavelengths of a cnoidal wave
-            wave-length. Default is None.
+        max_xLen : float or None
+            The maximum length of the x domain. The domain size is
+            calculated as min(NumWaves*WaveLength, max_xLen). Default is
+            None.
         xNum : float or None
             Number of grid points in x domain. If None, xStep
             must be specified. Default is None.
@@ -350,7 +346,7 @@ class kdvSystem():
         WaveLength : float or None
             Wave length. Default is 2*np.pi.
         NumWaves : float or None
-            Number of (periodic) waves to include in domain. Default is
+            Number of (periodic) wavelengths to include in domain. Default is
             1.
         deriv_type : 'periodic_fd', 'FFT', 'gradient', or None
             Which type of derivative to utilize. If None, then choose
@@ -372,11 +368,6 @@ class kdvSystem():
         else:
             self.deriv_type = deriv_type
 
-        if WaveType == 'cnoidal':
-            self.WaveLength = self._cnoidal_wavelength()
-        else:
-            self.WaveLength = WaveLength
-
         # Offset origin from display window
         if xOffset == 'nice_value':
             self.xOffset = 8*np.sqrt(abs(self.C(-np.inf,0))/abs(self.B(-np.inf,0)))
@@ -385,21 +376,14 @@ class kdvSystem():
         else:
             self.xOffset = 0
 
-        if xLen == 'cnoidal':
-            # Ensure WaveLength isn't larger than default xLen
-            regularized_wave_length = min(self.WaveLength,
-                    set_spatial_grid.__defaults__[0])
-        else:
-            regularized_wave_length = self.WaveLength
-
-        if WaveType == 'int_wave_lengths' or WaveType == 'cnoidal':
-            self.xLen = self.NumWaves*regularized_wave_length
-        else:
-            self.xLen = xLen
+        self.WaveLength = WaveLength
+        # Use generator expressions encase max_xLen is None
+        self.xLen = min((x for x in [self.NumWaves*self.WaveLength,
+            max_xLen] if x is not None))
 
         self.mirror_domain_boundary = None
         if self.mirror_domain:
-            self.mirror_domain_boundary = xLen/2-self.xOffset
+            self.mirror_domain_boundary = self.xLen/2-self.xOffset
             # Double xLen if the domain should be mirrored
             self.xOffset = self.xOffset - self.xLen/2
             self.xLen = 2*self.xLen
@@ -412,17 +396,13 @@ class kdvSystem():
             if xStep is None:
                 # Use default value of xStep = 0.1
                 xStep = 0.1
-            if WaveType == 'int_wave_lengths' or WaveType == 'cnoidal':
-                # xNum = xLen/xStep = NumWaves*WaveLength/xStep, but to
-                # prevent rounding errors; round WaveLength/xStep, then
-                # multiply by NumWaves
-                self.xNum = int(round(regularized_wave_length/xStep)*
-                        self.NumWaves)
+            # xNum = xLen/xStep = NumWaves*WaveLength/xStep, but to
+            # prevent rounding errors; round WaveLength/xStep, then
+            # multiply by NumWaves
+            if self.periodic:
+                self.xNum = int(round(self.xLen/xStep))
             else:
-                if self.periodic:
-                    self.xNum = int(round(self.xLen/xStep))
-                else:
-                    self.xNum = int(round(self.xLen/xStep))+1
+                self.xNum = int(round(self.xLen/xStep))+1
 
         if self.periodic:
             # Usually it would be dx=xLen/(xNum-1), but since we have
@@ -1602,6 +1582,9 @@ def default_solver(y0_func=None, solver='Builtin', ramp_wind=False,
         kwargs['diffeq'] = forcing_type_dict[kwargs['forcing_type']]
     if 'xLen' not in kwargs and kwargs.get('wave_type') == 'cnoidal':
         kwargs['WaveType'] = kwargs['wave_type']
+    if 'WaveLength' not in kwargs and kwargs.get('wave_type') == \
+            'solitary':
+        kwargs['WaveLength'] = np.inf
     if 'y0' not in kwargs and (kwargs.get('wave_type') == 'cnoidal' or
             kwargs.get('wave_type') == 'solitary'):
         kwargs['y0'] = 'kdv'
@@ -1683,7 +1666,7 @@ def gen_trig_verf(save_prefix, nu_bi=3e-2):
 
         for solver in ['Builtin','RK3']:
             data, _ = default_solver(**parameters,
-                xLen=xLen, xNum=xNum, y0_func = y0_func,
+                WaveLength=wave_length, xNum=xNum, y0_func = y0_func,
                 tLen=(xLen/NumWaves)**3/(2*np.pi)**2*parameters['A']\
                         /parameters['C'],
                 tNum=tNum_trig[solver],
@@ -1815,7 +1798,7 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
                                     'forcing_type' : forcing_type,
                                     'ramp_wind' : ramp_wind,
                                     'psiP' : psiP,
-                                    'xLen' : xLen,
+                                    'max_xLen' : xLen,
                                     'xOffset' : xOffset,
                                     'max_height' : max_height,
                                     'initial_peak' : initial_peak,
@@ -1914,7 +1897,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'nu_bi' : nu_bi,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
-            'xLen' : xLen,
+            'max_xLen' : xLen,
             'xOffset' : xOffset,
             'tLen' : tLen,
             'initial_peak' : initial_peak,
@@ -1980,7 +1963,7 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
             'tLen' : tLen,
-            'xLen' : xLen,
+            'max_xLen' : xLen,
             'slope' : physical_slope,
             'periodic' : periodic,
             'sponge_strength' : sponge_strength,
@@ -2052,7 +2035,7 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'nu_bi' : nu_bi,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
-            'xLen' : xLen,
+            'max_xLen' : xLen,
             'xOffset' : xOffset,
             'tLen' : tLen,
             'initial_peak' : initial_peak,
@@ -2118,7 +2101,7 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.1, P=0.25, nu_bi=3e-3):
                 'wave_type' : 'solitary',
                 'forcing_type' : 'Jeffreys',
                 'tLen' : tLen,
-                'xLen' : xLen,
+                'max_xLen' : xLen,
                 'slope' : physical_slope,
                 'periodic' : periodic,
                 'sponge_strength' : sponge_strength,
