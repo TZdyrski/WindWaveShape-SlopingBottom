@@ -204,8 +204,6 @@ class kdvSystem():
         else:
             self.t_ramp = 0
 
-        self.m = self._calculate_m()
-
         # Add depth dependence
         self.mirror_domain = mirror_domain
         if self.mirror_domain:
@@ -280,8 +278,15 @@ class kdvSystem():
         return obj
 
     def _calculate_m(self):
-        # If B and C are specified, then m is fixed
-        m = self.height*self.B(-np.inf,0)/(3*self.C(-np.inf,0))
+        # If height and wave_length are specified, then m is fixed
+        # from wave_length = 2*K(m)*sqrt(12*C/B*m/height)
+        if self.wave_length == np.inf:
+            m = 1
+        else:
+            from scipy.optimize import fsolve
+            m = fsolve(lambda m : self.wave_length -
+                    2*spec.ellipk(m)*np.sqrt(12*
+                        self.C(-np.inf,0)/self.B(-np.inf,0)*m/self.height),0.9999999)
 
         # Round to num_sig_figs significant figures (to prevent
         # machine precision causing, eg, m = 1.0000000000000002 to
@@ -507,12 +512,6 @@ class kdvSystem():
 
         self.initial_peak = initial_peak
 
-        # If we are using 'kdv' initial conditions, ensure that the
-        # previously set height has the correct sign
-        if np.sign(self.height) != np.sign(self.B(-np.inf,0)*self.C(-np.inf,0)) \
-                and y0 == 'kdv':
-            raise(ValueError("sgn(H) must equal sgn(B*C)"))
-
         if type(y0) == np.ndarray:
             self.y0 = y0
             if self.spectral:
@@ -520,6 +519,12 @@ class kdvSystem():
                         ' as matrix after passing spectral=True to'+\
                         ' set_spatial_grid'))
         elif y0 == 'kdv':
+            # Ensure that the previously set height has the correct sign
+            if np.sign(self.height) != np.sign(self.B(-np.inf,0)*self.C(-np.inf,0)):
+                raise(ValueError("sgn(H) must equal sgn(B*C)"))
+
+            # Calculate m
+            self.m = self._calculate_m()
             m = self.m
 
             if m == 1:
