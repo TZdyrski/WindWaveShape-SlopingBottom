@@ -1696,7 +1696,7 @@ def gen_trig_verf(save_prefix, nu_bi=2e-3):
                 'eps' : 0.2,
                 'mu' : 0.2,
                 'wave_length' : wave_length,
-                'periodic' : True,
+                'mirror_domain' : True,
                 }
 
         for solver in ['Builtin','RK3']:
@@ -1730,7 +1730,7 @@ def gen_long_verf(save_prefix, mu=0.8, nu_bi=2e-3):
                     'P' : 0,
                     'nu_bi' : nu_bi_val,
                     'wave_type' : wave_type,
-                    'periodic' : True,
+                    'mirror_domain' : True,
                     }
 
             # Use default mu for solitary waves
@@ -1835,7 +1835,7 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                     'max_height' : max_height,
                                     'initial_peak' : initial_peak,
                                     'tLen' : tLen,
-                                    'periodic' : True,
+                                    'mirror_domain' : True,
                                     'slope' : slope,
                                     }
 
@@ -1992,7 +1992,7 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.2, P=0,
 
     tLen = 30
     xLen = 25
-    periodic = True
+    mirror_domain = True
     deriv_type = 'periodic_fd'
     slope = 0
 
@@ -2008,7 +2008,7 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.2, P=0,
             'tLen' : tLen,
             'max_xLen' : xLen,
             'slope' : slope,
-            'periodic' : periodic,
+            'mirror_domain' : mirror_domain,
             'deriv_type' : deriv_type,
             }
 
@@ -2148,7 +2148,7 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.2,
 
     tLen = 30
     xLen = 25
-    periodic = True
+    mirror_domain = True
     deriv_type = 'periodic_fd'
     slope = 0
 
@@ -2165,7 +2165,7 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.2,
                 'tLen' : tLen,
                 'max_xLen' : xLen,
                 'slope' : slope,
-                'periodic' : periodic,
+                'mirror_domain' : mirror_domain,
                 'deriv_type' : deriv_type,
                 }
 
@@ -2203,7 +2203,7 @@ def gen_depth_varying(save_prefix, eps=0.2, mu=0.6, P=0.05, psiP=3/4*np.pi,
                 'P' : P,
                 'psiP' : psiP,
                 'nu_bi' : nu_bi,
-                'periodic' : True,
+                'mirror_domain' : True,
                 }
 
         # Jeffreys does not just psiP
@@ -2234,7 +2234,7 @@ def gen_press_varying(save_prefix, eps=0.2, mu=0.8, P=0.05, psiP=3/4*np.pi,
                     'P' : P_val,
                     'psiP' : psiP,
                     'nu_bi' : nu_bi,
-                    'periodic' : True,
+                    'mirror_domain' : True,
                     }
 
             # Jeffreys does not just psiP
@@ -2270,7 +2270,7 @@ def gen_biviscosity_variation(save_prefix, eps=0.2, mu=0.8, P=0, psiP=3/4*np.pi,
                'P' : P,
                'psiP' : psiP,
                'nu_bi' : nu_bi_val,
-               'periodic' : True,
+               'mirror_domain' : True,
                }
 
        # Jeffreys does not just psiP
@@ -2310,7 +2310,7 @@ def gen_decaying_no_nu_bi(save_prefix, eps=0.2, mu=0.8, P=0.05,
                      'P' : P_val,
                      'psiP' : psiP,
                      'nu_bi' : nu_bi,
-                     'periodic' : True,
+                     'mirror_domain' : True,
                      }
 
              # Jeffreys does not just psiP
@@ -2383,7 +2383,7 @@ def gen_validity_domain(save_prefix, eps=0.2, mu=0.8, P=0.05, psiP=3/4*np.pi,
                                     'psiP' : psiP,
                                     'nu_bi' : nu_bi_val,
                                     'max_slope' : max_slope,
-                                    'periodic' : True,
+                                    'mirror_domain' : True,
                                     }
 
                             # Jeffreys does not just psiP
