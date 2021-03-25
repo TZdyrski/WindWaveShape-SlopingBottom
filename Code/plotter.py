@@ -1964,7 +1964,7 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
                 {'x/L_0' : data_arrays[iy,ix]['x/h']*\
                         np.sqrt(3*\
-                        float(data_arrays[iy,ix].attrs['height'])*\
+                        float(data_arrays[iy,ix].attrs.get('height',1))*\
                         float(data_arrays[iy,ix].attrs['eps'])/4)
                         })
         # Replace x/h with x/L_0 as dimensional coordinate
@@ -1982,7 +1982,7 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
                 {'t*sqrt(g*h)/L_0' : data_arrays[iy,ix]['t*sqrt(g/h)']*\
                         np.sqrt(3*\
-                        float(data_arrays[iy,ix].attrs['height'])*\
+                        float(data_arrays[iy,ix].attrs.get('height',1))*\
                         float(data_arrays[iy,ix].attrs['eps'])/4)
                         })
         # Replace t*sqrt(g/h) with t*sqrt(g*h)/L_0 as dimensional coordinate
@@ -1998,7 +1998,7 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
     # (Primes denote the nondim variables used throughout this
     # solver)
     bathymetry_x_scale = np.sqrt(4/3/(
-        float(data_arrays[iy,ix].attrs['height'])*\
+        float(data_arrays[iy,ix].attrs.get('height',1))*\
         float(data_arrays[0,0].attrs['eps'])))
 
     # Plot points, not lines
@@ -2127,7 +2127,7 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
         data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
                 {'x/L_0' : data_arrays[iy,ix]['x/h']*\
                         np.sqrt(3*\
-                        float(data_arrays[iy,ix].attrs['height'])*\
+                        float(data_arrays[iy,ix].attrs.get('height',1))*\
                         float(data_arrays[iy,ix].attrs['eps'])/4)
                         })
         # Replace x/h with x/L_0 as dimensional coordinate
@@ -2145,7 +2145,7 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
         data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
                 {'t*sqrt(g*h)/L_0' : data_arrays[iy,ix]['t*sqrt(g/h)']*\
                         np.sqrt(3*\
-                        float(data_arrays[iy,ix].attrs['height'])*\
+                        float(data_arrays[iy,ix].attrs.get('height',1))*\
                         float(data_arrays[iy,ix].attrs['eps'])/4)
                         })
         # Replace t*sqrt(g/h) with t*sqrt(g*h)/L_0 as dimensional coordinate
@@ -2161,7 +2161,7 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
     # (Primes denote the nondim variables used throughout this
     # solver)
     bathymetry_x_scale = np.sqrt(4/3/(
-        float(data_arrays[iy,ix].attrs['height'])*\
+        float(data_arrays[iy,ix].attrs.get('height',1))*\
         float(data_arrays[0,0].attrs['eps'])))
 
     # Plot points, not lines
@@ -2225,16 +2225,16 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
     # Calculate error between final snapshot of my solution, Knowles'
     # solution, and the analytic solution
     k_E_L_0 = 2
-    k0 = np.sqrt(data_arrays[0,0].attrs['height']*\
+    k0 = np.sqrt(data_arrays[0,0].attrs.get('height',1)*\
             data_arrays[0,0].attrs['eps']/data_arrays[0,0].attrs['mu']*3/4)
     k_on_k_E = k0
     c_on_sqrt_g_h = 1+\
-            data_arrays[0,0].attrs['eps']*data_arrays[0,0].attrs['height']/2
+            data_arrays[0,0].attrs['eps']*data_arrays[0,0].attrs.get('height',1)/2
     sech =1/np.cosh(k_on_k_E*k_E_L_0*(
         data_arrays[0,0]['x/L_0'] -
         data_arrays[0,0].attrs['initial_peak']/k_E_L_0
         -c_on_sqrt_g_h*data_arrays[0,0]['t*sqrt(g*h)/L_0']))
-    analytic_solution = data_arrays[0,0].attrs['height']*\
+    analytic_solution = data_arrays[0,0].attrs.get('height',1)*\
             data_arrays[0,0].attrs['eps']*sech**2
 
     # Subtract last time from first time
