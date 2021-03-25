@@ -634,7 +634,7 @@ class kdvSystem():
         # sech(x'/2)**2 = sech(x*k_E/2)**2 = sech(x/L_0)**2)
         # Nondim half-width is L_0' = L_0*k_E = 2
         # (Primes denote the nondim variables used throughout this solver)
-        half_width = 2
+        half_width = np.sqrt(4/3*self.mu/self.height/self.eps)
 
         m = self.m
         K = spec.ellipk(m)

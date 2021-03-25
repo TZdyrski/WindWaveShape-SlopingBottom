@@ -861,7 +861,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             # sech(x'/2)**2 = sech(x*k_E/2)**2 = sech(x/L_0)**2)
             # Nondim effective half-width is L_0' = L_0*k_E = 2
             # (Primes denote the nondim variables used throughout this solver)
-            unforced_effective_halfwidth_k_E = 2
+            unforced_effective_halfwidth_k_E = np.sqrt(4/3*data_arrays[ix].attrs['mu']\
+                    /data_arrays[ix].attrs.get('height',2)/data_arrays[ix].attrs['eps'])
             # Unforced solitary = sech(x'/L_half')**2, so HWHM is
             # L_HWHM' = L_half'*sech^-1(sqrt(1/2))
             # = L_half'*cosh^-1(sqrt(2))
@@ -2224,7 +2225,8 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
 
     # Calculate error between final snapshot of my solution, Knowles'
     # solution, and the analytic solution
-    k_E_L_0 = 2
+    k_E_L_0 = np.sqrt(4/3*data_arrays[0,0].attrs['mu']/\
+            data_arrays[0,0].attrs.get('height',1)/data_arrays[0,0].attrs['eps'])
     k0 = np.sqrt(data_arrays[0,0].attrs.get('height',1)*\
             data_arrays[0,0].attrs['eps']/data_arrays[0,0].attrs['mu']*3/4)
     k_on_k_E = k0
