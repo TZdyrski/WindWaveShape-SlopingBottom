@@ -1867,24 +1867,38 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
         Default is 3e-2.
     """
 
-    # Set domain length
-    xLen = 200
-    # Start wave near left boundary
-    xOffset = -0
+    height = 1.0
+    mu = 3*eps*height
 
-    min_depth = 0.06
+    # Knowles units
+    h0_on_m = 1 # initial depth in meters
+    g_sec_sq_on_m = 9.81 # gravity in meters per second
+
+    # Conversion to my units
+    h0_k_E = np.sqrt(mu)
+
+    # Set domain parameters
+    xNum = 2**11
+    xOffset = -0
+    # dx in meters
+    xStep_on_m = 0.1
+    xStep = xStep_on_m/h0_on_m*h0_k_E
+    xLen = xNum*xStep
+
+    min_depth_on_m = 0.06
+    min_depth = min_depth_on_m/h0_on_m*h0_k_E
+
+    initial_peak_on_m = -50
+    initial_peak = initial_peak_on_m/h0_on_m*h0_k_E
+
+    # Maximum tLen
+    tLen_on_s = 28.21
+    tLen = tLen_on_s*np.sqrt(g_sec_sq_on_m*h0_on_m)/h0_on_m*h0_k_E
+
     physical_slope = 1/50
     # This value most closely matches (in an RMS sense) the matlab
     # smooth'ed piecewise linear function used by Knowles and Yeh
     slope_break_param = 112
-    height = 1.0
-
-    mu = 3*eps*height
-
-    # Maximum tLen
-    tLen = 50
-
-    initial_peak = -50*np.sqrt(mu)
 
     mirror_domain = True
     sponge_strength = 0
@@ -1897,6 +1911,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'nu_bi' : nu_bi,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
+            'xNum' : xNum,
             'max_xLen' : xLen,
             'xOffset' : xOffset,
             'tLen' : tLen,
@@ -2008,21 +2023,35 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
         Default is 3e-2.
     """
 
-    # Set domain length
-    xLen = 200
-    # Start wave near left boundary
-    xOffset = -0
-
-    min_depth = 0.06
-    physical_slope = 0
     height = 1.0
-
     mu = 3*eps*height
 
-    # Maximum tLen
-    tLen = 50
+    # Knowles units
+    h0_on_m = 1 # initial depth in meters
+    g_sec_sq_on_m = 9.81 # gravity in meters per second
 
-    initial_peak = -50*np.sqrt(mu)
+    # Conversion to my units
+    h0_k_E = np.sqrt(mu)
+
+    # Set domain parameters
+    xNum = 2**11
+    xOffset = -0
+    # dx in meters
+    xStep_on_m = 0.1
+    xStep = xStep_on_m/h0_on_m*h0_k_E
+    xLen = xNum*xStep
+
+    min_depth_on_m = 0.06
+    min_depth = min_depth_on_m/h0_on_m*h0_k_E
+
+    initial_peak_on_m = -50
+    initial_peak = initial_peak_on_m/h0_on_m*h0_k_E
+
+    # Maximum tLen
+    tLen_on_s = 28.21
+    tLen = tLen_on_s*np.sqrt(g_sec_sq_on_m*h0_on_m)/h0_on_m*h0_k_E
+
+    physical_slope = 0
 
     mirror_domain = True
     sponge_strength = 0
@@ -2035,6 +2064,7 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'nu_bi' : nu_bi,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
+            'xNum' : xNum,
             'max_xLen' : xLen,
             'xOffset' : xOffset,
             'tLen' : tLen,
