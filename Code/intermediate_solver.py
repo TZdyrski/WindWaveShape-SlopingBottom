@@ -1717,7 +1717,7 @@ def gen_long_verf(save_prefix, mu=0.8, nu_bi=3e-2):
                     **parameters)
 
 def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
-        nu_bi=3e-2, sponge_strength=1e-3):
+        nu_bi=3e-2):
     """ Generate snapshots for range of parameters. Save the results to
     the directory given by 'save_prefix'.
 
@@ -1805,7 +1805,6 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
                                     'tLen' : tLen,
                                     'periodic' : True,
                                     'slope' : physical_slope,
-                                    'sponge_strength' : sponge_strength,
                                     }
 
                             # Jeffreys does not just psiP
@@ -1901,7 +1900,6 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     slope_break_param = 112
 
     mirror_domain = True
-    sponge_strength = 0
     deriv_type = 'FFT'
 
     parameters = {
@@ -1920,7 +1918,6 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'slope_break_param' : slope_break_param,
             'min_depth' : min_depth,
             'mirror_domain' : mirror_domain,
-            'sponge_strength' : sponge_strength,
             'deriv_type' : deriv_type,
             }
 
@@ -1964,7 +1961,6 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     tLen = 60
     xLen = 50
     periodic = True
-    sponge_strength = 0
     deriv_type = 'periodic_fd'
     physical_slope = 0
 
@@ -1981,7 +1977,6 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'max_xLen' : xLen,
             'slope' : physical_slope,
             'periodic' : periodic,
-            'sponge_strength' : sponge_strength,
             'deriv_type' : deriv_type,
             }
 
@@ -2054,7 +2049,6 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     physical_slope = 0
 
     mirror_domain = True
-    sponge_strength = 0
     deriv_type = 'FFT'
 
     parameters = {
@@ -2072,7 +2066,6 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             'slope' : physical_slope,
             'min_depth' : min_depth,
             'mirror_domain' : mirror_domain,
-            'sponge_strength' : sponge_strength,
             'deriv_type' : deriv_type,
             }
 
@@ -2116,7 +2109,6 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.1, P=0.25, nu_bi=3e-3):
     tLen = 60
     xLen = 50
     periodic = True
-    sponge_strength = 0
     deriv_type = 'periodic_fd'
     physical_slope = 0
 
@@ -2134,7 +2126,6 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.1, P=0.25, nu_bi=3e-3):
                 'max_xLen' : xLen,
                 'slope' : physical_slope,
                 'periodic' : periodic,
-                'sponge_strength' : sponge_strength,
                 'deriv_type' : deriv_type,
                 }
 
