@@ -80,7 +80,7 @@ def maximum(profile, var='t*sqrt(g/h)'):
         Returns the maximum calculated at each time step.
     """
 
-    maximum = profile.max(dim=var) - profile.min(dim=var)
+    maximum = profile.max(dim=var)
 
     return maximum
 
