@@ -1297,6 +1297,58 @@ def process_greens_law_validation(load_prefix, save_prefix, *args, **kwargs):
     data_csv.save_data(statistics, save_prefix+'Greens-Law-Validation',
             **statistics.attrs)
 
+def process_shoaling_rate_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Shoaling-Rate-Validation'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Create shape statistics
+        statistics = generate_statistics(filename)
+
+        # Remove points after mirror_domain_boundary, if it exists
+        if statistics.attrs.get('mirror_domain_boundary', None) is not \
+                None:
+                    statistics = statistics.where(statistics['x/h'] < \
+                            statistics.attrs['mirror_domain_boundary'],
+                            drop=True)
+
+        # Make local depth an independent variable
+        depths = xr.apply_ufunc(depth,
+                        statistics['x/h']*np.sqrt(statistics.attrs['mu']),
+                        kwargs={'slope' : statistics.attrs['slope'],
+                        'mu' : statistics.attrs['mu'],
+                        'mirror_domain_boundary' :
+                            statistics.attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            statistics.attrs.get('shelf_break',
+                                None)} if
+                            statistics.attrs.get('shelf_break',
+                                None) is not None else {}),
+                        **({'slope_break_param' :
+                            statistics.attrs.get('slope_break_param',
+                                None)} if
+                            statistics.attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            statistics.attrs.get('min_depth', None)} if
+                            statistics.attrs.get('min_depth', None) is
+                            not None else {}),
+                        })
+        statistics = statistics.assign_coords({'depth/h' : depths})
+        statistics = statistics.swap_dims({'x/h' : 'depth/h'})
+        statistics = statistics.drop('x/h')
+
+#        # Remove duplicates (from the flat bottoms)
+#        _, index = np.unique(statistics['depth/h'], return_index=True)
+#        statistics = statistics[{'depth/h':index}]
+
+        # Save statistics
+        data_csv.save_data(statistics, save_prefix+'Shoaling-Rate-Validation',
+                **statistics.attrs)
+
 def move_terms(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Terms'
     # Simply move the terms data from the load directory to the
@@ -1680,6 +1732,7 @@ def main():
             'trim_flat_bottom_forced_validation' : trim_flat_bottom_forced_validation,
             'shape_statistics_flat_bottom_forced_validation' : process_shape_statistics_flat_bottom_forced_validation,
             'greens_law_validation' : process_greens_law_validation,
+            'shoaling_rate_validation' : process_shoaling_rate_validation,
             'move_terms' : move_terms,
             'move_metrics' : move_metrics,
 #            'trim_trig_verf' : trim_trig_verf,

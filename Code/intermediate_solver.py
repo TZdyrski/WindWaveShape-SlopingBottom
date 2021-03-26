@@ -2429,6 +2429,67 @@ def gen_greens_law_validation(save_prefix, eps=0.2, P=0, nu_bi=0):
             wave_length=dataClass.wave_length,
             **parameters, stack_coords=True)
 
+def gen_shoaling_rate_validation(save_prefix, eps=0.2):
+    """ Generate an unforced solitary wave propagating on a slope with
+    different wave heights and slopes. Save the results to the
+    directory given by 'save_prefix'.
+
+    Parameters
+    ----------
+    eps : float
+        Nondimensional height a/h. Default is 0.2
+
+    """
+
+    tLen = 50
+
+    # Stop if wave breaks
+    breaking_froude = 1
+
+    for eps_val in eps*np.array([1, 1/4]):
+        # Generate default mu
+        mu = kdvSystem(eps=eps_val).mu
+
+        for slope in [0.003, 0.01]:
+
+            gamma = slope/np.sqrt(mu)
+            min_depth = signature(kdvSystem.__init__).parameters['min_depth'].default
+
+            # Set domain length
+            initial_peak = -5
+            x_flat_bottom = 5
+            x_flat_top = 5
+            xLen = x_flat_bottom + x_flat_top + \
+                    (1-min_depth)/gamma
+            # Put slope_break at x=0
+            xOffset = -xLen/2 + x_flat_bottom
+
+            parameters = {
+                    'solver' : 'RK3',
+                    'eps' : eps_val,
+                    'max_xLen' : xLen,
+                    'slope' : slope,
+                    'wave_type' : 'solitary',
+                    'wave_length' : np.inf,
+                    'initial_peak' : initial_peak,
+                    'tLen' : tLen,
+                    'breaking_froude' : breaking_froude,
+                    }
+
+            # Run model
+            data, dataClass = default_solver(**parameters)
+
+            # Get default mu for solitary waves
+            parameters['mu'] = dataClass.mu
+
+            if dataClass.mirror_domain_boundary is not None:
+                # Include mirror_domain_boundary
+                parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
+
+            # Save data
+            data_csv.save_data(data, save_prefix+'Shoaling-Rate-Validation',
+                    **parameters, stack_coords=True)
+
 def gen_depth_varying(save_prefix, eps=0.2, mu=0.6, P=0.05, psiP=3/4*np.pi,
         nu_bi=2e-3, forcing_type='Jeffreys'):
 
@@ -2708,6 +2769,7 @@ def main():
             'flat_bottom_knowles_validation' : gen_flat_bottom_knowles_validation,
             'flat_bottom_forced_validation' : gen_flat_bottom_forced_validation,
             'greens_law_validation' : gen_greens_law_validation,
+            'shoaling_rate_validation' : gen_shoaling_rate_validation,
 #            'depth_varying' : gen_depth_varying,
 #            'press_varying' : gen_press_varying,
 #            'biviscosity' : gen_biviscosity_variation,

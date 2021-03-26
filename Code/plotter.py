@@ -1139,6 +1139,64 @@ def plot_break_locations_template(data_arrays, breaking_slope, **kwargs):
 
     return fig
 
+def plot_shoaling_rate_template(data_arrays, **kwargs):
+
+    # Set axis labels and titles
+
+    ax_xlabel = r'Depth $h(x)/h_0$'
+
+    ax_ylabel = r'Wave Height $\max(\eta)/h_0$'
+
+    x_coordinate = 'depth/h'
+
+    def scatter_plotter(data_array, x_name, axis):
+
+        # Set property cycle
+        prop_cycle = property_cycle(data_array[{x_name:0}].size,
+                color_class='sequential')
+        axis.set_prop_cycle(prop_cycle)
+
+        for iy,ix in np.ndindex(data_array[{x_name:0}].shape):
+            axis.scatter(data_array[x_name], data_array[:,ix,iy],
+                    s=1,
+                    label=r'$\epsilon=$'+\
+                            str(data_array[data_array.dims[1]][ix].data)+\
+                            ' slope='+\
+                            str(data_array[data_array.dims[2]][iy].data))
+
+        axis.set_xscale('log')
+
+    # Plot data
+    fig = plot_multiplot_template(**{
+        'data_arrays':data_arrays,
+        'x_coordinate':x_coordinate,
+        'ax_xlabel':ax_xlabel,
+        'ax_ylabel':ax_ylabel,
+        'plotter':scatter_plotter,
+        'plot_bathymetry':False,
+        # Put kwargs last so any parameters will overwrite the defaults
+        # we've provided
+        **kwargs,
+        })
+
+    ax = atleast_2d(fig.axes)
+    for iy, ix in np.ndindex(ax.shape):
+        # Reverse axes
+        ax[iy,ix].invert_xaxis()
+
+        # Add lines for Green's law and adiabatic evolution
+        depth = data_arrays[iy,ix][x_coordinate]
+        # Green's law
+        ax[iy,ix].plot(depth, depth**(-1/4), '--', zorder=-1, c='g',
+                scaley=False)
+        # Adiabatic evolution
+        ax[iy,ix].plot(depth, depth**(-1), '--', zorder=-1, c='y',
+                scaley=False)
+        # Enable legend
+        ax[iy,ix].legend()
+
+    return fig
+
 def plot_energy_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
@@ -2383,6 +2441,68 @@ def plot_greens_law_validation(load_prefix, save_prefix, *args, **kwargs):
                 +str(rms_error))
 
     texplot.savefig(fig,save_prefix+'Greens-Law-Validation')
+
+def plot_shoaling_rate_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Shoaling-Rate-Validation'
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary'},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    eps_val_list = []
+    slope_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=False)
+
+        eps_val_list.append(data_array.attrs['eps'])
+        slope_val_list.append(data_array.attrs['slope'])
+
+        # We only care about the maximum height
+        data_array = data_array['max(eta)/h']
+
+        # Normalize by height at depth = 1
+        data_array = data_array/data_array[{'depth/h':0}]
+
+        data_array_list.append(data_array)
+
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along eps
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        eps_val_matching_slope_list = [eps_val_list[index] for index in
+                indices]
+
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(eps_val_matching_slope_list,
+                name='eps', dims='eps'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
+
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('eps', None)
+    data_arrays[0,0].attrs.pop('slope', None)
+
+    # Interpolate
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na(
+            'depth/h', method='nearest')
+
+    fig = plot_shoaling_rate_template(data_arrays)
+
+    texplot.savefig(fig,save_prefix+'Shoaling-Rate-Validation')
 
 def plot_pos_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
@@ -4819,6 +4939,7 @@ def main():
             'flat_bottom_knowles_validation' : plot_flat_bottom_knowles_validation,
             'flat_bottom_forced_validation' : plot_flat_bottom_forced_validation,
             'greens_law_validation' : plot_greens_law_validation,
+            'shoaling_rate_validation' : plot_shoaling_rate_validation,
             'pos_solitary' : plot_pos_solitary,
             'neg_solitary' : plot_neg_solitary,
             'pos_neg_solitary' : plot_pos_neg_solitary,
