@@ -850,6 +850,7 @@ yields
   + \frac{1}{6} \mu c^2 \pdv[3]{\eta_0}{x}
   + \frac{1}{2} \epsilon \frac{P_J}{c} \pdv[2]{\eta_0}{x}
   = 0 \,.
+  \label{eq:vckdvb_lab_frame}
 \end{equation}
 Here, we have transformed back to $x = x_0$, $x = x_1/\beta$, $t =
 t_0$, and $t = t_1/\epsilon$.
@@ -1121,6 +1122,175 @@ the pressure magnitude as
   = \sqrt{gh}\pqty{1 \pm
     \sqrt{\frac{1}{5} \abs{\frac{P k_E}{\epsilon \rho_w g}}
     \frac{\rho_w}{\rho_a} \frac{1}{4.91 \sqrt{6 \epsilon}}}} \,.
+\end{equation}
+
+\subsection{Pre-Breaking Criterion}
+Here, we follow the example of \citet{brun2018convective}.
+First, we calculate the horizontal velocity $u = \partial_x \phi$.
+Recall that, when deriving the Boussinesq equations, we expanded the
+velocity potential $\phi$ in a Taylor series about the bottom $z=-1$ and
+applied Laplace's equation and the bottom boundary condition to give
+\cref{eq:phi_expansion}
+\begin{equation}
+  \begin{split}
+    \phi &= \varphi
+    - \mu \frac{1}{2} (z+\ctil^2)^2 \partial^2_x \varphi
+    \\&\qquad
+    + \mu^2 \bqty{\frac{1}{24}(z+\ctil^2)^4 \partial^4_x \varphi
+    - \frac{\beta}{\mu}(z+\ctil^2) 2 \ctil \ctil' (\partial_x \varphi) } +
+    \order{\mu^3} \,,
+  \end{split}
+  \label{eq:phi_def}
+\end{equation}
+with $\varphi$ the velocity potential at the bottom.
+Next, we need to write the velocity potential $\varphi$ in terms of
+$\eta$.
+Using the vcKdV-Burgers equation \cref{eq:vckdvb_lab_frame}
+\begin{equation}
+  \pdv{\eta}{t}
+  + \ctil \pdv{\eta}{x}
+  + \frac{1}{2} \beta \eta \ctil'
+  + \frac{3}{2} \epsilon \frac{1}{\ctil^2} \eta \pdv{\eta}{x}
+  + \frac{1}{6} \mu \ctil^2 \pdv[3]{\eta}{x}
+  + \frac{1}{2} \epsilon \frac{P_J}{\ctil} \pdv[2]{\eta}{x}
+  = 0 \,,
+\end{equation}
+and the kinematic boundary condition \cref{eq:kinematic_bc_varphi}
+\begin{equation}
+  \pdv{\eta}{t}
+  + \ctil^2 \pdv[2]{\varphi}{x}
+  + \epsilon \eta \pdv[2]{\varphi}{x}
+  + 2 \beta \ctil \ctil' \pdv{\varphi}{x}
+  + \epsilon \pdv{\eta}{x} \pdv{\varphi}{x}
+  - \mu \frac{1}{6} \ctil^6 \pdv[4]{\varphi}{x}
+  = 0 \,,
+\end{equation}
+we can combine these to get
+\begin{equation}
+  \begin{split}
+  & \ctil^2 \pdv[2]{\varphi}{x}
+  - \ctil \pdv{\eta}{x}
+  + \epsilon \pqty{
+    \eta \pdv[2]{\varphi}{x}
+    + \pdv{\eta}{x} \pdv{\varphi}{x}
+    - \frac{3}{2} \frac{1}{\ctil^2} \eta \pdv{\eta}{x}
+    - \frac{1}{2} \frac{P_J}{\ctil} \pdv[2]{\eta}{x}
+  }
+  \\ & \qquad
+  - \mu \pqty{
+    \frac{1}{6} \ctil^6 \pdv[4]{\varphi}{x}
+    + \frac{1}{6} \ctil^2 \pdv[3]{\eta}{x}
+  }
+  + \beta \pqty{
+    2 \ctil \ctil' \pdv{\varphi}{x}
+    - \frac{1}{2} \eta \ctil'
+  }
+  = 0 \,.
+  \end{split}
+  \label{eq:vckdvb_and_kinematic}
+\end{equation}
+Now, to solve for $\varphi$ in terms of $\eta$, we use the ansatz
+\begin{equation}
+  \pdv{\varphi}{x} = \frac{1}{\ctil} \eta + \epsilon A + \beta B + \mu C
+  \implies
+  \pdv[2]{\varphi}{x} = \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon
+  \pdv{A}{x}
+  + \beta \pqty{\pdv{B}{x} - \frac{\ctil'}{\ctil^2} \eta}
+  + \mu \pdv{C}{x} \,.
+  \label{eq:varphi_expr}
+\end{equation}
+Inserting this into \cref{eq:vckdvb_and_kinematic} gives
+\begin{equation}
+  \begin{split}
+  & \epsilon \pqty{
+    \frac{1}{\ctil} \eta \pdv{\eta}{x}
+    + \frac{1}{\ctil} \eta \pdv{\eta}{x}
+    - \frac{3}{2} \frac{1}{\ctil^2} \eta \pdv{\eta}{x}
+    - \frac{1}{2} \frac{P_J}{\ctil} \pdv[2]{\eta}{x}
+    + \ctil^2 \pdv{A}{x}
+  }
+  \\ & \qquad
+  - \mu \pqty{
+    \frac{1}{6} \ctil^5 \pdv[3]{\eta}{x}
+    + \frac{1}{6} \ctil^2 \pdv[3]{\eta}{x}
+    - \ctil^2 \pdv{C}{x}
+  }
+  + \beta \pqty{
+    2 \eta \ctil'
+    - \frac{1}{2} \eta \ctil'
+    + \ctil^2 \pdv{B}{x}
+    - \frac{1}{\ctil^2} \eta \ctil'
+  }
+  = 0 \,.
+  \end{split}
+\end{equation}
+Requiring that the coefficients of $\epsilon$, $\mu$, and $\beta$
+vanish independently means
+\begin{gather}
+  A = \eta^2 \pqty{\frac{3}{4 \ctil^4} - \frac{1}{\ctil^3}}
+    + \frac{1}{2} \frac{P_J}{\ctil^3} \pdv{\eta}{x}
+  \,,
+  \\
+  B = \ctil' \pqty{\frac{1}{\ctil^4} - \frac{3}{2 \ctil^2}}
+    \int^x_{+\infty} \dd{x} \eta
+  \,,
+  \\
+  C = \frac{1}{6} \pqty{1 + \ctil^3} \pdv[2]{\eta}{x} \,.
+\end{gather}
+Here, we chose the lower integration limit so that the integral gives
+zero ahead of ($+x$-direction) of the wave, and is non-zero behind the
+wave.
+Equivalent, the lower limit can be taken to be the waterline (the
+location where $h(x) = 0$) since, to the same order of approximation,
+the $\ctil'$ and $\ctil$ terms can be treated as constants and taken
+inside the integral, where they aren't defined landward of the waterline
+(likewise, $\eta$ should be zero landward of the waterline).
+Finally, inserting the expression for $\varphi$ \cref{eq:varphi_expr}
+into the equation for $u = \partial_x \phi$ \cref{eq:phi_def} gives
+\begin{equation}
+  u = \frac{1}{\ctil} \eta
+  + \epsilon \bqty{
+    \eta^2 \pqty{\frac{3}{4 \ctil^4} - \frac{1}{\ctil^3}}
+    + \frac{1}{2} \frac{P_J}{\ctil^3} \pdv{\eta}{x}
+  }
+  + \mu
+    \frac{1}{6} \pqty{1 - 2 \ctil^3} \pdv[2]{\eta}{x}
+  + \beta \ctil'
+  \pqty{\frac{1}{\ctil^4} - \frac{3}{2 \ctil^2}} \int \dd{x} \eta
+  \,,
+\end{equation}
+where we inserted $z = \epsilon \eta$.
+The convective breaking criterion is that the dimensional water velocity
+$u$ is greater than the dimensional phase speed $c$, $u \ge c$;
+non-dimensionalizing gives $\epsilon u' \ge c'$ or $u' \ge c'/\epsilon$.
+As usual, we again drop the primes denoting non-dimensional variables.
+The actual phase speed can be approximated as $c \approx \ctil +
+\ctil \epsilon \max(\eta)/2$.
+We will consider the wave to be pre-breaking if $u \ge \alpha c/\epsilon$ with
+$\alpha = 0.8$.
+In practice, it appears the peak speed $c_{\text{peak}}$---a proxy for
+the phase speed---is greater than $\ctil + \ctil \epsilon \max(\eta)/2$,
+but that is acceptable for this inequality.
+We then get the condition for convective breaking (with a free parameter
+$\alpha < 1$ we will chosen to be $0.8$):
+\begin{equation}
+  \begin{split}
+  &- \frac{\alpha}{\epsilon} \ctil
+  +
+  \frac{1}{\ctil} \eta
+  - \frac{\alpha}{2} \ctil \max(\eta)
+  + \epsilon \bqty{
+    \eta^2 \pqty{\frac{3}{4 \ctil^4} - \frac{1}{\ctil^3}}
+    + \frac{1}{2} \frac{P_J}{\ctil^3} \pdv{\eta}{x}
+  }
+  \\ &\qquad
+  + \mu
+    \frac{1}{6} \pqty{1 - 2 \ctil^3} \pdv[2]{\eta}{x}
+  + \beta \ctil'
+  \pqty{\frac{1}{\ctil^4} - \frac{3}{2 \ctil^2}} \int \dd{x} \eta
+  \ge 1
+  \,.
+  \end{split}
 \end{equation}
 
 \appendix
