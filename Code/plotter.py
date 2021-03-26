@@ -3184,6 +3184,10 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     # Find first index where maximum slope is greater than breaking
     # slope (idxmax will return the first True index)
     break_locations = (data_arrays[0,0]-breaking_slope>0).idxmax(dim='x/h')
+    # If a given condition never reaches breaking_slope, it will return
+    # the first index; so replace these occurrences with np.nan
+    break_locations = break_locations.where(break_locations !=
+            data_arrays[0,0]['x/h'][0], np.nan)
     centered_break_locations = break_locations - break_locations.sel({'P':0})
     centered_break_locations.attrs = data_arrays[0,0].attrs
 
@@ -3281,6 +3285,10 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     # Find first index where maximum slope is greater than breaking
     # slope (idxmax will return the first True index)
     break_locations = (data_arrays[0,0]-breaking_slope>0).idxmax(dim='x/h')
+    # If a given condition never reaches breaking_slope, it will return
+    # the first index; so replace these occurrences with np.nan
+    break_locations = break_locations.where(break_locations !=
+            data_arrays[0,0]['x/h'][0], np.nan)
     centered_break_locations = break_locations - break_locations.sel({'P':0})
     centered_break_locations.attrs = data_arrays[0,0].attrs
 
@@ -3415,6 +3423,10 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
     # Find first index where maximum slope is greater than breaking
     # slope (idxmax will return the first True index)
     break_locations = (data_arrays[0,0]-breaking_slope>0).idxmax(dim='x/h')
+    # If a given condition never reaches breaking_slope, it will return
+    # the first index; so replace these occurrences with np.nan
+    break_locations = break_locations.where(break_locations !=
+            data_arrays[0,0]['x/h'][0], np.nan)
 
     break_depths = xr.apply_ufunc(depth,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
