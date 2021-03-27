@@ -1721,7 +1721,7 @@ def gen_long_verf(save_prefix, mu=0.8, nu_bi=3e-2):
                     stack_coords = True, eps=dataClass.eps,
                     **parameters)
 
-def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
+def gen_snapshots(save_prefix, eps=0.1, P=0.2, psiP=3/4*np.pi,
         nu_bi=3e-2):
     """ Generate snapshots for range of parameters. Save the results to
     the directory given by 'save_prefix'.
@@ -1730,9 +1730,6 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
     ----------
     eps : float
         Nondimensional height a/h. Default is 0.1
-    mu : float
-        Nondimensional wavelength (k_E h)**2. Must be greater than or
-        equal to eps*6. Default is 0.8.
     psiP : float
         Wind phase, in radians, for (GM) KdVNL equation. Default is
         3/4*pi.
@@ -1765,17 +1762,19 @@ def gen_snapshots(save_prefix, eps=0.1, mu=0.6, P=0.2, psiP=3/4*np.pi,
                 continue
             for P_val in P*np.array([1,1/2,1/4,1/8,1/16,0,-1/16,-1/8,-1/4,-1/2,-1]):
 
-                for counter, mu_val in enumerate(mu*np.array([1,7/8])):
+                for eps_val in eps*np.array([1,1/4]):
                     base_physical_slope = 0.015
 
                     for physical_slope in base_physical_slope*np.array([5/3,4/3,1,2/3,1/3]):
 
-                        for eps_val in eps*np.array([1,1/4]):
+                        # Generate default mu
+                        mu = kdvSystem(eps=eps, height=height).mu
+                        for counter, mu_val in enumerate(mu*np.array([1,7/8])):
 
                             # Use default mu for solitary waves
                             if wave_type == 'solitary':
                                 if counter == 0:
-                                    mu_val = 3*eps_val*height
+                                    mu_val = mu
                                 else:
                                     # Since solitary waves all use the same mu,
                                     # don't duplicate the calculation
@@ -1869,7 +1868,8 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     """
 
     height = 1.0
-    mu = 3*eps*height
+    # Generate default mu
+    mu = kdvSystem(eps=eps, height=height).mu
 
     # Knowles units
     h0_on_m = 1 # initial depth in meters
@@ -2017,7 +2017,8 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     """
 
     height = 1.0
-    mu = 3*eps*height
+    # Generate default mu
+    mu = kdvSystem(eps=eps, height=height).mu
 
     # Knowles units
     h0_on_m = 1 # initial depth in meters
