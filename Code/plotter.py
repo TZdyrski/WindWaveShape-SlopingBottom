@@ -320,11 +320,6 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                 ax[iy,ix].set_ylabel(fill_to_shape(ax_ylabel,ax.shape)[iy,ix]\
                         .format(**parameters[iy,ix]),rotation=ylabel_rotation,
                         va=ylabel_va, ha=ylabel_ha)
-        if ax_title is not None:
-            annotate_title(ax[iy,ix], fill_to_shape(ax_title,
-                ax.shape)[iy,ix].format(**parameters[iy,ix]),
-                **({'title_pos':title_pos} if title_pos is not None else
-                    {}))
 
         # Set property cycle
         prop_cycle = property_cycle(
