@@ -188,6 +188,7 @@ def default_plotter(data_array, x_name, axis):
 
 def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         suptitle=None, format_title=False, ax_title=None,
+        show_title=False,
         ax_xlabel=None, ax_ylabel=None, color_class=None,
         label_padding=None,
         sort_lines=True, show_legend=False, legend_title=None,
@@ -324,6 +325,11 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                 ax[iy,ix].set_ylabel(fill_to_shape(ax_ylabel,ax.shape)[iy,ix]\
                         .format(**parameters[iy,ix]),rotation=ylabel_rotation,
                         va=ylabel_va, ha=ylabel_ha)
+        if ax_title is not None and show_title:
+            annotate_title(ax[iy,ix], fill_to_shape(ax_title,
+                ax.shape)[iy,ix].format(**parameters[iy,ix]),
+                **({'title_pos':title_pos} if title_pos is not None else
+                    {}))
 
         # Set property cycle
         prop_cycle = property_cycle(
