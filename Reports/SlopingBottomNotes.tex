@@ -1298,104 +1298,160 @@ $\alpha < 1$ we will chosen to be $0.8$):
 \section{Energy growth rate \label{sec:energy_growth_rate}}
 As a useful check on our earlier estimation of the magnitude of $P'$, we
 can derive the energy growth rate.
-Multiplying \cref{eq:kdv_burgers} by $\eta_0$ and denoting $x_0$
+Multiplying \cref{eq:vckdvb_lab_frame} by $\eta_0$ and denoting $x$
 derivatives with primes, we find
 \begin{equation}
   \begin{split}
-  & \frac{1}{2} \pdv{\eta_0^2}{t_1}
-  + c \frac{1}{2} \pdv{\eta_0^2}{x_1}
-  + \frac{1}{2} \eta_0^2 \pdv{c}{x_1}
-  + \frac{1}{2 c^2} (\eta_0^3)'
-  + P_J \frac{1}{4 c} (\eta_0^2)'' - \frac{1}{2 c} P_J (\eta_0')^2
+  & \frac{1}{2} \pdv{\eta_0^2}{t}
+  + \frac{c}{2} \pqty{\eta_0^2}'
+  + \frac{1}{2} c' \eta_0^2
+  + \frac{\epsilon}{2 c^2} \pqty{\eta_0^3}'
+  + \frac{\mu c^2}{12} \pqty{\eta_0^2}'''
+  - \frac{\mu c^2}{4} \bqty{\pqty{\eta_0'}^2}'
   \\&\qquad
-  + \frac{1}{12} c^2 \frac{\mu}{\epsilon} (\eta_0^2)'''
-  - \frac{1}{4} c^2 \frac{\mu}{\epsilon} \bqty{\pqty{\eta_0'}^2}'
+  + \frac{\epsilon P_J}{4c} \pqty{\eta_0^2}''
+  - \frac{\epsilon P_J}{2c} \pqty{\eta_0'}^2
   = 0 \,.
-\end{split}
-\end{equation}
-Then, integrating over a (possibly infinite) wavelength in $x_0$
-(analogous to a Boussinesq approximation where $c(x_1)$ is assumed
-constant except for explicit derivatives $c'(x_1)$) gives
-\begin{equation}
-  \begin{split}
-    &\int_{-L/2}^{L/2}
-    \pqty{ \pdv{t_1} + c \pdv{x_1}}
-    \frac{1}{2} \eta_0^2 \dd{x_0} \\
-    &\qquad= \int_{-L/2}^{L/2}
-    \bqty{
-    \frac{1}{2 c} P_J (\eta_0')^2
-    + \frac{1}{2} \eta_0^2 \pdv{c}{x_1}
-    }
-    \dd{x_0}
-    + \int_{-L/2}^{L/2}
-    \biggl\{
-    -P_J \frac{1}{4 c} (\eta_0^2)''
-    - \frac{1}{2 c^2} (\eta_0^3)'
-    \\&\qquad\qquad
-    - \frac{1}{12} \frac{\mu}{\epsilon} c^2 (\eta_0^2)'''
-    + \frac{1}{4} \frac{\mu}{\epsilon} c^2 \bqty{\pqty{\eta_0'}^2}'
-    \biggr\} \dd{x_0}
-  \\
-  &\qquad=
-  \int_{-L/2}^{L/2}
-    \bqty{
-    \frac{1}{2 c} P_J (\eta_0')^2
-    + \frac{1}{2} \eta_0^2 \pdv{c}{x_1}
-    }
-    \dd{x_0}
-  \\&\qquad\qquad+ \eval{\bqty{
-      -P_J \frac{1}{4 c} (\eta_0^2)'
-      - \frac{1}{2 c^2} (\eta_0^3)
-      - \frac{1}{12} \frac{\mu}{\epsilon} c^2 (\eta_0^2)''
-      + \frac{1}{4} \frac{\mu}{\epsilon} c^2 \pqty{\eta_0'}^2}}_{-L/2}^{L/2}
-  \\
-  &\qquad=
-  \int_{-L/2}^{L/2}
-    \bqty{
-    \frac{1}{2 c} P_J (\eta_0')^2
-    + \frac{1}{2} \eta_0^2 \pdv{c}{x_1} } \dd{x_0} \,.
   \end{split}
 \end{equation}
-Redimensionalizing, we find
+Then, integrating over a wavelength $L$ in $x$ (or $x \in (-\infty,
+x_b)$ for infinite wavelength waves, assuming the beach is located at
+$x=x_b$) and assuming $\eta_0 = \eta_0' = \eta_0'' = \eta_0'''$ at $x =
+\pm L/2$, and assuming $h = 1 + \beta x$ with $\beta \ll 1$, (\ie $c =
+c_0 \sqrt{1 + \beta x} \approx c_0 (1+\beta x /2)$) gives
 \begin{equation}
-  \frac{k}{\rho_w a^2} \frac{1}{\omega_0 \epsilon}
-  \pqty{\pdv{t}+c\pdv{x}}
-  \int_{-L/2}^{L/2}
-  \rho_w \eta^2 \dd{x} =
-  \frac{\omega_0}{a^2 k^2} \int_{-L/2}^{L/2} \frac{P_J' (\partial_x
-    \eta)^2}{c} \dd{x}
-  + \frac{k}{\omega_0 a^2 \epsilon}
-    \int_{-L/2}^{L/2} \eta^2 \pdv{c}{x} \dd{x} \,.
+  \begin{split}
+    &\pdv{t} \int_{-L/2}^{L/2} \frac{1}{2} \eta_0^2 \dd{x}
+    = -\int_{-L/2}^{L/2} \bqty{
+    \frac{c_0}{2} \pdv{\eta_0^2}{x}
+    + \frac{\epsilon}{2 c_0^2} \pdv{\eta_0^3}{x}
+    + \frac{\mu c_0^2}{12} \pdv[3]{\eta_0^2}{x}
+    - \frac{\mu c_0^2}{4} \pdv{x} \pqty{\pdv{\eta_0}{x}}^2
+    + \frac{\epsilon P_J}{4 c_0} \pdv[2]{\eta_0^2}{x}
+    } \dd{x}
+    \\ &\qquad\qquad
+    - \int_{-L/2}^{L/2} \bqty{
+      \frac{c_0 \beta}{4} \eta_0^2
+      -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
+    } \dd{x}
+    \\ &\qquad\qquad
+    - \int_{-L/2}^{L/2} \Bigl[
+    \frac{c_0 \beta}{4} x \pdv{\eta_0^2}{x}
+    - \frac{\epsilon \beta}{2 c_0^2} x \pdv{\eta_0^3}{x}
+    + \frac{\mu c_0^2 \beta}{12} x \pdv[3]{\eta_0^2}{x}
+    - \frac{\mu c_0^2 \beta}{4} x \pdv{x} \pqty{\pdv{\eta_0}{x}}^2
+    \\ &\qquad\qquad\qquad
+    - \frac{\epsilon P_J \beta}{8 c_0} x \pdv[2]{\eta_0^2}{x}
+    +\frac{\epsilon P_J \beta}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+    \Bigr] \dd{x}
+    \\&\qquad=
+    -\eval{\bqty{
+    \frac{c_0}{2} \eta_0^2
+    + \frac{\epsilon}{2 c_0^2} \eta_0^3
+    + \frac{\mu c_0^2}{12} \pdv[2]{\eta_0^2}{x}
+    - \frac{\mu c_0^2}{4} \pqty{\pdv{\eta_0}{x}}^2
+    + \frac{\epsilon P_J}{4 c_0} \pdv{\eta_0^2}{x}
+    }}^{L/2}_{L/2}
+    \\ &\qquad\qquad
+    - \int_{-L/2}^{L/2} \bqty{
+      \frac{c_0 \beta}{4} \eta_0^2
+      -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
+      +\frac{\epsilon P_J \beta}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+    } \dd{x}
+    \\ &\qquad\qquad
+    + \int_{-L/2}^{L/2} \bqty{
+    \frac{c_0 \beta}{4} \eta_0^2
+    - \frac{\epsilon \beta}{2 c_0^2} \eta_0^3
+    + \frac{\mu c_0^2 \beta}{12} \pdv[2]{\eta_0^2}{x}
+    - \frac{\mu c_0^2 \beta}{4} \pqty{\pdv{\eta_0}{x}}^2
+    - \frac{\epsilon P_J \beta}{8 c_0} \pdv{\eta_0^2}{x}
+    } \dd{x}
+    \\&\qquad=
+    -\int_{-L/2}^{L/2} \bqty{
+      \frac{c_0 \beta}{4} \eta_0^2
+      -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
+      +\frac{\epsilon P_J \beta}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+      -\frac{c_0 \beta}{4} \eta_0^2
+      + \frac{\epsilon \beta}{2 c_0^2} \eta_0^3
+      + \frac{\mu c_0^2 \beta}{4} \pqty{\pdv{\eta_0}{x}}^2
+    } \dd{x}
+    \\ &\qquad\qquad
+    + \eval{\bqty{
+    \frac{\mu c_0^2 \beta}{12} \pdv{\eta_0^2}{x}
+    - \frac{\epsilon P_J \beta}{8 c_0} \eta_0^2
+    }}^{L/2}_{L/2}
+    \\&\qquad=
+    -\int_{-L/2}^{L/2} \bqty{
+      \frac{c_0 \beta}{4} \eta_0^2
+      -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
+      +\frac{\epsilon P_J \beta}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+      -\frac{c_0 \beta}{4} \eta_0^2
+      + \frac{\epsilon \beta}{2 c_0^2} \eta_0^3
+      + \frac{\mu c_0^2 \beta}{4} \pqty{\pdv{\eta_0}{x}}^2
+    } \dd{x}
+    \\&\qquad=
+    -\int_{-L/2}^{L/2} \bqty{
+      \pqty{
+      \frac{\mu c_0^2 \beta}{4}
+      -\frac{\epsilon P_J}{2 c_0}
+      +\frac{\epsilon P_J \beta}{4 c_0} x
+      } \pqty{\pdv{\eta_0}{x}}^2
+      + \frac{\epsilon \beta}{2 c_0^2} \eta_0^3
+    } \dd{x}
+    \,.
+  \end{split}
 \end{equation}
-or
-\begin{equation}
-  \frac{1}{\omega_0 E} \pqty{\pdv{t}+c\pdv{x}} E =
-  \epsilon
-  \frac{
-    \int_{-L/2}^{L/2} P_J' (\partial_x \eta)^2 \omega_0/c \dd{x}
-  }
-  {
-    \int_{-L/2}^{L/2} k^3 \eta^2 \dd{x}
-  }
-  +
-  \frac{
-    \int_{-L/2}^{L/2} \eta^2 (\partial_x c) \dd{x}/\omega_0
-  }
-  {
-    \int_{-L/2}^{L/2} \eta^2 \dd{x}
-  }
-\end{equation}
-with $E = \rho_w \int_{-L/2}^{L/2} \eta^2 \dd{x}$ the average
-energy per wavelength.
-The left-hand side is simply $\gamma/\omega_0$.
-If we consider a planar beach $h(x) = 1-\beta k x$ with $\beta \ll 1$,
-the right-most term becomes $-\beta/2$.
-Additionally, if we assume a solitary wave ansatz $\eta_0 = A
-\sech(kx)^2$, we find
+The left-hand side is (half) the rate of change of the non-dimensional
+energy per wavelength $E' = \int_{-L/2}^{L/2} \eta^2 \dd{x}$.
+On the right-hand side, the leading-order term is $-\epsilon P_J/2 c_0$,
+which is the same as the flat-bottom case $\beta=0$.
+Dividing both sides by $E'$ gives the nondimensional growth rate
+$\gamma/\omega_0$
 \begin{equation}
   \frac{\gamma}{\omega_0}
-  \approx \frac{1}{5} \epsilon P_J' - \frac{1}{2} \beta
-  = \frac{1}{5} \frac{P_J k}{\rho_w g} - \frac{1}{2} \beta \,.
+  =
+    -\int_{-L/2}^{L/2} \bqty{
+      \pqty{
+      \frac{\mu c_0^2 \beta}{2}
+      -\frac{\epsilon P_J}{c_0}
+      +\frac{\epsilon P_J \beta}{2 c_0} x
+      } \pqty{\pdv{\eta_0}{x}}^2
+      + \frac{\epsilon \beta}{c_0^2} \eta_0^3
+    } \dd{x}
+   \pqty{
+    \int_{-L/2}^{L/2}
+      \eta^2
+    \dd{x}
+    }^{-1}
+    \,.
+\end{equation}
+Redimensionalizing ($c_0=1$ non-dimensionally), we find
+\begin{equation}
+  \frac{\gamma}{\omega_0}
+  =
+    -\int_{-k L/2}^{k L/2} \bqty{
+      \pqty{
+      \frac{\mu \beta}{2}
+      -\frac{P_J k_E}{\rho_w g}
+      +\frac{P_J k_E \beta}{2 \rho_w g} k_E x
+    } \pqty{\pdv{\eta_0}{x}}^2
+    + \frac{\beta}{h_0} \eta_0^3
+    } \dd{x}
+   \pqty{
+    \int_{-k L/2}^{k L/2}
+      k_E^2 \eta^2
+    \dd{x}
+    }^{-1}
+    \,.
+\end{equation}
+Additionally, if we assume a solitary wave ansatz $\eta_0 = H
+\sech(k_E (x-x_0))^2$ and assume $x_0 > 0$, $k_E x_0 \gg 1$, and
+integrate from $x=-\infty$ to $x=1/\beta \approx \infty$, we find
+\begin{equation}
+  \frac{\gamma}{\omega_0}
+  \approx
+  \frac{1}{5} \frac{P_J k}{\rho_w g}\pqty{1-\frac{\beta k_E x_0}{2}}
+  -\frac{1}{10} \mu \beta - \frac{4}{5} \beta \epsilon \,.
 \end{equation}
 
 % Bibliography
