@@ -1609,7 +1609,7 @@ def convert_array_to_xarray(system, array, DataSet=False):
 
     return data
 
-def default_solver(y0_func=None, solver='RK3', ramp_wind=False,
+def default_solver(y0_func=None, solver='Builtin', ramp_wind=False,
         *args, **kwargs):
 
     forcing_type_dict = {'Jeffreys' : 'KdVB', 'GM' : 'KdVNL'}
@@ -1913,7 +1913,6 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2/8):
     initial_peak = initial_peak_on_m/h0_on_m*h0_k_E
 
     # Maximum tLen
-    tNum = 48010
     tLen_on_s = 28.21
     tLen = tLen_on_s*np.sqrt(g_sec_sq_on_m*h0_on_m)/h0_on_m*h0_k_E
 
@@ -1948,7 +1947,6 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2/8):
             'max_xLen' : xLen,
             'xOffset' : xOffset,
             'tLen' : tLen,
-            'tNum' : tNum,
             'initial_peak' : initial_peak,
             'slope' : slope,
             'slope_break_param' : slope_break_param,
@@ -2075,7 +2073,6 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0,
     initial_peak = initial_peak_on_m/h0_on_m*h0_k_E
 
     # Maximum tLen
-    tNum = 48010
     tLen_on_s = 28.21
     tLen = tLen_on_s*np.sqrt(g_sec_sq_on_m*h0_on_m)/h0_on_m*h0_k_E
 
@@ -2107,7 +2104,6 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0,
             'max_xLen' : xLen,
             'xOffset' : xOffset,
             'tLen' : tLen,
-            'tNum' : tNum,
             'initial_peak' : initial_peak,
             'slope' : slope,
             'min_depth' : min_depth,
