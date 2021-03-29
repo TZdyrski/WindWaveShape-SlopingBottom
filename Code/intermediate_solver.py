@@ -118,10 +118,8 @@ class kdvSystem():
 
         if mu is not None:
             self.mu = mu
-        elif mu is None and height is not None:
-            self.mu = self.eps*3*height
         else:
-            self.mu = 6*eps
+            self.mu = 3/4*height*eps
 
         self.psiP = psiP
         self.diffeq = diffeq
@@ -337,7 +335,7 @@ class kdvSystem():
             must be specified. Default is None.
         xStep : float or None
             Spacing between grid points in x domain. If
-            None, xNum must be specified. Default is 0.1.
+            None, xNum must be specified. Default is 0.05.
         xOffset : float, 'nice_value', or None
             Distance that origin is offset from the center of the
             domain. 'nice_value' gives a nice shift slightly to the
@@ -394,8 +392,8 @@ class kdvSystem():
             self.xNum = xNum
         else:
             if xStep is None:
-                # Use default value of xStep = 0.1
-                xStep = 0.1
+                # Use default value of xStep = 0.05
+                xStep = 0.05
             # xNum = xLen/xStep = NumWaves*wave_length/xStep, but to
             # prevent rounding errors; round wave_length/xStep, then
             # multiply by NumWaves
@@ -480,7 +478,7 @@ class kdvSystem():
         self.tLen = tLen
 
         if tNum == 'density' and not spectral:
-            self.tNum = int(1/30*self.tLen/(self.xLen/self.xNum)**4)
+            self.tNum = int(1/240*self.tLen/(self.xLen/self.xNum)**4)
         elif tNum == 'density' and spectral and not self.periodic:
             self.tNum = int(10*self.tLen/(self.xLen/self.xNum))
         elif tNum == 'density' and spectral and self.periodic:
@@ -629,12 +627,10 @@ class kdvSystem():
         # Start wind just as the wave hits the slope, and ramp up over
         # one "body-crossing time" ("wave width"/c0)
 
-        # Half-width is L_0 = 2*h/sqrt(mu) = 2/k_E (from
-        # Knowles definition, with the factor of 2 coming from
-        # sech(x'/2)**2 = sech(x*k_E/2)**2 = sech(x/L_0)**2)
-        # Nondim half-width is L_0' = L_0*k_E = 2
+        # Half-width is L_0 = h/sqrt(mu) = 1/k_E (from Knowles definition)
+        # Nondim half-width is L_0' = L_0*k_E = 1
         # (Primes denote the nondim variables used throughout this solver)
-        half_width = np.sqrt(4/3*self.mu/self.height/self.eps)
+        half_width = 1
 
         m = self.m
         K = spec.ellipk(m)
@@ -1638,7 +1634,7 @@ def default_solver(y0_func=None, solver='RK3', ramp_wind=False,
 
     return data, solverSystem
 
-def gen_trig_verf(save_prefix, nu_bi=3e-2):
+def gen_trig_verf(save_prefix, nu_bi=3e-2/8):
     # Generate verification data by using sinusoidal initial conditions
     # with the Burgers equation
     NumWaves = 1
@@ -1679,11 +1675,11 @@ def gen_trig_verf(save_prefix, nu_bi=3e-2):
                     save_prefix+'TrigVerf-'+solver+'_nu_bi'+str(nu_bi_val),
                     **parameters, solver=solver, stack_coords = True)
 
-def gen_long_verf(save_prefix, mu=0.8, nu_bi=3e-2):
+def gen_long_verf(save_prefix, mu=0.8, nu_bi=3e-2/8):
     # Generate verification data by running a solitary wave profile
     # without forcing for a long time
 
-    tLen = 100
+    tLen = 50
     snapshot_fracs = np.array([0,1/3,2/3,1])
     full_snapshot_fracs = np.arange(100)/99
 
@@ -1716,8 +1712,8 @@ def gen_long_verf(save_prefix, mu=0.8, nu_bi=3e-2):
                     stack_coords = True, eps=dataClass.eps,
                     **parameters)
 
-def gen_snapshots(save_prefix, eps=0.1, P=0.2, psiP=3/4*np.pi,
-        nu_bi=3e-2):
+def gen_snapshots(save_prefix, eps=0.1, P=0.2/2, psiP=3/4*np.pi,
+        nu_bi=3e-2/8):
     """ Generate snapshots for range of parameters. Save the results to
     the directory given by 'save_prefix'.
 
@@ -1730,12 +1726,12 @@ def gen_snapshots(save_prefix, eps=0.1, P=0.2, psiP=3/4*np.pi,
         3/4*pi.
     P : float
         Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
-        0.25. Note: P should be O(1) since we already pulled out the
+        0.2/2. Note: P should be O(1) since we already pulled out the
         epsilon-factor. However, the system is too numerically unstable
         to actually use P~1, so decrease it for stability
     nu_bi : float
         Nondimensional biviscosity needed for numerical stability.
-        Default is 3e-2.
+        Default is 3e-2/8.
     """
 
     # Maximum height according to Brun, Mats K., and Henrik Kalisch. Anal. Math Phys. 8.1 (2018): 57-75.
@@ -1744,9 +1740,9 @@ def gen_snapshots(save_prefix, eps=0.1, P=0.2, psiP=3/4*np.pi,
     ramp_wind = True
 
     # Maximum tLen
-    tLen = 90
+    tLen = 45
 
-    initial_peak = -40
+    initial_peak = -20
     height = 2
 
     for forcing_type in ['Jeffreys']:
@@ -1779,8 +1775,8 @@ def gen_snapshots(save_prefix, eps=0.1, P=0.2, psiP=3/4*np.pi,
                             min_depth = signature(kdvSystem.__init__).parameters['min_depth'].default
 
                             # Set domain length
-                            x_flat_bottom = 40
-                            x_flat_top = 40
+                            x_flat_bottom = 20
+                            x_flat_top = 20
                             xLen = x_flat_bottom + x_flat_top + \
                                     (1-min_depth)/nondim_slope
 
@@ -1843,7 +1839,7 @@ def gen_snapshots(save_prefix, eps=0.1, P=0.2, psiP=3/4*np.pi,
                                     wave_length=dataClass.wave_length,
                                     **parameters, stack_coords=False)
 
-def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
+def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2/8):
     """ Compare to Knowles and Yeh 2018 (doi:10.1017/jfm.2018.395) for
     validation. Save the results to the directory given by
     'save_prefix'.
@@ -1854,12 +1850,12 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
         Nondimensional height a/h. Default is 0.1
     P : float
         Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
-        0.25. Note: P should be O(1) since we already pulled out the
+        0. Note: P should be O(1) since we already pulled out the
         epsilon-factor. However, the system is too numerically unstable
         to actually use P~1, so decrease it for stability
     nu_bi : float
         Nondimensional biviscosity needed for numerical stability.
-        Default is 3e-2.
+        Default is 3e-2/8.
     """
 
     height = 1.0
@@ -1935,7 +1931,8 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             wave_length=dataClass.wave_length,
             **parameters, stack_coords=True)
 
-def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
+def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0,
+        nu_bi=3e-2/8):
     """ Generate an unforced solitary wave propagating over a flat
     bottom in a comoving reference frame. Save the results to the
     directory given by 'save_prefix'.
@@ -1946,16 +1943,16 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
         Nondimensional height a/h. Default is 0.1
     P : float
         Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
-        0.25. Note: P should be O(1) since we already pulled out the
+        0. Note: P should be O(1) since we already pulled out the
         epsilon-factor. However, the system is too numerically unstable
         to actually use P~1, so decrease it for stability
     nu_bi : float
         Nondimensional biviscosity needed for numerical stability.
-        Default is 3e-2.
+        Default is 3e-2/8.
     """
 
-    tLen = 60
-    xLen = 50
+    tLen = 30
+    xLen = 25
     periodic = True
     deriv_type = 'periodic_fd'
     physical_slope = 0
@@ -1993,7 +1990,8 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             wave_length=dataClass.wave_length,
             **parameters, stack_coords=True)
 
-def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
+def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0,
+        nu_bi=3e-2/8):
     """ Generate an unforced solitary wave propagating over a flat
     bottom for comparison with Knowles and Yeh 2018
     (doi:10.1017/jfm.2018.395) for validation. Save the results to the
@@ -2005,12 +2003,12 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
         Nondimensional height a/h. Default is 0.1
     P : float
         Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
-        0.25. Note: P should be O(1) since we already pulled out the
+        0. Note: P should be O(1) since we already pulled out the
         epsilon-factor. However, the system is too numerically unstable
         to actually use P~1, so decrease it for stability
     nu_bi : float
         Nondimensional biviscosity needed for numerical stability.
-        Default is 3e-2.
+        Default is 3e-2/8.
     """
 
     height = 1.0
@@ -2082,7 +2080,8 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
             wave_length=dataClass.wave_length,
             **parameters, stack_coords=True)
 
-def gen_flat_bottom_forced_validation(save_prefix, eps=0.1, P=0.25, nu_bi=3e-3):
+def gen_flat_bottom_forced_validation(save_prefix, eps=0.1,
+        P=0.25/2, nu_bi=3e-3/8):
     """ Generate a forced solitary wave propagating over a flat
     bottom in a comoving reference frame. Save the results to the
     directory given by 'save_prefix'.
@@ -2093,16 +2092,16 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.1, P=0.25, nu_bi=3e-3):
         Nondimensional height a/h. Default is 0.1
     P : float
         Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
-        0.25. Note: P should be O(1) since we already pulled out the
+        0.25/2. Note: P should be O(1) since we already pulled out the
         epsilon-factor. However, the system is too numerically unstable
         to actually use P~1, so decrease it for stability
     nu_bi : float
         Nondimensional biviscosity needed for numerical stability.
-        Default is 3e-3.
+        Default is 3e-3/8.
     """
 
-    tLen = 60
-    xLen = 50
+    tLen = 30
+    xLen = 25
     periodic = True
     deriv_type = 'periodic_fd'
     physical_slope = 0
@@ -2139,12 +2138,12 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.1, P=0.25, nu_bi=3e-3):
                 wave_length=dataClass.wave_length,
                 **parameters, stack_coords=True)
 
-def gen_depth_varying(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
-        nu_bi=3e-2, forcing_type='Jeffreys'):
+def gen_depth_varying(save_prefix, eps=0.1, mu=0.6, P=0.25/2, psiP=3/4*np.pi,
+        nu_bi=3e-2/8, forcing_type='Jeffreys'):
 
     # Linearly space khs
     kh_vals = np.sqrt(mu)*np.linspace(1,np.sqrt(2),num=30)
-    # Don't include kh = eps*0.6 (solitary wave) since cnoidal waves
+    # Don't include kh = eps*3/2 (solitary wave) since cnoidal waves
     # have num_waves=2 but cnoidal wave has num_waves=1
     kh_vals = kh_vals[1:]
     mu_vals = kh_vals**2
@@ -2173,8 +2172,8 @@ def gen_depth_varying(save_prefix, eps=0.1, mu=0.6, P=0.25, psiP=3/4*np.pi,
                 wave_length=dataClass.wave_length,
                 **parameters, stack_coords=True)
 
-def gen_press_varying(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
-        nu_bi=3e-2, forcing_type='Jeffreys'):
+def gen_press_varying(save_prefix, eps=0.1, mu=0.8, P=0.125/2, psiP=3/4*np.pi,
+        nu_bi=3e-2/8, forcing_type='Jeffreys'):
 
     # Linearly space Ps
     P_vals = P*np.linspace(-1,1,num=30)
@@ -2209,7 +2208,7 @@ def gen_press_varying(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
                     **parameters, stack_coords=True)
 
 def gen_biviscosity_variation(save_prefix, eps=0.1, mu=0.8, P=0, psiP=3/4*np.pi,
-        nu_bi=3e-2, forcing_type='Jeffreys', wave_type='cnoidal'):
+        nu_bi=3e-2/8, forcing_type='Jeffreys', wave_type='cnoidal'):
 
     nu_bi_vals = np.vectorize(round_sig_figs)(nu_bi*np.logspace(-2,1,4),3)
     # Also include nu_bi=0
@@ -2249,7 +2248,7 @@ def gen_biviscosity_variation(save_prefix, eps=0.1, mu=0.8, P=0, psiP=3/4*np.pi,
                wave_length=dataClass.wave_length,
                **parameters, stack_coords=True)
 
-def gen_decaying_no_nu_bi(save_prefix, eps=0.1, mu=0.8, P=0.25,
+def gen_decaying_no_nu_bi(save_prefix, eps=0.1, mu=0.8, P=0.125/2,
         psiP=3/4*np.pi, nu_bi=0, forcing_type='Jeffreys',
         wave_type='cnoidal'):
 
@@ -2294,8 +2293,8 @@ def gen_decaying_no_nu_bi(save_prefix, eps=0.1, mu=0.8, P=0.25,
                  # affect the output)
                  break
 
-def gen_validity_domain(save_prefix, eps=0.1, mu=0.8, P=0.25, psiP=3/4*np.pi,
-        nu_bi=3e-2, xStep=1e-1, tStep=1e-2, max_tLen=100,
+def gen_validity_domain(save_prefix, eps=0.1, mu=0.8, P=0.125/2, psiP=3/4*np.pi,
+        nu_bi=3e-2/8, xStep=1e-1, tStep=1e-2, max_tLen=100,
         max_slope=10000):
 
     nu_bi_vals = np.array([0])

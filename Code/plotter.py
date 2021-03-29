@@ -502,7 +502,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
                             +
                             data_arrays[iy,ix][kwargs.get('x_coordinate',x_coordinate)][0])/2
             # Determine half-width
-            half_width = 1/np.sqrt(data_arrays[iy,ix].attrs['mu'])
+            half_width = 1/np.sqrt(data_arrays[iy,ix].attrs['mu'])/2
 
             # Calculate offshore beach break and onshore beach break
             slope = data_arrays[iy,ix].attrs.get('slope',
@@ -851,13 +851,11 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
         if plot_fwhm or plot_relative_fwhm:
             # Put horizontal line at unforced, first-order solitary wave FWHM
-            # Effective half-width L_0 = 2*h/sqrt(mu) = 2/k_E (from
-            # Knowles definition, with the factor of 2 coming from
-            # sech(x'/2)**2 = sech(x*k_E/2)**2 = sech(x/L_0)**2)
-            # Nondim effective half-width is L_0' = L_0*k_E = 2
+            # Effective half-width L_0 = h/sqrt(mu) (from Knowles
+            # definition)
+            # Nondim effective half-width is L_0' = L_0/L_0 = 1
             # (Primes denote the nondim variables used throughout this solver)
-            unforced_effective_halfwidth_k_E = np.sqrt(4/3*data_arrays[ix].attrs['mu']\
-                    /data_arrays[ix].attrs.get('height',2)/data_arrays[ix].attrs['eps'])
+            unforced_effective_halfwidth_k_E = 1
             # Unforced solitary = sech(x'/L_half')**2, so HWHM is
             # L_HWHM' = L_half'*sech^-1(sqrt(1/2))
             # = L_half'*cosh^-1(sqrt(2))
@@ -872,7 +870,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             # (Primes denote the nondim variables used throughout this solver)
             eps = data_arrays[ix].attrs['eps']
             Height = data_arrays[ix].attrs.get('Height',2)
-            mu = data_arrays[ix].attrs.get('mu',3*Height*eps)
+            mu = data_arrays[ix].attrs.get('mu',(3/4)*Height*eps)
             A = data_arrays[ix].attrs.get('A', 1)
             B = data_arrays[ix].attrs.get('B', 3/2*eps)
             F = data_arrays[ix].attrs.get('F', 1)
@@ -2220,16 +2218,14 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
 
     # Calculate error between final snapshot of my solution, Knowles'
     # solution, and the analytic solution
-    k_E_L_0 = np.sqrt(4/3*data_arrays[0,0].attrs['mu']/\
-            data_arrays[0,0].attrs.get('height',1)/data_arrays[0,0].attrs['eps'])
     k0 = np.sqrt(data_arrays[0,0].attrs.get('height',1)*\
             data_arrays[0,0].attrs['eps']/data_arrays[0,0].attrs['mu']*3/4)
     k_on_k_E = k0
     c_on_sqrt_g_h = 1+\
             data_arrays[0,0].attrs['eps']*data_arrays[0,0].attrs.get('height',1)/2
-    sech =1/np.cosh(k_on_k_E*k_E_L_0*(
+    sech =1/np.cosh(k_on_k_E*(
         data_arrays[0,0]['x/L_0'] -
-        data_arrays[0,0].attrs['initial_peak']/k_E_L_0
+        data_arrays[0,0].attrs['initial_peak']
         -c_on_sqrt_g_h*data_arrays[0,0]['t*sqrt(g*h)/L_0']))
     analytic_solution = data_arrays[0,0].attrs.get('height',1)*\
             data_arrays[0,0].attrs['eps']*sech**2
@@ -2282,7 +2278,7 @@ def plot_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((2,1),dtype=object)
 
-    P = 0.25
+    P = round(0.25/2,3)
     slope = 0
 
     for indx_num, P_val in enumerate([P,-P]):
@@ -2395,7 +2391,7 @@ def plot_pos_neg_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((2,1),dtype=object)
 
-    P = 0.1
+    P = 0.1/2
     eps = 0.1
     slope = 0.005
 
@@ -3353,7 +3349,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     loc = pltticker.MultipleLocator(0.1)
     for iy, ix in np.ndindex(ax.shape):
         # Change limits
-        ax[iy,ix].set_xlim(-0.25,0.25)
+        ax[iy,ix].set_xlim(-0.15,0.15)
         ax[iy,ix].set_ylim(-0.2,0.2)
         # Reverse axes
         ax[iy,ix].invert_yaxis()
@@ -3361,7 +3357,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
         ax[iy,ix].xaxis.set_major_locator(loc)
         ax[iy,ix].yaxis.set_major_locator(loc)
         # Set aspect ratio
-        ax[iy,ix].set_aspect(1)
+        ax[iy,ix].set_aspect(3/5)
         # Enable grid lines
         ax[iy,ix].grid()
 
@@ -4690,8 +4686,8 @@ def main():
     default_params = {
             'eps' : 0.1,
             'mu' : 0.8,
-            'P' : 0.2,
-            'nu_bi' : 3e-3,
+            'P' : 0.2/2,
+            'nu_bi' : 3e-2/8,
             'psi_P' : 3/4*np.pi,
             'forcing_type' : 'Jeffreys',
             'slope' : 0.015,

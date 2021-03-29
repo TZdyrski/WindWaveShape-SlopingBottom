@@ -898,12 +898,12 @@ $(x_0',x_1',t_0',t_1',{P'}^2,\beta,{\nu_{bi}'}^{2/3}) \to
 \lambda (x_0',x_1',t_0',t_1',{P'}^2,\beta,{\nu_{bi}'}^{2/3})$ in
 \cref{eq:kdv_burgers} ($\nu_{bi}'$ is the non-dimensional biviscosity
 $\nu_{bi}' \partial_{x'}^4 \eta'$ used for numerical stability).
-Therefore, we fix $k_E$ by choosing $\mu_E = 3 H_0' \epsilon$ (with
+Therefore, we fix $k_E$ by choosing $\mu_E = (3/4) H_0' \epsilon$ (with
 $H_0'$ the order-1 parameter defined below).
 
 Then, the initial condition becomes
 \begin{equation}
-  \eta_0 = H_0 \sech^2\pqty{\frac{x_0}{2}} \,,
+  \eta_0 = H_0 \sech^2\pqty{x_0} \,,
   \label{eq:initial_condition}
 \end{equation}
 We use \cref{eq:initial_condition} for our initial condition and choose
@@ -964,8 +964,8 @@ energy $E$ and skewness $\Sk$ by their initial values.
     Parameter & Range \\
     \hline
     $\epsilon$ & 0.025, 0.1 \\
-    $\mu = 3 H_0 \epsilon$ & -- \\
-    $\abs{P k_E / (\rho_w g \epsilon)}$ & 0.0125, 0.025, 0.05, 0.1, 0.2 \\
+    $\mu = (3/4) H_0 \epsilon$ & -- \\
+    $\abs{P k_E / (\rho_w g \epsilon)}$ & 0.00625, 0.0125, 0.025, 0.05, 0.1 \\
     $\beta$ & 0.005, 0.01, 0.015, 0.02, 0.025
   \end{tabular}
   \caption{
@@ -979,7 +979,7 @@ energy $E$ and skewness $\Sk$ by their initial values.
   \newcommand\gVal{9.8}
   \newcommand\rhoaOnrhow{0.0011225}
   \newcommand{\HVal}{2}
-  \FPeval{\muOnEps}{3*\HVal}
+  \FPeval{\muOnEps}{3/4*\HVal}
   \begin{spreadtab}{{tabular}{ c c || c | c c || c | c c }}
     @ $\epsilon$ & @ $\abs{P k_E / (\rho_w g \epsilon)}$
                & @ $h [\si{\meter}]$
@@ -991,6 +991,17 @@ energy $E$ and skewness $\Sk$ by their initial values.
                \\
     \hline
     0.1 & 0
+        & 2.5
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(\muOnEps*[-3
+,0])^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow/4.91/(\muOnEps*[-4
+,0])^(0.5))^(0.5))
+        & 1.0
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow/4.91/(\muOnEps*[-6
+,0])^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow/4.91/(\muOnEps*[-7
+,0])^(0.5))^(0.5)) \\
+    0.1 & 0.00625
         & 2.5
         & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(\muOnEps*[-3
 ,0])^(0.5))^(0.5))
@@ -1045,7 +1056,7 @@ energy $E$ and skewness $\Sk$ by their initial values.
 ,0])^(0.5))^(0.5))
         & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow/4.91/(\muOnEps*[-7
 ,0])^(0.5))^(0.5)) \\
-    0.1 & 0.2
+    0.025 & 0
         & 2.5
         & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(\muOnEps*[-3
 ,0])^(0.5))^(0.5))
@@ -1056,7 +1067,7 @@ energy $E$ and skewness $\Sk$ by their initial values.
 ,0])^(0.5))^(0.5))
         & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow/4.91/(\muOnEps*[-7
 ,0])^(0.5))^(0.5)) \\
-    0.025 & 0
+    0.025 & 0.00625
         & 2.5
         & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(\muOnEps*[-3
 ,0])^(0.5))^(0.5))
@@ -1110,23 +1121,12 @@ energy $E$ and skewness $\Sk$ by their initial values.
         & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow/4.91/(\muOnEps*[-6
 ,0])^(0.5))^(0.5))
         & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow/4.91/(\muOnEps*[-7
-,0])^(0.5))^(0.5)) \\
-    0.025 & 0.2
-        & 2.5
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow/4.91/(\muOnEps*[-3
 ,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow/4.91/(\muOnEps*[-4
-,0])^(0.5))^(0.5))
-        & 1.0
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow/4.91/(\muOnEps*[-6
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow/4.91/(\muOnEps*[-7
-,0])^(0.5))^(0.5)) \\
   \end{spreadtab}
   \caption{
     Wind speeds as functions of $\epsilon$, $h$, and $P k_E/(\epsilon
-    \rho_w g)$ for $\rho_a/\rho_w = \num{\rhoaOnrhow}$, and $g =
-    \SI{\gVal}{\meter\per\second\squared}$.
+    \rho_w g)$ for $\rho_a/\rho_w = \num{\rhoaOnrhow}$, $g =
+    \SI{\gVal}{\meter\per\second\squared}$, and $H_0 = \HVal$.
   }
   \label{tab:wind_speeds}
   \undef\gVal
@@ -1140,8 +1140,8 @@ First, they defined a characteristic width of the soliton, $L_0$, in
 terms of the soliton height $a_0$ as
 \begin{equation}
   \frac{L_0}{h_0} \coloneqq \sqrt{\frac{4 h_0}{3 a_0}}
-  = \frac{2}{\sqrt{3 H_0 \epsilon_0}}
-  = \frac{2}{\sqrt{\mu_E}} \,.
+  = \sqrt{\frac{4}{3 H_0 \epsilon_0}}
+  = \frac{1}{\sqrt{\mu_E}} \,.
 \end{equation}
 They also defined a characteristic beach width
 \begin{equation}
@@ -1150,18 +1150,24 @@ They also defined a characteristic beach width
 Finally, they defined the ratio of these two widths as
 \begin{equation}
   \gamma \coloneqq \frac{L_0}{L_b}
-  = \frac{2 \beta}{\sqrt{\mu_E}}
-  = \frac{2 \beta}{k_E h_0} \,.
+  = \frac{\beta}{\sqrt{\mu_E}}
+  = \frac{\beta}{k_E h_0} \,.
 \end{equation}
 
 The wind speed in \cref{tab:wind_speeds}, measured at a height
 $\lambda/2$ (with $\lambda$ the wavelength) can be expressed in terms of
 the pressure magnitude as
 \begin{equation}
-  U_{\lambda/2} = U_{\pi h/\sqrt{\mu_E}}
+  \begin{split}
+    U_{\lambda/2} &= U_{\pi h/\sqrt{\mu_E}}
   = \sqrt{gh}\pqty{1 \pm
+    \sqrt{\frac{1}{5} \abs{\frac{P}{\epsilon \rho_w g h_0}}
+    \frac{\rho_w}{\rho_a} \frac{1}{4.91}}}
+  \\ &=
+  \sqrt{gh}\pqty{1 \pm
     \sqrt{\frac{1}{5} \abs{\frac{P k_E}{\epsilon \rho_w g}}
     \frac{\rho_w}{\rho_a} \frac{1}{4.91 \sqrt{\mu_E}}}} \,.
+  \end{split}
 \end{equation}
 
 \subsection{Pre-Breaking Criterion}

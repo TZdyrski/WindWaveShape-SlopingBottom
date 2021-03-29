@@ -270,11 +270,11 @@ def temporal_fourier_transform(signal, rel_tol=1e-3):
     A = signal.attrs.get('A',1)
     B = signal.attrs.get('B',3/2)
     eps = signal.attrs.get('eps', 0.1)
-    mu = signal.attrs.get('mu', 0.6)
+    H0 = signal.attrs.get('H0', 2)
+    mu = signal.attrs.get('mu', 3/4*H0*eps)
     C = signal.attrs.get('C', 1/6*mu/eps)
     P = signal.attrs.get('P', 0.1)
     G = signal.attrs.get('G', -1/2*P*np.sqrt(mu/eps))
-    H0 = signal.attrs.get('H0', 2)
     m = signal.attrs.get('m', H0*B/3/C)
     E = spec.ellipe(m)
     K = spec.ellipk(m)
@@ -496,9 +496,9 @@ def trim_time(signal):
             signature(depth).parameters['physical_slope'].default)
 
     if slope != 0:
-        # Determine signal half-width divided by h_0 (or 1/2*L_0/h_0 in
-        # terms of Knowles and Yeh's L_0 parameter)
-        half_width = 1/np.sqrt(float(signal.attrs['mu']))
+        # Determine signal half-width L_0/h_0 (in terms of Knowles and
+        # Yeh's L_0 parameter)
+        half_width = 1/np.sqrt(float(signal.attrs['mu']))/2
 
         # Calculate offshore beach break and onshore beach break
         min_depth = signal.attrs.get('min_depth',
@@ -1409,7 +1409,8 @@ def print_slope_ratios(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_csv.load_data(filename, stack_coords=True)
 
         if data_array.attrs['forcing_type'] == 'Jeffreys' and \
-                data_array.attrs['mu'] == 0.6:
+                data_array.attrs['mu'] == \
+                3/4*data_array.attrs['eps']*data_array.attrs['height']:
 
             # Calculate slopes
             data_array = spatial_xarray_derivative(data_array)
