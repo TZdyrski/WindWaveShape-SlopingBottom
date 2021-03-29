@@ -812,12 +812,44 @@ coefficients, we choose $p=-8$ and $q=-3$ to give
 \end{equation}
 However, we will not be utilizing these transformations.
 
-Note that, for a constant beach slope $\beta$, \cref{eq:kdv_burgers} has
-a rescaling symmetry, with $\mu_E \to \lambda^2 \mu_E$ equivalent to
-taking $(x_0,t_0,x_1,t_1,1/\beta,P) \to (x_0,t_0,x_1,1/\beta,t_1,P)/\lambda$.
-Therefore, we fix the length scale (equivalently, $k_E$) by choosing
-$\mu_E = 3 H_0 \epsilon$ (with $H_0$ the order-1 parameter defined
-below).
+Consider briefly the non-dimensional parameters we defined (for this
+paragraph only, we again denote non-dimensional variables by primes).
+The dimensional scales of relevance are $P/\rho_w$, $h_0$, $H_0$, $g$,
+$k_E$ (defined in some appropriate sense, such as the inverse
+half-maximum half width of the initial soliton), and the physical slope
+$\beta$.
+From these, we get the five nondimensional parameters (from the
+Buckingham Pi theorem) $\epsilon \coloneqq H_0/h_0$, $P' \coloneqq
+P k_E/(\rho_w g \epsilon_0)$, $\mu_E \coloneqq (k_E h_0)^2$, and $\gamma
+\coloneqq L_0 \beta/h_0 = 2 \beta/\sqrt{\mu_E}$.
+However, we have a constraint between the height $H_0$ and width of the
+soliton $1/k_E$ if it is to propagate without changing shape on a flat
+bottom.
+This reduces the number of free, non-dimensional parameters to three:
+$\epsilon$, $P'$, and $\gamma$.
+Another way of considering this: if we impose the relationship between
+height and width initially, we only have five independent physical
+scales.
+Including the (initially) undetermined horizontal length scale $1/k_E$
+as another free scale is a gauge redundancy which we fix by choosing the
+form of the initial condition (and therefore, the explicit form of
+$k_E$).
+Since this is a gauge redundancy, changing the definition of $k_E$ (or,
+equivalently $\mu_E$) while holding the dimensional variables ($H_0$,
+$x$, $P$, \emph{etc}) constant won't change the (dimensional) results.
+This also implies (in a weaker sense) that holding the other
+non-dimensional parameters constant while changing $\mu_E$ won't change
+the (dimensional) results.
+However, changing $k_E$ \emph{will} change the non-dimensional
+variables.
+Taking $k_E \to \lambda k_E$ (and $\mu_E \to \lambda^2 \mu_E$) while
+holding the dimensional variables constant is equivalent to taking
+$(x_0',x_1',t_0',t_1',{P'}^2,\beta,{\nu_{bi}'}^{2/3}) \to
+\lambda (x_0',x_1',t_0',t_1',{P'}^2,\beta,{\nu_{bi}'}^{2/3})$ in
+\cref{eq:kdv_burgers} ($\nu_{bi}'$ is the non-dimensional biviscosity
+$\nu_{bi}' \partial_{x'}^4 \eta'$ used for numerical stability).
+Therefore, we fix $k_E$ by choosing $\mu_E = 3 H_0' \epsilon$ (with
+$H_0'$ the order-1 parameter defined below).
 
 Since a nonlinear boost on a discrete grid is challenging and requires
 interpolations, we will instead convert the equations back to the lab
