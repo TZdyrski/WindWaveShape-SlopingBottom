@@ -18,7 +18,7 @@ class kdvSystem():
 
     def __init__(self, A=None, B=None, C=None, F=None, G=None, P=None,
             H=None, J=None, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.1,
-            mu=None, height=None, t_wind_start=0, t_ramp=0,
+            mu=None, height=2, t_wind_start=0, t_ramp=0,
             slope=0, slope_nondim_ratio=None, slope_break_param=None,
             shelf_break=0, min_depth=0.1,
             periodic=True, mirror_domain=True,
@@ -69,8 +69,7 @@ class kdvSystem():
             surface height p(x,t) = eta(x+psiP,t). This is used for
             Generalized Miles-type forcings. Default is 0.
         height : float or None
-            Height of initial condition. If None, then H is chosen to be
-            2*sign(self.B*self.C). Default is None.
+            Height of initial condition used when y0='kdv'. Default is 2.
         diffeq : 'KdVB' or 'KdVNL'
             Specifies for which equation we are generating the sparcity
             matrix. 'KdVB' is KdV-Burgers, while 'KdVNL' is nonlocal
@@ -115,6 +114,7 @@ class kdvSystem():
         # G/sqrt(B*C) = travel time/decay time
 
         self.eps = eps
+        self.height = height
 
         if mu is not None:
             self.mu = mu
@@ -188,11 +188,6 @@ class kdvSystem():
         self.F = self.functionalize(self.F)
         self.H = self.functionalize(self.H)
         self.J = self.functionalize(self.J)
-
-        if height is not None:
-            self.height = height
-        else:
-            self.height = 2*np.sign(self.B(-np.inf,0)*self.C(-np.inf,0))
 
         if t_wind_start is not None:
             self.t_wind_start = t_wind_start
