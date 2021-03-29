@@ -1853,9 +1853,6 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     ----------
     eps : float
         Nondimensional height a/h. Default is 0.1
-    mu : float
-        Nondimensional wavelength (k_E h)**2. Must be greater than or
-        equal to eps*6. Default is 0.8.
     P : float
         Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
         0.25. Note: P should be O(1) since we already pulled out the
@@ -1945,9 +1942,6 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     ----------
     eps : float
         Nondimensional height a/h. Default is 0.1
-    mu : float
-        Nondimensional wavelength (k_E h)**2. Must be greater than or
-        equal to eps*6. Default is 0.8.
     P : float
         Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
         0.25. Note: P should be O(1) since we already pulled out the
@@ -2005,9 +1999,6 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     ----------
     eps : float
         Nondimensional height a/h. Default is 0.1
-    mu : float
-        Nondimensional wavelength (k_E h)**2. Must be greater than or
-        equal to eps*6. Default is 0.8.
     P : float
         Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
         0.25. Note: P should be O(1) since we already pulled out the
@@ -2093,9 +2084,6 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.1, P=0.25, nu_bi=3e-3):
     ----------
     eps : float
         Nondimensional height a/h. Default is 0.1
-    mu : float
-        Nondimensional wavelength (k_E h)**2. Must be greater than or
-        equal to eps*6. Default is 0.8.
     P : float
         Nondimensional pressure magnitude P*k_E/(rhoW*g). Default is
         0.25. Note: P should be O(1) since we already pulled out the
