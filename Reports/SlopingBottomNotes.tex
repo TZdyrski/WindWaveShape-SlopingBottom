@@ -1295,6 +1295,111 @@ $\alpha < 1$ we will chosen to be $0.8$):
 
 \appendix
 
+\section{Mass growth rate \label{sec:mass_growth_rate}}
+As a useful check on our earlier estimation of the magnitude of $P'$, we
+can derive the mass growth rate.
+Denoting $x$ derivatives by primes, \cref{eq:vckdvb_lab_frame} is
+\begin{equation}
+  \pdv{\eta_0}{t}
+  + c \eta_0'
+  + \frac{1}{2} c' \eta_0
+  + \frac{3 \epsilon}{4 c^2} \pqty{\eta_0^2}'
+  + \frac{\mu c^2}{6} \eta_0'''
+  + \frac{\epsilon P_J}{2 c} \eta_0''
+  = 0 \,.
+\end{equation}
+Then, integrating over a wavelength $L$ in $x$ (or $x \in (-\infty,
+x_b)$ for infinite wavelength waves, assuming the beach is located at
+$x=x_b$) and assuming $\eta_0 = \eta_0' = \eta_0'' = \eta_0'''$ at $x =
+\pm L/2$, and assuming $h = 1 + \beta x$ with $\beta \ll 1$, (\ie $c =
+c_0 \sqrt{1 + \beta x} \approx c_0 (1+\beta x /2)$) gives
+\begin{equation}
+  \begin{split}
+    &\pdv{t} \int_{-L/2}^{L/2} \eta_0 \dd{x}
+    = -\int_{-L/2}^{L/2} \bqty{
+    c_0 \pdv{\eta_0}{x}
+    + \frac{3\epsilon}{4 c_0^2} \pdv{\eta_0^2}{x}
+    + \frac{\mu c_0^2}{6} \pdv[3]{\eta_0}{x}
+    + \frac{\epsilon P_J}{2 c_0} \pdv[2]{\eta_0}{x}
+    } \dd{x}
+    \\ &\qquad\qquad
+    - \int_{-L/2}^{L/2} \bqty{
+      \frac{c_0 \beta}{4} \eta_0
+    } \dd{x}
+    \\ &\qquad\qquad
+    - \int_{-L/2}^{L/2} \Bigl[
+    \frac{c_0 \beta}{2} x \pdv{\eta_0}{x}
+    - \frac{3\epsilon \beta}{4 c_0^2} x \pdv{\eta_0^2}{x}
+    + \frac{\mu c_0^2 \beta}{6} x \pdv[3]{\eta_0}{x}
+    - \frac{\epsilon P_J \beta}{4 c_0} x \pdv[2]{\eta_0}{x}
+    \Bigr] \dd{x}
+    \\&\qquad=
+    -\eval{\bqty{
+    c_0 \pdv{\eta_0}{x}
+    + \frac{3\epsilon}{4 c_0^2} \pdv{\eta_0^2}{x}
+    + \frac{\mu c_0^2}{6} \pdv[3]{\eta_0}{x}
+    + \frac{\epsilon P_J}{2 c_0} \pdv[2]{\eta_0}{x}
+    }}^{L/2}_{L/2}
+    \\ &\qquad\qquad
+    - \int_{-L/2}^{L/2} \bqty{
+    \frac{c_0 \beta}{4} \eta_0
+    } \dd{x}
+    \\ &\qquad\qquad
+    + \int_{-L/2}^{L/2} \bqty{
+    \frac{c_0 \beta}{2} \eta_0
+    - \frac{3\epsilon \beta}{4 c_0^2} \eta_0^2
+    + \frac{\mu c_0^2 \beta}{6} \pdv[2]{\eta_0}{x}
+    - \frac{\epsilon P_J \beta}{4 c_0} \pdv{\eta_0}{x}
+    } \dd{x}
+    \\&\qquad=
+    - \int_{-L/2}^{L/2} \bqty{
+    \frac{c_0 \beta}{4} \eta_0
+    - \frac{c_0 \beta}{2} \eta_0
+    + \frac{3\epsilon \beta}{4 c_0^2} \eta_0^2
+    } \dd{x}
+    \\ &\qquad\qquad
+    + \eval{\bqty{
+    \frac{\mu c_0^2 \beta}{6} \pdv[2]{\eta_0}{x}
+    - \frac{\epsilon P_J \beta}{4 c_0} \pdv{\eta_0}{x}
+    }}^{L/2}_{L/2}
+    \\&\qquad=
+    \int_{-L/2}^{L/2} \bqty{
+      \frac{c_0 \beta}{4} \eta_0
+      - \frac{3\epsilon \beta}{4 c_0^2} \eta_0^2
+    } \dd{x}
+    \,.
+  \end{split}
+\end{equation}
+The left-hand side is the rate of change of the non-dimensional
+mass $m' = \int_{-L/2}^{L/2} \eta \dd{x}$.
+Dividing both sides by $m'$ and recognizing that $\int_{-L/2}^{L/2}
+\eta^2 \dd{x}$ is the non-dimensional energy per wavelength $E'$
+gives the nondimensional mass growth rate $\Gamma/\omega_0$
+\begin{equation}
+  \frac{\Gamma}{\omega_0} =
+    \frac{c_0 \beta}{4}
+    - \frac{3\epsilon \beta}{4 c_0^2} \frac{E}{m}
+\end{equation}
+Redimensionalizing ($c_0=1$ non-dimensionally), we find
+\begin{equation}
+  \frac{\Gamma}{\omega_0} =
+    \frac{\beta}{4}
+    - \frac{3 \beta}{4} \frac{
+      \int_{-L/2}^{L/2} \eta^2 \dd{x}
+    }{
+      \int_{-L/2}^{L/2} h_0 \eta \dd{x}
+    }
+    \,.
+\end{equation}
+Additionally, if we assume a solitary wave ansatz $\eta_0 = H
+\sech(k_E (x-x_0))^2$ and assume $x_0 > 0$, $k_E x_0 \gg 1$, and
+integrate from $x=-\infty$ to $x=1/\beta \approx \infty$, we find
+\begin{equation}
+  \frac{\Gamma}{\omega_0}
+  \approx
+  \frac{\beta}{4} \pqty{1 - 2 \epsilon} \,.
+\end{equation}
+
 \section{Energy growth rate \label{sec:energy_growth_rate}}
 As a useful check on our earlier estimation of the magnitude of $P'$, we
 can derive the energy growth rate.
