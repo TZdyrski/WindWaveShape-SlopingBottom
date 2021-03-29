@@ -1362,9 +1362,9 @@ Redimensionalizing, we find
   \pqty{\pdv{t}+c\pdv{x}}
   \int_{-L/2}^{L/2}
   \rho_w \eta^2 \dd{x} =
-  \frac{1}{\omega_0 a^2} \int_{-L/2}^{L/2} \frac{P_J' (\partial_x
+  \frac{\omega_0}{a^2 k^2} \int_{-L/2}^{L/2} \frac{P_J' (\partial_x
     \eta)^2}{c} \dd{x}
-  + \frac{k}{\omega_0 a^2}
+  + \frac{k}{\omega_0 a^2 \epsilon}
     \int_{-L/2}^{L/2} \eta^2 \pdv{c}{x} \dd{x} \,.
 \end{equation}
 or
@@ -1372,10 +1372,10 @@ or
   \frac{1}{\omega_0 E} \pqty{\pdv{t}+c\pdv{x}} E =
   \epsilon
   \frac{
-    \int_{-L/2}^{L/2} P_J' (\partial_x \eta)^2/c \dd{x}/\omega_0
+    \int_{-L/2}^{L/2} P_J' (\partial_x \eta)^2 \omega_0/c \dd{x}
   }
   {
-    \int_{-L/2}^{L/2} k \eta^2 \dd{x}
+    \int_{-L/2}^{L/2} k^3 \eta^2 \dd{x}
   }
   +
   \frac{
@@ -1388,13 +1388,14 @@ or
 with $E = \rho_w \int_{-L/2}^{L/2} \eta^2 \dd{x}$ the average
 energy per wavelength.
 The left-hand side is simply $\gamma/\omega_0$.
-If, for simplicity, we consider a simple sinusoid $\eta_0 = A \cos(k x -
-\omega_0 t)$ and a planar beach $h(x) = 1-\beta k x$ with $\beta \ll 1$, we
-find
+If we consider a planar beach $h(x) = 1-\beta k x$ with $\beta \ll 1$,
+the right-most term becomes $-\beta/2$.
+Additionally, if we assume a solitary wave ansatz $\eta_0 = A
+\sech(kx)^2$, we find
 \begin{equation}
   \frac{\gamma}{\omega_0}
-  \approx \epsilon P_J' - \frac{1}{2} \beta
-  = \frac{P_J k}{\rho_w g} - \frac{1}{2} \beta \,.
+  \approx \frac{1}{5} \epsilon P_J' - \frac{1}{2} \beta
+  = \frac{1}{5} \frac{P_J k}{\rho_w g} - \frac{1}{2} \beta \,.
 \end{equation}
 
 % Bibliography
