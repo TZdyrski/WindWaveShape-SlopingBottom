@@ -2276,7 +2276,7 @@ def plot_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((2,1),dtype=object)
 
-    P = round(0.25/4,3)
+    P = float(kwargs.get('P'))
     slope = 0
 
     for indx_num, P_val in enumerate([P,-P]):
@@ -2389,7 +2389,7 @@ def plot_pos_neg_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((2,1),dtype=object)
 
-    P = 0.1/4
+    P = 0.025
     eps = 0.2
     slope = 0.005
 
@@ -4684,8 +4684,8 @@ def main():
     default_params = {
             'eps' : 0.2,
             'mu' : 0.8,
-            'P' : 0.2/4,
-            'nu_bi' : 3e-2/16,
+            'P' : 0.05,
+            'nu_bi' : 2e-3,
             'psi_P' : 3/4*np.pi,
             'forcing_type' : 'Jeffreys',
             'slope' : 0.015,
