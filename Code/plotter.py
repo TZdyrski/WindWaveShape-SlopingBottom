@@ -2578,11 +2578,11 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
     # Arrange data and parameters into 2d array for plotting
-    data_arrays = np.empty((2,1),dtype=object)
+    data_arrays = np.empty((3,2),dtype=object)
 
     P = float(kwargs.get('P'))
 
-    for indx_num, P_val in enumerate([P,-P]):
+    for indx_num, P_val in enumerate([P,P/4,0,0,-P,-P/4]):
         filename = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type' : 'solitary', **kwargs,
                 'P' : P_val})
@@ -2594,10 +2594,11 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx] = data_array
 
     ax_title=np.array([[r'$P /(\rho_w g L_0 \epsilon_0) = {P}$'],
-        [r'$P /(\rho_w g L_0 \epsilon_0) = {P}$']])
+        [r'$P /(\rho_w g L_0 \epsilon_0) = {P}$']]).T
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            ax_title=ax_title, show_inflection_points=False)
+            ax_title=ax_title, show_inflection_points=False,
+            axes_single_col=False)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
