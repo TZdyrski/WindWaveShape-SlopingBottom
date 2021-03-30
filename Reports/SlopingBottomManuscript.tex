@@ -99,6 +99,7 @@ Sloping Bottom}
   \item Wave shoaling
   \begin{itemize}
     \item Past observations and experiments \citep[\eg][]{elgar1985observations,cienfuegos2010wave}
+    \item Wind and wave shape experiments \citep[\eg]{douglass1990influence,feddersen2005wind}
     \item Numerical simulations \citep[\eg][]{johnson1973development,knowles2018shoaling}
   \end{itemize}
 \end{itemize}
@@ -128,7 +129,6 @@ and initial condition}
   \item Numerics
   \begin{itemize}
     \item Periodic domain
-    \item Definition of smoothed slope
     \item RK43 solver
     \item Validation
   \end{itemize}
@@ -149,6 +149,11 @@ and initial condition}
   \tag{\theequation\textit{a,b}}
   \label{eq:shape_stats_def}
 \end{equation}
+    \item Make distinction that shape parameters are \emph{space}
+      integrals clear for oceanographers used to time integrals
+    \item Make clear that for a flat bottom, interchanging $x$ and $t$
+      integrals is acceptable for shape parameters, but it is less
+      useful for variable bathymetry
   \end{itemize}
 \end{itemize}
 
@@ -307,6 +312,14 @@ and initial condition}
   \item Relate $a(x)/h(x)$ to break location
   \item Physical explanation for how wind affects break location
   \item Relate to unpublished surf ranch data?
+  \item Emphasize that spread in slope is greater than spread in height,
+    so wind impacts breaking (\ie{} slope) more than just making waves
+    bigger
+  \item Emphasize that 1) we previously showed wind affects wave shape
+    2) breaking is nonlinear and depends on wave shape and 3) here we
+    contribute a simple theory linking wind and wave breaking, motivated
+    by experiments/observations
+  \item Dialogue with \citet{douglass1990influence} and citing papers
 \end{itemize}
 \subsubsection{Breaker Type}
 \noindent
