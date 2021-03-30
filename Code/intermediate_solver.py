@@ -1797,13 +1797,6 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.2/4, psiP=3/4*np.pi,
                             # Run model
                             data, dataClass = default_solver(**parameters)
 
-                            if dataClass.tLen < tLen and \
-                                    np.max(data[:,-1]) > \
-                                    max_height*eps_val:
-                                # Stop all simulations at the same time
-                                tLen = dataClass.tLen
-                                print('Maximum height occurs at t='+str(tLen))
-
                             # Get default mu for solitary waves
                             if wave_type == 'solitary':
                                 parameters['mu'] = dataClass.mu
