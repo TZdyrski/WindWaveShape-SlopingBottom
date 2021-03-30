@@ -3945,7 +3945,7 @@ def plot_shape_statistics_solitary_bulk_peak_location(load_prefix, save_prefix, 
     data_arrays[0].attrs.pop('P', None)
 
     ax_xlabel = r'Peak Location $x_{{\text{{peak}}}}/h_0$'
-    ax_ylabel_list = ['Full Width'+'\n'+'Half Maximum'+'\n'+r'$x_{{\text{{FWHM}}}}/h(x)$',
+    ax_ylabel_list = ['Full Width'+'\n'+'Half Maximum'+'\n'+r'$L_{{\text{{W}}}}/h(x)$',
         'Skewness'+'\n'+r'$\Sk/\Sk_0$',
         'Asymmetry'+'\n'+'$\As$']
     ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
