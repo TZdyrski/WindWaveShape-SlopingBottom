@@ -12,67 +12,20 @@
 % Import custom style file containing common packages and options
 \setlength{\paperheight}{\pdfpageheight} % JFM class removes paperheight definition and hyperref raises a warning
 
-% Make 'paragraph' work like 'subsubsubsection'
-\usepackage{titlesec}
-\setcounter{secnumdepth}{4}
-\titleformat{\paragraph}
-{\normalfont\normalsize}{\theparagraph}{1em}{}
-\titlespacing*{\paragraph}
-{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
-
-\usepackage[section]{placeins} % force floats to appear in their subsection
-\let\Oldsection\section
-\renewcommand{\section}{\FloatBarrier\Oldsection}
-\let\Oldsubsection\subsection
-\renewcommand{\subsection}{\FloatBarrier\Oldsubsection}
-\let\Oldsubsubsection\subsubsection
-\renewcommand{\subsubsection}{\FloatBarrier\Oldsubsubsection}
-
 % Import custom style file containing common packages and options
 \usepackage{preamble}
 \graphicspath{{./Figures/}}
 
-% Useful definitions
-\newcommand{\htil}{\tilde{h}}
-\newcommand{\ctil}{\tilde{c}}
-
-% Discrete Fourier Transform
-\newcommand{\GenP}{\hat{P}_m}
-\newcommand{\POne}{\hat{P}_1}
-\newcommand{\PTwo}{\hat{P}_2}
-\newcommand{\PThree}{\hat{P}_3}
-\newcommand{\PFour}{\hat{P}_4}
-
-% Continuous Fourier Transform
-\newcommand{\GenPk}{\hat{P}(\kappa)}
-\newcommand{\PZerok}{\hat{P}(0)}
-
 % Define custom math symbols
-\DeclareMathOperator{\cn}{Cn}
-\DeclareMathOperator{\sn}{Sn}
-\DeclareMathOperator{\dn}{Dn}
-\DeclareMathOperator{\Heun}{H\textit{l}}
-\DeclareMathOperator{\sgn}{sgn}
-\DeclareMathOperator{\Ur}{Ur}
 \DeclareMathOperator{\Sk}{Sk}
 \DeclareMathOperator{\As}{As}
-\DeclareMathOperator{\Reyn}{Re}
-\DeclareMathOperator{\Stab}{S}
-%\DeclareMathOperator{\Bi}{Bi}
 
 \newcommand{\hilbert}{\mathcal{H}}
-
-% Define custom math functions
-\DeclarePairedDelimiter{\round}\lfloor\rceil
 
 % Define \im as Roman i
 \newcommand{\im}{\mathrm{i}}
 % Replace epsilon with varepsilon
 \renewcommand*{\epsilon}{\varepsilon}
-
-%% Use \thalf and \squart commands from JFM class
-%\newcommand\squart{\ensuremath{{\textstyle\frac{1}{4}}}}
-%\newcommand\thalf{\ensuremath{{\textstyle\frac{1}{2}}}}
 
 \title{Wind-Induced Changes to Surface Gravity Wave Shape on a Shallow,
 Sloping Bottom}
