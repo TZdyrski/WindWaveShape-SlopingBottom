@@ -1959,11 +1959,13 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2):
     periodic = True
     deriv_type = 'periodic_fd'
     physical_slope = 0
+    height = 2
 
-    F = -eps
+    F = -eps*height/2
 
     parameters = {
             'eps' : eps,
+            'height' : height,
             'P' : P,
             'F' : F,
             'nu_bi' : nu_bi,
