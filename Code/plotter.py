@@ -402,7 +402,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         default_subplot_adjust_params['top'] = 0.875
 
     if show_legend:
-        default_subplot_adjust_params['right'] = 0.825
+        default_subplot_adjust_params['right'] = 0.8
 
     if default_subplot_adjust_params != {}:
         fig.set_tight_layout(False)
