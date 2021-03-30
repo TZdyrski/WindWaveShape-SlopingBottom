@@ -3809,9 +3809,11 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             plot_fwhm=False, plot_relative_fwhm=False,
             plot_skewness=False, plot_asymmetry=False)
 
-#    # Make right axis show t=10
-#    for ax in fig.axes:
-#        ax.set_xlim(right=10)
+    ax = atleast_2d(fig.axes)
+    for ix in range(ax.shape[1]):
+        ax[0,ix].set_ylim(bottom=0)
+        ax[1,ix].set_ylim(bottom=0)
+        ax[-1,ix].set_ylim(-1,0)
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Production')
 
