@@ -2594,7 +2594,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
         [r'$P /(\rho_w g L_0 \epsilon_0) = {P}$']])
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            ax_title=ax_title, show_inflection_points=True)
+            ax_title=ax_title, show_inflection_points=False)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
