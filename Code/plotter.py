@@ -2621,11 +2621,11 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
     maximum_me = data_array.max(dim='x/h')
     minimum_me = data_array.min(dim='x/h')
     height_me = maximum_me - minimum_me
-    maximum_knowles = data_array.max(dim='x/h')
-    minimum_knowles = data_array.min(dim='x/h')
+    maximum_knowles = validation.max(dim='x/h')
+    minimum_knowles = validation.min(dim='x/h')
     height_knowles = maximum_knowles - minimum_knowles
-    maximum_analytic = data_array.max(dim='x/h')
-    minimum_analytic = data_array.min(dim='x/h')
+    maximum_analytic = analytic_solution.max(dim='x/h')
+    minimum_analytic = analytic_solution.min(dim='x/h')
     height_analytic = maximum_analytic - minimum_analytic
 
     heightRatio_me_analytic = height_me[{'t*sqrt(g/h)':-1}]/\
