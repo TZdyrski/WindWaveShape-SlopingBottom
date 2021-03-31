@@ -247,8 +247,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                     data_arrays[0,ix][x_coordinate]\
                     *np.sqrt(data_arrays[0,ix].attrs['mu'])\
                     *bathymetry_x_scale,
-                    kwargs={'physical_slope' : data_arrays[0,ix].attrs['slope'],
-                    'depth_ratio' : np.sqrt(data_arrays[0,ix].attrs['mu']),
+                    kwargs={'slope' : data_arrays[0,ix].attrs['slope'],
+                    'mu' : data_arrays[0,ix].attrs['mu'],
                     'mirror_domain_boundary' :
                         data_arrays[0,ix].attrs.get('mirror_domain_boundary', None),
                     **({'shelf_break' :
@@ -506,7 +506,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
 
             # Calculate offshore beach break and onshore beach break
             slope = data_arrays[iy,ix].attrs.get('slope',
-                    signature(depth).parameters['physical_slope'].default)
+                    signature(depth).parameters['slope'].default)
             min_depth = data_arrays[iy,ix].attrs.get('min_depth',
                     signature(depth).parameters['min_depth'].default)
             shelf_break = data_arrays[iy,ix].attrs.get('shelf_break',
@@ -654,9 +654,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                     xr.apply_ufunc(depth,
                         data_arrays[ix][x_coordinate]\
                         *np.sqrt(data_arrays[ix].attrs['mu']),
-                        kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
-                        'depth_ratio' :
-                        np.sqrt(data_arrays[ix].attrs['mu']),
+                        kwargs={'slope' : data_arrays[ix].attrs['slope'],
+                        'mu' : data_arrays[ix].attrs['mu'],
                         'mirror_domain_boundary' :
                             data_arrays[ix].attrs.get('mirror_domain_boundary', None),
                         **({'shelf_break' :
@@ -687,9 +686,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                     np.sqrt(xr.apply_ufunc(depth,
                         data_arrays[ix][x_coordinate]\
                         *np.sqrt(data_arrays[ix].attrs['mu']),
-                        kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
-                        'depth_ratio' :
-                        np.sqrt(data_arrays[ix].attrs['mu']),
+                        kwargs={'slope' : data_arrays[ix].attrs['slope'],
+                        'mu' : data_arrays[ix].attrs['mu'],
                         'mirror_domain_boundary' :
                             data_arrays[ix].attrs.get('mirror_domain_boundary', None),
                         **({'shelf_break' :
@@ -736,8 +734,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                     xr.apply_ufunc(depth,
                         data_arrays[ix][x_coordinate]\
                         *np.sqrt(data_arrays[ix].attrs['mu']),
-                        kwargs={'physical_slope' : data_arrays[ix].attrs['slope'],
-                        'depth_ratio' : np.sqrt(data_arrays[ix].attrs['mu']),
+                        kwargs={'slope' : data_arrays[ix].attrs['slope'],
+                        'mu' : data_arrays[ix].attrs['mu'],
                         'mirror_domain_boundary' :
                             data_arrays[ix].attrs.get('mirror_domain_boundary', None),
                         **({'shelf_break' :
@@ -3184,7 +3182,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     shoreline = xr.apply_ufunc(depth,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
-            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
+            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
                 'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
                 **({'shelf_break' :
                     data_arrays[0,0].attrs.get('shelf_break',
@@ -3201,7 +3199,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     / xr.apply_ufunc(depth_deriv,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
-            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
+            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
                 'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
                 **({'shelf_break' :
                     data_arrays[0,0].attrs.get('shelf_break',
@@ -3286,7 +3284,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     shoreline = xr.apply_ufunc(depth,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
-            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
+            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
                 'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
                 **({'shelf_break' :
                     data_arrays[0,0].attrs.get('shelf_break',
@@ -3303,7 +3301,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     / xr.apply_ufunc(depth_deriv,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
-            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
+            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
                 'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
                 **({'shelf_break' :
                     data_arrays[0,0].attrs.get('shelf_break',
@@ -3422,7 +3420,7 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
     break_depths = xr.apply_ufunc(depth,
             break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
             break_locations['slope'],
-            kwargs={'depth_ratio' : np.sqrt(data_arrays[0,0].attrs['mu']),
+            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
                 'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
                 **({'shelf_break' :
                     data_arrays[0,0].attrs.get('shelf_break',

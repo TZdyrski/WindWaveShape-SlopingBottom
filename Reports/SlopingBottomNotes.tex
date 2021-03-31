@@ -165,25 +165,25 @@ Denoting non-dimensional variables with primes, we have
   \eta &= H_0 \eta' = h_0 \epsilon \eta' \,, \\
   \phi &= \phi' H_0 L_0 \sqrt{\frac{g}{h_0}} =
     \frac{\phi'\epsilon}{\sqrt{\mu_E}}\sqrt{g h_0^3} \,, \\
-  h(x) &= \htil(\beta x) = \htil'(\beta x') h_0 \,.
+  h(x) &= \htil(\gamma x) = \htil'(\gamma x') h_0 \,.
   \end{aligned}
 \end{equation}
 Our system's dynamics are controlled by three small, non-dimensional
 parameters: $\epsilon \coloneqq H_0/h_0$, $\mu_E \coloneqq (h_0/L_0)^2$,
-$P /(\rho_w g L_0)$ and $\beta \coloneqq \partial_x h L_0 / h_0$.
+$P /(\rho_w g L_0)$ and $\gamma \coloneqq \partial_x h L_0 / h_0$.
 We will later require $\order{\epsilon} = \order{\mu_E} =
-\order{P/(\rho_w g L_0)} = \order{\beta}$.
+\order{P/(\rho_w g L_0)} = \order{\gamma}$.
 We have also specified that the depth varies slowly by defining a new
 depth function $\htil$, where the $x$-coordinate is stretched by a
-factor of $\beta$; this ensures that all derivatives $\partial_x h'$
-yield a factor of $\beta$ (\ie $\htil(q)$ varies on the scale of $q \sim
+factor of $\gamma$; this ensures that all derivatives $\partial_x h'$
+yield a factor of $\gamma$ (\ie $\htil(q)$ varies on the scale of $q \sim
 1$).
 Now, our non-dimensional equations take the form
 \begin{alignat}{2}
   0 &= \mu_E \phi'_{x'x'} + \mu_E \phi'_{y'y'} + \phi'_{z'z'} &&\qq{on}
     -1 < z' < \epsilon \eta' \,, \label{eq:laplace_nondim} \\
-  \phi'_{z'} &= -\mu \beta \htil'_{x'} \phi'_{x'} - \mu \beta \htil'_{y'} \phi'_{y'}
-    &&\qq{on} z'=-\htil'(\beta x') \,, \label{eq:bottom_bc_nondim} \\
+  \phi'_{z'} &= -\mu \gamma \htil'_{x'} \phi'_{x'} - \mu \gamma \htil'_{y'} \phi'_{y'}
+    &&\qq{on} z'=-\htil'(\gamma x') \,, \label{eq:bottom_bc_nondim} \\
   \phi'_{z'} &= \mu_E \eta'_{t'} +
     \epsilon \mu_E \phi'_{x'} \eta'_{x'} +
     \epsilon \mu_E \phi'_{y'} \eta'_{y'}
@@ -195,17 +195,17 @@ Now, our non-dimensional equations take the form
     \phi_{z'}^{\prime \, 2}} &&\qq{on} z'= \epsilon \eta' \,.
     \label{eq:dynamic_bc_nondim}
 \end{alignat}
-Here, we have used $\partial_x \htil = \beta \htil'$ with $\htil'
-\coloneqq \eval{\dv*{\htil(q)}{q}}_{q = \beta x}$.
+Here, we have used $\partial_x \htil = \gamma \htil'$ with $\htil'
+\coloneqq \eval{\dv*{\htil(q)}{q}}_{q = \gamma x}$.
 For our derivation of the modified KdV equation, we will only retain
 the first-order correction $\order{\mu}$ terms.
 Thus, the sloping bottom $\htil'_x$ term will not actually contribute.
 Instead, as we will show in \cref{sec:boussinesq} the weak slope
-assumption $\htil = \htil(\beta x)$ means the wave doesn't feel the slope of the
+assumption $\htil = \htil(\gamma x)$ means the wave doesn't feel the slope of the
 bottom; rather the water depth decreases adiabatically.
 \textbf{In other words, we will find that it is sufficient to replace the
 constant water depth $h$ in the ordinary Boussinesq equations with $h
-\to \htil(\beta x)$.
+\to \htil(\gamma x)$.
 We will drop the primes throughout the remainder of this section for
 readability.
 }
@@ -216,9 +216,9 @@ Laplace's equation.
 We will only require solutions accurate to $\order{\mu}$, but we must
 calculate $\phi$ to $\order{\mu^2}$ to deal with cancellations of $\mu$.
 We will do this be expanding $\phi$ in a Taylor series about the bottom
-$z=-\htil(\beta x)$:
+$z=-\htil(\gamma x)$:
 \begin{equation}
-  \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+\htil(\beta x)}^n\phi_n(x,t) \,.
+  \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+\htil(\gamma x)}^n\phi_n(x,t) \,.
 \end{equation}
 Derivatives in the $\vu{z}$ direction give
 \begin{equation}
@@ -287,8 +287,8 @@ implies
       \,.
   \end{split}
 \end{equation}
-Note that we removed the factor of $\beta$ to convert
-\cref{eq:bottom_bc_nondim} back to $\beta \htil' = \grad_X \htil$.
+Note that we removed the factor of $\gamma$ to convert
+\cref{eq:bottom_bc_nondim} back to $\gamma \htil' = \grad_X \htil$.
 This implies
 \begin{equation}
   \phi_1 = -\mu \frac{(\grad_X \htil) \vdot (\grad_X \phi_0)}{H}
@@ -342,21 +342,21 @@ If we assume $\mu \ll 1$, we have,
   \order{\mu^3} \,.
   \end{split}
 \end{equation}
-Recall that $\htil = \htil(\beta x)$.
-Thus, $\grad_X \htil = \beta \htil' \vu{x}$ with $\htil' \coloneqq
-\eval{\dv*{\htil(q)}{q}}_{q = \beta x}$, and $\phi$ simplifies to
+Recall that $\htil = \htil(\gamma x)$.
+Thus, $\grad_X \htil = \gamma \htil' \vu{x}$ with $\htil' \coloneqq
+\eval{\dv*{\htil(q)}{q}}_{q = \gamma x}$, and $\phi$ simplifies to
 \begin{equation}
   \begin{split}
     \phi &= \phi_0
     - \mu \frac{1}{2} (z+\htil)^2 \grad^2_X \phi_0
     \\&\qquad
     + \mu^2 \bqty{\frac{1}{24}(z+\htil)^4 \grad^4_X \phi_0
-    - \frac{\beta}{\mu}(z+\htil) \htil' \vu{x} \vdot (\grad_X \phi_0) } +
+    - \frac{\gamma}{\mu}(z+\htil) \htil' \vu{x} \vdot (\grad_X \phi_0) } +
     \order{\mu^3} \,.
   \end{split}
   \label{eq:phi_expansion}
 \end{equation}
-Here, we have assumed $\order{\beta} = \order{\mu}$.
+Here, we have assumed $\order{\gamma} = \order{\mu}$.
 Notice that this only differs from the flat-bottomed case at
 $\order{\mu^2}$.
 We will use this expansion for the remainder of the manuscript.
@@ -380,7 +380,7 @@ evaluated at $z=\epsilon \eta$, and truncate to $\order{\mu}$.
 Then, we have reduced our system to the Boussinesq equations with a
 pressure forcing term,
 \begin{gather}
-  \eta_t + H \grad^2_X \varphi + \pqty{\beta \htil' \vu{x} + \epsilon \grad_X \eta}
+  \eta_t + H \grad^2_X \varphi + \pqty{\gamma \htil' \vu{x} + \epsilon \grad_X \eta}
     \vdot \grad_X \varphi
     - \mu \frac{1}{6} H^3 \grad^4_X \varphi
     - \frac{1}{2} \mu \epsilon H^2 (\grad_X \eta) \vdot
@@ -396,7 +396,7 @@ Note that we have used the total depth $H\coloneqq \htil+\epsilon\eta$.
 Restricting our attention to one-dimensional waves,
 \cref{eq:boussinesq_kin,eq:boussinesq_dyn} become
 \begin{gather}
-  \eta_t + H \partial^2_x \varphi + \pqty{\beta \htil' + \epsilon \partial_x \eta}
+  \eta_t + H \partial^2_x \varphi + \pqty{\gamma \htil' + \epsilon \partial_x \eta}
     \partial_x \varphi
     - \mu \frac{1}{6} H^3 \partial^4_x \varphi
     - \frac{1}{2} \mu \epsilon H^2 (\partial_x \eta)
@@ -411,7 +411,7 @@ Further, we will now assume $\order{\epsilon} = \order{\mu} \ll 1$ which
 implies $\Ur = \order{1}$.
 This further simplifies to
 \begin{gather}
-  \eta_t + H \partial^2_x \varphi + \pqty{\beta \htil' + \epsilon \partial_x \eta}
+  \eta_t + H \partial^2_x \varphi + \pqty{\gamma \htil' + \epsilon \partial_x \eta}
     \partial_x \varphi
     - \mu \frac{1}{6} H^3 \partial^4_x \varphi
     = \order{\mu^2}
@@ -437,22 +437,22 @@ These are equivalent to the flat-bottom Boussinesq equations
 since we only retained terms up to $\order{\mu}$; the Taylor expansion
 of $\phi$ only differs from the flat-bottomed case at $\order{\mu^2}$,
 and we have dropped higher order terms when re-writing the $H^3$ term.
-This means that---for weak sloping bottoms $\htil = \htil(\beta x)$---we could
+This means that---for weak sloping bottoms $\htil = \htil(\gamma x)$---we could
 have simply begun from the flat-bottomed Boussinesq equations and
-replaced $h \to \htil(\beta x)$; \ie the weak sloping bottom is equivalent to
+replaced $h \to \htil(\gamma x)$; \ie the weak sloping bottom is equivalent to
 an adiabatic change of the water depth, without introducing any
 additional ``sloping bottom terms''.
 
 \section{\label{sec:intermediate} Modified KdV equation}
 We will expand our system in multiple time scales $t_n = \epsilon^n t$
-and multiple spatial scales $x_n = \beta^n x$ for $n= 0,1,2,\ldots$.
+and multiple spatial scales $x_n = \gamma^n x$ for $n= 0,1,2,\ldots$.
 Thus, all time derivative become
 \begin{equation}
   \pdv{t} \to \pdv{t_0} + \epsilon \pdv{t_1} + \ldots \,,
 \end{equation}
 and spatial derivatives become
 \begin{equation}
-  \pdv{x} \to \pdv{x_0} + \beta \pdv{x_1} + \ldots \,.
+  \pdv{x} \to \pdv{x_0} + \gamma \pdv{x_1} + \ldots \,.
 \end{equation}
 Then, we expand our variables in an asymptotic series of $\epsilon$
 \begin{align}
@@ -471,11 +471,11 @@ The equations now become
     & \pdv{\eta_0}{t_0} + \epsilon \pdv{\eta_0}{t_1}
       + \epsilon \pdv{\eta_1}{t_0}
       + \htil \pdv[2]{\varphi_0}{x_0} + \epsilon \htil \pdv[2]{\varphi_1}{x_0}
-      + \beta \htil \pdv{\varphi_0}{x_0}{x_1}
-      + \beta \htil \pdv{\varphi_0}{x_1}{x_0}
+      + \gamma \htil \pdv{\varphi_0}{x_0}{x_1}
+      + \gamma \htil \pdv{\varphi_0}{x_1}{x_0}
       + \epsilon \eta_0 \pdv[2]{\varphi_0}{x_0}
     \\ &\qquad
-      + \beta \htil' \pdv{\varphi_0}{x_0}
+      + \gamma \htil' \pdv{\varphi_0}{x_0}
       + \epsilon \pdv{\eta_0}{x_0} \pdv{\varphi_0}{x_0}
       - \mu \frac{1}{6} \htil^3 \pdv[4]{\varphi_0}{x_0}
       = \order{\mu^2}
@@ -493,8 +493,8 @@ The equations now become
 It will be useful to boost into a frame (denoted with tildes) moving
 with the linear, shallow-water phase speed $\ctil = \sqrt{\htil(x_1)}$:
 \begin{gather}
-  \tilde{\xi}_+ = - t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\beta x'_0)} \,, \\
-  \tilde{\xi}_- = t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\beta x'_0)} \,, \\
+  \tilde{\xi}_+ = - t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma x'_0)} \,, \\
+  \tilde{\xi}_- = t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma x'_0)} \,, \\
   \tilde{x}_1 = x_1 \,, \\
   \tilde{t}_1 = t_1 \,,
 \end{gather}
@@ -538,11 +538,11 @@ This gives
       + \frac{\epsilon}{\ctil^2(x_1)} \htil \pdv[2]{\varphi_1}{\xi_+}
       + 2 \frac{\epsilon}{\ctil^2(x_1)} \htil \pdv{\varphi_1}{\xi_+}{\xi_-}
       + \frac{\epsilon}{\ctil^2(x_1)} \htil \pdv[2]{\varphi_1}{\xi_-}
-      + \frac{\beta}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_+}{x_1}
-      + \frac{\beta}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_-}{x_1}
+      + \frac{\gamma}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_+}{x_1}
+      + \frac{\gamma}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_-}{x_1}
     \\ &\qquad
-      + \frac{\beta}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_+}{x_1}
-      + \frac{\beta}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_-}{x_1}
+      + \frac{\gamma}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_+}{x_1}
+      + \frac{\gamma}{\ctil(x_1)} \htil \pdv{\varphi_0}{\xi_-}{x_1}
       - \frac{\epsilon \ctil'(x_1)}{\ctil^2(x_1)} \htil \pdv{\varphi_0}{\xi_+}
       - \frac{\epsilon \ctil'(x_1)}{\ctil^2(x_1)} \htil \pdv{\varphi_0}{\xi_-}
     \\ &\qquad
@@ -550,8 +550,8 @@ This gives
       + 2\frac{\epsilon}{\ctil^2(x_1)} \eta_0 \pdv{\varphi_0}{\xi_+}{\xi_-}
       + \frac{\epsilon}{\ctil^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_-}
     \\ &\qquad
-      + \frac{\beta}{\ctil(x_1)} \htil' \pdv{\varphi_0}{\xi_+}
-      + \frac{\beta}{\ctil(x_1)} \htil' \pdv{\varphi_0}{\xi_-}
+      + \frac{\gamma}{\ctil(x_1)} \htil' \pdv{\varphi_0}{\xi_+}
+      + \frac{\gamma}{\ctil(x_1)} \htil' \pdv{\varphi_0}{\xi_-}
     \\ &\qquad
       + \frac{\epsilon}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
       + \frac{\epsilon}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_-}
@@ -645,20 +645,20 @@ order $\order{\epsilon}$.
     =
     \\ &\qquad
       - \pdv{\eta_0}{t_1}
-      - 2 \frac{\beta}{\epsilon} \ctil(x_1) \pdv{\varphi_0}{\xi_+}{x_1}
+      - 2 \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\varphi_0}{\xi_+}{x_1}
       + \ctil'(x_1) \pdv{\varphi_0}{\xi_+}
       - \frac{1}{\ctil^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
-      - \frac{\beta}{\epsilon} \frac{\htil'}{\ctil(x_1)} \pdv{\varphi_0}{\xi_+}
+      - \frac{\gamma}{\epsilon} \frac{\htil'}{\ctil(x_1)} \pdv{\varphi_0}{\xi_+}
     \\ &\qquad\qquad
       - \frac{1}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
       + \frac{\mu}{\epsilon} \htil \frac{1}{6} \pdv[4]{\varphi_0}{\xi_+}
     \\ &\qquad
     =
       - \pdv{f_0}{\xi_+}{t_1}
-      - 2 \frac{\beta}{\epsilon} \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
+      - 2 \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
       + \ctil'(x_1) \pdv{f_0}{\xi_+}
       - \frac{1}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
-      - \frac{\beta}{\epsilon} \frac{\htil'}{\ctil(x_1)} \pdv{f_0}{\xi_+}
+      - \frac{\gamma}{\epsilon} \frac{\htil'}{\ctil(x_1)} \pdv{f_0}{\xi_+}
     \\ &\qquad\qquad
       + \frac{1}{\ctil^2(x_1)} \pdv[2]{f_0}{\xi_+} \pdv{f_0}{\xi_+}
       + \frac{\mu}{\epsilon} \ctil^2(x_1) \frac{1}{6} \pdv[4]{f_0}{\xi_+}
@@ -690,8 +690,8 @@ We can eliminate $\eta_1$ from these equations to give
   \\ &\qquad
   =
     - 2 \pdv{f_0}{\xi_+}{t_1}
-    - 2 \frac{\beta}{\epsilon} \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
-    - \frac{\beta}{\epsilon} \ctil'(x_1) \pdv{f_0}{\xi_+}
+    - 2 \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
+    - \frac{\gamma}{\epsilon} \ctil'(x_1) \pdv{f_0}{\xi_+}
   \\ &\qquad\qquad
     - \frac{3}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
     - \frac{1}{3} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[4]{f_0}{\xi_+}
@@ -708,8 +708,8 @@ particular, this means we will choose
 Thus, the left hand side vanishes:
 \begin{equation}
   2 \pdv{f_0}{\xi_+}{t_1}
-  + 2 \frac{\beta}{\epsilon} \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
-  + \frac{\beta}{\epsilon} \ctil'(x_1) \pdv{f_0}{\xi_+}
+  + 2 \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{f_0}{\xi_+}{x_1}
+  + \frac{\gamma}{\epsilon} \ctil'(x_1) \pdv{f_0}{\xi_+}
   + \frac{3}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
   + \frac{1}{3} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[4]{f_0}{\xi_+}
   + \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_+}
@@ -719,8 +719,8 @@ Thus, the left hand side vanishes:
 Converting back to $\eta_0$ gives
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + \frac{\beta}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \frac{\beta}{\epsilon} \ctil'(x_1) \eta_0
+  + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \frac{\gamma}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_+}
@@ -739,8 +739,8 @@ If we choose the Generalized Miles forcing type, then
 This gives
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + \frac{\beta}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \frac{\beta}{\epsilon} \ctil'(x_1) \eta_0
+  + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \frac{\gamma}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \pdv{p_0(\xi_+ + \psi_P)}{\xi_+}
@@ -759,8 +759,8 @@ This gives the damped, variable-coefficient Korteweg-de Vries-Burgers
 equation,
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + \frac{\beta}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \frac{\beta}{\epsilon} \ctil'(x_1) \eta_0
+  + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \frac{\gamma}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{\xi_+}
@@ -773,7 +773,7 @@ KdV-Burgers (vcKdV-Burgers) equation (\ie without the term proportional
 to $\eta_0$) by defining a new quantity $H = \eta_0/\sqrt{\ctil(x_1)}$:
 \begin{equation}
   \frac{1}{\ctil(x_1)} \pdv{H}{t_1}
-  + \frac{\beta}{\epsilon} \pdv{H}{x_1}
+  + \frac{\gamma}{\epsilon} \pdv{H}{x_1}
   + \frac{3}{2} \frac{1}{\sqrt{\ctil^7(x_1)}} H \pdv{H}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil(x_1) \pdv[3]{H}{\xi_+}
   + \frac{1}{2} \frac{P_J}{\ctil^2(x_1)} \pdv[2]{H}{\xi_+}
@@ -794,7 +794,7 @@ of variables
 \end{equation}
 The equation becomes
 \begin{equation}
-  \frac{\beta}{\epsilon} \pdv{H}{X_1}
+  \frac{\gamma}{\epsilon} \pdv{H}{X_1}
   + \frac{3}{2} \ctil^{q-p-7/2}(X_1) H \pdv{H}{\Xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^{3q-p+1}(X_1) \pdv[3]{H}{\Xi_+}
   + \frac{1}{2} P_J \ctil^{2q-p-2}(X_1) \pdv[2]{H}{\Xi_+}
@@ -803,7 +803,7 @@ The equation becomes
 If we wish to make the dispersive and wind-forcing terms have constant
 coefficients, we choose $p=-8$ and $q=-3$ to give
 \begin{equation}
-  \frac{\beta}{\epsilon} \pdv{H}{X_1}
+  \frac{\gamma}{\epsilon} \pdv{H}{X_1}
   + \frac{3}{2} \ctil^{3/2}(X_1) H \pdv{H}{\Xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \pdv[3]{H}{\Xi_+}
   + \frac{1}{2} P_J \pdv[2]{H}{\Xi_+}
@@ -818,13 +818,13 @@ Since the solution $\eta_0(x_0,t_0) = f_0(\xi_+(x_0,t_0))$ only
 depends on the single coordinate $\xi_+$, we can transform back from
 $\xi_+$ the transformation back to $x_0$ and $t_0$ can be parameterized
 by either $x_0$ or $t_0$, rather than both in the full combination
-$\xi_+ = -t_0 + \int^{x_0}_0 \dd{x}/\ctil(\beta x)$.
+$\xi_+ = -t_0 + \int^{x_0}_0 \dd{x}/\ctil(\gamma x)$.
 Choosing $x_0$ means replacing $\partial_{\xi_+}$ with $\ctil(x_1)
 \partial_{x_0}$ in \cref{eq:kdv_burgers}:
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + \frac{\beta}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \frac{\beta}{\epsilon} \ctil'(x_1) \eta_0
+  + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{1}{2} \frac{\gamma}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{x_0}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{x_0}
   + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{x_0}
@@ -844,11 +844,11 @@ yields
   = 0 \,.
   \label{eq:vckdvb_lab_frame}
 \end{equation}
-Here, we have transformed back to $x = x_0$, $x = x_1/\beta$, $t =
+Here, we have transformed back to $x = x_0$, $x = x_1/\gamma$, $t =
 t_0$, and $t = t_1/\epsilon$.
-We have also defined $c(x) = \ctil(\beta x) = \sqrt{h(x)}$ and used
-$\ctil'(x_1) = \partial_x \ctil(\beta x)/\beta = \partial_x
-c(x)/\beta$.
+We have also defined $c(x) = \ctil(\gamma x) = \sqrt{h(x)}$ and used
+$\ctil'(x_1) = \partial_x \ctil(\gamma x)/\gamma = \partial_x
+c(x)/\gamma$.
 
 The solitary wave solutions of the unforced ($P=0$) KdV equation
 balance dispersion $\partial_x^3 \eta_0$ with focusing nonlinearity
@@ -864,11 +864,11 @@ Consider briefly the non-dimensional parameters we defined (for this
 paragraph only, we again denote non-dimensional variables by primes).
 The dimensional scales of relevance are $P/\rho_w$, $h_0$, $H_0$, $g$,
 $L_0$ (defined in some appropriate sense, such as the half-maximum half
-width of the initial soliton), and the physical slope $\beta$.
+width of the initial soliton), and the physical slope $\gamma$.
 From these, we get the five nondimensional parameters (from the
 Buckingham Pi theorem) $\epsilon \coloneqq H_0/h_0$, $P' \coloneqq
 P /(\rho_w g L_0 \epsilon_0)$, $\mu_E \coloneqq (h_0/L_0)^2$, and
-$\gamma \coloneqq L_0 \beta/h_0 = 2 \beta/\sqrt{\mu_E}$.
+$\gamma \coloneqq L_0 \gamma/h_0 = 2 \gamma/\sqrt{\mu_E}$.
 However, we have a constraint between the height $H_0$ and width of the
 soliton $L_0$ if it is to propagate without changing shape on a flat
 bottom.
@@ -891,8 +891,8 @@ However, changing $L_0$ \emph{will} change the non-dimensional
 variables.
 Taking $L_0 \to L_0/\lambda$ (and $\mu_E \to \lambda^2 \mu_E$) while
 holding the dimensional variables constant is equivalent to taking
-$(x_0',x_1',t_0',t_1',{P'}^2,\beta,{\nu_{bi}'}^{2/3}) \to
-\lambda (x_0',x_1',t_0',t_1',{P'}^2,\beta,{\nu_{bi}'}^{2/3})$ in
+$(x_0',x_1',t_0',t_1',{P'}^2,\gamma,{\nu_{bi}'}^{2/3}) \to
+\lambda (x_0',x_1',t_0',t_1',{P'}^2,\gamma,{\nu_{bi}'}^{2/3})$ in
 \cref{eq:kdv_burgers} ($\nu_{bi}'$ is the non-dimensional biviscosity
 $\nu_{bi}' \partial_{x'}^4 \eta'$ used for numerical stability).
 Therefore, we fix $L_0$ by choosing $\mu_E = (3/4) H_0' \epsilon$ (with
@@ -963,7 +963,7 @@ energy $E$ and skewness $\Sk$ by their initial values.
     $\epsilon$ & 0.05, 0.2 \\
     $\mu = (3/4) H_0 \epsilon$ & -- \\
     $\abs{P / (\rho_w g L_0 \epsilon)}$ & 0.003125, 0.00625, 0.0125, 0.025, 0.05 \\
-    $\beta$ & 0.005, 0.01, 0.015, 0.02, 0.025
+    $\gamma$ & 0.005, 0.01, 0.015, 0.02, 0.025
   \end{tabular}
   \caption{
     Range of nondimensional parameters simulated.
@@ -1144,7 +1144,7 @@ energy $E$ and skewness $\Sk$ by their initial values.
 
 Note that \citet{knowles2018shoaling} introduces additional
 non-dimensional parameters which can be expressed in terms of our
-$\epsilon$ and $\beta$ parameters.
+$\epsilon$ and $\gamma$ parameters.
 First, they defined a characteristic width of the soliton, $L_0$, in
 terms of the soliton height $a_0$ as
 \begin{equation}
@@ -1154,13 +1154,13 @@ terms of the soliton height $a_0$ as
 \end{equation}
 They also defined a characteristic beach width
 \begin{equation}
-  \frac{L_b}{h_0} \coloneqq \frac{1}{\beta} \,.
+  \frac{L_b}{h_0} \coloneqq \frac{1}{\gamma} \,.
 \end{equation}
 Finally, they defined the ratio of these two widths as
 \begin{equation}
   \gamma \coloneqq \frac{L_0}{L_b}
-  = \frac{\beta}{\sqrt{\mu_E}}
-  = \frac{\beta L_0}{h_0} \,.
+  = \frac{\gamma}{\sqrt{\mu_E}}
+  = \frac{\gamma L_0}{h_0} \,.
 \end{equation}
 
 The wind speed in \cref{tab:wind_speeds}, measured at a height
@@ -1200,7 +1200,7 @@ applied Laplace's equation and the bottom boundary condition to give
     - \mu \frac{1}{2} (z+\ctil^2)^2 \partial^2_x \varphi
     \\&\qquad
     + \mu^2 \bqty{\frac{1}{24}(z+\ctil^2)^4 \partial^4_x \varphi
-    - \frac{\beta}{\mu}(z+\ctil^2) 2 \ctil \ctil' (\partial_x \varphi) } +
+    - \frac{\gamma}{\mu}(z+\ctil^2) 2 \ctil \ctil' (\partial_x \varphi) } +
     \order{\mu^3} \,,
   \end{split}
   \label{eq:phi_def}
@@ -1212,7 +1212,7 @@ Using the vcKdV-Burgers equation \cref{eq:vckdvb_lab_frame}
 \begin{equation}
   \pdv{\eta}{t}
   + \ctil \pdv{\eta}{x}
-  + \frac{1}{2} \beta \eta \ctil'
+  + \frac{1}{2} \gamma \eta \ctil'
   + \frac{3}{2} \epsilon \frac{1}{\ctil^2} \eta \pdv{\eta}{x}
   + \frac{1}{6} \mu \ctil^2 \pdv[3]{\eta}{x}
   + \frac{1}{2} \epsilon \frac{P_J}{\ctil} \pdv[2]{\eta}{x}
@@ -1223,7 +1223,7 @@ and the kinematic boundary condition \cref{eq:kinematic_bc_varphi}
   \pdv{\eta}{t}
   + \ctil^2 \pdv[2]{\varphi}{x}
   + \epsilon \eta \pdv[2]{\varphi}{x}
-  + 2 \beta \ctil \ctil' \pdv{\varphi}{x}
+  + 2 \gamma \ctil \ctil' \pdv{\varphi}{x}
   + \epsilon \pdv{\eta}{x} \pdv{\varphi}{x}
   - \mu \frac{1}{6} \ctil^6 \pdv[4]{\varphi}{x}
   = 0 \,,
@@ -1244,7 +1244,7 @@ we can combine these to get
     \frac{1}{6} \ctil^6 \pdv[4]{\varphi}{x}
     + \frac{1}{6} \ctil^2 \pdv[3]{\eta}{x}
   }
-  + \beta \pqty{
+  + \gamma \pqty{
     2 \ctil \ctil' \pdv{\varphi}{x}
     - \frac{1}{2} \eta \ctil'
   }
@@ -1254,11 +1254,11 @@ we can combine these to get
 \end{equation}
 Now, to solve for $\varphi$ in terms of $\eta$, we use the ansatz
 \begin{equation}
-  \pdv{\varphi}{x} = \frac{1}{\ctil} \eta + \epsilon A + \beta B + \mu C
+  \pdv{\varphi}{x} = \frac{1}{\ctil} \eta + \epsilon A + \gamma B + \mu C
   \implies
   \pdv[2]{\varphi}{x} = \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon
   \pdv{A}{x}
-  + \beta \pqty{\pdv{B}{x} - \frac{\ctil'}{\ctil^2} \eta}
+  + \gamma \pqty{\pdv{B}{x} - \frac{\ctil'}{\ctil^2} \eta}
   + \mu \pdv{C}{x} \,.
   \label{eq:varphi_expr}
 \end{equation}
@@ -1278,7 +1278,7 @@ Inserting this into \cref{eq:vckdvb_and_kinematic} gives
     + \frac{1}{6} \ctil^2 \pdv[3]{\eta}{x}
     - \ctil^2 \pdv{C}{x}
   }
-  + \beta \pqty{
+  + \gamma \pqty{
     2 \eta \ctil'
     - \frac{1}{2} \eta \ctil'
     + \ctil^2 \pdv{B}{x}
@@ -1287,7 +1287,7 @@ Inserting this into \cref{eq:vckdvb_and_kinematic} gives
   = 0 \,.
   \end{split}
 \end{equation}
-Requiring that the coefficients of $\epsilon$, $\mu$, and $\beta$
+Requiring that the coefficients of $\epsilon$, $\mu$, and $\gamma$
 vanish independently means
 \begin{gather}
   A = \eta^2 \pqty{\frac{3}{4 \ctil^4} - \frac{1}{\ctil^3}}
@@ -1318,7 +1318,7 @@ into the equation for $u = \partial_x \phi$ \cref{eq:phi_def} gives
   }
   + \mu
     \frac{1}{6} \pqty{1 - 2 \ctil^3} \pdv[2]{\eta}{x}
-  + \beta \ctil'
+  + \gamma \ctil'
   \pqty{\frac{1}{\ctil^4} - \frac{3}{2 \ctil^2}} \int \dd{x} \eta
   \,,
 \end{equation}
@@ -1349,7 +1349,7 @@ $\alpha < 1$ we will chosen to be $0.8$):
   \\ &\qquad
   + \mu
     \frac{1}{6} \pqty{1 - 2 \ctil^3} \pdv[2]{\eta}{x}
-  + \beta \ctil'
+  + \gamma \ctil'
   \pqty{\frac{1}{\ctil^4} - \frac{3}{2 \ctil^2}} \int \dd{x} \eta
   \ge 1
   \,.
@@ -1374,8 +1374,8 @@ Denoting $x$ derivatives by primes, \cref{eq:vckdvb_lab_frame} is
 Then, integrating over a wavelength $L$ in $x$ (or $x \in (-\infty,
 x_b)$ for infinite wavelength waves, assuming the beach is located at
 $x=x_b$) and assuming $\eta_0 = \eta_0' = \eta_0'' = \eta_0'''$ at $x =
-\pm L/2$, and assuming $h = 1 + \beta x$ with $\beta \ll 1$, (\ie $c =
-c_0 \sqrt{1 + \beta x} \approx c_0 (1+\beta x /2)$) gives
+\pm L/2$, and assuming $h = 1 + \gamma x$ with $\gamma \ll 1$, (\ie $c =
+c_0 \sqrt{1 + \gamma x} \approx c_0 (1+\gamma x /2)$) gives
 \begin{equation}
   \begin{split}
     &\pdv{t} \int_{-L/2}^{L/2} \eta_0 \dd{x}
@@ -1387,14 +1387,14 @@ c_0 \sqrt{1 + \beta x} \approx c_0 (1+\beta x /2)$) gives
     } \dd{x}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \bqty{
-      \frac{c_0 \beta}{4} \eta_0
+      \frac{c_0 \gamma}{4} \eta_0
     } \dd{x}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \Bigl[
-    \frac{c_0 \beta}{2} x \pdv{\eta_0}{x}
-    - \frac{3\epsilon \beta}{4 c_0^2} x \pdv{\eta_0^2}{x}
-    + \frac{\mu c_0^2 \beta}{6} x \pdv[3]{\eta_0}{x}
-    - \frac{\epsilon P_J \beta}{4 c_0} x \pdv[2]{\eta_0}{x}
+    \frac{c_0 \gamma}{2} x \pdv{\eta_0}{x}
+    - \frac{3\epsilon \gamma}{4 c_0^2} x \pdv{\eta_0^2}{x}
+    + \frac{\mu c_0^2 \gamma}{6} x \pdv[3]{\eta_0}{x}
+    - \frac{\epsilon P_J \gamma}{4 c_0} x \pdv[2]{\eta_0}{x}
     \Bigr] \dd{x}
     \\&\qquad=
     -\eval{\bqty{
@@ -1405,30 +1405,30 @@ c_0 \sqrt{1 + \beta x} \approx c_0 (1+\beta x /2)$) gives
     }}^{L/2}_{L/2}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \bqty{
-    \frac{c_0 \beta}{4} \eta_0
+    \frac{c_0 \gamma}{4} \eta_0
     } \dd{x}
     \\ &\qquad\qquad
     + \int_{-L/2}^{L/2} \bqty{
-    \frac{c_0 \beta}{2} \eta_0
-    - \frac{3\epsilon \beta}{4 c_0^2} \eta_0^2
-    + \frac{\mu c_0^2 \beta}{6} \pdv[2]{\eta_0}{x}
-    - \frac{\epsilon P_J \beta}{4 c_0} \pdv{\eta_0}{x}
+    \frac{c_0 \gamma}{2} \eta_0
+    - \frac{3\epsilon \gamma}{4 c_0^2} \eta_0^2
+    + \frac{\mu c_0^2 \gamma}{6} \pdv[2]{\eta_0}{x}
+    - \frac{\epsilon P_J \gamma}{4 c_0} \pdv{\eta_0}{x}
     } \dd{x}
     \\&\qquad=
     - \int_{-L/2}^{L/2} \bqty{
-    \frac{c_0 \beta}{4} \eta_0
-    - \frac{c_0 \beta}{2} \eta_0
-    + \frac{3\epsilon \beta}{4 c_0^2} \eta_0^2
+    \frac{c_0 \gamma}{4} \eta_0
+    - \frac{c_0 \gamma}{2} \eta_0
+    + \frac{3\epsilon \gamma}{4 c_0^2} \eta_0^2
     } \dd{x}
     \\ &\qquad\qquad
     + \eval{\bqty{
-    \frac{\mu c_0^2 \beta}{6} \pdv[2]{\eta_0}{x}
-    - \frac{\epsilon P_J \beta}{4 c_0} \pdv{\eta_0}{x}
+    \frac{\mu c_0^2 \gamma}{6} \pdv[2]{\eta_0}{x}
+    - \frac{\epsilon P_J \gamma}{4 c_0} \pdv{\eta_0}{x}
     }}^{L/2}_{L/2}
     \\&\qquad=
     \int_{-L/2}^{L/2} \bqty{
-      \frac{c_0 \beta}{4} \eta_0
-      - \frac{3\epsilon \beta}{4 c_0^2} \eta_0^2
+      \frac{c_0 \gamma}{4} \eta_0
+      - \frac{3\epsilon \gamma}{4 c_0^2} \eta_0^2
     } \dd{x}
     \,.
   \end{split}
@@ -1440,14 +1440,14 @@ Dividing both sides by $m'$ and recognizing that $\int_{-L/2}^{L/2}
 gives the nondimensional mass growth rate $\Gamma/\omega_0$
 \begin{equation}
   \frac{\Gamma}{\omega_0} =
-    \frac{c_0 \beta}{4}
-    - \frac{3\epsilon \beta}{4 c_0^2} \frac{E}{m}
+    \frac{c_0 \gamma}{4}
+    - \frac{3\epsilon \gamma}{4 c_0^2} \frac{E}{m}
 \end{equation}
 Redimensionalizing ($c_0=1$ non-dimensionally), we find
 \begin{equation}
   \frac{\Gamma}{\omega_0} =
-    \frac{\beta}{4}
-    - \frac{3 \beta}{4} \frac{
+    \frac{\gamma}{4}
+    - \frac{3 \gamma}{4} \frac{
       \int_{-L/2}^{L/2} \eta^2 \dd{x}
     }{
       \int_{-L/2}^{L/2} h_0 \eta \dd{x}
@@ -1456,11 +1456,11 @@ Redimensionalizing ($c_0=1$ non-dimensionally), we find
 \end{equation}
 Additionally, if we assume a solitary wave ansatz $\eta_0 = H
 \sech(k_E (x-x_0))^2$ and assume $x_0 > 0$, $k_E x_0 \gg 1$, and
-integrate from $x=-\infty$ to $x=1/\beta \approx \infty$, we find
+integrate from $x=-\infty$ to $x=1/\gamma \approx \infty$, we find
 \begin{equation}
   \frac{\Gamma}{\omega_0}
   \approx
-  \frac{\beta}{4} \pqty{1 - 2 \epsilon} \,.
+  \frac{\gamma}{4} \pqty{1 - 2 \epsilon} \,.
 \end{equation}
 
 \section{Energy growth rate \label{sec:energy_growth_rate}}
@@ -1485,8 +1485,8 @@ derivatives with primes, we find
 Then, integrating over a wavelength $L$ in $x$ (or $x \in (-\infty,
 x_b)$ for infinite wavelength waves, assuming the beach is located at
 $x=x_b$) and assuming $\eta_0 = \eta_0' = \eta_0'' = \eta_0'''$ at $x =
-\pm L/2$, and assuming $h = 1 + \beta x$ with $\beta \ll 1$, (\ie $c =
-c_0 \sqrt{1 + \beta x} \approx c_0 (1+\beta x /2)$) gives
+\pm L/2$, and assuming $h = 1 + \gamma x$ with $\gamma \ll 1$, (\ie $c =
+c_0 \sqrt{1 + \gamma x} \approx c_0 (1+\gamma x /2)$) gives
 \begin{equation}
   \begin{split}
     &\pdv{t} \int_{-L/2}^{L/2} \frac{1}{2} \eta_0^2 \dd{x}
@@ -1499,18 +1499,18 @@ c_0 \sqrt{1 + \beta x} \approx c_0 (1+\beta x /2)$) gives
     } \dd{x}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \bqty{
-      \frac{c_0 \beta}{4} \eta_0^2
+      \frac{c_0 \gamma}{4} \eta_0^2
       -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
     } \dd{x}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \Bigl[
-    \frac{c_0 \beta}{4} x \pdv{\eta_0^2}{x}
-    - \frac{\epsilon \beta}{2 c_0^2} x \pdv{\eta_0^3}{x}
-    + \frac{\mu c_0^2 \beta}{12} x \pdv[3]{\eta_0^2}{x}
-    - \frac{\mu c_0^2 \beta}{4} x \pdv{x} \pqty{\pdv{\eta_0}{x}}^2
+    \frac{c_0 \gamma}{4} x \pdv{\eta_0^2}{x}
+    - \frac{\epsilon \gamma}{2 c_0^2} x \pdv{\eta_0^3}{x}
+    + \frac{\mu c_0^2 \gamma}{12} x \pdv[3]{\eta_0^2}{x}
+    - \frac{\mu c_0^2 \gamma}{4} x \pdv{x} \pqty{\pdv{\eta_0}{x}}^2
     \\ &\qquad\qquad\qquad
-    - \frac{\epsilon P_J \beta}{8 c_0} x \pdv[2]{\eta_0^2}{x}
-    +\frac{\epsilon P_J \beta}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+    - \frac{\epsilon P_J \gamma}{8 c_0} x \pdv[2]{\eta_0^2}{x}
+    +\frac{\epsilon P_J \gamma}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
     \Bigr] \dd{x}
     \\&\qquad=
     -\eval{\bqty{
@@ -1522,49 +1522,49 @@ c_0 \sqrt{1 + \beta x} \approx c_0 (1+\beta x /2)$) gives
     }}^{L/2}_{L/2}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \bqty{
-      \frac{c_0 \beta}{4} \eta_0^2
+      \frac{c_0 \gamma}{4} \eta_0^2
       -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
-      +\frac{\epsilon P_J \beta}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+      +\frac{\epsilon P_J \gamma}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
     } \dd{x}
     \\ &\qquad\qquad
     + \int_{-L/2}^{L/2} \bqty{
-    \frac{c_0 \beta}{4} \eta_0^2
-    - \frac{\epsilon \beta}{2 c_0^2} \eta_0^3
-    + \frac{\mu c_0^2 \beta}{12} \pdv[2]{\eta_0^2}{x}
-    - \frac{\mu c_0^2 \beta}{4} \pqty{\pdv{\eta_0}{x}}^2
-    - \frac{\epsilon P_J \beta}{8 c_0} \pdv{\eta_0^2}{x}
+    \frac{c_0 \gamma}{4} \eta_0^2
+    - \frac{\epsilon \gamma}{2 c_0^2} \eta_0^3
+    + \frac{\mu c_0^2 \gamma}{12} \pdv[2]{\eta_0^2}{x}
+    - \frac{\mu c_0^2 \gamma}{4} \pqty{\pdv{\eta_0}{x}}^2
+    - \frac{\epsilon P_J \gamma}{8 c_0} \pdv{\eta_0^2}{x}
     } \dd{x}
     \\&\qquad=
     -\int_{-L/2}^{L/2} \bqty{
-      \frac{c_0 \beta}{4} \eta_0^2
+      \frac{c_0 \gamma}{4} \eta_0^2
       -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
-      +\frac{\epsilon P_J \beta}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
-      -\frac{c_0 \beta}{4} \eta_0^2
-      + \frac{\epsilon \beta}{2 c_0^2} \eta_0^3
-      + \frac{\mu c_0^2 \beta}{4} \pqty{\pdv{\eta_0}{x}}^2
+      +\frac{\epsilon P_J \gamma}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+      -\frac{c_0 \gamma}{4} \eta_0^2
+      + \frac{\epsilon \gamma}{2 c_0^2} \eta_0^3
+      + \frac{\mu c_0^2 \gamma}{4} \pqty{\pdv{\eta_0}{x}}^2
     } \dd{x}
     \\ &\qquad\qquad
     + \eval{\bqty{
-    \frac{\mu c_0^2 \beta}{12} \pdv{\eta_0^2}{x}
-    - \frac{\epsilon P_J \beta}{8 c_0} \eta_0^2
+    \frac{\mu c_0^2 \gamma}{12} \pdv{\eta_0^2}{x}
+    - \frac{\epsilon P_J \gamma}{8 c_0} \eta_0^2
     }}^{L/2}_{L/2}
     \\&\qquad=
     -\int_{-L/2}^{L/2} \bqty{
-      \frac{c_0 \beta}{4} \eta_0^2
+      \frac{c_0 \gamma}{4} \eta_0^2
       -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
-      +\frac{\epsilon P_J \beta}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
-      -\frac{c_0 \beta}{4} \eta_0^2
-      + \frac{\epsilon \beta}{2 c_0^2} \eta_0^3
-      + \frac{\mu c_0^2 \beta}{4} \pqty{\pdv{\eta_0}{x}}^2
+      +\frac{\epsilon P_J \gamma}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+      -\frac{c_0 \gamma}{4} \eta_0^2
+      + \frac{\epsilon \gamma}{2 c_0^2} \eta_0^3
+      + \frac{\mu c_0^2 \gamma}{4} \pqty{\pdv{\eta_0}{x}}^2
     } \dd{x}
     \\&\qquad=
     -\int_{-L/2}^{L/2} \bqty{
       \pqty{
-      \frac{\mu c_0^2 \beta}{4}
+      \frac{\mu c_0^2 \gamma}{4}
       -\frac{\epsilon P_J}{2 c_0}
-      +\frac{\epsilon P_J \beta}{4 c_0} x
+      +\frac{\epsilon P_J \gamma}{4 c_0} x
       } \pqty{\pdv{\eta_0}{x}}^2
-      + \frac{\epsilon \beta}{2 c_0^2} \eta_0^3
+      + \frac{\epsilon \gamma}{2 c_0^2} \eta_0^3
     } \dd{x}
     \,.
   \end{split}
@@ -1572,7 +1572,7 @@ c_0 \sqrt{1 + \beta x} \approx c_0 (1+\beta x /2)$) gives
 The left-hand side is (half) the rate of change of the non-dimensional
 energy per wavelength $E' = \int_{-L/2}^{L/2} \eta^2 \dd{x}$.
 On the right-hand side, the leading-order term is $-\epsilon P_J/2 c_0$,
-which is the same as the flat-bottom case $\beta=0$.
+which is the same as the flat-bottom case $\gamma=0$.
 Dividing both sides by $E'$ gives the nondimensional growth rate
 $\gamma/\omega_0$
 \begin{equation}
@@ -1580,11 +1580,11 @@ $\gamma/\omega_0$
   =
     -\int_{-L/2}^{L/2} \bqty{
       \pqty{
-      \frac{\mu c_0^2 \beta}{2}
+      \frac{\mu c_0^2 \gamma}{2}
       -\frac{\epsilon P_J}{c_0}
-      +\frac{\epsilon P_J \beta}{2 c_0} x
+      +\frac{\epsilon P_J \gamma}{2 c_0} x
       } \pqty{\pdv{\eta_0}{x}}^2
-      + \frac{\epsilon \beta}{c_0^2} \eta_0^3
+      + \frac{\epsilon \gamma}{c_0^2} \eta_0^3
     } \dd{x}
    \pqty{
     \int_{-L/2}^{L/2}
@@ -1599,11 +1599,11 @@ Redimensionalizing ($c_0=1$ non-dimensionally), we find
   =
     -\int_{-k L/2}^{k L/2} \bqty{
       \pqty{
-      \frac{\mu \beta}{2}
+      \frac{\mu \gamma}{2}
       -\frac{P_J k_E}{\rho_w g}
-      +\frac{P_J k_E \beta}{2 \rho_w g} k_E x
+      +\frac{P_J k_E \gamma}{2 \rho_w g} k_E x
     } \pqty{\pdv{\eta_0}{x}}^2
-    + \frac{\beta}{h_0} \eta_0^3
+    + \frac{\gamma}{h_0} \eta_0^3
     } \dd{x}
    \pqty{
     \int_{-k L/2}^{k L/2}
@@ -1614,12 +1614,12 @@ Redimensionalizing ($c_0=1$ non-dimensionally), we find
 \end{equation}
 Additionally, if we assume a solitary wave ansatz $\eta_0 = H
 \sech(k_E (x-x_0))^2$ and assume $x_0 > 0$, $k_E x_0 \gg 1$, and
-integrate from $x=-\infty$ to $x=1/\beta \approx \infty$, we find
+integrate from $x=-\infty$ to $x=1/\gamma \approx \infty$, we find
 \begin{equation}
   \frac{\gamma}{\omega_0}
   \approx
-  \frac{1}{5} \frac{P_J k}{\rho_w g}\pqty{1-\frac{\beta k_E x_0}{2}}
-  -\frac{1}{10} \mu \beta - \frac{4}{5} \beta \epsilon \,.
+  \frac{1}{5} \frac{P_J k}{\rho_w g}\pqty{1-\frac{\gamma k_E x_0}{2}}
+  -\frac{1}{10} \mu \gamma - \frac{4}{5} \gamma \epsilon \,.
 \end{equation}
 
 % Bibliography

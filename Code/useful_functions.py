@@ -233,20 +233,21 @@ def get_var_stats(profile, var='x/h',periodic=True):
 # This corresponds to h(x) in the text; that is, this is the
 # depth (normalized by the initial depth h_0)
 # Here, slope is the physical slope (rise in meters)/(run in meters);
-# h/L_0 should be passed to depth_ratio to convert from physical slope
-# to (rise in h_0)/(run in L_0)
-def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
-        slope_break_param=10, min_depth=0.1,
-        mirror_domain_boundary=None):
+# mu = (h/L_0)**2 should be passed to convert from physical slope
+# to gamma = slope/sqrt(mu) = (rise in h_0)/(run in L_0)
+def depth(x, slope, mu=1, shelf_break=0, slope_break_param=10,
+        min_depth=0.1, mirror_domain_boundary=None):
     # Define depth; must have depth(-np.inf) = 1
 
-    slope = physical_slope/depth_ratio
+    # This is the gamma parameter defined by Knowles and Yeh 2018
+    # (doi:10.1017/jfm.2018.395)
+    gamma = slope/np.sqrt(mu)
 
     x = np.array(x)
 
     # The incomplete gamma function is undefined when the second
     # argument is -1, so hard-code it
-    if slope == 0:
+    if gamma == 0:
         return np.ones(x.shape)
 
     GammaInc = lambda n,x : sp.special.gammainc(1/n, np.abs(x)**n)*np.sign(x)
@@ -264,14 +265,14 @@ def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
     if n != np.inf:
         # Shift and stretch GammaInc to ensure it goes to 1 for x ->
         # -np.inf, to min_depth for x -> np.inf, has a maximum
-        # derivative of slope, and it is achieved at
-        # shelf_break + (1-min_depth)/2/slope, independent of
+        # derivative of gamma, and it is achieved at
+        # shelf_break + (1-min_depth)/2/gamma, independent of
         # slope_break_param (ie, the halfway down the beach slope if it
         # were a piecewise linear function with the same parameters)
         # That is, ensure the mid-slope x-location occurs at a constant
         # position.
         depth_ufunc = lambda x : (1+min_depth)/2-(1-min_depth)/2*GammaInc(n,
-                slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)\
+                gamma/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)\
                         -sp.special.gamma(1/n)/n)
     else:
         # For np.inf, GammaInc reduces to a piecewise linear function
@@ -280,7 +281,7 @@ def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
                     np.logical_not(np.isinf(x))), x, 0)
         # Simplify 1/n*gamma(1/n) -> 1 as n -> inf limit
         depth_ufunc = lambda x : (1+min_depth)/2-(1-min_depth)/2*PiecewiseLinear(
-                slope/(1-min_depth)*2*(x-shelf_break)-1)
+                gamma/(1-min_depth)*2*(x-shelf_break)-1)
 
     if mirror_domain_boundary is not None:
         depth = depth_ufunc(x)*(x <= mirror_domain_boundary) \
@@ -292,17 +293,16 @@ def depth(x, physical_slope, depth_ratio=1, shelf_break=0,
 
 # This corresponds to h'(x) in the text; that is, this is the
 # derivative of depth (normalized by the initial depth h_0)
-def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
-        slope_break_param=10, min_depth=0.1,
-        mirror_domain_boundary=None):
+def depth_deriv(x, slope, mu=1, shelf_break=0, slope_break_param=10,
+        min_depth=0.1, mirror_domain_boundary=None):
 
-    slope = physical_slope/depth_ratio
+    gamma = slope/np.sqrt(mu)
 
     x = np.array(x)
 
     # The incomplete gamma function is undefined when the second
     # argument is -1, so hard-code it
-    if slope == 0:
+    if gamma == 0:
         return np.zeros(x.shape)
 
     # Note: gammainc is the regularized incomplete gamma function
@@ -321,8 +321,8 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
                 ' was passed'))
 
     if n != np.inf:
-        depth_deriv_ufunc = lambda x : -slope/n*sp.special.gamma(1/n)*GammaIncDeriv(n,
-                slope/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)\
+        depth_deriv_ufunc = lambda x : -gamma/n*sp.special.gamma(1/n)*GammaIncDeriv(n,
+                gamma/(1-min_depth)*2/n*sp.special.gamma(1/n)*(x-shelf_break)\
                         -sp.special.gamma(1/n)/n)
     else:
         # For np.inf, GammaIncDeriv reduces to a piecewise linear function
@@ -330,8 +330,8 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
                 np.where(np.logical_and(np.logical_and(x < 1, x > -1),
                     np.logical_not(np.isinf(x))), 1, 0)
         # Simplify 1/n*gamma(1/n) -> 1 as n -> inf limit
-        depth_deriv_ufunc = lambda x : -slope*PiecewiseLinearDeriv(
-                slope/(1-min_depth)*2*(x-shelf_break)-1)
+        depth_deriv_ufunc = lambda x : -gamma*PiecewiseLinearDeriv(
+                gamma/(1-min_depth)*2*(x-shelf_break)-1)
 
     if mirror_domain_boundary is not None:
         depth_deriv = depth_deriv_ufunc(x)*(x <= mirror_domain_boundary) \
@@ -342,12 +342,12 @@ def depth_deriv(x, physical_slope, depth_ratio=1, shelf_break=0,
     return depth_deriv
 
 # derivative of depth, calculated automatically (normalized by the initial depth h_0)
-def depth_deriv_auto(x, physical_slope, depth_ratio=1, shelf_break=0,
+def depth_deriv_auto(x, slope, mu=1, shelf_break=0,
         slope_break_param=10, min_depth=0.1,
         mirror_domain_boundary=None):
 
-    depth_deriv = sp.misc.derivative(depth, x, dx=1e-6, args=(physical_slope,
-        depth_ratio, shelf_break, slope_break_param, min_depth,
+    depth_deriv = sp.misc.derivative(depth, x, dx=1e-6, args=(slope, mu,
+        shelf_break, slope_break_param, min_depth,
         mirror_domain_boundary))
 
     return depth_deriv

@@ -19,7 +19,7 @@ class kdvSystem():
     def __init__(self, A=None, B=None, C=None, F=None, G=None, P=None,
             H=None, J=None, nu_bi=None, psiP=0, diffeq='KdVB', eps=0.2,
             mu=None, height=1, t_wind_start=0, t_ramp=0,
-            slope=0, slope_nondim_ratio=None, slope_break_param=None,
+            slope=0, slope_break_param=None,
             shelf_break=0, min_depth=0.1,
             periodic=True, mirror_domain=True,
             *args, **kwargs):
@@ -84,10 +84,6 @@ class kdvSystem():
             likely not be the same as the slope of the nondimensional
             coordinates, which is (nondim rise)/(nondim run) = (physical
             slope)*(run units)/(rise units). Default is 0.
-        slope_nondim_ratio : float or None
-            The ratio for converting from the physical slope to the
-            coordinate slope, ie (run units)/(rise units). If None,
-            slope_nondim_ratio is sqrt(mu). Default is None.
         slope_break_param: int or None
             The parameter determining the sharpness of the transition
             from flat-bottom to sloping bottom. Default is None.
@@ -204,11 +200,6 @@ class kdvSystem():
         else:
             self.periodic = periodic
 
-        if slope_nondim_ratio is None:
-            depth_ratio = np.sqrt(self.mu)
-        else:
-            depth_ratio = slope_nondim_ratio
-
         if shelf_break is not None:
             self.shelf_break = shelf_break
         else:
@@ -218,8 +209,7 @@ class kdvSystem():
         # later, in set_spatial_grid, once we know the original,
         # non-doubled domain length
 
-        speed = lambda x : np.sqrt(depth(x, physical_slope=slope,
-            depth_ratio = depth_ratio,
+        speed = lambda x : np.sqrt(depth(x, slope=slope, mu=self.mu,
             mirror_domain_boundary=self.mirror_domain_boundary,
             shelf_break=self.shelf_break,
             **({'slope_break_param' : slope_break_param} if
@@ -227,14 +217,14 @@ class kdvSystem():
 
         B_prior = self.B
         self.B = lambda x,t : B_prior(x,t)\
-                /depth(x, physical_slope=slope, depth_ratio = depth_ratio,
+                /depth(x, slope=slope, mu=self.mu,
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
                             slope_break_param is not None else {}))
         C_prior = self.C
         self.C = lambda x,t : C_prior(x,t)\
-                *depth(x, physical_slope=slope, depth_ratio = depth_ratio,
+                *depth(x, slope=slope, mu=self.mu,
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
@@ -243,7 +233,7 @@ class kdvSystem():
         self.F = lambda x,t : F_prior(x,t)*speed(x)
         G_prior = self.G
         self.G = lambda x,t : G_prior(x,t)\
-                /np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio,
+                /np.sqrt(depth(x, slope=slope, mu=self.mu,
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
@@ -252,12 +242,12 @@ class kdvSystem():
         # since the flat bottom case gives J_prior=0
         J_prior = self.J
         self.J = lambda x,t : J_prior(x,t)\
-                +1/4*depth_deriv(x, physical_slope=slope, depth_ratio = depth_ratio,
+                +1/4*depth_deriv(x, slope=slope, mu=self.mu,
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
                             slope_break_param is not None else {}))/\
-                np.sqrt(depth(x, physical_slope=slope, depth_ratio = depth_ratio,
+                np.sqrt(depth(x, slope=slope, mu=self.mu,
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
@@ -1753,9 +1743,9 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.2/4, psiP=3/4*np.pi,
             for P_val in P*np.array([1,1/2,1/4,1/8,1/16,0,-1/16,-1/8,-1/4,-1/2,-1]):
 
                 for eps_val in eps*np.array([1,1/4]):
-                    base_physical_slope = 0.015
+                    base_slope = 0.015
 
-                    for physical_slope in base_physical_slope*np.array([5/3,4/3,1,2/3,1/3]):
+                    for slope in base_slope*np.array([5/3,4/3,1,2/3,1/3]):
 
                         # Generate default mu
                         mu = kdvSystem(eps=eps).mu
@@ -1770,14 +1760,14 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.2/4, psiP=3/4*np.pi,
                                     # don't duplicate the calculation
                                     continue
 
-                            nondim_slope = physical_slope/np.sqrt(mu_val)
+                            gamma = slope/np.sqrt(mu_val)
                             min_depth = signature(kdvSystem.__init__).parameters['min_depth'].default
 
                             # Set domain length
                             x_flat_bottom = 20
                             x_flat_top = 20
                             xLen = x_flat_bottom + x_flat_top + \
-                                    (1-min_depth)/nondim_slope
+                                    (1-min_depth)/gamma
 
                             # Put slope_break at x=0
                             xOffset = -xLen/2 + x_flat_bottom
@@ -1797,7 +1787,7 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.2/4, psiP=3/4*np.pi,
                                     'initial_peak' : initial_peak,
                                     'tLen' : tLen,
                                     'periodic' : True,
-                                    'slope' : physical_slope,
+                                    'slope' : slope,
                                     }
 
                             # Jeffreys does not just psiP
@@ -1885,7 +1875,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2/8):
     tLen_on_s = 28.21
     tLen = tLen_on_s*np.sqrt(g_sec_sq_on_m*h0_on_m)/h0_on_m*h0_k_E
 
-    physical_slope = 1/50
+    slope = 1/50
     # This value most closely matches (in an RMS sense) the matlab
     # smooth'ed piecewise linear function used by Knowles and Yeh
     slope_break_param = 112
@@ -1905,7 +1895,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=3e-2/8):
             'tLen' : tLen,
             'tNum' : tNum,
             'initial_peak' : initial_peak,
-            'slope' : physical_slope,
+            'slope' : slope,
             'slope_break_param' : slope_break_param,
             'min_depth' : min_depth,
             'mirror_domain' : mirror_domain,
@@ -1951,7 +1941,7 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.2, P=0,
     xLen = 25
     periodic = True
     deriv_type = 'periodic_fd'
-    physical_slope = 0
+    slope = 0
 
     F = -eps/2
 
@@ -1964,7 +1954,7 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.2, P=0,
             'forcing_type' : 'Jeffreys',
             'tLen' : tLen,
             'max_xLen' : xLen,
-            'slope' : physical_slope,
+            'slope' : slope,
             'periodic' : periodic,
             'deriv_type' : deriv_type,
             }
@@ -2034,7 +2024,7 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0,
     tLen_on_s = 28.21
     tLen = tLen_on_s*np.sqrt(g_sec_sq_on_m*h0_on_m)/h0_on_m*h0_k_E
 
-    physical_slope = 0
+    slope = 0
 
     mirror_domain = True
     deriv_type = 'FFT'
@@ -2051,7 +2041,7 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0,
             'tLen' : tLen,
             'tNum' : tNum,
             'initial_peak' : initial_peak,
-            'slope' : physical_slope,
+            'slope' : slope,
             'min_depth' : min_depth,
             'mirror_domain' : mirror_domain,
             'deriv_type' : deriv_type,
@@ -2096,7 +2086,7 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.2,
     xLen = 25
     periodic = True
     deriv_type = 'periodic_fd'
-    physical_slope = 0
+    slope = 0
 
     F = -eps/2
     for P_val in P*np.array([1,0.5,0,-0.5,-1]):
@@ -2110,7 +2100,7 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.2,
                 'forcing_type' : 'Jeffreys',
                 'tLen' : tLen,
                 'max_xLen' : xLen,
-                'slope' : physical_slope,
+                'slope' : slope,
                 'periodic' : periodic,
                 'deriv_type' : deriv_type,
                 }

@@ -495,7 +495,7 @@ def time_fractions(signal,fractions=[0,1/2,1]):
 def trim_time(signal):
 
     slope = signal.attrs.get('slope',
-            signature(depth).parameters['physical_slope'].default)
+            signature(depth).parameters['slope'].default)
 
     if slope != 0:
         # Determine signal half-width L_0/h_0 (in terms of Knowles and
@@ -668,7 +668,7 @@ def generate_statistics(filename=None, data_array=None,
         attrs=data_array.attrs)
 
     slope = data_array.attrs.get('slope',
-            signature(depth).parameters['physical_slope'].default)
+            signature(depth).parameters['slope'].default)
 
     if trim_statistics and slope != 0:
         # Only consider signal between the starting peak and the ending peak
