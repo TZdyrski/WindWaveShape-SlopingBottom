@@ -2356,6 +2356,29 @@ def plot_flat_bottom_knowles_validation(load_prefix, save_prefix, *args, **kwarg
     ax[0,0].plot(analytic_solution['x/L_0'],analytic_solution, c='r',
             ls=':')
 
+    maximum_me = data_array.max(dim='x/h')
+    minimum_me = data_array.min(dim='x/h')
+    height_me = maximum_me - minimum_me
+    maximum_knowles = data_array.max(dim='x/h')
+    minimum_knowles = data_array.min(dim='x/h')
+    height_knowles = maximum_knowles - minimum_knowles
+    maximum_analytic = data_array.max(dim='x/h')
+    minimum_analytic = data_array.min(dim='x/h')
+    height_analytic = maximum_analytic - minimum_analytic
+
+    heightRatio_me_analytic = height_me[{'t*sqrt(g/h)':-1}]/\
+            height_analytic[{'t*sqrt(g/h)':0}]
+    heightRatio_knowles_analytic = height_knowles[{'t*sqrt(g/h)':-1}]/\
+            height_analytic[{'t*sqrt(g/h)':0}]
+    heightRatio_me_knowles = height_me[{'t*sqrt(g/h)':-1}]/\
+            height_knowles[{'t*sqrt(g/h)':0}]
+    print('One minus ratio of height (max-min) of mine to analytic solution:'+\
+            str(1-heightRatio_me_analytic.values))
+    print('One minus ratio of height (max-min) of Knowles to analytic solution:'+\
+            str(1-heightRatio_knowles_analytic.values))
+    print('One minus ratio of height (max-min) of mine to Knowles:'+\
+            str(1-heightRatio_me_knowles.values))
+
     texplot.savefig(fig,save_prefix+'Flat-Bottom-Knowles-Validation')
 
 def plot_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs):
