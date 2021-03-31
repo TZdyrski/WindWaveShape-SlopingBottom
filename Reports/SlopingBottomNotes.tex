@@ -170,9 +170,17 @@ Denoting non-dimensional variables with primes, we have
 \end{equation}
 Our system's dynamics are controlled by three small, non-dimensional
 parameters: $\epsilon \coloneqq H_0/h_0$, $\mu_E \coloneqq (h_0/L_0)^2$,
-$P /(\rho_w g L_0)$ and $\gamma \coloneqq \partial_x h L_0 / h_0$.
+$P /(\rho_w g L_0)$ and $\gamma \coloneqq (\partial_x h) L_0 / h_0$.
+For linearly sloping beaches with angle $\theta$, $\gamma = L_0/L_b =
+\tan(\theta)L_0/h_0$ with $L_b \coloneqq h_0 / \partial_x h(x)$ the
+characteristic beach width.
+Thus, we see that $\gamma= L_0/L_b$ is the same as the parameter defined
+by \citet{knowles2018shoaling}.
 We will later require $\order{\epsilon} = \order{\mu_E} =
 \order{P/(\rho_w g L_0)} = \order{\gamma}$.
+This is equivalent to requiring $\partial_x h = \order{\gamma
+\sqrt{\mu}}$; for $\mu = \gamma = 0.1$, this gives a $\partial_x h =
+\tan(\theta) \approx 0.031$, or approximately \SI{1.8}{\degree}.
 We have also specified that the depth varies slowly by defining a new
 depth function $\htil$, where the $x$-coordinate is stretched by a
 factor of $\gamma$; this ensures that all derivatives $\partial_x h'$
