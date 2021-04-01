@@ -508,7 +508,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
                             +
                             data_arrays[iy,ix][kwargs.get('x_coordinate',x_coordinate)][0])/2
             # Determine half-width
-            half_width = 1/np.sqrt(data_arrays[iy,ix].attrs['mu'])/2
+            half_width = 1/np.sqrt(data_arrays[iy,ix].attrs['mu'])
 
             # Calculate offshore beach break and onshore beach break
             slope = data_arrays[iy,ix].attrs.get('slope',

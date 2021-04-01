@@ -571,7 +571,7 @@ def trim_time(signal):
     if slope != 0:
         # Determine signal half-width L_0/h_0 (in terms of Knowles and
         # Yeh's L_0 parameter)
-        half_width = 1/np.sqrt(float(signal.attrs['mu']))/2
+        half_width = 1/np.sqrt(float(signal.attrs['mu']))
 
         # Calculate offshore beach break and onshore beach break
         min_depth = signal.attrs.get('min_depth',
