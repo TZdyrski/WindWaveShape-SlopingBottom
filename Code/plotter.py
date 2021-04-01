@@ -477,11 +477,22 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
         # Put kwargs last so any parameters will overwrite the defaults
         # we've provided
         **kwargs,
+        # Provide sharey after kwargs to ensure that yaxes aren't
+        # shared, which is necessary since we later manually share the
+        # axes
+        'sharey':'none',
         })
 
     if kwargs.get('plot_bathymetry',True):
         ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
             data_arrays.shape[1]))
+
+        for ix in range(ax.shape[1]):
+            ax[-1,ix].sharey(ax[-1,0])
+            if ix > 0:
+                ax[-1,ix].yaxis.set_tick_params(which='both', labelleft=False, labelright=False)
+                ax[-1,ix].yaxis.offsetText.set_visible(False)
+                ax[-1,ix].yaxis.label.set_visible(False)
 
         ax = np.delete(ax,-1,0)
     else:
@@ -491,19 +502,11 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
     # since that will make plot_bathymetry share a y-axes also, which we
     # don't want)
     for iy,ix in np.ndindex(ax.shape):
-        # It is possible an axis is already being shared
-        # Eg. 2x2 axes with sharey='rows' so ax[0,0] and ax[0,1] share
-        # y-axis, and ax[1,0] and ax[1,1] share y-axes
-        # Then, when doing the following ax[iy,ix].sharey command,
-        # ax[0,1] will share with ax[0,0] (no change); ax[1,0] will
-        # share with ax[0,0] (good); ax[1,1] will throw and error since
-        # it is already sharing with ax[1,0]. However, this is OK since
-        # ax[1,0] is now sharing with ax[0,0], so by the transitive
-        # property, ax[1,1] is already sharing with ax[0,0]
-        try:
-            ax[iy,ix].sharey(ax[0,0])
-        except:
-            pass
+        ax[iy,ix].sharey(ax[0,0])
+        if ix > 0:
+            ax[iy,ix].yaxis.set_tick_params(which='both', labelleft=False, labelright=False)
+            ax[iy,ix].yaxis.offsetText.set_visible(False)
+            ax[iy,ix].yaxis.label.set_visible(False)
 
     # Zoom in on solitary wave
     for iy, ix in np.ndindex(ax.shape):
