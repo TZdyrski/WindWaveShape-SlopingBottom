@@ -22,7 +22,7 @@ from useful_functions import round_sig_figs, derivative, \
         spatial_xarray_derivative, get_var_stats,\
         find_peak_indices, find_peak_coords, interpolated_peak_coords,\
         find_inflection_heights, depth, find_other_dimension, \
-        calculate_froude
+        calculate_froude, calculate_water_velocity
 
 def skewness(profile, var='t*sqrt(g/h)', periodic=False):
     """Get the skewness of the solution calculated with
@@ -223,6 +223,42 @@ def breaking_froude_time(profile, breaking_froude=None, var='x/h',
         breaking_time = (max_froude_over_space >= breaking_froude).idxmax()
 
     return breaking_time
+
+def water_velocities(profile, var='x/h', periodic=True):
+    def calculate_water_velocity_shim(profile, x, **kwargs):
+        # apply_ufunc inflates a 1D array into a 2D array, but
+        # calculate_water_velocity expects a 1D array, so squeeze it first
+        x = np.squeeze(x)
+        froude = calculate_water_velocity(profile, x, **kwargs)
+        return froude
+
+    _,_,dx = get_var_stats(profile, var=var, periodic=periodic)
+    if periodic:
+        deriv_type = 'periodic_fd'
+    else:
+        deriv_type = 'gradient'
+
+    # Calculate the water velocity at each location and time
+    # Note: calculate_water_velocity takes values normalized in the
+    # manner of the manuscript: eta'=eta/h/eps and x'=x/L_0, so we need
+    # to rescale the current variables eta'=eta/h to eta'/eps=eta/h/eps
+    # and x'=x/h to x'/sqrt(mu)=x/h/(h/L_0)=x/L_0
+    # (Primes denote the nondim variables used throughout this solver)
+    water_velocities = xr.apply_ufunc(calculate_water_velocity_shim,
+            profile/profile.attrs['eps'],
+            profile[var]*np.sqrt(profile.attrs['mu']),
+            input_core_dims=[[var],[var]],
+            output_core_dims=[[var]],
+            kwargs={'deriv_type' : deriv_type,
+                **profile.attrs,
+                'slope' : profile.attrs['slope'],
+                'dx' : dx*np.sqrt(profile.attrs['mu'])},
+            vectorize=True,
+            )
+
+    water_velocities.attrs = profile.attrs
+
+    return water_velocities
 
 def spatial_fourier_transform(profile, repeat_times = 5):
     xLen,xNum,dx = get_var_stats(profile,
@@ -1521,6 +1557,31 @@ def process_snapshot_slopes(load_prefix, save_prefix, *args, **kwargs):
         data_csv.save_data(data_array, save_prefix+'Slopes',
                 **data_array.attrs, stack_coords=True)
 
+def process_snapshot_velocities(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshots'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
+
+        # Calculate water velocities
+        data_array = water_velocities(data_array)
+        data_array = data_array.copy(data=data_array*data_array.attrs['eps'])
+
+        # Trim times
+        data_array = trim_time(data_array).T
+
+        # Save snapshots
+        data_csv.save_data(data_array, save_prefix+'Water-Velocities',
+                **data_array.attrs, stack_coords=True)
+
 def process_slope_statistics(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
@@ -1740,6 +1801,7 @@ def main():
 #            'trig_statistics' : process_trig_statistics,
 #            'long_statistics' : process_long_statistics,
             'snapshot_slopes' : process_snapshot_slopes,
+            'snapshot_velocities' : process_snapshot_velocities,
             'slope_statistics' : process_slope_statistics,
             'slope_max' : process_slope_maximums,
 #            'power_spec_vs_kappa' : process_power_spec_vs_kappa,

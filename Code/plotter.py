@@ -3161,16 +3161,15 @@ def plot_pos_neg_slope_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal-GM')
 
 def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
-    for filename_base in ['Snapshots', 'Knowles-Validation', \
-            'Flat-Bottom-Comoving-Validation',
-            'Flat-Bottom-Knowles-Validation']:
+    for filename_base in ['Snapshots']:
 
         filenames = data_csv.find_filenames(load_prefix,
                 filename_base, allow_multiple_files=True)
 
         for filename in filenames:
 
-            ax_ylabel = ['Wave'+'\n'+r'profile $\eta / h_0$']
+            ax_ylabel_list = []
+            data_array_list = []
 
             # Extract data
             data_array = data_csv.load_data(filename, stack_coords=True)
@@ -3182,21 +3181,19 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
             else:
                 data_array.attrs['L_beach/h_0'] = 1/data_array.attrs['slope']
 
+            data_array_list.append(data_array)
+
+            ax_ylabel_list.append('Wave'+'\n'+r'profile $\eta / h_0$')
+
             # Did we calculate slopes?
             try:
                 slope_filename = data_csv.find_filenames(load_prefix,
                         'Slopes', parameters=data_array.attrs)
             except:
                 # There were no slope filenames
-
-                # Arrange data and parameters into 2d array for plotting
-                data_arrays = np.empty((1,1),dtype=object)
-
+                pass
             else:
                 # There was a slope filenames
-
-                # Arrange data and parameters into 2d array for plotting
-                data_arrays = np.empty((2,1),dtype=object)
 
                 # Extract data
                 slope_array = data_csv.load_data(slope_filename, stack_coords=True)
@@ -3208,14 +3205,85 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
                 else:
                     slope_array.attrs['L_beach/h_0'] = 1/slope_array.attrs['slope']
 
-                data_arrays[1,0] = slope_array
+                # Append y-label
+                ax_ylabel_list.append(r'Wave'+'\n'+r'Slope $\abs{{\partial \eta/ \partial x}}$')
+
+                data_array_list.append(slope_array)
+
+            # Did we calculate water velocities?
+            try:
+                velocity_filename = data_csv.find_filenames(load_prefix,
+                        'Water-Velocities', parameters=data_array.attrs)
+            except:
+                # There were no velocity filenames
+                pass
+            else:
+                # There was a velocity filenames
+
+                # Extract data
+                velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+
+                # Append additional parameters
+                velocity_array.attrs['L_0/h_0'] = np.sqrt(2/3/velocity_array.attrs['eps'])
+                if velocity_array.attrs.get('velocity',0)  == 0:
+                    velocity_array.attrs['L_beach/h_0'] = np.inf
+                else:
+                    velocity_array.attrs['L_beach/h_0'] = 1/velocity_array.attrs['velocity']
 
                 # Append y-label
-                ax_ylabel.append(r'Wave'+'\n'+r'Slope $\abs{{\partial \eta/ \partial x}}$')
+                ax_ylabel_list.append(r'Water'+'\n'+r'Velocity $u/\sqrt{{g h_0}}$')
 
-            data_arrays[0,0] = data_array
+                # Add phase speed
+                # Did we calculate maximum?
+                try:
+                    statistics_filename = data_csv.find_filenames(load_prefix,
+                            'Shape-Statistics', parameters=data_array.attrs)
+                except:
+                    # There were no statistics filenames
+                    pass
+                else:
+                    # Extract data
+                    statistics = data_csv.load_data(statistics_filename, stack_coords=False)
 
-            ax_ylabel = atleast_2d(ax_ylabel)
+                    # There was a statistics filenames
+                    heights = statistics['max(eta)/h']
+
+                    depths = xr.apply_ufunc(depth,
+                        data_array['x/h']*np.sqrt(data_array.attrs['mu']),
+                        data_array.attrs['slope'],
+                        kwargs={'mu' : data_array.attrs['mu'],
+                            'mirror_domain_boundary' : data_array.attrs.get('mirror_domain_boundary', None),
+                            **({'shelf_break' :
+                                data_array.attrs.get('shelf_break',
+                                    None)} if
+                                data_array.attrs.get('shelf_break',
+                                    None) is not None else {}),
+                            **({'slope_break_param' :
+                                data_array.attrs.get('slope_break_param',
+                                    None)} if
+                                data_array.attrs.get('slope_break_param',
+                                    None) is not None else {}),
+                            **({'min_depth' :
+                                data_array.attrs.get('min_depth', None)}
+                                if data_array.attrs.get('min_depth',
+                                    None) is not None else {})
+                            },
+                        vectorize=True)
+
+                    c = np.sqrt(depths+heights)
+                    c = c.assign_coords({'t*sqrt(g/h)':np.inf})
+                    velocity_array = xr.concat([velocity_array, c],
+                            dim='t*sqrt(g/h)')
+
+                data_array_list.append(velocity_array)
+
+            ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
+
+            # Arrange data and parameters into 2d array for plotting
+            data_arrays = np.empty((ax_ylabel.size,1),dtype=object)
+            for iy,_ in enumerate(data_array_list):
+                data_arrays[iy,0] = data_array_list[iy]
+
             ax_title = r'$\epsilon_0 = {eps}$,'+\
                     r' $P = {P}$,'+\
                     r' $\beta = {slope}$,'+\
@@ -3228,6 +3296,7 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
                     ax_ylabel=ax_ylabel, show_inflection_points=False,
                     plot_bathymetry=True, wind_arrows=False,
                     title_pos=(0,1.2), ax_title=ax_title,
+                    all_sharey=False,
                     )
 
             # Rename files
