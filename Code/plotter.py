@@ -416,7 +416,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
     return fig
 
 def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
-        wind_arrows=True, axes_single_col=True,
+        wind_arrows=True, axes_single_col=True, all_sharey=True,
         show_inflection_points=False, inflections_to_check=None,
         adjust_ax_lims=True, **kwargs):
 
@@ -480,33 +480,35 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
         # Provide sharey after kwargs to ensure that yaxes aren't
         # shared, which is necessary since we later manually share the
         # axes
-        'sharey':'none',
+        **({'sharey':'none'} if all_sharey else {}),
         })
 
     if kwargs.get('plot_bathymetry',True):
         ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
             data_arrays.shape[1]))
 
-        for ix in range(ax.shape[1]):
-            ax[-1,ix].sharey(ax[-1,0])
-            if ix > 0:
-                ax[-1,ix].yaxis.set_tick_params(which='both', labelleft=False, labelright=False)
-                ax[-1,ix].yaxis.offsetText.set_visible(False)
-                ax[-1,ix].yaxis.label.set_visible(False)
+        if all_sharey:
+            for ix in range(ax.shape[1]):
+                ax[-1,ix].sharey(ax[-1,0])
+                if ix > 0:
+                    ax[-1,ix].yaxis.set_tick_params(which='both', labelleft=False, labelright=False)
+                    ax[-1,ix].yaxis.offsetText.set_visible(False)
+                    ax[-1,ix].yaxis.label.set_visible(False)
 
         ax = np.delete(ax,-1,0)
     else:
         ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
 
-    # Share all y-axes (don't use sharey=True in plot_multiplot_template
-    # since that will make plot_bathymetry share a y-axes also, which we
-    # don't want)
-    for iy,ix in np.ndindex(ax.shape):
-        ax[iy,ix].sharey(ax[0,0])
-        if ix > 0:
-            ax[iy,ix].yaxis.set_tick_params(which='both', labelleft=False, labelright=False)
-            ax[iy,ix].yaxis.offsetText.set_visible(False)
-            ax[iy,ix].yaxis.label.set_visible(False)
+    if all_sharey:
+        # Share all y-axes (don't use sharey=True in plot_multiplot_template
+        # since that will make plot_bathymetry share a y-axes also, which we
+        # don't want)
+        for iy,ix in np.ndindex(ax.shape):
+            ax[iy,ix].sharey(ax[0,0])
+            if ix > 0:
+                ax[iy,ix].yaxis.set_tick_params(which='both', labelleft=False, labelright=False)
+                ax[iy,ix].yaxis.offsetText.set_visible(False)
+                ax[iy,ix].yaxis.label.set_visible(False)
 
     # Zoom in on solitary wave
     for iy, ix in np.ndindex(ax.shape):
