@@ -43,15 +43,15 @@ class kdvSystem():
             Sets the time scale of problem. Default is 1.
         B : float or None
             Sets the importance of the nonlinearity. Default is
-            3/2*eps/depth.
+            3/2*eps/sqrt(depth).
         C : float or None
             Sets the importance of the dispersivity. Default is
-            1/6*mu*depth.
+            1/6*mu*depth^(5/2).
         F : float or None
             Sets the background current strength. Default is sqrt(depth).
         G : float or None
             Sets the strength of the damping. If None, determine G from
-            G=-1/2*P*eps/sqrt(depth), where P is the pressure forcing
+            G=-1/2*P*eps*sqrt(depth), where P is the pressure forcing
             strength. Default is 0.
         H : float or None
             Sets the strength of the higher-order damping. Positive H is
@@ -235,23 +235,23 @@ class kdvSystem():
 
         B_prior = self.B
         self.B = lambda x,t : B_prior(x,t)\
-                /depth(x, slope=slope, mu=self.mu,
+                /np.sqrt(depth(x, slope=slope, mu=self.mu,
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
-                            slope_break_param is not None else {}))
+                            slope_break_param is not None else {})))
         C_prior = self.C
         self.C = lambda x,t : C_prior(x,t)\
                 *depth(x, slope=slope, mu=self.mu,
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
-                            slope_break_param is not None else {}))
+                            slope_break_param is not None else {}))**(5/2)
         F_prior = self.F
         self.F = lambda x,t : F_prior(x,t)*speed(x)
         G_prior = self.G
         self.G = lambda x,t : G_prior(x,t)\
-                /np.sqrt(depth(x, slope=slope, mu=self.mu,
+                *np.sqrt(depth(x, slope=slope, mu=self.mu,
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if

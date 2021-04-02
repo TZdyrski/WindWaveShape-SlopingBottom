@@ -825,9 +825,9 @@ Choosing $x_0$ means replacing $\partial_{\xi_+}$ with $\ctil(x_1)
   \pdv{\eta_0}{t_1}
   + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
   + \frac{1}{2} \frac{\gamma}{\epsilon} \ctil'(x_1) \eta_0
-  + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{x_0}
-  + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{x_0}
-  + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{x_0}
+  + \frac{3}{2} \frac{1}{\ctil(x_1)} \eta_0 \pdv{\eta_0}{x_0}
+  + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^5(x_1) \pdv[3]{\eta_0}{x_0}
+  + \frac{1}{2} P_J \ctil(x_1) \pdv[2]{\eta_0}{x_0}
   = 0 \,.
 \end{equation}
 Finally, multiplying this equation by $\epsilon$ and adding the
@@ -838,9 +838,9 @@ yields
   \pdv{\eta_0}{t}
   + c \pdv{\eta_0}{x}
   + \frac{1}{2} \pdv{c}{x} \eta_0
-  + \frac{3}{2} \epsilon \frac{1}{c^2} \eta_0 \pdv{\eta_0}{x}
-  + \frac{1}{6} \mu c^2 \pdv[3]{\eta_0}{x}
-  + \frac{1}{2} \epsilon \frac{P_J}{c} \pdv[2]{\eta_0}{x}
+  + \frac{3}{2} \epsilon \frac{1}{c} \eta_0 \pdv{\eta_0}{x}
+  + \frac{1}{6} \mu c^5 \pdv[3]{\eta_0}{x}
+  + \frac{1}{2} \epsilon P_J c \pdv[2]{\eta_0}{x}
   = 0 \,.
   \label{eq:vckdvb_lab_frame}
 \end{equation}
@@ -1213,9 +1213,9 @@ Using the vcKdV-Burgers equation \cref{eq:vckdvb_lab_frame}
   \pdv{\eta}{t}
   + \ctil \pdv{\eta}{x}
   + \frac{1}{2} \gamma \eta \ctil'
-  + \frac{3}{2} \epsilon \frac{1}{\ctil^2} \eta \pdv{\eta}{x}
-  + \frac{1}{6} \mu \ctil^2 \pdv[3]{\eta}{x}
-  + \frac{1}{2} \epsilon \frac{P_J}{\ctil} \pdv[2]{\eta}{x}
+  + \frac{3}{2} \epsilon \frac{1}{\ctil} \eta \pdv{\eta}{x}
+  + \frac{1}{6} \mu \ctil^5 \pdv[3]{\eta}{x}
+  + \frac{1}{2} \epsilon P_J \ctil \pdv[2]{\eta}{x}
   = 0 \,,
 \end{equation}
 and the kinematic boundary condition \cref{eq:kinematic_bc_varphi}
@@ -1236,13 +1236,13 @@ we can combine these to get
   + \epsilon \pqty{
     \eta \pdv[2]{\varphi}{x}
     + \pdv{\eta}{x} \pdv{\varphi}{x}
-    - \frac{3}{2} \frac{1}{\ctil^2} \eta \pdv{\eta}{x}
-    - \frac{1}{2} \frac{P_J}{\ctil} \pdv[2]{\eta}{x}
+    - \frac{3}{2} \frac{1}{\ctil} \eta \pdv{\eta}{x}
+    - \frac{1}{2} P_J \ctil \pdv[2]{\eta}{x}
   }
   \\ & \qquad
   - \mu \pqty{
     \frac{1}{6} \ctil^6 \pdv[4]{\varphi}{x}
-    + \frac{1}{6} \ctil^2 \pdv[3]{\eta}{x}
+    + \frac{1}{6} \ctil^5 \pdv[3]{\eta}{x}
   }
   + \gamma \pqty{
     2 \ctil \ctil' \pdv{\varphi}{x}
@@ -1268,21 +1268,21 @@ Inserting this into \cref{eq:vckdvb_and_kinematic} gives
   & \epsilon \pqty{
     \frac{1}{\ctil} \eta \pdv{\eta}{x}
     + \frac{1}{\ctil} \eta \pdv{\eta}{x}
-    - \frac{3}{2} \frac{1}{\ctil^2} \eta \pdv{\eta}{x}
-    - \frac{1}{2} \frac{P_J}{\ctil} \pdv[2]{\eta}{x}
+    - \frac{3}{2} \frac{1}{\ctil} \eta \pdv{\eta}{x}
+    - \frac{1}{2} P_J \ctil \pdv[2]{\eta}{x}
     + \ctil^2 \pdv{A}{x}
   }
   \\ & \qquad
   - \mu \pqty{
     \frac{1}{6} \ctil^5 \pdv[3]{\eta}{x}
-    + \frac{1}{6} \ctil^2 \pdv[3]{\eta}{x}
+    + \frac{1}{6} \ctil^5 \pdv[3]{\eta}{x}
     - \ctil^2 \pdv{C}{x}
   }
   + \gamma \pqty{
     2 \eta \ctil'
     - \frac{1}{2} \eta \ctil'
     + \ctil^2 \pdv{B}{x}
-    - \frac{1}{\ctil^2} \eta \ctil'
+    - \eta \ctil'
   }
   = 0 \,.
   \end{split}
@@ -1290,15 +1290,14 @@ Inserting this into \cref{eq:vckdvb_and_kinematic} gives
 Requiring that the coefficients of $\epsilon$, $\mu$, and $\gamma$
 vanish independently means
 \begin{gather}
-  A = \eta^2 \pqty{\frac{3}{4 \ctil^4} - \frac{1}{\ctil^3}}
-    + \frac{1}{2} \frac{P_J}{\ctil^3} \pdv{\eta}{x}
+  A = -\frac{1}{4 \ctil^3} \eta^2
+    + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
   \,,
   \\
-  B = \ctil' \pqty{\frac{1}{\ctil^4} - \frac{3}{2 \ctil^2}}
-    \int^x_{+\infty} \dd{x} \eta
+  B = -\frac{\ctil'}{2 \ctil^2} \int^x_{+\infty} \dd{x} \eta
   \,,
   \\
-  C = \frac{1}{6} \pqty{1 + \ctil^3} \pdv[2]{\eta}{x} \,.
+  C = \frac{\ctil^3}{3} \pdv[2]{\eta}{x} \,.
 \end{gather}
 Here, we chose the lower integration limit so that the integral gives
 zero ahead of ($+x$-direction) of the wave, and is non-zero behind the
@@ -1313,13 +1312,11 @@ into the equation for $u = \partial_x \phi$ \cref{eq:phi_def} gives
 \begin{equation}
   u = \frac{1}{\ctil} \eta
   + \epsilon \bqty{
-    \eta^2 \pqty{\frac{3}{4 \ctil^4} - \frac{1}{\ctil^3}}
-    + \frac{1}{2} \frac{P_J}{\ctil^3} \pdv{\eta}{x}
+    -\frac{1}{4 \ctil^3} \eta^2
+    + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
   }
-  + \mu
-    \frac{1}{6} \pqty{1 - 2 \ctil^3} \pdv[2]{\eta}{x}
-  + \gamma \ctil'
-  \pqty{\frac{1}{\ctil^4} - \frac{3}{2 \ctil^2}} \int \dd{x} \eta
+  - \mu \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
+  - \gamma \frac{\ctil'}{2 \ctil^2} \int \dd{x} \eta
   \,,
 \end{equation}
 where we inserted $z = \epsilon \eta$.
@@ -1337,23 +1334,17 @@ but that is acceptable for this inequality.
 We then get the condition for convective breaking (with a free parameter
 $\alpha < 1$ we will chosen to be $0.8$):
 \begin{equation}
-  \begin{split}
-  &- \frac{\alpha}{\epsilon} \ctil
+  - \frac{\alpha}{\epsilon} \ctil
   +
   \frac{1}{\ctil} \eta
   - \frac{\alpha}{2} \ctil \max(\eta)
   + \epsilon \bqty{
-    \eta^2 \pqty{\frac{3}{4 \ctil^4} - \frac{1}{\ctil^3}}
-    + \frac{1}{2} \frac{P_J}{\ctil^3} \pdv{\eta}{x}
+    -\frac{1}{4 \ctil^3} \eta^2
+    + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
   }
-  \\ &\qquad
-  + \mu
-    \frac{1}{6} \pqty{1 - 2 \ctil^3} \pdv[2]{\eta}{x}
-  + \gamma \ctil'
-  \pqty{\frac{1}{\ctil^4} - \frac{3}{2 \ctil^2}} \int \dd{x} \eta
-  \ge 1
+  - \mu \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
+  - \gamma \frac{\ctil'}{2 \ctil^2} \int \dd{x} \eta
   \,.
-  \end{split}
 \end{equation}
 
 \appendix
@@ -1366,9 +1357,9 @@ Denoting $x$ derivatives by primes, \cref{eq:vckdvb_lab_frame} is
   \pdv{\eta_0}{t}
   + c \eta_0'
   + \frac{1}{2} c' \eta_0
-  + \frac{3 \epsilon}{4 c^2} \pqty{\eta_0^2}'
-  + \frac{\mu c^2}{6} \eta_0'''
-  + \frac{\epsilon P_J}{2 c} \eta_0''
+  + \frac{3 \epsilon}{4 c} \pqty{\eta_0^2}'
+  + \frac{\mu c^5}{6} \eta_0'''
+  + \frac{\epsilon P_J c}{2} \eta_0''
   = 0 \,.
 \end{equation}
 Then, integrating over a wavelength $L$ in $x$ (or $x \in (-\infty,
@@ -1381,9 +1372,9 @@ c_0 \sqrt{1 + \gamma x} \approx c_0 (1+\gamma x /2)$) gives
     &\pdv{t} \int_{-L/2}^{L/2} \eta_0 \dd{x}
     = -\int_{-L/2}^{L/2} \bqty{
     c_0 \pdv{\eta_0}{x}
-    + \frac{3\epsilon}{4 c_0^2} \pdv{\eta_0^2}{x}
-    + \frac{\mu c_0^2}{6} \pdv[3]{\eta_0}{x}
-    + \frac{\epsilon P_J}{2 c_0} \pdv[2]{\eta_0}{x}
+    + \frac{3\epsilon}{4 c_0} \pdv{\eta_0^2}{x}
+    + \frac{\mu c_0^5}{6} \pdv[3]{\eta_0}{x}
+    + \frac{\epsilon P_J c_0}{2} \pdv[2]{\eta_0}{x}
     } \dd{x}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \bqty{
@@ -1392,16 +1383,16 @@ c_0 \sqrt{1 + \gamma x} \approx c_0 (1+\gamma x /2)$) gives
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \Bigl[
     \frac{c_0 \gamma}{2} x \pdv{\eta_0}{x}
-    - \frac{3\epsilon \gamma}{4 c_0^2} x \pdv{\eta_0^2}{x}
-    + \frac{\mu c_0^2 \gamma}{6} x \pdv[3]{\eta_0}{x}
-    - \frac{\epsilon P_J \gamma}{4 c_0} x \pdv[2]{\eta_0}{x}
+    - \frac{3\epsilon \gamma}{8 c_0} x \pdv{\eta_0^2}{x}
+    + \frac{5\mu c_0^5 \gamma}{12} x \pdv[3]{\eta_0}{x}
+    + \frac{\epsilon P_J c_0 \gamma}{4} x \pdv[2]{\eta_0}{x}
     \Bigr] \dd{x}
     \\&\qquad=
     -\eval{\bqty{
     c_0 \pdv{\eta_0}{x}
-    + \frac{3\epsilon}{4 c_0^2} \pdv{\eta_0^2}{x}
-    + \frac{\mu c_0^2}{6} \pdv[3]{\eta_0}{x}
-    + \frac{\epsilon P_J}{2 c_0} \pdv[2]{\eta_0}{x}
+    + \frac{3\epsilon}{4 c_0} \pdv{\eta_0^2}{x}
+    + \frac{\mu c_0^5}{6} \pdv[3]{\eta_0}{x}
+    + \frac{\epsilon P_J c_0}{2} \pdv[2]{\eta_0}{x}
     }}^{L/2}_{L/2}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \bqty{
@@ -1410,25 +1401,25 @@ c_0 \sqrt{1 + \gamma x} \approx c_0 (1+\gamma x /2)$) gives
     \\ &\qquad\qquad
     + \int_{-L/2}^{L/2} \bqty{
     \frac{c_0 \gamma}{2} \eta_0
-    - \frac{3\epsilon \gamma}{4 c_0^2} \eta_0^2
-    + \frac{\mu c_0^2 \gamma}{6} \pdv[2]{\eta_0}{x}
-    - \frac{\epsilon P_J \gamma}{4 c_0} \pdv{\eta_0}{x}
+    - \frac{3\epsilon \gamma}{8 c_0} \eta_0^2
+    + \frac{5\mu c_0^5 \gamma}{12} \pdv[2]{\eta_0}{x}
+    + \frac{\epsilon P_J c_0 \gamma}{4} \pdv{\eta_0}{x}
     } \dd{x}
     \\&\qquad=
     - \int_{-L/2}^{L/2} \bqty{
     \frac{c_0 \gamma}{4} \eta_0
     - \frac{c_0 \gamma}{2} \eta_0
-    + \frac{3\epsilon \gamma}{4 c_0^2} \eta_0^2
+    + \frac{3\epsilon \gamma}{8 c_0} \eta_0^2
     } \dd{x}
     \\ &\qquad\qquad
     + \eval{\bqty{
-    \frac{\mu c_0^2 \gamma}{6} \pdv{\eta_0}{x}
-    - \frac{\epsilon P_J \gamma}{4 c_0} \eta_0
+    \frac{5 \mu c_0^5 \gamma}{12} \pdv{\eta_0}{x}
+    + \frac{\epsilon P_J c_0 \gamma}{4} \eta_0
     }}^{L/2}_{L/2}
     \\&\qquad=
     \int_{-L/2}^{L/2} \bqty{
       \frac{c_0 \gamma}{4} \eta_0
-      - \frac{3\epsilon \gamma}{4 c_0^2} \eta_0^2
+      - \frac{3\epsilon \gamma}{8 c_0} \eta_0^2
     } \dd{x}
     \,.
   \end{split}
@@ -1441,13 +1432,13 @@ gives the nondimensional mass growth rate $\Gamma/\omega_0$
 \begin{equation}
   \frac{\Gamma}{\omega_0} =
     \frac{c_0 \gamma}{4}
-    - \frac{3\epsilon \gamma}{4 c_0^2} \frac{E}{m}
+    - \frac{3\epsilon \gamma}{8 c_0} \frac{E}{m}
 \end{equation}
 Redimensionalizing ($c_0=1$ non-dimensionally), we find
 \begin{equation}
   \frac{\Gamma}{\omega_0} =
     \frac{\gamma}{4}
-    - \frac{3 \gamma}{4} \frac{
+    - \frac{3 \gamma}{8} \frac{
       \int_{-L/2}^{L/2} \eta^2 \dd{x}
     }{
       \int_{-L/2}^{L/2} h_0 \eta \dd{x}
@@ -1460,7 +1451,7 @@ integrate from $x=-\infty$ to $x=1/\gamma \approx \infty$, we find
 \begin{equation}
   \frac{\Gamma}{\omega_0}
   \approx
-  \frac{\gamma}{4} \pqty{1 - 2 \epsilon} \,.
+  \frac{\gamma}{4} \pqty{1 - \epsilon} \,.
 \end{equation}
 
 \section{Energy growth rate \label{sec:energy_growth_rate}}
@@ -1473,12 +1464,12 @@ derivatives with primes, we find
   & \frac{1}{2} \pdv{\eta_0^2}{t}
   + \frac{c}{2} \pqty{\eta_0^2}'
   + \frac{1}{2} c' \eta_0^2
-  + \frac{\epsilon}{2 c^2} \pqty{\eta_0^3}'
-  + \frac{\mu c^2}{12} \pqty{\eta_0^2}'''
-  - \frac{\mu c^2}{4} \bqty{\pqty{\eta_0'}^2}'
+  + \frac{\epsilon}{2 c} \pqty{\eta_0^3}'
+  + \frac{\mu c^5}{12} \pqty{\eta_0^2}'''
+  - \frac{\mu c^5}{4} \bqty{\pqty{\eta_0'}^2}'
   \\&\qquad
-  + \frac{\epsilon P_J}{4c} \pqty{\eta_0^2}''
-  - \frac{\epsilon P_J}{2c} \pqty{\eta_0'}^2
+  + \frac{\epsilon P_J c}{4} \pqty{\eta_0^2}''
+  - \frac{\epsilon P_J c}{2} \pqty{\eta_0'}^2
   = 0 \,.
   \end{split}
 \end{equation}
@@ -1492,79 +1483,79 @@ c_0 \sqrt{1 + \gamma x} \approx c_0 (1+\gamma x /2)$) gives
     &\pdv{t} \int_{-L/2}^{L/2} \frac{1}{2} \eta_0^2 \dd{x}
     = -\int_{-L/2}^{L/2} \bqty{
     \frac{c_0}{2} \pdv{\eta_0^2}{x}
-    + \frac{\epsilon}{2 c_0^2} \pdv{\eta_0^3}{x}
-    + \frac{\mu c_0^2}{12} \pdv[3]{\eta_0^2}{x}
-    - \frac{\mu c_0^2}{4} \pdv{x} \pqty{\pdv{\eta_0}{x}}^2
-    + \frac{\epsilon P_J}{4 c_0} \pdv[2]{\eta_0^2}{x}
+    + \frac{\epsilon}{2 c_0} \pdv{\eta_0^3}{x}
+    + \frac{\mu c_0^5}{12} \pdv[3]{\eta_0^2}{x}
+    - \frac{\mu c_0^5}{4} \pdv{x} \pqty{\pdv{\eta_0}{x}}^2
+    + \frac{\epsilon P_J c_0}{4} \pdv[2]{\eta_0^2}{x}
     } \dd{x}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \bqty{
       \frac{c_0 \gamma}{4} \eta_0^2
-      -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
+      -\frac{\epsilon P_J c_0}{2} \pqty{\pdv{\eta_0}{x}}^2
     } \dd{x}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \Bigl[
     \frac{c_0 \gamma}{4} x \pdv{\eta_0^2}{x}
-    - \frac{\epsilon \gamma}{2 c_0^2} x \pdv{\eta_0^3}{x}
-    + \frac{\mu c_0^2 \gamma}{12} x \pdv[3]{\eta_0^2}{x}
-    - \frac{\mu c_0^2 \gamma}{4} x \pdv{x} \pqty{\pdv{\eta_0}{x}}^2
+    - \frac{\epsilon \gamma}{4 c_0} x \pdv{\eta_0^3}{x}
+    + \frac{5\mu c_0^5 \gamma}{24} x \pdv[3]{\eta_0^2}{x}
+    - \frac{5\mu c_0^5 \gamma}{8} x \pdv{x} \pqty{\pdv{\eta_0}{x}}^2
     \\ &\qquad\qquad\qquad
-    - \frac{\epsilon P_J \gamma}{8 c_0} x \pdv[2]{\eta_0^2}{x}
-    +\frac{\epsilon P_J \gamma}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+    + \frac{\epsilon P_J c_0 \gamma}{8} x \pdv[2]{\eta_0^2}{x}
+    -\frac{\epsilon P_J c_0 \gamma}{4} x \pqty{\pdv{\eta_0}{x}}^2
     \Bigr] \dd{x}
     \\&\qquad=
     -\eval{\bqty{
     \frac{c_0}{2} \eta_0^2
-    + \frac{\epsilon}{2 c_0^2} \eta_0^3
-    + \frac{\mu c_0^2}{12} \pdv[2]{\eta_0^2}{x}
-    - \frac{\mu c_0^2}{4} \pqty{\pdv{\eta_0}{x}}^2
-    + \frac{\epsilon P_J}{4 c_0} \pdv{\eta_0^2}{x}
+    + \frac{\epsilon}{2 c_0} \eta_0^3
+    + \frac{\mu c_0^5}{12} \pdv[2]{\eta_0^2}{x}
+    - \frac{\mu c_0^5}{4} \pqty{\pdv{\eta_0}{x}}^2
+    + \frac{\epsilon P_J c_0}{4} \pdv{\eta_0^2}{x}
     }}^{L/2}_{L/2}
     \\ &\qquad\qquad
     - \int_{-L/2}^{L/2} \bqty{
       \frac{c_0 \gamma}{4} \eta_0^2
-      -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
-      +\frac{\epsilon P_J \gamma}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+      -\frac{\epsilon P_J c_0}{2} \pqty{\pdv{\eta_0}{x}}^2
+      -\frac{\epsilon P_J c_0 \gamma}{4} x \pqty{\pdv{\eta_0}{x}}^2
     } \dd{x}
     \\ &\qquad\qquad
     + \int_{-L/2}^{L/2} \bqty{
     \frac{c_0 \gamma}{4} \eta_0^2
-    - \frac{\epsilon \gamma}{2 c_0^2} \eta_0^3
-    + \frac{\mu c_0^2 \gamma}{12} \pdv[2]{\eta_0^2}{x}
-    - \frac{\mu c_0^2 \gamma}{4} \pqty{\pdv{\eta_0}{x}}^2
-    - \frac{\epsilon P_J \gamma}{8 c_0} \pdv{\eta_0^2}{x}
+    - \frac{\epsilon \gamma}{4 c_0} \eta_0^3
+    + \frac{5\mu c_0^5 \gamma}{24} \pdv[2]{\eta_0^2}{x}
+    - \frac{5\mu c_0^5 \gamma}{8} \pqty{\pdv{\eta_0}{x}}^2
+    + \frac{\epsilon P_J c_0 \gamma}{8} \pdv{\eta_0^2}{x}
     } \dd{x}
     \\&\qquad=
     -\int_{-L/2}^{L/2} \bqty{
       \frac{c_0 \gamma}{4} \eta_0^2
-      -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
-      +\frac{\epsilon P_J \gamma}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+      -\frac{\epsilon P_J c_0}{2} \pqty{\pdv{\eta_0}{x}}^2
+      -\frac{\epsilon P_J c_0 \gamma}{4} x \pqty{\pdv{\eta_0}{x}}^2
       -\frac{c_0 \gamma}{4} \eta_0^2
-      + \frac{\epsilon \gamma}{2 c_0^2} \eta_0^3
-      + \frac{\mu c_0^2 \gamma}{4} \pqty{\pdv{\eta_0}{x}}^2
+      + \frac{\epsilon \gamma}{4 c_0} \eta_0^3
+      + \frac{5\mu c_0^5 \gamma}{8} \pqty{\pdv{\eta_0}{x}}^2
     } \dd{x}
     \\ &\qquad\qquad
     + \eval{\bqty{
-    \frac{\mu c_0^2 \gamma}{12} \pdv{\eta_0^2}{x}
-    - \frac{\epsilon P_J \gamma}{8 c_0} \eta_0^2
+    \frac{5\mu c_0^5 \gamma}{24} \pdv{\eta_0^2}{x}
+    + \frac{\epsilon P_J c_0 \gamma}{8} \eta_0^2
     }}^{L/2}_{L/2}
     \\&\qquad=
     -\int_{-L/2}^{L/2} \bqty{
       \frac{c_0 \gamma}{4} \eta_0^2
       -\frac{\epsilon P_J}{2 c_0} \pqty{\pdv{\eta_0}{x}}^2
-      +\frac{\epsilon P_J \gamma}{4 c_0} x \pqty{\pdv{\eta_0}{x}}^2
+      -\frac{\epsilon P_J c_0 \gamma}{4} x \pqty{\pdv{\eta_0}{x}}^2
       -\frac{c_0 \gamma}{4} \eta_0^2
-      + \frac{\epsilon \gamma}{2 c_0^2} \eta_0^3
-      + \frac{\mu c_0^2 \gamma}{4} \pqty{\pdv{\eta_0}{x}}^2
+      + \frac{\epsilon \gamma}{4 c_0} \eta_0^3
+      + \frac{5\mu c_0^5 \gamma}{8} \pqty{\pdv{\eta_0}{x}}^2
     } \dd{x}
     \\&\qquad=
     -\int_{-L/2}^{L/2} \bqty{
       \pqty{
-      \frac{\mu c_0^2 \gamma}{4}
-      -\frac{\epsilon P_J}{2 c_0}
-      +\frac{\epsilon P_J \gamma}{4 c_0} x
+      \frac{5\mu c_0^5 \gamma}{8}
+      -\frac{\epsilon P_J c_0}{2}
+      -\frac{\epsilon P_J c_0 \gamma}{4} x
       } \pqty{\pdv{\eta_0}{x}}^2
-      + \frac{\epsilon \gamma}{2 c_0^2} \eta_0^3
+      + \frac{\epsilon \gamma}{4 c_0} \eta_0^3
     } \dd{x}
     \,.
   \end{split}
@@ -1580,11 +1571,11 @@ $\gamma/\omega_0$
   =
     -\int_{-L/2}^{L/2} \bqty{
       \pqty{
-      \frac{\mu c_0^2 \gamma}{2}
-      -\frac{\epsilon P_J}{c_0}
-      +\frac{\epsilon P_J \gamma}{2 c_0} x
+      \frac{5\mu c_0^5 \gamma}{4}
+      -\epsilon P_J c_0
+      -\frac{\epsilon P_J c_0 \gamma}{2} x
       } \pqty{\pdv{\eta_0}{x}}^2
-      + \frac{\epsilon \gamma}{c_0^2} \eta_0^3
+      + \frac{\epsilon \gamma}{2 c_0} \eta_0^3
     } \dd{x}
    \pqty{
     \int_{-L/2}^{L/2}
@@ -1599,11 +1590,11 @@ Redimensionalizing ($c_0=1$ non-dimensionally), we find
   =
     -\int_{-k L/2}^{k L/2} \bqty{
       \pqty{
-      \frac{\mu \gamma}{2}
+      \frac{5\mu \gamma}{4}
       -\frac{P_J k_E}{\rho_w g}
-      +\frac{P_J k_E \gamma}{2 \rho_w g} k_E x
+      -\frac{P_J k_E \gamma}{2 \rho_w g} k_E x
     } \pqty{\pdv{\eta_0}{x}}^2
-    + \frac{\gamma}{h_0} \eta_0^3
+    + \frac{\gamma}{2 h_0} \eta_0^3
     } \dd{x}
    \pqty{
     \int_{-k L/2}^{k L/2}
@@ -1618,8 +1609,8 @@ integrate from $x=-\infty$ to $x=1/\gamma \approx \infty$, we find
 \begin{equation}
   \frac{\gamma}{\omega_0}
   \approx
-  \frac{1}{5} \frac{P_J k}{\rho_w g}\pqty{1-\frac{\gamma k_E x_0}{2}}
-  -\frac{1}{10} \mu \gamma - \frac{4}{5} \gamma \epsilon \,.
+  \frac{1}{5} \frac{P_J k}{\rho_w g}\pqty{1+\frac{\gamma k_E x_0}{2}}
+  -\frac{1}{4} \mu \gamma - \frac{2}{5} \gamma \epsilon \,.
 \end{equation}
 
 % Bibliography
