@@ -78,7 +78,8 @@ and dynamic boundary conditions are
 \begin{alignat}{2}
   0 &= \pdv[2]{\phi}{x} + \pdv[2]{\phi}{z} &&\qq{on}
     -h < z < \eta \,, \label{eq:laplace}\\
-  0 &= \pdv{\phi}{z} &&\qq{on} z=-h , \label{eq:bottom_bc}\\
+  \pdv{\phi}{z} &= - \pdv{h}{x} \pdv{\phi}{x} &&\qq{on} z=-h ,
+    \label{eq:bottom_bc}\\
   \pdv{\phi}{z} &= \pdv{\eta}{t} + \pdv{\phi}{x} \pdv{\eta}{x}
     &&\qq{on} z = \eta \,,
   \label{eq:kinematic_bc}\\
