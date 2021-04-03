@@ -531,25 +531,20 @@ def spatial_xarray_derivative(profile, var='x/h', **kwargs):
     _,_,dx = get_var_stats(profile, var=var,
             periodic=profile.attrs.get('periodic',True))
 
-    mu = profile.attrs['mu']
-
     # Calculate spatial derivative
-    # Convert from
-    # \partial eta'/\partial x' = \partial eta/(\partial x*h*k_E)
-    # to
-    # sqrt(mu) \partial eta'/\partial x' = \partial eta/(\partial x)
+    # \partial eta'/\partial x' = \partial eta/(\partial x)
     # (Primes denote the nondim variables used throughout this solver)
     if type(dx) == float or type(dx) == int:
         if profile.attrs.get('periodic',True):
             spatial_derivative = derivative(profile, dx=dx,
-                    deriv_type='periodic_fd', **kwargs)*np.sqrt(mu)
+                    deriv_type='periodic_fd', **kwargs)
         else:
             spatial_derivative = derivative(profile, dx=dx,
-                    deriv_type='gradient', **kwargs)*np.sqrt(mu)
+                    deriv_type='gradient', **kwargs)
     else:
         # If dx is an array, use gradient
         spatial_derivative = derivative(profile, x=profile[var],
-                deriv_type='gradient', **kwargs)*np.sqrt(mu)
+                deriv_type='gradient', **kwargs)
 
     spatial_derivative = xr.DataArray(spatial_derivative, dims=profile.dims,
             coords=profile.coords, attrs=profile.attrs)

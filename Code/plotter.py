@@ -3493,16 +3493,7 @@ def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            # Slope d(eta/h)/d(x*k_E)
-            slope = slope_array['max(eta)/h']
-
-            # Convert from d(eta/h)/d(x*k_E) to
-            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
-            # (Primes denote the nondim variables used throughout this
-            # solver)
-            slope = slope*np.sqrt(slope_array.attrs['mu'])
-
-            data_array['d(eta)/dx'] = slope
+            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -3569,16 +3560,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            # Slope d(eta/h)/d(x*k_E)
-            slope = slope_array['max(eta)/h']
-
-            # Convert from d(eta/h)/d(x*k_E) to
-            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
-            # (Primes denote the nondim variables used throughout this
-            # solver)
-            slope = slope*np.sqrt(slope_array.attrs['mu'])
-
-            data_array['d(eta)/dx'] = slope
+            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -3646,16 +3628,7 @@ def plot_shape_statistics_solitary_bulk(load_prefix, save_prefix, *args, **kwarg
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            # Slope d(eta/h)/d(x*k_E)
-            slope = slope_array['max(eta)/h']
-
-            # Convert from d(eta/h)/d(x*k_E) to
-            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
-            # (Primes denote the nondim variables used throughout this
-            # solver)
-            slope = slope*np.sqrt(slope_array.attrs['mu'])
-
-            data_array['d(eta)/dx'] = slope
+            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -3723,16 +3696,7 @@ def plot_shape_statistics_solitary_bulk_peak_location(load_prefix, save_prefix, 
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            # Slope d(eta/h)/d(x*k_E)
-            slope = slope_array['max(eta)/h']
-
-            # Convert from d(eta/h)/d(x*k_E) to
-            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
-            # (Primes denote the nondim variables used throughout this
-            # solver)
-            slope = slope*np.sqrt(slope_array.attrs['mu'])
-
-            data_array['d(eta)/dx'] = slope
+            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -3822,16 +3786,7 @@ def plot_shape_statistics_solitary_falk(load_prefix, save_prefix, *args, **kwarg
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            # Slope d(eta/h)/d(x*k_E)
-            slope = slope_array['max(eta)/h']
-
-            # Convert from d(eta/h)/d(x*k_E) to
-            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
-            # (Primes denote the nondim variables used throughout this
-            # solver)
-            slope = slope*np.sqrt(slope_array.attrs['mu'])
-
-            data_array['d(eta)/dx'] = slope
+            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -3910,16 +3865,7 @@ def plot_shape_statistics_flat_bottom_forced_validation(load_prefix, save_prefix
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            # Slope d(eta/h)/d(x*k_E)
-            slope = slope_array['max(eta)/h']
-
-            # Convert from d(eta/h)/d(x*k_E) to
-            # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
-            # (Primes denote the nondim variables used throughout this
-            # solver)
-            slope = slope*np.sqrt(slope_array.attrs['mu'])
-
-            data_array['d(eta)/dx'] = slope
+            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -3992,16 +3938,7 @@ def plot_shape_statistics_cnoidal(load_prefix, save_prefix, *args, **kwargs):
                 slope_array = data_csv.load_data(slope_filename,
                         stack_coords=False)
 
-                # Slope d(eta/h)/d(x*k_E)
-                slope = slope_array['max(eta)/h']
-
-                # Convert from d(eta/h)/d(x*k_E) to
-                # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
-                # (Primes denote the nondim variables used throughout this
-                # solver)
-                slope = slope*np.sqrt(slope_array.attrs['mu'])
-
-                data_array['d(eta)/dx'] = slope
+                data_array['d(eta)/dx'] = slope_array['max(eta)/h']
 
                 data_array_list.append(data_array)
 
@@ -4067,16 +4004,7 @@ def plot_shape_statistics_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
                 slope_array = data_csv.load_data(slope_filename,
                         stack_coords=False)
 
-                # Slope d(eta/h)/d(x*k_E)
-                slope = slope_array['max(eta)/h']
-
-                # Convert from d(eta/h)/d(x*k_E) to
-                # d(eta/h)/d(x*k_E)*sqrt(mu) = d(eta)/d(x)
-                # (Primes denote the nondim variables used throughout this
-                # solver)
-                slope = slope*np.sqrt(slope_array.attrs['mu'])
-
-                data_array['d(eta)/dx'] = slope
+                data_array['d(eta)/dx'] = slope_array['max(eta)/h']
 
             data_array_list.append(data_array)
 
