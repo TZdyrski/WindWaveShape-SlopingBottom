@@ -3225,7 +3225,7 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
                     r' $\gamma = {gamma}$'
 
             fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-                    ax_ylabel=ax_ylabel, show_inflection_points=True,
+                    ax_ylabel=ax_ylabel, show_inflection_points=False,
                     plot_bathymetry=True, wind_arrows=False,
                     title_pos=(0,1.2), ax_title=ax_title,
                     )
