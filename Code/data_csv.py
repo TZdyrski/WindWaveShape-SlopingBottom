@@ -126,9 +126,15 @@ def find_filenames(load_prefix, filename_base, required_words=[],
 
     # Add required_words to parameters dict as keys without values
     parameters = {**{k : '' for k in required_words}, **parameters}
+    # Round parameters
+    parameters = {k : ((0 if v==0 else round(v,3)) if isinstance(v,float)
+            else v) for k,v in parameters.items()}
 
     # Add required_words to forbidden_parameters dict as keys without values
     forbidden_parameters = {**{k : '' for k in forbidden_words}}
+    # Round forbidden parameters
+    forbidden_parameters = {k : ((0 if v==0 else round(v,3)) if isinstance(v,float)
+            else v) for k,v in forbidden_parameters.items()}
 
     for param in parameters:
         # Select filenames with correct param
