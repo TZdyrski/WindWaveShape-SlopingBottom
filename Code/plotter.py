@@ -365,7 +365,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                 **({'label_padding':label_padding} if
                     label_padding is not None else {}))
 
-    if show_legend and False:
+    if show_legend:
         # Add legend
         if sort_lines:
             # Use values from first data_array since we assume they all use the same
@@ -391,7 +391,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
     if suptitle is not None:
         default_subplot_adjust_params['top'] = 0.875
 
-    if show_legend and False:
+    if show_legend:
         default_subplot_adjust_params['right'] = 0.825
 
     if default_subplot_adjust_params != {}:
