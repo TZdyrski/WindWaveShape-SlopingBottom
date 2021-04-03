@@ -407,7 +407,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
 
 def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
         wind_arrows=True, axes_single_col=True,
-        show_inflection_points=False, inflections_to_check=None, **kwargs):
+        show_inflection_points=False, inflections_to_check=None,
+        adjust_ax_lims=True, **kwargs):
 
     # Set axis labels and titles
 
@@ -496,7 +497,8 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
 
     # Zoom in on solitary wave
     for iy, ix in np.ndindex(ax.shape):
-        if data_arrays[iy,ix].attrs.get('wave_type',None) == 'solitary':
+        if data_arrays[iy,ix].attrs.get('wave_type',None) == 'solitary' \
+                and adjust_ax_lims:
             midpoint = \
                     (data_arrays[iy,ix][kwargs.get('x_coordinate',x_coordinate)][-1]
                             +
@@ -2092,7 +2094,8 @@ def plot_flat_bottom_comoving_validation(load_prefix, save_prefix, *args, **kwar
         axis.plot(data_array[x_name], data_array,'.')
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            plotter=point_plotter, plot_bathymetry=False)
+            plotter=point_plotter, plot_bathymetry=False,
+            adjust_ax_lims=False)
 
     texplot.savefig(fig,save_prefix+'Flat-Bottom-Comoving-Validation')
 
@@ -2291,7 +2294,7 @@ def plot_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs
         data_arrays[indx] = data_array
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            plot_bathymetry=False)
+            plot_bathymetry=False, adjust_ax_lims=False)
 
     texplot.savefig(fig,save_prefix+'Flat-Bottom-Forced-Validation')
 
