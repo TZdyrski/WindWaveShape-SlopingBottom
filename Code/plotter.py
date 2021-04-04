@@ -2563,14 +2563,13 @@ def fit_sech(profile):
     x = profile['x/h']
     t = profile['t*sqrt(g/h)']
     eps = profile.attrs['eps']
-    mu = profile.attrs['mu']
 
     # Fit with sech^2
     H = np.empty(t.size)
     x_center = np.empty(t.size)
     for elem,_ in enumerate(t):
         def assumed_sech(x,H,x_center):
-            return eps*H/np.cosh(np.sqrt(H/8)*(x-x_center)*np.sqrt(mu))**2
+            return eps*H/np.cosh(np.sqrt(3/4*eps*H)*(x-x_center))**2
 
         def cost(params, x, result):
             H,x_center = params
@@ -2607,7 +2606,6 @@ def symmetric_approximation(profile):
 
     # Calculate maximum
     eps = profile.attrs['eps']
-    mu =  profile.attrs['mu']
 
     # Generate sech-centered coordinate
     profile = sech_centered_coord(profile)
@@ -2616,8 +2614,8 @@ def symmetric_approximation(profile):
     H,_ = fit_sech(profile)
 
     # Create symmetric, sech^2 profile
-    symmetric_approx = eps*H/np.cosh(np.sqrt(H/8)*\
-            (profile.coords['(x-x_center)/h']*np.sqrt(mu)))**2
+    symmetric_approx = eps*H/np.cosh(np.sqrt(3/4*eps*H)*\
+            (profile.coords['(x-x_center)/h']))**2
 
     return symmetric_approx
 
