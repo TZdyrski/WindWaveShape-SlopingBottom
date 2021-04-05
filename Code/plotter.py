@@ -656,7 +656,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_inflection_points=None, plot_peak_speed=None,
         plot_fwhm=None, plot_relative_fwhm=None, plot_skewness=None,
         plot_asymmetry=None, plot_biphase=None,
-        plot_ax_title=None,
+        plot_ax_title=None, plot_fwhm_hline=True,
         **kwargs):
 
     x_coordinate = kwargs.get('x_coordinate')
@@ -876,7 +876,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             ax[ax_ylabel_list.index('Skewness'+'\n'+'$\Sk/\Sk_0$'),ix].item().axhline(
                     1, color='0.75', zorder=-1)
 
-        if plot_fwhm or plot_relative_fwhm:
+        if (plot_fwhm or plot_relative_fwhm) and plot_fwhm_hline:
             # Put horizontal line at unforced, first-order solitary wave FWHM
             # Effective half-width L_0 = h/sqrt(mu) (from Knowles
             # definition)
