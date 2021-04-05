@@ -3969,11 +3969,29 @@ def plot_shape_statistics_solitary_bulk_peak_location(load_prefix, save_prefix, 
             plot_peak_speed=False, plot_max_height=False,
             plot_max_relative_height=False, plot_max_slope=False,
             plot_peak_time=False, plot_peak_speed_integrated=False,
-            plot_inflection_points=False, plot_fwhm=False)
+            plot_inflection_points=False, plot_fwhm=False,
+            plot_fwhm_hline=False)
 
-#    # Make right axis show t=10
-#    for ax in fig.axes:
-#        ax.set_xlim(right=10)
+    ax = atleast_2d(fig.axes)
+    for ix in range(ax.shape[1]):
+        # Put horizontal line at unforced, first-order solitary wave FWHM
+        # Effective half-width L_0 = h/sqrt(mu) (from Knowles
+        # definition)
+        # Nondim effective half-width is L_0' = L_0/L_0 = 1
+        # (Primes denote the nondim variables used throughout this solver)
+        unforced_effective_halfwidth_on_L_0 = 1
+        # Unforced solitary = sech(x'/L_half')**2, so HWHM is
+        # L_HWHM' = L_half'*sech^-1(sqrt(1/2))
+        # = L_half'*cosh^-1(sqrt(2))
+        # (Primes denote the nondim variables used throughout this solver)
+        unforced_x_hwhm_on_L_0 = unforced_effective_halfwidth_on_L_0*np.arccosh(np.sqrt(2))
+        # Convert form half-width L_HWHM' tofull-width
+        # L_FWHM' = 2*L_HWHM'
+        # Convert from L_FWHM' to
+        unforced_x_fwhm_on_L_0 = 2*unforced_x_hwhm_on_L_0
+        unforced_x_fwhm_on_h_0 = unforced_x_fwhm_on_L_0/\
+                np.sqrt(data_arrays[ix].attrs['mu'])
+        ax[0,ix].axhline(unforced_x_fwhm_on_h_0, color='0.75', zorder=-1)
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Bulk-Peak-Location')
 
