@@ -3218,7 +3218,8 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None) is not None else {})
                 },
-            vectorize=True)
+            vectorize=True)\
+    / np.sqrt(data_arrays[0,0].attrs['mu'])
 
     # Convert centered_break_location from
     # \Delta x_break/h_0
@@ -3319,7 +3320,8 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None) is not None else {})
                 },
-            vectorize=True)
+            vectorize=True)\
+    / np.sqrt(data_arrays[0,0].attrs['mu'])
 
     # Convert centered_break_location from
     # \Delta x_break/h_0
