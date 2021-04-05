@@ -162,6 +162,12 @@ def full_width_half_maximum(profile, var='t*sqrt(g/h)', periodic=False):
     # Calculate the full-width at half-maximum
     full_width_half_maximum = half_max_coord_right - half_max_coord_left
 
+    # Filter with a 4th-order Butterworth, low-pass filter with critical
+    # frequency at 1/8th of the Nyquist frequency
+    sos = sp.signal.butter(4, 0.125, output='sos')
+    full_width_half_maximum = sp.signal.sosfiltfilt(sos,
+            full_width_half_maximum)
+
     return full_width_half_maximum
 
 def trim_pre_breaking(profile, var='t*sqrt(g/h)', periodic=None,
