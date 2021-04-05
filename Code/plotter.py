@@ -2664,6 +2664,161 @@ def plot_pos_neg_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Falk')
 
+def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshots'
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((3,2),dtype=object)
+    ax_ylabel = np.empty((3,2), dtype=object)
+
+    P = float(kwargs.get('P'))
+
+    for indx_num, P_val in enumerate([P,-P]):
+        filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs,
+                'P' : P_val})
+
+        ax_ylabel_list = []
+        data_array_list = []
+
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Append additional parameters
+        data_array.attrs['L_0/h_0'] = np.sqrt(2/3/data_array.attrs['eps'])
+        if data_array.attrs.get('slope',0)  == 0:
+            data_array.attrs['L_beach/h_0'] = np.inf
+        else:
+            data_array.attrs['L_beach/h_0'] = 1/data_array.attrs['slope']
+
+        data_array_list.append(data_array)
+
+        ax_ylabel_list.append('Wave'+'\n'+r'profile $\eta / h_0$')
+
+        # Did we calculate slopes?
+        try:
+            slope_filename = data_csv.find_filenames(load_prefix,
+                    'Slopes', parameters=data_array.attrs)
+        except:
+            # There were no slope filenames
+            pass
+        else:
+            # There was a slope filenames
+
+            # Extract data
+            slope_array = data_csv.load_data(slope_filename, stack_coords=True)
+
+            # Append additional parameters
+            slope_array.attrs['L_0/h_0'] = np.sqrt(2/3/slope_array.attrs['eps'])
+            if slope_array.attrs.get('slope',0)  == 0:
+                slope_array.attrs['L_beach/h_0'] = np.inf
+            else:
+                slope_array.attrs['L_beach/h_0'] = 1/slope_array.attrs['slope']
+
+            # Append y-label
+            ax_ylabel_list.append(r'Wave'+'\n'+r'Slope $\abs{{\partial \eta/ \partial x}}$')
+
+            data_array_list.append(slope_array)
+
+        # Did we calculate water velocities?
+        try:
+            velocity_filename = data_csv.find_filenames(load_prefix,
+                    'Water-Velocities', parameters=data_array.attrs)
+        except:
+            # There were no velocity filenames
+            pass
+        else:
+            # There was a velocity filenames
+
+            # Extract data
+            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+
+            # Append additional parameters
+            velocity_array.attrs['L_0/h_0'] = np.sqrt(2/3/velocity_array.attrs['eps'])
+            if velocity_array.attrs.get('velocity',0)  == 0:
+                velocity_array.attrs['L_beach/h_0'] = np.inf
+            else:
+                velocity_array.attrs['L_beach/h_0'] = 1/velocity_array.attrs['velocity']
+
+            # Append y-label
+            ax_ylabel_list.append(r'Water'+'\n'+r'Velocity $u/\sqrt{{g h_0}}$')
+
+            # Add phase speed
+            # Did we calculate maximum?
+            try:
+                statistics_filename = data_csv.find_filenames(load_prefix,
+                        'Shape-Statistics', parameters=data_array.attrs)
+            except:
+                # There were no statistics filenames
+                pass
+            else:
+                # Extract data
+                statistics = data_csv.load_data(statistics_filename, stack_coords=False)
+
+                # There was a statistics filenames
+                heights = statistics['max(eta)/h']
+
+                depths = xr.apply_ufunc(depth,
+                    data_array['x/h']*np.sqrt(data_array.attrs['mu']),
+                    data_array.attrs['slope'],
+                    kwargs={'mu' : data_array.attrs['mu'],
+                        'mirror_domain_boundary' : data_array.attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            data_array.attrs.get('shelf_break',
+                                None)} if
+                            data_array.attrs.get('shelf_break',
+                                None) is not None else {}),
+                        **({'slope_break_param' :
+                            data_array.attrs.get('slope_break_param',
+                                None)} if
+                            data_array.attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            data_array.attrs.get('min_depth', None)}
+                            if data_array.attrs.get('min_depth',
+                                None) is not None else {})
+                        },
+                    vectorize=True)
+
+                c = np.sqrt(depths+heights)
+                c = c.assign_coords({'t*sqrt(g/h)':np.inf})
+                velocity_array = xr.concat([velocity_array, c],
+                        dim='t*sqrt(g/h)')
+
+            data_array_list.append(velocity_array)
+
+        # Arrange data and parameters into 2d array for plotting
+        for iy,_ in enumerate(data_array_list):
+            data_arrays[iy,indx_num] = data_array_list[iy]
+            ax_ylabel[iy,indx_num] = ax_ylabel_list[iy]
+
+    # Only use the leftmost ax_ylabels
+    ax_ylabel[:,1:] = ''
+
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            all_sharey=False, sharey=False, ax_ylabel=ax_ylabel,
+            wind_arrows=False, axes_single_col=False)
+
+    ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
+        data_arrays.shape[1]))
+    # Share all y-axes (don't use sharey=True in plot_multiplot_template
+    # since that will make plot_bathymetry share a y-axes also, which we
+    # don't want)
+    for iy,ix in np.ndindex(ax.shape):
+        if iy == 0:
+            # Add wind arrows only to top panel
+            annotate_arrow(ax[iy,ix],
+                    data_arrays[iy,ix].attrs['P']>0,
+                    wave_type=data_arrays[iy,ix].attrs['wave_type'])
+        if iy < 2:
+            ax[iy,ix].sharey(ax[0,0])
+        if ix > 0:
+            ax[iy,ix].yaxis.set_tick_params(which='both', labelleft=False, labelright=False)
+            ax[iy,ix].yaxis.offsetText.set_visible(False)
+            ax[iy,ix].yaxis.label.set_visible(False)
+
+    texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Slope-Velocity')
+
 def plot_locations_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshot-Locations'
 
@@ -5069,6 +5224,7 @@ def main():
             'pos_neg_solitary' : plot_pos_neg_solitary,
             'pos_neg_solitary_production' : plot_pos_neg_solitary_production,
             'pos_neg_solitary_falk' : plot_pos_neg_solitary_falk,
+            'pos_neg_solitary_slope_velocity' : plot_pos_neg_solitary_slope_velocity,
             'locations_solitary_production' : plot_locations_solitary_production,
             'pos_neg_solitary_terms' : plot_pos_neg_solitary_terms,
             'print_solitary_unforced_difference': print_solitary_unforced_difference,
