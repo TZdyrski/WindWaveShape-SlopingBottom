@@ -138,6 +138,16 @@ def full_width_half_maximum(profile, var='t*sqrt(g/h)', periodic=False):
     half_max_coords = interpolated_peak_coords(profile_less_half_max,
             dim_to_search=var, periodic=periodic)
 
+    if periodic:
+        # Wrap any points in the right-half of the domain to negative
+        # values
+        left_edge = profile[var].min()
+        xLen,_,_ = get_var_stats(profile, var=var, periodic=periodic)
+        midpoint = left_edge + xLen/2
+
+        half_max_coords = xr.where(half_max_coords > midpoint,
+                half_max_coords - xLen, half_max_coords)
+
     # Find the half_max_coord closest to maximum_coord, but on its left
     # (in case there are additional half_max locations further away)
     half_max_coord_left = half_max_coords.where(
