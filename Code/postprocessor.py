@@ -829,8 +829,8 @@ def generate_statistics(filename=None, data_array=None,
         final_peak = np.minimum(final_peak, top_of_slope)
 
         statistics = statistics.where(np.logical_and(
-            data_array[primary_var] >= initial_peak+5,
-            data_array[primary_var] <= final_peak-10), drop=True)
+            data_array[primary_var] >= initial_peak,
+            data_array[primary_var] <= final_peak), drop=True)
 
     return statistics
 
