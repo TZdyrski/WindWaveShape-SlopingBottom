@@ -4082,21 +4082,26 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=False)
 
+        # Only save height
+        data_array_new = data_array['max(eta)/h'].to_dataset()
+        data_array_new.attrs = data_array.attrs
+        data_array = data_array_new
+
         P_val = float(data_array.attrs['P'])
 
         P_val_list.append(P_val)
 
+        parameters = data_array.attrs
+        # Round parameters to correct number of significant figures
+        parameters = {k: round(v,3) if
+                isinstance(v,float) else v for k,v in
+                parameters.items()}
+        # Ensure zeros are ints, not floats
+        parameters = {k: 0 if v == 0 else v for k,v in
+                parameters.items()}
+
         # Did we calculate slopes?
         try:
-            parameters = data_array.attrs
-            # Round parameters to correct number of significant figures
-            parameters = {k: round(v,3) if
-                    isinstance(v,float) else v for k,v in
-                    parameters.items()}
-            # Ensure zeros are ints, not floats
-            parameters = {k: 0 if v == 0 else v for k,v in
-                    parameters.items()}
-
             slope_filename = data_csv.find_filenames(load_prefix,
                     'Slope-Statistics', parameters=parameters)
         except:
@@ -4109,6 +4114,29 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
                     stack_coords=False)
 
             data_array['d(eta)/dx'] = slope_array['max(eta)/h']
+        # Did we peak-location statistics?
+        try:
+            peak_location_filename = data_csv.find_filenames(load_prefix,
+                    'Shape-Statistic-Peak-Locations', parameters=parameters)
+        except:
+            pass
+        else:
+            # There was a peak-location statistics filenames
+
+            # Extract data
+            peak_location_array = data_csv.load_data(peak_location_filename,
+                    stack_coords=False)
+
+            # Approximate x/h with x_peak/h
+            peak_location_array = peak_location_array.assign_coords({'x/h': \
+                    peak_location_array['x_peak/h']})
+            peak_location_array = peak_location_array.swap_dims({'x_peak/h':'x/h'})
+            peak_location_array = peak_location_array.drop('x_peak/h')
+
+            peak_location_array = peak_location_array.interp_like(data_array, method='linear')
+            data_array['skewness'] = peak_location_array['skewness']
+            data_array['asymmetry'] = peak_location_array['asymmetry']
+            data_array['x_fwhm/h'] = peak_location_array['x_fwhm/h']
 
         data_array_list.append(data_array)
 
@@ -4126,7 +4154,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             plot_max_height=False, plot_peak_time=False,
             plot_peak_speed_integrated=False, plot_inflection_points=False,
             plot_fwhm=False, plot_relative_fwhm=False,
-            plot_skewness=False, plot_asymmetry=False)
+            plot_fwhm_spatial=False)
 
     ax = atleast_2d(fig.axes)
     for ix in range(ax.shape[1]):
