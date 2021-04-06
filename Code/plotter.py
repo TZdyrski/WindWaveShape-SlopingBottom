@@ -658,6 +658,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_relative_fwhm_spatial=None, plot_skewness=None,
         plot_asymmetry=None, plot_biphase=None,
         plot_ax_title=None, plot_fwhm_hline=True,
+        plot_froude=None,
         **kwargs):
 
     x_coordinate = kwargs.get('x_coordinate')
@@ -783,6 +784,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_asymmetry = 'asymmetry' in data_arrays[0].data_vars
     if plot_biphase is None:
         plot_biphase = 'biphase' in data_arrays[0].data_vars
+    if plot_froude is None:
+        plot_froude = 'froude' in data_arrays[0].data_vars
 
     if plot_peak_speed:
         for ix in np.ndindex(data_arrays.shape):
@@ -840,6 +843,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         ax_ylabel_list.append('Asymmetry'+'\n'+'$\As$')
     if plot_biphase:
         ax_ylabel_list.append('Biphase')
+    if plot_froude:
+        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$u(x)/c(x)$')
 
     ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
 
@@ -883,6 +888,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             split_data_arrays.append(data_arrays[shape_group]['asymmetry'])
         if plot_biphase:
             split_data_arrays.append(data_arrays[shape_group]['biphase'])
+        if plot_froude:
+            split_data_arrays.append(data_arrays[shape_group]['froude'])
 
         data_arrays_rearranged[:,shape_group] = split_data_arrays
         for iy in range(data_arrays_rearranged.shape[0]):
@@ -4249,6 +4256,22 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             data_array['skewness'] = peak_location_array['skewness']
             data_array['asymmetry'] = peak_location_array['asymmetry']
             data_array['x_fwhm/h'] = peak_location_array['x_fwhm/h']
+        # Did we calculate Froude number?
+        try:
+            froude_filename = data_csv.find_filenames(load_prefix,
+                    'Froude-Dependence', parameters=parameters)
+        except:
+            pass
+        else:
+            # There was a Froude number filenames
+
+            # Extract data
+            froude_array = data_csv.load_data(froude_filename,
+                    stack_coords=False)
+
+            froude_array = froude_array.interp_like(data_array, method='linear')
+
+            data_array['froude'] = froude_array['total_froude']
 
         data_array_list.append(data_array)
 
