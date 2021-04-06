@@ -4411,12 +4411,15 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     # Remove P parameter attribute
     data_arrays[0].attrs.pop('P', None)
 
+    subplot_adjust_params = {'right' : 0.775}
+
     fig = plot_shape_statistics_vs_time_template(data_arrays,
             ax_title=None, plot_peak_speed=False,
             plot_max_height=False, plot_peak_time=False,
             plot_peak_speed_integrated=False, plot_inflection_points=False,
             plot_fwhm=False, plot_relative_fwhm=False,
-            plot_fwhm_spatial=False)
+            plot_fwhm_spatial=False,
+            subplot_adjust_params=subplot_adjust_params)
 
     # Adjust figure height
     figsize = fig.get_size_inches()
