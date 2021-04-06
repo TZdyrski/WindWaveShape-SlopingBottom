@@ -866,6 +866,7 @@ def process_shape_statistics_peak_location(load_prefix, save_prefix, *args, **kw
 
         # Fix name of variable
         statistics = statistics.rename({'t_peak*sqrt(g/h)' : 'x_peak/h'})
+        statistics = statistics.rename({'t_fwhm*sqrt(g/h)' : 'x_fwhm/h'})
 
         # Change independent variable from t*sqrt(g/h) to x_peak/h
         statistics = statistics.set_coords('x_peak/h')

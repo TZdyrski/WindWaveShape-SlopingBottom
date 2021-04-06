@@ -654,7 +654,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_max_slope=None,
         plot_peak_time=None, plot_peak_speed_integrated=None,
         plot_inflection_points=None, plot_peak_speed=None,
-        plot_fwhm=None, plot_relative_fwhm=None, plot_skewness=None,
+        plot_fwhm=None, plot_relative_fwhm=None, plot_fwhm_spatial=None,
+        plot_relative_fwhm_spatial=None, plot_skewness=None,
         plot_asymmetry=None, plot_biphase=None,
         plot_ax_title=None, plot_fwhm_hline=True,
         **kwargs):
@@ -726,6 +727,33 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                             if data_arrays[ix].attrs.get('min_depth',
                                 None) is not None else {})
                         }))
+        # Define variable-depth maximum
+        if 'x_fwhm/h' in data_arrays[0].data_vars:
+            data_arrays[ix]['x_fwhm/h(x)'] = \
+                    data_arrays[ix]['x_fwhm/h']/\
+                    np.sqrt(xr.apply_ufunc(depth,
+                        data_arrays[ix][x_coordinate]\
+                        *np.sqrt(data_arrays[ix].attrs['mu']),
+                        kwargs={'slope' : data_arrays[ix].attrs['slope'],
+                        'mu' : data_arrays[ix].attrs['mu'],
+                        'mirror_domain_boundary' :
+                            data_arrays[ix].attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            data_arrays[ix].attrs.get('shelf_break',
+                                None)} if
+                            data_arrays[ix].attrs.get('shelf_break',
+                                None) is not None else {}),
+                        **({'slope_break_param' :
+                            data_arrays[ix].attrs.get('slope_break_param',
+                                None)} if
+                            data_arrays[ix].attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            data_arrays[ix].attrs.get('min_depth', None)}
+                            if data_arrays[ix].attrs.get('min_depth',
+                                None) is not None else {})
+                        }))
+
 
     if plot_max_height is None:
         plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
@@ -745,6 +773,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_fwhm = 't_fwhm*sqrt(g/h)' in data_arrays[0].data_vars
     if plot_relative_fwhm is None:
         plot_relative_fwhm = 't_fwhm*sqrt(g/h(x))' in data_arrays[0].data_vars
+    if plot_fwhm_spatial is None:
+        plot_fwhm_spatial = 'x_fwhm/h' in data_arrays[0].data_vars
+    if plot_relative_fwhm_spatial is None:
+        plot_relative_fwhm_spatial = 'x_fwhm/h(x)' in data_arrays[0].data_vars
     if plot_skewness is None:
         plot_skewness = 'skewness' in data_arrays[0].data_vars
     if plot_asymmetry is None:
@@ -798,6 +830,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$')
     if plot_relative_fwhm:
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h(x)}}$')
+    if plot_fwhm_spatial:
+        ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h_0$')
+    if plot_relative_fwhm_spatial:
+        ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h(x)$')
     if plot_skewness:
         ax_ylabel_list.append('Skewness'+'\n'+r'$\Sk/\Sk_0$')
     if plot_asymmetry:
@@ -834,6 +870,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             split_data_arrays.append(data_arrays[shape_group]['t_fwhm*sqrt(g/h)'])
         if plot_relative_fwhm:
             split_data_arrays.append(data_arrays[shape_group]['t_fwhm*sqrt(g/h(x))'])
+        if plot_fwhm_spatial:
+            split_data_arrays.append(data_arrays[shape_group]['x_fwhm/h'])
+        if plot_relative_fwhm_spatial:
+            split_data_arrays.append(data_arrays[shape_group]['x_fwhm/h(x)'])
         if plot_skewness:
             split_data_arrays.append(data_arrays[shape_group]['skewness']/
                 data_arrays[shape_group]['skewness'][{x_coordinate:0}])
@@ -924,6 +964,32 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                     ax[ax_ylabel_list.index(
                         'Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h(x)}}$'
                         ),ix].item().axhline(unforced_t_fwhm_sqrt_g_on_h, color='0.75', zorder=-1)
+
+        if (plot_fwhm_spatial or plot_relative_fwhm_spatial) and plot_fwhm_hline:
+            # Put horizontal line at unforced, first-order solitary wave FWHM
+            # Effective half-width L_0 = h/sqrt(mu) (from Knowles
+            # definition)
+            # Nondim effective half-width is L_0' = L_0/L_0 = 1
+            # (Primes denote the nondim variables used throughout this solver)
+            unforced_effective_halfwidth_on_L_0 = 1
+            # Unforced solitary = sech(x'/L_half')**2, so HWHM is
+            # L_HWHM' = L_half'*sech^-1(sqrt(1/2))
+            # = L_half'*cosh^-1(sqrt(2))
+            # (Primes denote the nondim variables used throughout this solver)
+            unforced_x_hwhm_on_L_0 = unforced_effective_halfwidth_on_L_0*np.arccosh(np.sqrt(2))
+            # Convert form half-width L_HWHM' tofull-width
+            # L_FWHM' = 2*L_HWHM'
+            # Convert from L_FWHM' to
+            unforced_x_fwhm_on_L_0 = 2*unforced_x_hwhm_on_L_0
+            unforced_x_fwhm_on_h_0 = unforced_x_fwhm_on_L_0/np.sqrt(data_arrays[ix].attrs['mu'])
+            if plot_fwhm_spatial:
+                ax[ax_ylabel_list.index(
+                    'Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h_0$'
+                    ),ix].item().axhline(unforced_x_on_h_0, color='0.75', zorder=-1)
+            if plot_relative_fwhm_spatial:
+                ax[ax_ylabel_list.index(
+                    'Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h(x)$'
+                    ),ix].item().axhline(unforced_x_fwhm_on_h_0, color='0.75', zorder=-1)
 
         if plot_asymmetry:
             # Put horizontal line at y=0
@@ -4194,10 +4260,6 @@ def plot_shape_statistics_solitary_bulk_peak_location(load_prefix, save_prefix, 
     data_arrays[0].attrs.pop('P', None)
 
     ax_xlabel = r'Peak Location $x_{{\text{{peak}}}}/h_0$'
-    ax_ylabel_list = ['Full Width'+'\n'+'Half Maximum'+'\n'+r'$L_{{\text{{W}}}}/h(x)$',
-        'Skewness'+'\n'+r'$\Sk/\Sk_0$',
-        'Asymmetry'+'\n'+'$\As$']
-    ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
 
     x_coordinate = 'x_peak/h'
 
@@ -4212,33 +4274,12 @@ def plot_shape_statistics_solitary_bulk_peak_location(load_prefix, save_prefix, 
 
     fig = plot_shape_statistics_vs_time_template(data_arrays,
             x_coordinate=x_coordinate, ax_title=None,
-            ax_xlabel=ax_xlabel, ax_ylabel=ax_ylabel,
-            plot_peak_speed=False, plot_max_height=False,
-            plot_max_relative_height=False, plot_max_slope=False,
-            plot_peak_time=False, plot_peak_speed_integrated=False,
+            ax_xlabel=ax_xlabel, plot_peak_speed=False,
+            plot_max_height=False, plot_max_relative_height=False,
+            plot_max_slope=False, plot_peak_time=False,
+            plot_peak_speed_integrated=False,
             plot_inflection_points=False, plot_fwhm=False,
-            plot_fwhm_hline=False)
-
-    ax = atleast_2d(fig.axes)
-    for ix in range(ax.shape[1]):
-        # Put horizontal line at unforced, first-order solitary wave FWHM
-        # Effective half-width L_0 = h/sqrt(mu) (from Knowles
-        # definition)
-        # Nondim effective half-width is L_0' = L_0/L_0 = 1
-        # (Primes denote the nondim variables used throughout this solver)
-        unforced_effective_halfwidth_on_L_0 = 1
-        # Unforced solitary = sech(x'/L_half')**2, so HWHM is
-        # L_HWHM' = L_half'*sech^-1(sqrt(1/2))
-        # = L_half'*cosh^-1(sqrt(2))
-        # (Primes denote the nondim variables used throughout this solver)
-        unforced_x_hwhm_on_L_0 = unforced_effective_halfwidth_on_L_0*np.arccosh(np.sqrt(2))
-        # Convert form half-width L_HWHM' tofull-width
-        # L_FWHM' = 2*L_HWHM'
-        # Convert from L_FWHM' to
-        unforced_x_fwhm_on_L_0 = 2*unforced_x_hwhm_on_L_0
-        unforced_x_fwhm_on_h_0 = unforced_x_fwhm_on_L_0/\
-                np.sqrt(data_arrays[ix].attrs['mu'])
-        ax[0,ix].axhline(unforced_x_fwhm_on_h_0, color='0.75', zorder=-1)
+            plot_relative_fwhm=False, plot_fwhm_spatial=False)
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Bulk-Peak-Location')
 
