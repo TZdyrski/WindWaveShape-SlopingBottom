@@ -453,6 +453,7 @@ the pre-breaking condition becomes \cref{sec:breaking_condition}
   F_{pb} \sqrt{h(x) + H(x)}
   \,.
   \end{split}
+  \label{eq:water_velocity}
 \end{equation}
 
 The quantify the wave shape, we use the full width of the wave at half
@@ -496,20 +497,27 @@ descriptions of the wave shape.
     \phantomsubcaption{}\label{fig:snapshots_solitary:a}
     \phantomsubcaption{}\label{fig:snapshots_solitary:b}
     \phantomsubcaption{}\label{fig:snapshots_solitary:c}
+    \phantomsubcaption{}\label{fig:snapshots_solitary:d}
+    \phantomsubcaption{}\label{fig:snapshots_solitary:e}
+    \phantomsubcaption{}\label{fig:snapshots_solitary:f}
+    \phantomsubcaption{}\label{fig:snapshots_solitary:g}
+    \phantomsubcaption{}\label{fig:snapshots_solitary:h}
   }
   \includegraphics{Snapshots-Positive-Negative-Production.eps}
   \caption{
     Solitary-wave evolution under
-    \subref{fig:snapshots_solitary:a}
-    onshore and
-    \subref{fig:snapshots_solitary:b}
+    \subref{fig:snapshots_solitary:a}, \subref{fig:snapshots_solitary:a}
+    no wind
+    \subref{fig:snapshots_solitary:c}, \subref{fig:snapshots_solitary:d}
+    and onshore
+    \subref{fig:snapshots_solitary:e}, \subref{fig:snapshots_solitary:f}
     offshore wind-induced surface pressure
     as the wave travels up the
-    \subref{fig:snapshots_solitary:c}
+    \subref{fig:snapshots_solitary:g}, \subref{fig:snapshots_solitary:h}
     sloping bottom.
     Non-dimensional wave height $\eta/h_0$ versus
     non-dimensional distance $x/h_0$ for $\epsilon=0.2$,
-    $\mu_E = 0.15$, $\abs{P /(\rho_w g L_0 \epsilon)} = 0.1$,
+    $\mu_E = 0.15$, $\abs{P /(\rho_w g L_0 \epsilon)} = 0.05$,
     $\gamma=0.015$ and non-dimensional slow times $t'_1 = t \epsilon
     \sqrt{gh}/L_0 = 45.6$, $70.2$ and $94.8$, as indicated in the
     legend.
@@ -535,23 +543,25 @@ descriptions of the wave shape.
   \includegraphics{Snapshots-Positive-Negative-Slope-Velocity.eps}
   \caption{
     Solitary-wave
-    \subref{fig:snapshots_solitary_slope_velocity:a,fig:snapshots_solitary_slope_velocity:b}
+    \subref{fig:snapshots_solitary_slope_velocity:a}, \subref{fig:snapshots_solitary_slope_velocity:b}
     non-dimensional profile $\eta/h_0$,
-    \subref{fig:snapshots_solitary_slope_velocity:c,fig:snapshots_solitary_slope_velocity:d}
+    \subref{fig:snapshots_solitary_slope_velocity:c}, \subref{fig:snapshots_solitary_slope_velocity:d}
     slope $\partial \eta/\partial x$
-    \subref{fig:snapshots_solitary_slope_velocity:e,fig:snapshots_solitary_slope_velocity:f}
+    \subref{fig:snapshots_solitary_slope_velocity:e}, \subref{fig:snapshots_solitary_slope_velocity:f}
     and non-dimensional water velocity $u/\sqrt{g h_0}$
     under
-    \subref{fig:snapshots_solitary_slope_velocity:a,fig:snapshots_solitary_slope_velocity:c,fig:snapshots_solitary_slope_velocity:e}
+    \subref{fig:snapshots_solitary_slope_velocity:a},
+    \subref{fig:snapshots_solitary_slope_velocity:c}, \subref{fig:snapshots_solitary_slope_velocity:e}
     onshore and
-    \subref{fig:snapshots_solitary_slope_velocity:b,fig:snapshots_solitary_slope_velocity:d,fig:snapshots_solitary_slope_velocity:f}
+    \subref{fig:snapshots_solitary_slope_velocity:b},
+    \subref{fig:snapshots_solitary_slope_velocity:d} \subref{fig:snapshots_solitary_slope_velocity:f}
     offshore wind-induced surface pressure
     as the wave travels up the
-    \subref{fig:snapshots_solitary_slope_velocity:g,fig:snapshots_solitary_slope_velocity:h}
+    \subref{fig:snapshots_solitary_slope_velocity:g}, \subref{fig:snapshots_solitary_slope_velocity:h}
     sloping bottom.
     Values are shown versus non-dimensional distance $x/h_0$ for
     $\epsilon=0.2$, $\mu_E = 0.15$, $\abs{P /(\rho_w g L_0 \epsilon)} =
-    0.1$, $\gamma=0.015$ and non-dimensional slow times $t'_1 = t
+    0.05$, $\gamma=0.015$ and non-dimensional slow times $t'_1 = t
     \epsilon \sqrt{gh}/L_0 = 45.6$, $70.2$ and $94.8$, as indicated in
     the legend.
     Only a subset of the full spatial domain is shown.
@@ -567,55 +577,44 @@ descriptions of the wave shape.
     \phantomsubcaption{}\label{fig:statistics_solitary:a}
     \phantomsubcaption{}\label{fig:statistics_solitary:b}
     \phantomsubcaption{}\label{fig:statistics_solitary:c}
+    \phantomsubcaption{}\label{fig:statistics_solitary:d}
+    \phantomsubcaption{}\label{fig:statistics_solitary:e}
+    \phantomsubcaption{}\label{fig:statistics_solitary:f}
+    \phantomsubcaption{}\label{fig:statistics_solitary:g}
   }
   \includegraphics{Skew-Asymm-Production.eps}
   \caption{
-    Local solitary-wave shape statistics under onshore and offshore
-    Jeffreys forcing versus
-    non-dimensional distance $x/h_0$.
+    Solitary-wave shape statistics under onshore and offshore
+    Jeffreys forcing versus non-dimensional distance $x/h_0$.
     The
     \subref{fig:statistics_solitary:a}
-    relative maximum height (normalized by the local water depth) and
+    maximum height (normalized by the local water depth),
     \subref{fig:statistics_solitary:b}
-    maximum slope are displayed at each location on the
+    maximum slope,
     \subref{fig:statistics_solitary:c}
+    full width (at) half maximum (normalized by the local water depth),
+    \subref{fig:statistics_solitary:d}
+    skewness (normalized by the initial skewness),
+    \subref{fig:statistics_solitary:e}
+    asymmetry are displayed at each location on the
+    \subref{fig:statistics_solitary:f}
+    and Froude number are displayed at each location of the
+    \subref{fig:statistics_solitary:g}
     sloping bottom.
+    The \subref{fig:statistics_solitary:c}
+    full width half maximum,
+    \subref{fig:statistics_solitary:d}
+    skewness
+    \subref{fig:statistics_solitary:e}
+    and asymmetry are defined in \cref{eq:shape_stats_def} and are
+    calculated at each time-step, and the values are plotted as a
+    function of the peak location at that time.
+    The Froude number is given in \cref{eq:water_velocity}.
     Results are shown for $\epsilon=0.2$, $\mu_E = 0.15$, $\gamma=0.015$
     and pressure magnitude $\abs{P /(\rho_w g L_0 \epsilon)}$ up to
-    $0.1$, as indicated in the legend.
+    $0.05$, as indicated in the legend.
     The solid black line is the unforced case, $P = 0$.
   }\label{fig:statistics_solitary}
-\end{figure}
-
-\begin{figure}
-  \centering
-  { % Put \phantomsubcaption in their own group to prevent it from
-    % affecting the main figure's numbering
-    \phantomsubcaption{}\label{fig:statistics_solitary_bulk:a}
-    \phantomsubcaption{}\label{fig:statistics_solitary_bulk:b}
-    \phantomsubcaption{}\label{fig:statistics_solitary_bulk:c}
-    \phantomsubcaption{}\label{fig:statistics_solitary_bulk:d}
-  }
-  \includegraphics{Skew-Asymm-Bulk-Peak-Location.eps}
-  \caption{
-    Global solitary-wave shape statistics under onshore and offshore
-    Jeffreys forcing versus
-    non-dimensional peak location $x_{\text{peak}}/h_0$.
-    The
-    \subref{fig:statistics_solitary_bulk:a}
-    full width (at) half maximum (normalized by the local water depth) and
-    \subref{fig:statistics_solitary_bulk:b}
-    skewness (normalized by the initial skewness) and
-    \subref{fig:statistics_solitary_bulk:c}
-    asymmetry are displayed at each location on the
-    \subref{fig:statistics_solitary_bulk:d}
-    sloping bottom and are defined in
-    \cref{eq:shape_stats_def}.
-    Results are shown for $\epsilon=0.2$, $\mu_E = 0.15$, $\gamma=0.015$
-    and pressure magnitude $\abs{P /(\rho_w g L_0 \epsilon)}$ up to
-    $0.1$, as indicated in the legend.
-    The solid black line is the unforced case, $P = 0$.
-  }\label{fig:statistics_solitary_bulk}
 \end{figure}
 
 \begin{figure}
@@ -642,12 +641,10 @@ descriptions of the wave shape.
     \phantomsubcaption{}\label{fig:wave_shapes:a}
     \phantomsubcaption{}\label{fig:wave_shapes:b}
   }
-  \includegraphics[height=0.3\linewidth]{example-image-a}
-
-  \includegraphics[height=0.3\linewidth]{example-image-b}
+  \includegraphics{Breaking-Wave-Shape.eps}
   \caption{
     Wave shape at pre-breaking versus non-dimensional position
-    $x_{\text{centered}}/h(x)$ relative to the location
+    $x_{\text{center}}/h(x)$ relative to the location
     of $\eta/h(x) = 1/2$ for different values of the
     \subref{fig:wave_shapes:a}
     pressure magnitude $P / (\rho_w g L_0 \epsilon_0)$
@@ -658,8 +655,28 @@ descriptions of the wave shape.
     \subref{fig:wave_shapes:a}
     slope $\dv*{h}{x} = 0.015$ or
     \subref{fig:wave_shapes:b}
-    pressure magnitude $P / (\rho_w g L_0 \epsilon_0) = 0.1$.
+    pressure magnitude $P / (\rho_w g L_0 \epsilon_0) = 0.05$.
   }\label{fig:wave_shapes}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \includegraphics{Froude-Dependence.eps}
+  \caption{
+    The contributions of each term to the total Froude number
+    $u(x)/c(x)$ \cref{eq:water_velocity} versus non-dimensional distance
+    $x/h_0$.
+    The linear term corresponds to $\epsilon = \mu_E = P = \gamma = 0$,
+    the higher-order terms are the contribution from $\epsilon \neq 0$
+    and $\mu_E \neq 0$, the pressure term is the contribution from $P
+    \neq 0$, and the slope term is the contribution from $\gamma \neq
+    0$.
+    The pressure and slope terms were increased by a factor of \num{10}
+    for increased visibility.
+    Results are shown for $\epsilon=0.2$, $\mu_E = 0.15$ and
+    slope $\dv*{h}{x} = 0.015$ and
+    pressure magnitude $P / (\rho_w g L_0 \epsilon_0) = 0.05$.
+  }\label{fig:froude}
 \end{figure}
 
 \section{Discussion}
