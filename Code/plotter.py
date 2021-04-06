@@ -4418,6 +4418,10 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             plot_fwhm=False, plot_relative_fwhm=False,
             plot_fwhm_spatial=False)
 
+    # Adjust figure height
+    figsize = fig.get_size_inches()
+    fig.set_size_inches([figsize[0],figsize[1]*0.8])
+
     ax = atleast_2d(fig.axes)
     for ix in range(ax.shape[1]):
         ax[0,ix].set_ylim(bottom=0)
