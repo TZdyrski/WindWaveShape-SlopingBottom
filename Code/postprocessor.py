@@ -197,6 +197,21 @@ def trim_pre_breaking(profile, var='t*sqrt(g/h)', periodic=None,
 def breaking_froude_time(profile, breaking_froude=None, var='x/h',
         periodic=True):
 
+    froude_nums = froude_number(profile, var=var, periodic=periodic)
+
+    max_froude_over_space = froude_nums.max(dim=var)
+
+    # Check if breaking_froude is ever reached
+    if (max_froude_over_space < breaking_froude).all():
+        return np.nan
+    else:
+        # argmax will stop at the first True, corresponding to the first
+        # break time
+        breaking_time = (max_froude_over_space >= breaking_froude).idxmax()
+
+    return breaking_time
+
+def froude_number(profile, var='x/h', periodic=True):
     _,_,dx = get_var_stats(profile, var=var, periodic=periodic)
     if periodic:
         deriv_type = 'periodic_fd'
@@ -228,17 +243,7 @@ def breaking_froude_time(profile, breaking_froude=None, var='x/h',
             vectorize=True
             )
 
-    max_froude_over_space = froude_nums.max(dim=var)
-
-    # Check if breaking_froude is ever reached
-    if (max_froude_over_space < breaking_froude).all():
-        return np.nan
-    else:
-        # argmax will stop at the first True, corresponding to the first
-        # break time
-        breaking_time = (max_froude_over_space >= breaking_froude).idxmax()
-
-    return breaking_time
+    return froude_nums
 
 def water_velocities(profile, var='x/h', periodic=True):
     def calculate_water_velocity_shim(profile, x, **kwargs):
