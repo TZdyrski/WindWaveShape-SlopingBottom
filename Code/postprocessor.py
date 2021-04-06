@@ -1317,6 +1317,27 @@ def trim_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs
         data_csv.save_data(data_array, save_prefix+'Flat-Bottom-Forced-Validation',
                 **data_array.attrs, stack_coords=True)
 
+def trim_flat_bottom_boundary_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Flat-Bottom-Boundary-Validation'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
+
+        # Trim times
+        data_array = trim_time(data_array)
+
+        # Save snapshots
+        data_csv.save_data(data_array, save_prefix+'Flat-Bottom-Boundary-Validation',
+                **data_array.attrs, stack_coords=True)
+
 def process_shape_statistics_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Flat-Bottom-Forced-Validation'
 
@@ -1808,6 +1829,7 @@ def main():
             'trim_flat_bottom_comoving_validation' : trim_flat_bottom_comoving_validation,
             'trim_flat_bottom_knowles_validation' : trim_flat_bottom_knowles_validation,
             'trim_flat_bottom_forced_validation' : trim_flat_bottom_forced_validation,
+            'trim_flat_bottom_boundary_validation' : trim_flat_bottom_boundary_validation,
             'shape_statistics_flat_bottom_forced_validation' : process_shape_statistics_flat_bottom_forced_validation,
             'greens_law_validation' : process_greens_law_validation,
             'shoaling_rate_validation' : process_shoaling_rate_validation,

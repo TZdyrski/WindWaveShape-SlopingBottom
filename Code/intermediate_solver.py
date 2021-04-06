@@ -2357,6 +2357,52 @@ def gen_flat_bottom_forced_validation(save_prefix, eps=0.2,
                 wave_length=dataClass.wave_length,
                 **parameters, stack_coords=True)
 
+def gen_flat_bottom_boundary_validation(save_prefix, eps=0.2):
+    """ Generate a forced solitary wave propagating over a flat
+    bottom that wraps many times to check the boundary conditions. Save
+    the results to the directory given by 'save_prefix'.
+
+    Parameters
+    ----------
+    eps : float
+        Nondimensional height a/h. Default is 0.2
+    """
+
+    xLen = 10
+    speed = 1 + eps/2
+    tLen = (2*xLen)/speed*2*10
+    mirror_domain = True
+    initial_peak = -5
+    slope = 0
+    P = 0
+
+    parameters = {
+            'eps' : eps,
+            'wave_type' : 'solitary',
+            'forcing_type' : 'Jeffreys',
+            'P' : P,
+            'tLen' : tLen,
+            'max_xLen' : xLen,
+            'initial_peak' : initial_peak,
+            'slope' : slope,
+            'mirror_domain' : mirror_domain,
+            }
+
+    # Run model
+    data, dataClass = default_solver(**parameters)
+
+    # Get default mu for solitary waves
+    parameters['mu'] = dataClass.mu
+
+    if dataClass.mirror_domain_boundary is not None:
+        # Include mirror_domain_boundary
+        parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
+
+    # Save data
+    data_csv.save_data(data, save_prefix+'Flat-Bottom-Boundary-Validation',
+            wave_length=dataClass.wave_length,
+            **parameters, stack_coords=True)
+
 def gen_greens_law_validation(save_prefix, eps=0.2, P=0, nu_bi=0):
     """ Generate an unforced solitary wave propagating on a slope
     without nonlinearity or dispersion to verify Green's law. Save the
@@ -2768,6 +2814,7 @@ def main():
             'flat_bottom_comoving_validation' : gen_flat_bottom_comoving_validation,
             'flat_bottom_knowles_validation' : gen_flat_bottom_knowles_validation,
             'flat_bottom_forced_validation' : gen_flat_bottom_forced_validation,
+            'flat_bottom_boundary_validation' : gen_flat_bottom_boundary_validation,
             'greens_law_validation' : gen_greens_law_validation,
             'shoaling_rate_validation' : gen_shoaling_rate_validation,
 #            'depth_varying' : gen_depth_varying,

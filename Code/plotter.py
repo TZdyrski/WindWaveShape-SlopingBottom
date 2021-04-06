@@ -2474,6 +2474,50 @@ def plot_flat_bottom_forced_validation(load_prefix, save_prefix, *args, **kwargs
 
     texplot.savefig(fig,save_prefix+'Flat-Bottom-Forced-Validation')
 
+def plot_flat_bottom_boundary_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Flat-Bottom-Boundary-Validation'
+
+
+    filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type':'solitary', 'P':0})
+
+    # Extract data
+    data_array = data_csv.load_data(filename, stack_coords=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+    data_arrays[0,0] = data_array
+
+    # Plot points, not lines
+    def point_plotter(data_array, x_name, axis):
+        axis.plot(data_array[x_name], data_array,'.')
+
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            plotter=point_plotter, plot_bathymetry=False,
+            adjust_ax_lims=False)
+
+    texplot.savefig(fig,save_prefix+'Flat-Bottom-Boundary-Validation')
+
+    # Subtract last time from first time
+    difference = data_arrays[0,0][{'t*sqrt(g/h)':-1}] - \
+        data_arrays[0,0][{'t*sqrt(g/h)':0}]
+
+    xLen,_,dx = get_var_stats(data_arrays[0,0], var='x/h',
+            periodic=data_arrays[0,0].attrs.get('periodic', True))
+
+    # Take the L2 norm
+    L2diff = scipy.integrate.trapz(difference**2, dx=dx, axis=0)/(xLen)
+
+    # Normalize by the original L2 norm
+    L2orig = scipy.integrate.trapz(
+            data_arrays[0,0][{'t*sqrt(g/h)':0}]**2, dx=dx,
+            axis=0)/(xLen)
+
+    L2ratio = np.sqrt(L2diff/L2orig)
+
+    print('Normalized, RMS between end and start for '\
+            +'unforced solitary wave:'+str(L2ratio))
+
 def plot_greens_law_validation(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Greens-Law-Validation'
 
@@ -5289,6 +5333,7 @@ def main():
             'flat_bottom_comoving_validation' : plot_flat_bottom_comoving_validation,
             'flat_bottom_knowles_validation' : plot_flat_bottom_knowles_validation,
             'flat_bottom_forced_validation' : plot_flat_bottom_forced_validation,
+            'flat_bottom_boundary_validation' : plot_flat_bottom_boundary_validation,
             'greens_law_validation' : plot_greens_law_validation,
             'shoaling_rate_validation' : plot_shoaling_rate_validation,
             'pos_solitary' : plot_pos_solitary,
