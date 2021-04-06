@@ -17,7 +17,8 @@ import texplot
 import data_csv
 from inspect import signature
 from useful_functions import round_sig_figs, get_var_stats, \
-        depth, depth_deriv, find_other_dimension, find_inflection_heights
+        depth, depth_deriv, find_other_dimension, \
+        find_inflection_heights, interpolated_peak_coords
 
 def property_cycle(num_lines,color_class='sequential'):
     """Generates a property cycle.
@@ -3722,6 +3723,131 @@ def plot_slope_statistics_cnoidal(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Slope-Skew-Asymm-Cnoidal')
 
+def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshots'
+
+    import copy
+    kwargs_orig = copy.deepcopy(kwargs)
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove 'slope' parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((2,1),dtype=object)
+
+    data_array_list = []
+    P_val_list = []
+    slope_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        P_val_list.append(data_array.attrs['P'])
+        slope_val_list.append(data_array.attrs['slope'])
+
+        # We only care about the final time
+        data_array = data_array[{'t*sqrt(g/h)':-1}]
+        data_array = data_array.drop('t*sqrt(g/h)')
+
+        # Normalize height
+        normed_data_array = data_array/data_array.max(dim='x/h')
+        normed_data_array.attrs = data_array.attrs
+        data_array = normed_data_array
+
+        # Shift so that maximum is at x=0
+        peak_location = interpolated_peak_coords(data_array,
+                num_peaks=1, dim_to_search='x/h',
+                periodic=data_array.attrs.get('periodic',True))
+        data_array = data_array.assign_coords({
+            'x_peak/h':data_array['x/h']-peak_location})
+        data_array = data_array.swap_dims({'x/h':'x_peak/h'})
+        data_array = data_array.drop('x/h')
+
+        data_array_list.append(data_array)
+
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along P
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        P_val_matching_slope_list = [P_val_list[index] for index in
+                indices]
+
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(P_val_matching_slope_list,
+                name='P', dims='P'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
+
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+    data_arrays[0,0].attrs.pop('slope', None)
+
+    # Interpolate
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na('x_peak/h',
+            method='nearest')
+
+    x_coordinate = 'x_peak/h'
+
+    data_arrays[1,0] = data_arrays[0,0].sel({'P':kwargs_orig['P']})
+    data_arrays[1,0].attrs['P'] = data_arrays[1,0]['P'].data
+    data_arrays[1,0] = data_arrays[1,0].drop('P')
+    data_arrays[1,0] = data_arrays[1,0].sortby('slope')
+
+    data_arrays[0,0] = data_arrays[0,0].sel({'slope':kwargs_orig['slope']})
+    data_arrays[0,0].attrs['slope'] = data_arrays[0,0]['slope'].data
+    data_arrays[0,0] = data_arrays[0,0].drop('slope')
+    data_arrays[0,0] = data_arrays[0,0].sortby('P')
+
+    subplot_adjust_params={'left':0.125, 'right':0.55}
+
+    ax_xlabel = r'Distance $x_{{\text{{center}}}}/h_0$'
+
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            show_inflection_points=False, x_coordinate=x_coordinate,
+            wind_arrows=False, ax_xlabel=ax_xlabel,
+            plot_bathymetry=False, sort_lines=False, show_legend=False,
+            adjust_ax_lims=False,
+            subplot_adjust_params=subplot_adjust_params)
+
+    ax = atleast_2d(fig.axes)
+    for iy, ix in np.ndindex(ax.shape):
+        # Zoom in on wave
+        ax[iy,ix].set_xlim(-30,5)
+
+        # Add legend
+        lines = ax[iy,ix].get_lines()
+        var = data_arrays[iy,ix].dims[-1]
+        title = {'P' : r'Pressure'+'\n'+r'Magnitude'+'\n'+ \
+                r'$P /(\rho_w g L_0 \epsilon_0)$',
+                'slope' : 'Slope'+'\n'+r'$\dv*{h}{x}$'}[var]
+        loc = {'P' : 'upper center', 'slope' : 'lower center'}[var]
+        bbox_to_anchor = {'P' : (0.775,1), 'slope' : (0.775,0)}[var]
+        legend = fig.legend(lines,
+                round_sig_figs(data_arrays[iy,ix].coords[var]),
+                title=title, ncol=2, loc=loc,
+                bbox_to_anchor=bbox_to_anchor)
+
+        # Set alignment in case provided legend_title is multilined
+        legend.get_title().set_multialignment('center')
+
+    texplot.savefig(fig,save_prefix+'Breaking-Wave-Shape')
+
 def plot_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Slope-Maximums'
 
@@ -5448,6 +5574,7 @@ def main():
             'quality_control' : plot_quality_control,
             'slope_statistics_solitary' : plot_slope_statistics_solitary,
 #            'slope_statistics_cnoidal' : plot_slope_statistics_cnoidal,
+            'breaking_wave_shape' : plot_breaking_wave_shape,
             'slope_max' : plot_slope_maximums,
             'froude_dependence' : plot_froude_dependence,
             'break_locations' : plot_break_locations,
