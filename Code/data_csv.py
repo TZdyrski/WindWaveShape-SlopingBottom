@@ -52,11 +52,11 @@ def load_data(filename, extension='.csv', stack_coords=True,
     if stack_coords:
         # Skip 2nd row, which contains column headers
         data = pd.read_csv(filename, index_col=0, comment='#',
-                skiprows=[2])
+                skiprows=[2], float_precision='round_trip')
 
         # Read column headers separately
         column_header = pd.read_csv(filename, index_col=0, skiprows=2,
-                nrows=1, header=None)
+                nrows=1, header=None, float_precision='round_trip')
 
         # Save column headers
         data.columns = column_header.values.flatten()
@@ -65,7 +65,8 @@ def load_data(filename, extension='.csv', stack_coords=True,
         # Restack DataFrame to convert to xarray
         data = data.stack()
     else:
-        data = pd.read_csv(filename, index_col=0, comment='#')
+        data = pd.read_csv(filename, index_col=0, comment='#',
+                float_precision='round_trip')
         if coord_names is not None:
             data = data.reset_index()
             data = data.set_index(coord_names)
