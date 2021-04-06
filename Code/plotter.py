@@ -2725,7 +2725,7 @@ def plot_pos_neg_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
     import matplotlib.ticker as pltticker
     loc = pltticker.FixedLocator([-0.2,-0.4,-0.6,-0.8,-1])
     for ix in np.ndindex(ax.shape[1]):
-        ax[-1,ix].item().set_ylim(-1.1,0)
+        ax[-1,ix].item().set_ylim(top=0)
         ax[-1,ix].item().yaxis.set_major_locator(loc)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Falk')
@@ -4160,7 +4160,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     for ix in range(ax.shape[1]):
         ax[0,ix].set_ylim(bottom=0)
         ax[1,ix].set_ylim(bottom=0)
-        ax[-1,ix].set_ylim(-1,0)
+        ax[-1,ix].set_ylim(top=0)
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Production')
 
@@ -4386,7 +4386,7 @@ def plot_shape_statistics_solitary_falk(load_prefix, save_prefix, *args, **kwarg
     for ix in range(ax.shape[1]):
         ax[0,ix].set_ylim(bottom=0)
         ax[1,ix].set_ylim(bottom=0)
-        ax[-1,ix].set_ylim(-1,0)
+        ax[-1,ix].set_ylim(top=0)
 
     fig.subplots_adjust(left=0.2,right=0.8)
 
