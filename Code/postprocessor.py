@@ -211,7 +211,7 @@ def breaking_froude_time(profile, breaking_froude=None, var='x/h',
 
     return breaking_time
 
-def froude_number(profile, var='x/h', periodic=True):
+def froude_number(profile, var='x/h', periodic=True, **kwargs):
     _,_,dx = get_var_stats(profile, var=var, periodic=periodic)
     if periodic:
         deriv_type = 'periodic_fd'
@@ -239,7 +239,8 @@ def froude_number(profile, var='x/h', periodic=True):
             kwargs={'deriv_type' : deriv_type,
                 **profile.attrs,
                 'slope' : profile.attrs['slope'],
-                'dx' : dx*np.sqrt(profile.attrs['mu'])},
+                'dx' : dx*np.sqrt(profile.attrs['mu']),
+                **kwargs},
             vectorize=True
             )
 
@@ -1625,6 +1626,78 @@ def process_snapshot_velocities(load_prefix, save_prefix, *args, **kwargs):
         data_csv.save_data(data_array, save_prefix+'Water-Velocities',
                 **data_array.attrs, stack_coords=True)
 
+def process_froude_dependence(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshots'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        data_array = trim_pre_breaking(data_array)
+
+        # Calculate water velocities
+        froude_nums = xr.Dataset()
+        froude_nums['total_froude'] = froude_number(data_array).max(dim='t*sqrt(g/h)')
+
+        # Calculate froude contribution from leading order terms
+        froude_nums['linear_froude'] = froude_number(data_array,
+                disable_eps=True, disable_mu=True, disable_gamma=True,
+                disable_P=True).max(dim='t*sqrt(g/h)')
+
+        # Calculate froude contribution from flat-bottom, unforced,
+        # higher-order terms
+        froude_nums['higher_order_froude'] = froude_number(data_array,
+                disable_gamma=True, disable_P=True).max(dim='t*sqrt(g/h)') \
+                        - froude_nums['linear_froude']
+
+        # Calculate froude contribution from pressure terms
+        froude_nums['pressure_froude'] = froude_number(data_array,
+                disable_gamma=True).max(dim='t*sqrt(g/h)') \
+                        - froude_nums['linear_froude'] \
+                        - froude_nums['higher_order_froude']
+
+        # Calculate froude contribution from sloping-bottom terms
+        froude_nums['slope_froude'] = froude_nums['total_froude'] \
+                - froude_nums['linear_froude'] \
+                - froude_nums['higher_order_froude'] \
+                - froude_nums['pressure_froude']
+
+        froude_nums.attrs = data_array.attrs
+
+        # Trim results
+        initial_peak = find_peak_coords(data_array[{'t*sqrt(g/h)':0}],
+                dim_to_search='x/h', num_peaks=1)
+        final_peak = find_peak_coords(data_array[{'t*sqrt(g/h)':-1}],
+                dim_to_search='x/h', num_peaks=1)
+
+        periodic = data_array.attrs.get('periodic',True)
+        if periodic:
+            # If initial_peak is in right-half of domain, wrap back to
+            # negative coordinates before the left-half of the domain
+            left_edge = data_array['x/h'].min()
+            xLen,_,_ = get_var_stats(data_array, var='x/h', periodic=periodic)
+            midpoint = left_edge + xLen/2
+            if initial_peak > midpoint:
+                initial_peak = initial_peak - xLen
+
+            # If final_peak is before inital_peak, it has likely wrapped
+            # around the domain
+            if final_peak < initial_peak:
+                final_peak = final_peak + xLen
+
+        froude_nums = froude_nums.where(np.logical_and(
+            data_array['x/h'] >= initial_peak,
+            data_array['x/h'] <= final_peak), drop=True)
+
+        # Save snapshots
+        data_csv.save_data(froude_nums, save_prefix+'Froude-Dependence',
+                **data_array.attrs)
+
 def process_slope_statistics(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
@@ -1846,6 +1919,7 @@ def main():
 #            'long_statistics' : process_long_statistics,
             'snapshot_slopes' : process_snapshot_slopes,
             'snapshot_velocities' : process_snapshot_velocities,
+            'froude_dependence' : process_froude_dependence,
             'slope_statistics' : process_slope_statistics,
             'slope_max' : process_slope_maximums,
 #            'power_spec_vs_kappa' : process_power_spec_vs_kappa,

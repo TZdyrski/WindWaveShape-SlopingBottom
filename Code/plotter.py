@@ -1824,6 +1824,53 @@ def plot_trig_verf_no_nu_bi(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+filename_base+'-no-NuBi')
 
+def plot_froude_dependence_template(data_arrays, **kwargs):
+
+    # Convert Datasets to DataArrays
+    # $-x$-direction
+    for iy,ix in np.ndindex(data_arrays.shape):
+        # Scale variables
+        data_arrays[iy,ix]['pressure_froude'] = \
+            10*data_arrays[iy,ix]['pressure_froude']
+        data_arrays[iy,ix]['slope_froude'] = \
+            10*data_arrays[iy,ix]['slope_froude']
+        # Rename variables
+        data_arrays[iy,ix] = data_arrays[iy,ix].rename_vars({
+            'total_froude' : 'Full Froude Number',
+            'linear_froude' : 'Linear Term',
+            'higher_order_froude' : 'Higher-Order Terms',
+            'pressure_froude' : r'Pressure Term $\times 10$',
+            'slope_froude' : r'Slope Term $\times 10$'})
+        data_arrays[iy,ix] = data_arrays[iy,ix].to_array().T
+
+    x_coordinate = 'x/h'
+
+    ax_xlabel = r'Distance $x/h_0$'
+    ax_ylabel = r'Froude Number $u(x)/c(x)$'
+
+    subplot_adjust_params = {'right' : 0.65}
+
+    fig = plot_multiplot_template(**{
+        'data_arrays':data_arrays,
+        'x_coordinate':x_coordinate,
+        'plot_bathymetry':False,
+        'ax_xlabel':ax_xlabel,
+        'ax_ylabel':ax_ylabel,
+        'round_legend':False,
+        'show_legend':True,
+        'subplot_adjust_params':subplot_adjust_params,
+        # Put kwargs last so any parameters will overwrite the defaults
+        # we've provided
+        **kwargs,
+        })
+
+    ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
+    for iy,ix in np.ndindex(ax.shape):
+        # Put horizontal line at y=0
+        ax[iy,ix].axhline(0, color='0.75', zorder=-1)
+
+    return fig
+
 def plot_trig_statistics_no_nu_bi(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'TrigStatistics'
 
@@ -3706,6 +3753,25 @@ def plot_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Max-Slopes')
 
+def plot_froude_dependence(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Froude-Dependence'
+
+    filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=False)
+
+    # Extract data
+    data_array = data_csv.load_data(filename, stack_coords=False)
+
+    # Arrange data and parameters into 1d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+    data_arrays[0,0] = data_array
+
+    fig = plot_froude_dependence_template(data_arrays,
+            ax_title=None)
+
+    texplot.savefig(fig,save_prefix+'Froude-Dependence')
+
 def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Slope-Maximums'
 
@@ -5359,6 +5425,7 @@ def main():
             'slope_statistics_solitary' : plot_slope_statistics_solitary,
 #            'slope_statistics_cnoidal' : plot_slope_statistics_cnoidal,
             'slope_max' : plot_slope_maximums,
+            'froude_dependence' : plot_froude_dependence,
             'break_locations' : plot_break_locations,
             'break_locations_falk' : plot_break_locations_falk,
             'break_depths' : plot_break_depths,

@@ -718,7 +718,9 @@ def calculate_phase_speed(profile, x, **kwargs):
 
     return c
 
-def calculate_water_velocity(profile, x, **kwargs):
+def calculate_water_velocity(profile, x, disable_eps=False,
+        disable_mu=False, disable_gamma=False, disable_P=False,
+        **kwargs):
 
     eps = kwargs['eps']
     mu = kwargs['mu']
@@ -742,6 +744,15 @@ def calculate_water_velocity(profile, x, **kwargs):
     # = -\int_{-\infty}^{\infty} \eta(x) \dd{x} + \int_{-\infty}^x \eta(x) \dd{x}
     inteta = sp.integrate.cumulative_trapezoid(profile, x, initial=0,
             axis=0) - sp.integrate.trapezoid(profile, x, axis=0)
+
+    if disable_eps:
+        eps = 0
+    if disable_mu:
+        mu = 0
+    if disable_gamma:
+        gamma = 0
+    if disable_P:
+        P = 0
 
     water_velocity = profile/c0 \
             + eps*(-1/4/c0**3*eta**2+1/2*P/c0*etax) \
