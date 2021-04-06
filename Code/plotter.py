@@ -875,8 +875,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         if plot_relative_fwhm_spatial:
             split_data_arrays.append(data_arrays[shape_group]['x_fwhm/h(x)'])
         if plot_skewness:
+            initial_vals = data_arrays[shape_group]['skewness'].\
+                    dropna(dim=x_coordinate)[{x_coordinate:0}]
             split_data_arrays.append(data_arrays[shape_group]['skewness']/
-                data_arrays[shape_group]['skewness'][{x_coordinate:0}])
+                    initial_vals)
         if plot_asymmetry:
             split_data_arrays.append(data_arrays[shape_group]['asymmetry'])
         if plot_biphase:
