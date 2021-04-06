@@ -4161,6 +4161,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         ax[0,ix].set_ylim(bottom=0)
         ax[1,ix].set_ylim(bottom=0)
         ax[-1,ix].set_ylim(top=0)
+        ax[0,ix].set_xlim(left=-10)
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Production')
 
