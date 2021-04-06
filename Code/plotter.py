@@ -428,11 +428,12 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
     ax_ylabel = 'Wave'+'\n'+r'profile $\eta / h_0$'
 
     for iy,ix in np.ndindex(data_arrays.shape):
-        # Calculate gamma parameter from Knowles and Yeh 2018
-        gamma = np.sqrt(2/3\
-                *data_arrays[iy,ix].attrs['slope']**2\
-                /data_arrays[iy,ix].attrs['eps'])
-        data_arrays[iy,ix].attrs['gamma'] = gamma
+        if data_arrays[iy,ix].attrs.get('slope',None) is not None:
+            # Calculate gamma parameter from Knowles and Yeh 2018
+            gamma = np.sqrt(2/3\
+                    *data_arrays[iy,ix].attrs['slope']**2\
+                    /data_arrays[iy,ix].attrs['eps'])
+            data_arrays[iy,ix].attrs['gamma'] = gamma
 
     title_string =  r'$\epsilon_0 = {eps}$,'+\
             r' $\mu_E = {mu}$,'+\
