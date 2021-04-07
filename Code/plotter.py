@@ -260,6 +260,10 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                         data_arrays[0,ix].attrs.get('slope_break_param',
                             None)} if
                         data_arrays[0,ix].attrs.get('slope_break_param',
+                            None) is not None else {}),
+                    **({'min_depth' :
+                        data_arrays[0,ix].attrs.get('min_depth', None)}
+                        if data_arrays[0,ix].attrs.get('min_depth',
                             None) is not None else {})
                     })
 
@@ -669,6 +673,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                             data_arrays[ix].attrs.get('slope_break_param',
                                 None)} if
                             data_arrays[ix].attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            data_arrays[ix].attrs.get('min_depth', None)}
+                            if data_arrays[ix].attrs.get('min_depth',
                                 None) is not None else {})
                         })
 
@@ -701,6 +709,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                             data_arrays[ix].attrs.get('slope_break_param',
                                 None)} if
                             data_arrays[ix].attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            data_arrays[ix].attrs.get('min_depth', None)}
+                            if data_arrays[ix].attrs.get('min_depth',
                                 None) is not None else {})
                         }))
 
@@ -749,6 +761,10 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                             data_arrays[ix].attrs.get('slope_break_param',
                                 None)} if
                             data_arrays[ix].attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            data_arrays[ix].attrs.get('min_depth', None)}
+                            if data_arrays[ix].attrs.get('min_depth',
                                 None) is not None else {})
                         })
 
@@ -3196,6 +3212,10 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None)} if
                     data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0,0].attrs.get('min_depth', None)}
+                    if data_arrays[0,0].attrs.get('min_depth',
                         None) is not None else {})
                 },
             vectorize=True)\
@@ -3213,6 +3233,10 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None)} if
                     data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0,0].attrs.get('min_depth', None)}
+                    if data_arrays[0,0].attrs.get('min_depth',
                         None) is not None else {})
                 },
             vectorize=True)\
@@ -3298,6 +3322,10 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None)} if
                     data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0,0].attrs.get('min_depth', None)}
+                    if data_arrays[0,0].attrs.get('min_depth',
                         None) is not None else {})
                 },
             vectorize=True)\
@@ -3315,6 +3343,10 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None)} if
                     data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0,0].attrs.get('min_depth', None)}
+                    if data_arrays[0,0].attrs.get('min_depth',
                         None) is not None else {})
                 },
             vectorize=True)\
@@ -3434,6 +3466,10 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
                     data_arrays[0,0].attrs.get('slope_break_param',
                         None)} if
                     data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0,0].attrs.get('min_depth', None)}
+                    if data_arrays[0,0].attrs.get('min_depth',
                         None) is not None else {})
                 },
             vectorize=True)

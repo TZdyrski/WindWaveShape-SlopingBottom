@@ -231,7 +231,10 @@ class kdvSystem():
             mirror_domain_boundary=self.mirror_domain_boundary,
             shelf_break=self.shelf_break,
             **({'slope_break_param' : slope_break_param} if
-                slope_break_param is not None else {})))
+                slope_break_param is not None else {}),
+            **({'min_depth' : min_depth} if
+                min_depth is not None else {}),
+            ))
 
         B_prior = self.B
         self.B = lambda x,t : B_prior(x,t)\
@@ -239,14 +242,20 @@ class kdvSystem():
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
-                            slope_break_param is not None else {})))
+                            slope_break_param is not None else {}),
+                        **({'min_depth' : min_depth} if
+                            min_depth is not None else {}),
+                        ))
         C_prior = self.C
         self.C = lambda x,t : C_prior(x,t)\
                 *depth(x, slope=slope, mu=self.mu,
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
-                            slope_break_param is not None else {}))**(5/2)
+                            slope_break_param is not None else {}),
+                        **({'min_depth' : min_depth} if
+                            min_depth is not None else {}),
+                        )**(5/2)
         F_prior = self.F
         self.F = lambda x,t : F_prior(x,t)*speed(x)
         G_prior = self.G
@@ -255,7 +264,10 @@ class kdvSystem():
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
-                            slope_break_param is not None else {})))
+                            slope_break_param is not None else {}),
+                        **({'min_depth' : min_depth} if
+                            min_depth is not None else {}),
+                        ))
         # Note: add depth dependence for J, rather than multiply it,
         # since the flat bottom case gives J_prior=0
         J_prior = self.J
@@ -264,12 +276,18 @@ class kdvSystem():
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
-                            slope_break_param is not None else {}))/\
+                            slope_break_param is not None else {}),
+                        **({'min_depth' : min_depth} if
+                            min_depth is not None else {}),
+                        )/\
                 np.sqrt(depth(x, slope=slope, mu=self.mu,
                         mirror_domain_boundary=self.mirror_domain_boundary,
                         shelf_break=self.shelf_break,
                         **({'slope_break_param' : slope_break_param} if
-                            slope_break_param is not None else {})))
+                            slope_break_param is not None else {}),
+                        **({'min_depth' : min_depth} if
+                            min_depth is not None else {}),
+                        ))
 
     @staticmethod
     def functionalize(obj):
