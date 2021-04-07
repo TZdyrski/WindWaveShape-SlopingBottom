@@ -62,7 +62,7 @@ Sloping Bottom}
   \end{itemize}
 \end{itemize}
 
-\section{Derivation of the vKdV-Burgers Equation}
+\section{Damped vcKdV--Burgers Equation Derivation}
 \noindent
 \subsection{Governing Equations and non-dimensionalization}
 \noindent
@@ -87,16 +87,18 @@ and dynamic boundary conditions are
     \frac{1}{2} \bqty{\pqty{\pdv{\phi}{x}}^2 + \pqty{\pdv{\phi}{z}}^2}
     &&\qq{on} z= \eta \,. \label{eq:dynamic_bc}
 \end{alignat}
-Here, $\eta(x,t)$ is the wave profile, $\phi(x,z,t)$ is the flow's
-velocity potential related to the velocity $\vec{u} = \grad{\phi}$,
-$p(x,t)$ is the surface pressure, $g$ is the gravitational acceleration
-and $\rho_w$ is the water density.
-We used the $\phi$ gauge freedom to remove the Bernoulli constant from
-the dynamic boundary condition.
-Additionally, we impose a surface pressure $p(x,t)$ forcing of the
-Jeffreys-type \citep{jeffreys1925formation},
+We have introduced the wave profile $\eta(x,t)$, the
+velocity potential $\phi(x,z,t)$ derived from the water velocity $\vec{u} =
+\grad{\phi}$, the surface pressure $p(x,t)$, the gravitation
+acceleration $g$ and the water density $\rho_w$ which is much larger
+than the air density $\rho_a \approx \num{1.225e-3} \rho_w$.
+Additionally, we removed the Bernoulli constant from the dynamic
+boundary condition  by using the $\phi$ gauge freedom.
+Next, we impose the analytically-simple Jeffreys-type surface pressure
+$p(x,t)$ forcing \citep{jeffreys1925formation} to highlight the relevant
+physics:
 \begin{equation}
-  p(x,t) = P \pdv{\eta(x,t)}{x} .
+  p(x,t) = P \pdv{\eta(x,t)}{x} \,.
   \label{eq:press_def}
 \end{equation}
 The pressure constant $P \propto \rho_a (U-c)^2$ depends on the wind
@@ -127,13 +129,14 @@ width $L_0$.
 The meaning of ``width'' will not be specified until later, though it
 will eventually take the same definition as that by
 \citet{knowles2018shoaling}.
-Then, we non-dimensionalize our system with the known characteristic
-scales: the horizontal length scale $L_0$ of the initial wave; the
-initial wave height $H_0$; the initial depth $h_0$; the gravitational
-acceleration $g$; and the wind speed $U$, expressed as a pressure
-magnitude $P \propto \rho_a (U-c)^2$, with $\rho_a \approx
-\num{1.225e-3} \rho_w$ the air density.
-Denoting non-dimensional variables with primes, we have
+Then, we non-dimensionalize our system's variables using characteristic
+scales:
+the initial depth $h_0$;
+the initial wave's height $H_0$;
+the initial wave's horizontal length scale $L_0$;
+the gravitational acceleration $g$;
+and the pressure magnitude $P$.
+Using primes for non-dimensional variables, we define
 \begin{equation}
   \begin{aligned}[t]
   x &= L_0 x' = h_0 \frac{x'}{\sqrt{\mu_E}}\,, \\
@@ -152,15 +155,18 @@ Denoting non-dimensional variables with primes, we have
   \end{aligned}
   \label{eq:nondim_expressions}
 \end{equation}
-The system's dynamics are controlled by three small, non-dimensional
-parameters: $\epsilon \coloneqq H_0/h_0$, $\mu_E \coloneqq (h_0/L_0)^2$,
-$P /(\rho_w g L_0)$ and $\gamma \coloneqq \partial_x h(x) L_0 / h_0$.
+We have defined four non-dimensional parameters which control the
+system's dynamics:
+$\epsilon \coloneqq H_0/h_0$,
+$\mu_E \coloneqq (h_0/L_0)^2$,
+$P /(\rho_w g L_0)$
+and $\gamma \coloneqq \partial_x h(x) L_0 / h_0$.
 By identifying the characteristic beach width $L_b \coloneqq
 h_0/\partial_x h(x)$, we see that $\gamma = L_0/L_b$ is the beach slope
 parameter used by \citet{knowles2018shoaling}.
 For a linearly sloping beach with beach angle $\theta$, we have
 $\gamma = \tan(\theta) L_0/h_0$.
-We will later require $\order{\epsilon} = \order{\mu_E} =
+Later, we will impose $\order{\epsilon} = \order{\mu_E} =
 \order{P/(\rho_w g L_0)} = \order{\gamma}$.
 This means we are considering very gently sloping beaches with
 $\partial_x h(x) = \order{\gamma \sqrt{\mu_E}}$.
@@ -187,16 +193,17 @@ Now, the non-dimensional equations take the form
 \end{alignat}
 Here, we have used $\partial_x \htil = \gamma \dot{\htil}$ with
 $\dot{\htil} \coloneqq \eval{\dv*{\htil(q)}{q}}_{q = \gamma x}$.
-For our derivation of the vcKdV-Burgers equation, we will only retain
+For our derivation of the vcKdV--Burgers equation, we will only retain
 the first-order correction $\order{\mu_E}$ terms.
 Thus, the sloping bottom $\htil'_x$ term will not actually contribute.
 Instead, as we will show in \cref{sec:boussinesq} the weak slope
 assumption $\htil = \htil(\gamma x)$ means the wave doesn't feel the slope of the
 bottom; rather the water depth decreases adiabatically.
-We will drop the primes throughout the remainder of this section for readability.
+For the remainder of this section, we will remove the primes for
+clarity.
 
 \subsection{\label{sec:boussinesq} Boussinesq equations, multiple-scale
-expansion, KdV-Burgers equation and initial condition}
+expansion, damped vcKdV--Burgers equation and initial condition}
 \noindent
 We follow the conventional Boussinesq equation derivation presented in,
 \eg{}, \citet{mei2005nonlinear} or \citet{ablowitz2011nonlinear}.
@@ -206,15 +213,15 @@ pressure forcing like that of \citet{zdyrski2021wind}.
 For the sake of brevity, we will only detail the relevant differences
 here.
 First, we expand the velocity potential in a Taylor series about the
-bottom $z=-h(x)$
+bottom $z=-h(x)$ as
 \begin{equation}
   \phi(x,z,t) = \sum_{n=0}^\infty \bqty{z+\htil(\gamma x)}^n\phi_n(x,t)
   \,.
 \end{equation}
-Substitution into the incompressibility equation
+Substituting this expansion into the incompressibility equation
 \cref{eq:laplace_nondim} and bottom boundary condition
-\cref{eq:bottom_bc_nondim} yields an expansion of $\phi$ in terms of the
-velocity potential at the bottom $\varphi \coloneqq \phi_0$
+\cref{eq:bottom_bc_nondim} gives $\phi$ as a function of the velocity
+potential evaluated at the bottom $\varphi \coloneqq \phi_0$:
 \begin{equation}
     \phi = \varphi
     - \mu_E \frac{1}{2} (z+\htil)^2 \partial_x^2 \varphi
@@ -223,7 +230,7 @@ velocity potential at the bottom $\varphi \coloneqq \phi_0$
 \end{equation}
 Substituting the $\phi$ expansion into the kinematic and dynamic boundary
 conditions \cref{eq:kinematic_bc_nondim,eq:dynamic_bc_nondim} yields the
-Boussinesq equations with a pressure forcing term,
+Boussinesq-type equations with a pressure forcing term,
 \begin{gather}
   \partial_t \eta + \pqty{\htil + \epsilon \eta} \partial^2_x \varphi \
     + \pqty{\gamma \dot{\htil} + \epsilon \partial_x \eta} \partial_x \varphi
@@ -238,7 +245,8 @@ Boussinesq equations with a pressure forcing term,
 \end{gather}
 Note that this is equivalent to the flat-bottomed Boussinesq equations
 under the substitution $h_0 \to \htil(\gamma x)$ to $\order{\mu_E^2}$.
-Further, we will now assume $\order{\epsilon} = \order{\mu_E} \ll 1$.
+Now, we will additionally require that $\order{\epsilon} = \order{\mu_E}
+\ll 1$.
 
 We will expand our system in multiple time scales $t_n = \epsilon^n t$
 and multiple spatial scales $x_n = \gamma^n x$ for $n= 0,1,2,\ldots$.
@@ -269,14 +277,13 @@ Following the standard multiple-scale
 technique~\citep[\eg][]{mei2005nonlinear,ablowitz2011nonlinear},
 the order-one terms $\order{\epsilon^0}$ from
 \cref{eq:kinematic_bc_varphi,eq:dynamic_bc_varphi} yield
-a wave equation for $\eta_0$ and $\phi_0$.
-The right-moving solutions are
+wave equations for $\phi_0$ and $\eta_0$ with right-moving solutions
 \begin{equation}
   \varphi_0 = f_0(\xi_+,t_1) \qq{and}
-  \eta_0 = \partial_{\xi_+} f_0(\xi_+,t_1) \,,
+  \eta_0 = \partial_{\xi_+} f_0(\xi_+,t_1) \,.
 \end{equation}
-with $\ctil(x_1) = \sqrt{\htil(x_1)}$ the linear, shallow-water phase
-speed.
+Here, $\ctil(x_1) = \sqrt{\htil(x_1)}$ is the linear, shallow-water
+phase speed.
 Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
 \begin{gather}
   \begin{split}
@@ -308,7 +315,7 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
 Here, $\dot{\ctil} \coloneqq \eval{\dv*{\ctil(q)}{q}}_{q = \gamma x}$.
 Assuming that $\eta_1$ and $\phi_1$ are also right-moving with speed
 $\ctil$ yields the damped, variable-coefficient Korteweg--de
-Vries--Burgers (vcKdV-Burgers) equation
+Vries--Burgers (vcKdV--Burgers) equation
 \begin{equation}
   \pdv{\eta_0}{t_1}
   + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
@@ -331,22 +338,23 @@ original, non-dimensional variables $x$ and $t$ yields
   = 0 \,.
   \label{eq:vckdvb_lab_frame}
 \end{equation}
-For offshore wind, the pressure term $P \partial^2_x \eta_0$ acts as a
-positive viscosity causing damping, and
-\cref{eq:vckdvb_lab_frame} is the (forward) KdV--Burgers equation
-with $P<0$.
-However, for onshore wind, the viscosity is negative and causes wave
-growth, yielding the backward KdV--Burgers equation with $P>0$.
-Though the backward KdV--Burgers equation is ill posed in the sense of
-Hadamard~\citep{hadamard1902problemes}, this is irrelevant for our
-problem owing to the finite time it takes the wave to reach the beach.
+The pressure term $P \partial^2_x \eta_0$ functions as a damping,
+positive viscosity for offshore $P<0$ wind, making
+\cref{eq:vckdvb_lab_frame} a (forward) damped vcKdV--Burgers equation.
+Conversely, onshore $P>0$ wind causes a growth-inducing, negative
+viscosity giving the backward damped vcKdV--Burgers equation.
+The backward Kdv--Burgers equation with constant coefficients is ill
+posed in the sense of Hadamard~\citep{hadamard1902problemes}.
+Though it is possible the backward damped vcKdV--Burgers equation is
+also ill posed, this is irrelevant for our problem owing to the finite
+time it takes the wave to reach the beach.
 
 Our initial condition will be the solitary-wave solutions of the
-unforced ($P=0$) KdV equation.
-These waves exist due to a balance of dispersion $\partial_x^3 \eta_0$
-with focusing nonlinearity $\eta_0 \partial_x \eta_0$
-and require that the height $H_0$ and width $L_0$ satisfy $H_0 L_0^2 =
-\text{constant}$.
+unforced ($P=0$), flat-bottom KdV equation.
+These waves balance the KdV equation's focusing nonlinearity $\eta_0
+\partial_x \eta_0$ and dispersion $\partial_x^3 \eta_0$ propagate
+without changing shape and require that the height $H_0$ and width $L_0$
+satisfy $H_0 L_0^2 = \text{constant}$.
 Therefore, we will now fix the previously arbitrary
 $L_0$ by choosing $\mu_E = (3/4) \epsilon$ so it acts like an effective
 half-width and gives the initial condition a simple
@@ -355,20 +363,18 @@ form~\citep[\eg][]{mei2005nonlinear}
   \eta_0 = \sech^2\pqty{x} \,,
   \label{eq:initial_condition}
 \end{equation}
-Note that the unforced KdV equation also has periodic solutions
-known as cnoidal waves.
-However, wind-induced shape changes are more readily understood when
-considering solitary waves owing to their reduced number of free
-parameters (\ie{} $\mu_E$).
-Furthermore, since solitary waves are well understood and highly
-relevant to fluid dynamical
-systems~\citep[\eg][]{hammack1974korteweg,miles1979korteweg,lin1998numerical,monaghan1999solitary},
-we will restrict our analysis to solitary waves for brevity and clarity.
-The wind-forcing term $P \partial_x^2 \eta_0$ in
-\cref{eq:vckdvb_lab_frame} disrupts the solitary wave's balance
-of dispersion and nonlinearity, inducing growth/decay and shape changes.
-The vcKdV--Burgers equation has no known solitary-wave solutions, so we
-will solve it numerically.
+While the unforced KdV equation also possesses periodic solutions called
+cnoidal waves, we will only considered solitary waves.
+Periodic, cnoidal waves would have required appropriate damping
+conditions at the beach to reach a steady state, while solitary waves
+allow us to study individual, transient changes.
+Furthermore, since the width and height of solitary waves are connected,
+solitary waves have fewer degrees of freedom than cnoidal wave which
+clarifies the effect of wind on shoaling waves.
+Thus, we will only consider solitary waves, and we will numerically
+solve \cref{eq:vckdvb_lab_frame} to investigate the effect of wind on
+solitary waves since the damped vcKdV--Burgers equation lacks analytic,
+solitary-wave-type solutions.
 
 \subsection{Numerics, breaking criterion and shape statistics}
 \noindent
@@ -420,7 +426,7 @@ However, our asymptotic assumptions break down if $\eta$ becomes too large,
 so we restrict to ``pre-breaking'' defined as when any point on the wave
 has $u(x)/c = F_{pb}$, with $F_{pb} < 1$.
 We choose $F_{pb} = 1/2$ for our simulations.
-Using the Taylor expansion for $\phi$ and the vcKdV-Burgers equation,
+Using the Taylor expansion for $\phi$ and the vcKdV--Burgers equation,
 the pre-breaking condition becomes \cref{sec:breaking_condition}
 \begin{equation}
   \begin{split}
@@ -438,9 +444,9 @@ the pre-breaking condition becomes \cref{sec:breaking_condition}
   \label{eq:water_velocity}
 \end{equation}
 
-The quantify the wave shape, we use the full width of the wave at half
-of the wave's maximum (FWHM) as well as the skewness $\Sk$
-and asymmetry $\As$,
+We use the full width of the wave at half
+of the wave's maximum (FWHM), skewness $\Sk$
+and asymmetry $\As$ to quantify the wave shape:
 \begin{subequations}
 \begin{equation}
   \Sk \coloneqq \frac{\langle \eta_0^3 \rangle}{\langle \eta_0^2
@@ -455,13 +461,14 @@ and asymmetry $\As$,
   \label{eq:shape_stats_def}
 \end{equation}
 \end{subequations}
-Here, $\hilbert(f)$ is the Hilbert transform of $f$, defined as the
-imaginary part of $\fourier^{-1} \pqty{ \fourier \pqty{f} 2U}$ with $U$
-the unit step function and $\fourier$ the Fourier transform.
-Since these definitions depend on the domain size $L$, we normalize the
-energy $E$ and skewness $\Sk$ by their initial values.
-Note that both of these shape parameters are defined by integrals over
-the spatial domain.
+We have used the Fourier $\fourier(f)$ and Hilbert $\hilbert$
+transforms.
+The Hilbert transform of $f$ is the imaginary part of $\fourier^{-1}
+\pqty{ \fourier \pqty{f} 2U}$, where $U$ is the unit step function.
+We will normalize the skewness $\Sk$ by its initial value to remove its
+dependence on the domain size $L$.
+Note that the skewness and asymmetry are defined by integrals over the
+spatial domain.
 This differs from the time-integration used when dealing with
 time-series data usually collected in laboratory experiments or field
 studies.
@@ -503,9 +510,8 @@ descriptions of the wave shape.
     $\gamma=0.015$ and non-dimensional slow times $t'_1 = t \epsilon
     \sqrt{gh}/L_0 = 45.6$, $70.2$ and $94.8$, as indicated in the
     legend.
-    Only a subset of the full spatial domain is shown.
-    The arrows denote the wave propagation (phase speed) and wind
-    direction.
+    We only display a subset of the full spatial domain.
+    The arrows show the wave propagation direction and wind direction.
   }\label{fig:snapshots_solitary}
 \end{figure}
 
@@ -546,9 +552,8 @@ descriptions of the wave shape.
     0.05$, $\gamma=0.015$ and non-dimensional slow times $t'_1 = t
     \epsilon \sqrt{gh}/L_0 = 45.6$, $70.2$ and $94.8$, as indicated in
     the legend.
-    Only a subset of the full spatial domain is shown.
-    The arrows denote the wave propagation (phase speed) and wind
-    direction.
+    We only display a subset of the full spatial domain.
+    The arrows show the wave propagation direction and wind direction.
   }\label{fig:snapshots_solitary_slope_velocity}
 \end{figure}
 
@@ -718,7 +723,7 @@ descriptions of the wave shape.
 
 \section{\label{sec:breaking_condition} Pre-breaking condition}
 Here, we follow the example of \citet{brun2018convective}.
-We begin by combining the vcKdV-Burgers equation
+We begin by combining the vcKdV--Burgers equation
 \cref{eq:vckdvb_lab_frame} and kinematic boundary condition
 \cref{eq:kinematic_bc_varphi} to eliminate $\partial_t \eta$, we have
 \begin{equation}
