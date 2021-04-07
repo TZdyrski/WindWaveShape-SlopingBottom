@@ -294,7 +294,7 @@ def depth(x, slope, mu=1, shelf_break=0, slope_break_param=10,
 # This corresponds to h'(x) in the text; that is, this is the
 # derivative of depth (normalized by the initial depth h_0)
 def depth_deriv(x, slope, mu=1, shelf_break=0, slope_break_param=10,
-        min_depth=0.1, mirror_domain_boundary=None):
+        min_depth=0.1, mirror_domain_boundary=None, **kwargs):
 
     gamma = slope/np.sqrt(mu)
 
@@ -344,11 +344,11 @@ def depth_deriv(x, slope, mu=1, shelf_break=0, slope_break_param=10,
 # derivative of depth, calculated automatically (normalized by the initial depth h_0)
 def depth_deriv_auto(x, slope, mu=1, shelf_break=0,
         slope_break_param=10, min_depth=0.1,
-        mirror_domain_boundary=None):
+        mirror_domain_boundary=None, **kwargs):
 
     depth_deriv = sp.misc.derivative(depth, x, dx=1e-6, args=(slope, mu,
         shelf_break, slope_break_param, min_depth,
-        mirror_domain_boundary))
+        mirror_domain_boundary, *tuple(kwargs.values())))
 
     return depth_deriv
 
