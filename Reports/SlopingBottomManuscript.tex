@@ -24,7 +24,6 @@
 \newcommand{\htil}{\tilde{h}}
 \newcommand{\dhtil}{\dot{\tilde{h}}}
 \newcommand{\ctil}{\tilde{c}}
-\newcommand{\dctil}{\dot{\tilde{c}}}
 
 \newcommand{\fourier}{\mathcal{F}}
 \newcommand{\hilbert}{\mathcal{H}}
@@ -309,7 +308,7 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
     =
       - \pdv{\eta_0}{t_1}
       - 2 \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\varphi_0}{\xi_+}{x_1}
-      + \dctil(x_1) \pdv{\varphi_0}{\xi_+}
+      + \pdv{\ctil}{x_1} \pdv{\varphi_0}{\xi_+}
     \\ &\qquad
       - \frac{1}{\ctil^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
       - \frac{\gamma}{\epsilon} \frac{\dhtil}{\ctil(x_1)} \pdv{\varphi_0}{\xi_+}
@@ -327,14 +326,13 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
     \,.
   \end{split}
 \end{gather}
-Here, $\dctil \coloneqq \eval{\dv*{\ctil(q)}{q}}_{q = \gamma x}$.
 Assuming that $\eta_1$ and $\phi_1$ are also right-moving with speed
 $\ctil$ yields the damped, variable-coefficient Korteweg--de
 Vries--Burgers (vcKdV--Burgers) equation
 \begin{equation}
   \pdv{\eta_0}{t_1}
   + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \frac{\gamma}{\epsilon} \dctil(x_1) \eta_0
+  + \frac{1}{2} \frac{\gamma}{\epsilon} \pdv{\ctil}{x_1} \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu_E}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{\xi_+}
@@ -757,8 +755,8 @@ We begin by combining the vcKdV--Burgers equation
     + \frac{1}{6} \ctil^5 \pdv[3]{\eta}{x}
   }
   + \gamma \pqty{
-    2 \ctil \dctil \pdv{\varphi}{x}
-    - \frac{1}{2} \eta \dctil
+    2 \ctil \pdv{\ctil}{x_1} \pdv{\varphi}{x}
+    - \frac{1}{2} \eta \pdv{\ctil}{x_1}
   }
   = 0 \,.
   \end{split}
@@ -771,7 +769,7 @@ Assuming an ansatz
   \implies
   \pdv[2]{\varphi}{x} = \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon
   \pdv{A}{x}
-  + \gamma \pqty{\pdv{B}{x} - \frac{\dctil}{\ctil^2} \eta}
+  + \gamma \pqty{\pdv{B}{x} - \frac{1}{\ctil^2} \eta \pdv{\ctil}{x_1}}
   + \mu_E \pdv{C}{x} \,,
   \label{eq:varphi_expr}
 \end{equation}
