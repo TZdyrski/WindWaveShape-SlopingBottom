@@ -22,7 +22,9 @@
 
 % Useful definitions
 \newcommand{\htil}{\tilde{h}}
+\newcommand{\dhtil}{\dot{\tilde{h}}}
 \newcommand{\ctil}{\tilde{c}}
+\newcommand{\dctil}{\dot{\tilde{c}}}
 
 \newcommand{\fourier}{\mathcal{F}}
 \newcommand{\hilbert}{\mathcal{H}}
@@ -180,7 +182,7 @@ Now, the non-dimensional equations take the form
 \begin{alignat}{2}
   0 &= \mu_E \pdv[2]{\phi'}{{x'}} + \pdv[2]{\phi'}{{z'}} &&\qq{on}
     -1 < z' < \epsilon \eta' \,, \label{eq:laplace_nondim} \\
-    \pdv{\phi'}{z'} &= -\mu_E \gamma \dot{\htil}' \pdv{\phi'}{x'}
+    \pdv{\phi'}{z'} &= -\mu_E \gamma \dhtil' \pdv{\phi'}{x'}
     &&\qq{on} z'=-\htil'(\gamma x') \,, \label{eq:bottom_bc_nondim} \\
   \pdv{\phi'}{z'} &= \mu_E \pdv{\eta'}{t'} + \epsilon \mu_E
     \pdv{\phi'}{x'} \pdv{\eta'}{x'} &&\qq{on} z' = \epsilon \eta' \,,
@@ -191,8 +193,8 @@ Now, the non-dimensional equations take the form
     &&\qq{on} z'= \epsilon \eta' \,.
     \label{eq:dynamic_bc_nondim}
 \end{alignat}
-Here, we have used $\partial_x \htil = \gamma \dot{\htil}$ with
-$\dot{\htil} \coloneqq \eval{\dv*{\htil(q)}{q}}_{q = \gamma x}$.
+Here, we have used $\partial_x \htil = \gamma \dhtil$ with
+$\dhtil \coloneqq \eval{\dv*{\htil(q)}{q}}_{q = \gamma x}$.
 For our derivation of the vcKdV--Burgers equation, we will only retain
 the first-order correction $\order{\mu_E}$ terms.
 Thus, the sloping bottom $\htil'_x$ term will not actually contribute.
@@ -233,7 +235,7 @@ conditions \cref{eq:kinematic_bc_nondim,eq:dynamic_bc_nondim} yields the
 Boussinesq-type equations with a pressure forcing term,
 \begin{gather}
   \partial_t \eta + \pqty{\htil + \epsilon \eta} \partial^2_x \varphi \
-    + \pqty{\gamma \dot{\htil} + \epsilon \partial_x \eta} \partial_x \varphi
+    + \pqty{\gamma \dhtil + \epsilon \partial_x \eta} \partial_x \varphi
     - \mu_E \frac{1}{6} \htil^3 \partial^4_x \varphi
     = \order{\mu_E^2}
     \label{eq:kinematic_bc_varphi} \,, \\
@@ -294,10 +296,10 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
     =
       - \pdv{\eta_0}{t_1}
       - 2 \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\varphi_0}{\xi_+}{x_1}
-      + \dot{\ctil}(x_1) \pdv{\varphi_0}{\xi_+}
+      + \dctil(x_1) \pdv{\varphi_0}{\xi_+}
     \\ &\qquad
       - \frac{1}{\ctil^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
-      - \frac{\gamma}{\epsilon} \frac{\dot{\htil}}{\ctil(x_1)} \pdv{\varphi_0}{\xi_+}
+      - \frac{\gamma}{\epsilon} \frac{\dhtil}{\ctil(x_1)} \pdv{\varphi_0}{\xi_+}
       - \frac{1}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
       + \frac{\mu_E}{\epsilon} \htil \frac{1}{6} \pdv[4]{\varphi_0}{\xi_+}
       \,,
@@ -312,14 +314,14 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
     \,.
   \end{split}
 \end{gather}
-Here, $\dot{\ctil} \coloneqq \eval{\dv*{\ctil(q)}{q}}_{q = \gamma x}$.
+Here, $\dctil \coloneqq \eval{\dv*{\ctil(q)}{q}}_{q = \gamma x}$.
 Assuming that $\eta_1$ and $\phi_1$ are also right-moving with speed
 $\ctil$ yields the damped, variable-coefficient Korteweg--de
 Vries--Burgers (vcKdV--Burgers) equation
 \begin{equation}
   \pdv{\eta_0}{t_1}
   + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \frac{\gamma}{\epsilon} \dot{\ctil}(x_1) \eta_0
+  + \frac{1}{2} \frac{\gamma}{\epsilon} \dctil(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu_E}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{\xi_+}
@@ -742,8 +744,8 @@ We begin by combining the vcKdV--Burgers equation
     + \frac{1}{6} \ctil^5 \pdv[3]{\eta}{x}
   }
   + \gamma \pqty{
-    2 \ctil \dot{\ctil} \pdv{\varphi}{x}
-    - \frac{1}{2} \eta \dot{\ctil}
+    2 \ctil \dctil \pdv{\varphi}{x}
+    - \frac{1}{2} \eta \dctil
   }
   = 0 \,.
   \end{split}
@@ -756,7 +758,7 @@ Assuming an ansatz
   \implies
   \pdv[2]{\varphi}{x} = \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon
   \pdv{A}{x}
-  + \gamma \pqty{\pdv{B}{x} - \frac{\dot{\ctil}}{\ctil^2} \eta}
+  + \gamma \pqty{\pdv{B}{x} - \frac{\dctil}{\ctil^2} \eta}
   + \mu_E \pdv{C}{x} \,,
   \label{eq:varphi_expr}
 \end{equation}
