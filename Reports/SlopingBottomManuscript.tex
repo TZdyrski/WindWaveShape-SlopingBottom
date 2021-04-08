@@ -145,7 +145,7 @@ Using primes for non-dimensional variables, we define
   z &= h_0 z' \,, \\
   t &= \frac{t' L_0}{\sqrt{g h_0}}
     = \frac{t'}{\sqrt{\mu_E}} \sqrt{\frac{h_0}{g}} \,, \\
-  h(x) &= \htil(\gamma x) = \htil'(\gamma x') h_0 \,,
+  h(x) &= h'(x) h_0 \,,
   \end{aligned}
   \qquad
   \begin{aligned}[t]
@@ -157,27 +157,30 @@ Using primes for non-dimensional variables, we define
   \end{aligned}
   \label{eq:nondim_expressions}
 \end{equation}
-We have defined four non-dimensional parameters which control the
-system's dynamics:
-$\epsilon \coloneqq H_0/h_0$,
-$\mu_E \coloneqq (h_0/L_0)^2$,
-$P /(\rho_w g L_0)$
-and $\gamma \coloneqq \partial_x h(x) L_0 / h_0$.
-By identifying the characteristic beach width $L_b \coloneqq
-h_0/\partial_x h(x)$, we see that $\gamma = L_0/L_b$ is the beach slope
-parameter used by \citet{knowles2018shoaling}.
-For a linearly sloping beach with beach angle $\theta$, we have
-$\gamma = \tan(\theta) L_0/h_0$.
-Later, we will impose $\order{\epsilon} = \order{\mu_E} =
-\order{P/(\rho_w g L_0)} = \order{\gamma}$.
-This means we are considering very gently sloping beaches with
-$\partial_x h(x) = \order{\gamma \sqrt{\mu_E}}$.
-For values $\gamma = \mu_E = 0.1$, this gives $\partial_x h = 0.03$, or
-a beach angle $\theta = \SI{1.8}{\degree}$.
-We used this gentle slope to defining a slowly-varying depth function
-$\htil$, where the $x$-coordinate is stretched by a factor of $\gamma$;
-this ensures that all derivatives $\partial_x h'$ yield a factor of
-$\gamma$ (\ie{} $\htil(q)$ varies on the scale of $q \sim 1$).
+We have defined three non-dimensional parameters,
+\begin{equation}
+  \epsilon \coloneqq \frac{H_0}{h_0}, \qquad
+  \mu_E \coloneqq \pqty{\frac{h_0}{L_0}}^2, \qquad
+  P' \coloneqq \frac{P}{\rho_w g L_0} \,.
+  \tag{\theequation\textit{a--c}}
+\end{equation}
+Additionally, for a beach with slope $\beta$, we will use the ratio of
+solitary wave width $L_0$ to beach width $L_b \coloneqq h_0/\beta$
+defined by \citet{knowles2018shoaling} as
+\begin{equation}
+  \gamma \coloneqq \frac{L_0}{L_b} = \frac{L_0 \beta}{h_0} \,.
+\end{equation}
+Together, these four non-dimensional parameters $\epsilon$, $\mu_E$,
+$P'$, and $\gamma$ control the system's dynamics, and we will later
+assume they are small to simplify our analysis.
+For our beach with constant slope $\beta$, the spatial derivative of the
+bathymetry is small $\partial_x h = \beta = \gamma \sqrt{\mu} \ll 1$.
+To simplify our perturbation expansion, we define a non-dimensional,
+stretched bathymetry $\htil'(x')$ such that $h'(x') = \htil'(\gamma x')$
+with derivative $\dhtil = \partial_{x'} \htil(x') = \order{1}$ .
+Then, the small slope becomes explicit as $\partial_{x'} h' = \gamma
+\dhtil'$.
+
 Now, the non-dimensional equations take the form
 \begin{alignat}{2}
   0 &= \mu_E \pdv[2]{\phi'}{{x'}} + \pdv[2]{\phi'}{{z'}} &&\qq{on}
@@ -193,14 +196,6 @@ Now, the non-dimensional equations take the form
     &&\qq{on} z'= \epsilon \eta' \,.
     \label{eq:dynamic_bc_nondim}
 \end{alignat}
-Here, we have used $\partial_x \htil = \gamma \dhtil$ with
-$\dhtil \coloneqq \eval{\dv*{\htil(q)}{q}}_{q = \gamma x}$.
-For our derivation of the vcKdV--Burgers equation, we will only retain
-the first-order correction $\order{\mu_E}$ terms.
-Thus, the sloping bottom $\htil'_x$ term will not actually contribute.
-Instead, as we will show in \cref{sec:boussinesq} the weak slope
-assumption $\htil = \htil(\gamma x)$ means the wave doesn't feel the slope of the
-bottom; rather the water depth decreases adiabatically.
 For the remainder of this section, we will remove the primes for
 clarity.
 
@@ -222,33 +217,51 @@ bottom $z=-h(x)$ as
 \end{equation}
 Substituting this expansion into the incompressibility equation
 \cref{eq:laplace_nondim} and bottom boundary condition
-\cref{eq:bottom_bc_nondim} gives $\phi$ as a function of the velocity
-potential evaluated at the bottom $\varphi \coloneqq \phi_0$:
+\cref{eq:bottom_bc_nondim} and assuming $\mu_E \ll 1$ gives $\phi$ as a
+function of the velocity potential evaluated at the bottom $\varphi
+\coloneqq \phi_0$.
+If we further assume that the bottom is very weakly sloping
+$\order{\gamma} = \order{\mu_E} \ll 1$, this simplifies to
 \begin{equation}
     \phi = \varphi
     - \mu_E \frac{1}{2} (z+\htil)^2 \partial_x^2 \varphi
-    + \order{\mu_E^2} \,,
+    + \order{\mu_E^2, \gamma^2, \gamma \mu_E} \,.
     \label{eq:phi_expansion}
 \end{equation}
-Substituting the $\phi$ expansion into the kinematic and dynamic boundary
-conditions \cref{eq:kinematic_bc_nondim,eq:dynamic_bc_nondim} yields the
+Note that this is a very weak slope $\beta$.
+For instance, if $\mu_E = \gamma = 0.1$, then $\beta = \gamma \sqrt{\mu}
+= 0.03$.
+
+Substituting this $\phi$ expansion \cref{eq:phi_expansion} into the
+kinematic and dynamic boundary conditions
+\cref{eq:kinematic_bc_nondim,eq:dynamic_bc_nondim} yields the
 Boussinesq-type equations with a pressure forcing term,
 \begin{gather}
   \partial_t \eta + \pqty{\htil + \epsilon \eta} \partial^2_x \varphi \
     + \pqty{\gamma \dhtil + \epsilon \partial_x \eta} \partial_x \varphi
     - \mu_E \frac{1}{6} \htil^3 \partial^4_x \varphi
-    = \order{\mu_E^2}
+    = \order{\mu_E^2, \gamma^2, \gamma \mu_E}
     \label{eq:kinematic_bc_varphi} \,, \\
   \epsilon P \partial_x \eta + \eta + \partial_t \varphi
     - \frac{1}{2} \mu_E \htil^2 \partial^2_x \partial_t \varphi
     + \frac{1}{2} \epsilon \pqty{\partial_x \varphi}^2
-    = \order{\mu_E^2} \,.
+    = \order{\mu_E^2, \gamma^2, \gamma \mu_E} \,.
     \label{eq:dynamic_bc_varphi}
 \end{gather}
-Note that this is equivalent to the flat-bottomed Boussinesq equations
-under the substitution $h_0 \to \htil(\gamma x)$ to $\order{\mu_E^2}$.
-Now, we will additionally require that $\order{\epsilon} = \order{\mu_E}
-\ll 1$.
+Note that replacing $\htil$ with the total depth $h_{\text{total}} =
+\htil + \epsilon \eta$ shows that these are equivalent to the
+flat-bottomed Boussinesq equations with $h_{\text{total}} = h_0 +
+\epsilon \eta$.
+In other words, any sloping-bottom terms $\dhtil$ only appear in the
+combination $\partial_x h_{\text{total}} = \gamma \dhtil + \epsilon
+\partial_x \eta$.
+This is expected since the only sloping-bottom term $\mu_E \gamma \dhtil
+\partial_x \phi$ in the governing equations
+\cref{eq:laplace_nondim,eq:bottom_bc_nondim,eq:kinematic_bc_nondim,eq:dynamic_bc_nondim}
+was dropped when we neglected terms of $\order{\mu_E^2, \gamma^2, \gamma
+\mu_E}$.
+Thus, the system is equivalent to a flat-bottomed Boussinesq equation
+with an adiabatically varying depth $h_0 \to \htil(\gamma x)$.
 
 We will expand our system in multiple time scales $t_n = \epsilon^n t$
 and multiple spatial scales $x_n = \gamma^n x$ for $n= 0,1,2,\ldots$.
@@ -274,7 +287,8 @@ with phase speed $\ctil$:
   \qquad
   \tilde{\xi}_- = t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma x'_0)} \,.
 \end{equation}
-We will drop the tildes for succinctness.
+We will drop the tildes for succinctness, and we will assume that
+$\order{\epsilon} = \order{\mu_E} \ll 1$.
 Following the standard multiple-scale
 technique~\citep[\eg][]{mei2005nonlinear,ablowitz2011nonlinear},
 the order-one terms $\order{\epsilon^0}$ from
