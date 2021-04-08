@@ -521,7 +521,7 @@ class kdvSystem():
                 -0.5*self.xLen-self.xOffset,
                 0.5*self.xLen-self.xOffset,
                 self.xNum,
-                endpoint=False
+                endpoint=(not self.periodic)
                 )
 
         self.spectral = False
@@ -534,10 +534,13 @@ class kdvSystem():
             # De-alias by 3/2 for quadratic nonlinearity
             dealias_factor=Fraction(3,2)
 
-            # Add dx to right endpoint since we specify [xmin,xmax) for
-            # periodic BCs, but Dedalus wants closed intervals
-            # [xmin,xmax+dx]
-            endpoints = (self.x[0], self.x[-1]+self.dx)
+            if self.periodic:
+                # Add dx to right endpoint since we specify [xmin,xmax) for
+                # periodic BCs, but Dedalus wants closed intervals
+                # [xmin,xmax+dx]
+                endpoints = (self.x[0], self.x[-1]+self.dx)
+            else:
+                endpoints = (self.x[0], self.x[-1])
 
             # Ensure that the number of de-aliased points
             # xNum*dealias_factor is a whole number
