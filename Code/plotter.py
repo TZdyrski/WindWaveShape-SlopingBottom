@@ -2777,7 +2777,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
 
     P = float(kwargs.get('P'))
 
-    for indx_num, P_val in enumerate([P,P/4,0,0,-P,-P/4]):
+    for iy, P_val in enumerate([P,0,-P]):
         filename = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type' : 'solitary', **kwargs,
                 'P' : P_val})
@@ -2785,8 +2785,17 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
-        indx = np.unravel_index(indx_num,data_arrays.shape)
-        data_arrays[indx] = data_array
+        data_arrays[iy,0] = data_array
+
+    for iy, P_val in enumerate([P/2,0,-P/2]):
+        filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs,
+                'P' : P_val, 'slope' : 0.005})
+
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        data_arrays[iy,1] = data_array
 
     label_padding = np.zeros(data_arrays.shape)
     label_padding[:,0] = 0.3
@@ -2808,7 +2817,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             subplot_adjust_params=subplot_adjust_params,
             legend_loc=legend_loc,
             bbox_to_anchor_legend=bbox_to_anchor_legend,
-            wind_arrows=False)
+            wind_arrows=False, sharex='col')
 
     figsize = fig.get_size_inches()
     fig.set_size_inches(np.array([figsize[0],1.2*figsize[0]]))
@@ -2816,7 +2825,10 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
         data_arrays.shape[1]))
     for iy,ix in np.ndindex(ax.shape):
-        ax[0,ix].set_xlim(left=-10, right=35)
+        if ix == 0:
+            ax[0,ix].set_xlim(left=-10, right=35)
+        else:
+            ax[0,ix].set_xlim(left=-10, right=160)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
