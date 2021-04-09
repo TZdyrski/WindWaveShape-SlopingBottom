@@ -4495,6 +4495,10 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     # Remove P parameter attribute
     data_arrays[0].attrs.pop('P', None)
 
+    # Remove P = +/- 0.003125
+    data_arrays[0] = data_arrays[0].where(np.abs(data_arrays[0]['P']) !=
+        0.003125, drop=True)
+
     subplot_adjust_params = {'left' : 0.2, 'right' : 0.775}
 
     label_padding = 0.3
