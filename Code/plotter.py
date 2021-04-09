@@ -4524,6 +4524,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
+            slope_array = slope_array.interp_like(data_array, method='linear')
             data_array['d(eta)/dx'] = slope_array['max(eta)/h']
         # Did we peak-location statistics?
         try:
