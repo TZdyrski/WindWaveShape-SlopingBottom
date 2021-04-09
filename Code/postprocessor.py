@@ -899,15 +899,15 @@ def process_power_spec_vs_kappa(load_prefix, save_prefix, *args, **kwargs):
         # Trim to pre-breaking
         data_array = trim_pre_breaking(data_array)
 
+        # Trim times
+        power_spec = trim_time(power_spec)
+
         # Calculate power spectrum
         power_spec = power_spectrum(spatial_fourier_transform(
             data_array))
 
         # Convert from kappa*h to kappa/k coordinate
         power_spec = convert_one_on_L_0_E_to_k(power_spec)
-
-        # Trim times
-        power_spec = trim_time(power_spec)
 
         # Trim to num_peaks modes
         power_spec = truncate_after_peak(power_spec)
@@ -1591,11 +1591,11 @@ def process_snapshot_slopes(load_prefix, save_prefix, *args, **kwargs):
         # Trim to pre-breaking
         data_array = trim_pre_breaking(data_array)
 
-        # Calculate slopes
-        data_array = spatial_xarray_derivative(data_array)
-
         # Trim times
         data_array = trim_time(data_array)
+
+        # Calculate slopes
+        data_array = spatial_xarray_derivative(data_array)
 
         # Save snapshots
         data_csv.save_data(data_array, save_prefix+'Slopes',
@@ -1615,12 +1615,12 @@ def process_snapshot_velocities(load_prefix, save_prefix, *args, **kwargs):
         # Trim to pre-breaking
         data_array = trim_pre_breaking(data_array)
 
-        # Calculate water velocities
-        data_array = water_velocities(data_array)
-        data_array = data_array.copy(data=data_array*data_array.attrs['eps'])
-
         # Trim times
-        data_array = trim_time(data_array).T
+        data_array = trim_time(data_array)
+
+        # Calculate water velocities
+        data_array = water_velocities(data_array).T
+        data_array = data_array.copy(data=data_array*data_array.attrs['eps'])
 
         # Save snapshots
         data_csv.save_data(data_array, save_prefix+'Water-Velocities',
