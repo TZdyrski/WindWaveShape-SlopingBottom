@@ -4041,7 +4041,23 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
 
     data_arrays[0,0] = centered_break_locations
 
-    fig = plot_break_locations_template(data_arrays)
+    fig = plot_break_locations_template(data_arrays,
+            legend_loc='lower left',
+            bbox_to_anchor_legend=(0.2,0.15),
+            )
+
+    ax = atleast_2d(fig.axes)
+    for iy, ix in np.ndindex(ax.shape):
+        # Set aspect ratio
+        ax[iy,ix].set_aspect(2/5)
+        # Enable grid lines
+        ax[iy,ix].grid()
+        ax[iy,ix].set_axisbelow(True)
+
+    # Adjust figure height
+    figsize = fig.get_size_inches()
+    fig.set_size_inches(0.9*np.array([figsize[0],0.9*figsize[0]]))
+    fig.subplots_adjust(top=0.95,bottom=0.1,right=0.98)
 
     texplot.savefig(fig,save_prefix+'Break-Locations')
 
