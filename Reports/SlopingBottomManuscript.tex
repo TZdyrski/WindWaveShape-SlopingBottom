@@ -481,7 +481,8 @@ gives the fluid velocity at the surface $u(x)$,
   \end{split}
 \end{equation}
 
-The local Froude number is then $u(x)/c(x)$ with $c$ the wave phase speed.
+The local Froude number is then $\epsilon u(x)/c(x)$ with $c$ the wave
+phase speed.
 When the wave is changing shape, the phase speed is ill-defined.
 \Citet{derakhti2020unified} considered unforced wave breaking on a slope
 and found the velocity divided by the speed of the peak
@@ -512,7 +513,7 @@ Thus, the pre-breaking condition becomes
   - \mu \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
   - \gamma \frac{\ctil'}{2 \ctil^2} \int_{\infty}^x \eta(x') \dd{x'}
   \\ &=
-  F_{pb} \sqrt{h(x_{\text{peak}})}\pqty{1 +
+  \frac{F_{pb}}{\epsilon} \sqrt{h(x_{\text{peak}})}\pqty{1 +
     \epsilon \eta(x_{\text{peak}})/(2 h(x_{\text{peak}})}
   \,.
   \end{split}
