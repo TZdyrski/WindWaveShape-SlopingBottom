@@ -2708,7 +2708,7 @@ def plot_shoaling_rate_validation(load_prefix, save_prefix, *args, **kwargs):
 
     # Interpolate
     data_arrays[0,0] = data_arrays[0,0].interpolate_na(
-            'depth/h', method='nearest')
+            'depth/h', method='linear')
 
     fig = plot_shoaling_rate_template(data_arrays)
 
@@ -3865,7 +3865,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
 
     # Interpolate
     data_arrays[0,0] = data_arrays[0,0].interpolate_na('x_peak/h',
-            method='nearest')
+            method='linear')
 
     x_coordinate = 'x_peak/h'
 
