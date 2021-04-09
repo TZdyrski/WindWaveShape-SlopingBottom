@@ -2788,19 +2788,22 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
         indx = np.unravel_index(indx_num,data_arrays.shape)
         data_arrays[indx] = data_array
 
-    ax_title=np.array([[r'$P /(\rho_w g L_0 \epsilon_0) = {P}$'],
-        [r'$P /(\rho_w g L_0 \epsilon_0) = {P}$']]).T
-
     label_padding = np.zeros(data_arrays.shape)
     label_padding[:,0] = 0.6
     label_padding[:,1:] = 0.15
 
     subplot_adjust_params = {'left' : 0.175}
 
+    ax_title = np.array([['Onshore Wind','Onshore Wind'],
+        ['Unforced','Unforced'],
+        ['Offshore Wind','Offshore Wind']])
+
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            ax_title=ax_title, show_inflection_points=False,
+            ax_title=ax_title, show_title=True,
+            show_inflection_points=False,
             axes_single_col=False, label_padding=label_padding,
-            subplot_adjust_params=subplot_adjust_params)
+            subplot_adjust_params=subplot_adjust_params,
+            wind_arrows=False)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
@@ -2978,20 +2981,15 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
 
     subplot_adjust_params = {'left' : 0.175}
 
+    ax_title = np.array([['Onshore Wind','Offshore Wind'], ['',''], ['','']])
+
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            ax_title=ax_title, show_title=True,
             all_sharey=False, ax_ylabel=ax_ylabel,
             wind_arrows=False, axes_single_col=False,
             label_padding=label_padding,
             subplot_adjust_params=subplot_adjust_params)
 
-    ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
-        data_arrays.shape[1]))
-    for iy,ix in np.ndindex(ax.shape):
-        if iy == 0:
-            # Add wind arrows only to top panel
-            annotate_arrow(ax[iy,ix],
-                    data_arrays[iy,ix].attrs['P']>0,
-                    wave_type=data_arrays[iy,ix].attrs['wave_type'])
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Slope-Velocity')
 
