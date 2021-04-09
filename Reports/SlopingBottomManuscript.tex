@@ -260,12 +260,9 @@ This is expected since the only sloping-bottom term $\mu_E \gamma \dhtil
 was dropped when we neglected terms of $\order{\mu_E^2, \gamma^2, \gamma
 \mu_E}$.
 
-We will expand our system in multiple time scales $t_n = \epsilon^n t$
-and multiple spatial scales $x_n = \gamma^n x$ for $n= 0,1,2,\ldots$.
-Then, the derivatives become
+We will expand our system in multiple spatial scales $x_n = \gamma^n x$
+for $n= 0,1,2,\ldots$, so the derivatives become
 \begin{equation}
-  \pdv{t} \to \pdv{t_0} + \epsilon \pdv{t_1} + \ldots \,,
-  \qquad
   \pdv{x} \to \pdv{x_0} + \gamma \pdv{x_1} + \ldots \,,
 \end{equation}
 and the bathymetry is a function of the long spatial scale $\htil =
@@ -273,16 +270,16 @@ and the bathymetry is a function of the long spatial scale $\htil =
 Then, we expand $\eta$ and $\varphi$ in asymptotic series of $\epsilon$
 \begin{align}
   \eta(x,t) &\to \sum_{k=0}^{\infty} \epsilon^k
-    \eta_{k}(x_0,x_1,\ldots,t_0,t_1,\ldots) \,, \\
+    \eta_{k}(t, x_0,x_1,\ldots) \,, \\
   \varphi(x,t) &\to \sum_{k=0}^{\infty} \epsilon^k
-    \varphi_{k}(x_0,x_1,\ldots,t_0,t_1,\ldots) \,.
+    \varphi_{k}(t, x_0,x_1,\ldots) \,.
 \end{align}
-Furthermore, we replace $x_0$ and $t_0$ with left- and right-moving
+Furthermore, we replace $x_0$ and $t$ with left- and right-moving
 coordinates, respectively, translating with speed $\ctil(x_1)$:
 \begin{equation}
-  \xi_+ = - t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma x'_0)} \,,
+  \xi_+ = - t + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma x'_0)} \,,
   \qquad
-  \xi_- = t_0 + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma x'_0)} \,.
+  \xi_- = t + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma x'_0)} \,.
 \end{equation}
 Now, we will assume that $\order{\epsilon} = \order{\mu_E} \ll 1$ and
 follow the standard multiple-scale
@@ -291,8 +288,8 @@ The order-one terms $\order{\epsilon^0}$ from
 \cref{eq:kinematic_bc_varphi,eq:dynamic_bc_varphi} yield wave equations
 for $\phi_0$ and $\eta_0$ with right-moving solutions
 \begin{equation}
-  \varphi_0 = f_0(\xi_+,x_1,t_1) \qq{and}
-  \eta_0 = \partial_{\xi_+} f_0(\xi_+,x_1,t_1) \,.
+  \varphi_0 = f_0(\xi_+,x_1) \qq{and}
+  \eta_0 = \partial_{\xi_+} f_0(\xi_+,x_1) \,.
 \end{equation}
 Here, $\ctil(x_1) = \sqrt{\htil(x_1)}$ is the linear, shallow-water
 phase speed.
@@ -304,7 +301,6 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
       + 2 \pdv{\varphi_1}{\xi_+}{\xi_-}
       +  \pdv[2]{\varphi_1}{\xi_-}
     =
-      - \pdv{\eta_0}{t_1}
       - 2 \frac{\gamma}{\epsilon} \ctil \pdv{\varphi_0}{\xi_+}{x_1}
       + \pdv{\ctil}{x_1} \pdv{\varphi_0}{\xi_+}
     \\ &\qquad
@@ -318,7 +314,6 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
   \begin{split}
     &\eta_1 - \pdv{\varphi_1}{\xi_+} + \pdv{\varphi_1}{\xi_-} =
     - \frac{\alpha}{\epsilon} p_0
-    - \pdv{\varphi_0}{t_1}
     - \frac{1}{2} \frac{\mu_E}{\epsilon} \htil \frac{\partial^3 \varphi_0}{\partial^3 \xi_+}
     - \frac{1}{2} \frac{1}{\ctil^2} \pqty{\pdv{\varphi_0}{\xi_+}}^2
     \,.
@@ -327,7 +322,6 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
 Eliminating $\eta_1$ from these equations gives
 \begin{equation}
   4 \pdv{\phi_1}{\eta_+}{\eta_-} =
-  -2 \pdv{\eta_0}{t_1}
   - 2\frac{\gamma}{\epsilon} \ctil \pdv{\eta_0}{x_1}
   - \frac{\gamma}{\epsilon} \pdv{\ctil}{x_1} \eta_0
   - 3 \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
@@ -340,8 +334,7 @@ $\ctil$ implies $\partial_{\eta_-} \phi_1 = 0$.
 Thus, the right-hand side becomes the damped, variable-coefficient
 Korteweg--de Vries--Burgers (vcKdV--Burgers) equation
 \begin{equation}
-  \pdv{\eta_0}{t_1}
-  + \frac{\gamma}{\epsilon} \ctil \pdv{\eta_0}{x_1}
+  \frac{\gamma}{\epsilon} \ctil \pdv{\eta_0}{x_1}
   + \frac{1}{2} \frac{\gamma}{\epsilon} \pdv{\ctil}{x_1} \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu_E}{\epsilon} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
