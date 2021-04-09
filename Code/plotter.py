@@ -2789,9 +2789,16 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     ax_title=np.array([[r'$P /(\rho_w g L_0 \epsilon_0) = {P}$'],
         [r'$P /(\rho_w g L_0 \epsilon_0) = {P}$']]).T
 
+    label_padding = np.zeros(data_arrays.shape)
+    label_padding[:,0] = 0.6
+    label_padding[:,1:] = 0.15
+
+    subplot_adjust_params = {'left' : 0.175}
+
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             ax_title=ax_title, show_inflection_points=False,
-            axes_single_col=False)
+            axes_single_col=False, label_padding=label_padding,
+            subplot_adjust_params=subplot_adjust_params)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
@@ -2963,9 +2970,17 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     # Only use the leftmost ax_ylabels
     ax_ylabel[:,1:] = ''
 
+    label_padding = np.zeros(data_arrays.shape)
+    label_padding[:,0] = 0.6
+    label_padding[:,1:] = 0.15
+
+    subplot_adjust_params = {'left' : 0.175}
+
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             all_sharey=False, sharey=False, ax_ylabel=ax_ylabel,
-            wind_arrows=False, axes_single_col=False)
+            wind_arrows=False, axes_single_col=False,
+            label_padding=label_padding,
+            subplot_adjust_params=subplot_adjust_params)
 
     ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
         data_arrays.shape[1]))
@@ -4471,7 +4486,9 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     # Remove P parameter attribute
     data_arrays[0].attrs.pop('P', None)
 
-    subplot_adjust_params = {'right' : 0.775}
+    subplot_adjust_params = {'left' : 0.2, 'right' : 0.775}
+
+    label_padding = 0.3
 
     fig = plot_shape_statistics_vs_time_template(data_arrays,
             ax_title=None, plot_peak_speed=False,
@@ -4479,7 +4496,8 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             plot_peak_speed_integrated=False, plot_inflection_points=False,
             plot_fwhm=False, plot_relative_fwhm=False,
             plot_fwhm_spatial=False,
-            subplot_adjust_params=subplot_adjust_params)
+            subplot_adjust_params=subplot_adjust_params,
+            label_padding=label_padding)
 
     # Adjust figure height
     figsize = fig.get_size_inches()
