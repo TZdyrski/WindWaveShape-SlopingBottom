@@ -408,14 +408,15 @@ at the top of the slope, or until the waves were ``pre-breaking''.
 We derived a convective breaking criterion similar to
 \citet{brun2018convective} but with the inclusion of a sloping bottom
 and pressure forcing.
-The local Froude number of the wave is $u(x)/c$ with $u = \partial_x
-\phi(x,z=\epsilon \eta)$ the local water velocity and $c$ the phase
-speed.
+The local Froude number of the wave is $\epsilon u(x)/c$ with $u =
+\partial_x \phi(x,z=\epsilon \eta)$ the local water velocity, $c$ the
+phase speed and the $\epsilon$ coming from the non-dimensionalization of
+$u$.
 \Citet{brun2018convective} defined breaking as when any point on
-the wave has $u(x)/c = 1$.
+the wave has $\epsilon u(x)/c = 1$.
 However, our asymptotic assumptions break down if $\eta$ becomes too large,
 so we restrict to ``pre-breaking'' defined as when any point on the wave
-has $u(x)/c = F_{pb}$, with $F_{pb} < 1$.
+has $\epsilon u(x)/c = F_{pb}$, with $F_{pb} < 1$.
 We choose $F_{pb} = 1/2$ for our simulations.
 Using the Taylor expansion for $\phi$ and the vKdV--Burgers equation,
 the pre-breaking condition becomes \cref{sec:breaking_condition}
