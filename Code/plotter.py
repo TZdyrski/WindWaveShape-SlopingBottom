@@ -1885,6 +1885,10 @@ def plot_froude_dependence_template(data_arrays, **kwargs):
     for iy,ix in np.ndindex(ax.shape):
         # Put horizontal line at y=0
         ax[iy,ix].axhline(0, color='0.75', zorder=-1)
+        # Put horizontal line at y=breaking_froude
+        ax[iy,ix].axhline(data_arrays[0,0].attrs['breaking_froude'],
+                color='0.75', zorder=-1)
+
 
     return fig
 
