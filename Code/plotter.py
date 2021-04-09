@@ -925,6 +925,11 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             ax[ax_ylabel_list.index('Height'+'\n'+r'$\max(\eta)/h_0$'),ix].item().axhline(
                 0.2, color='0.75', zorder=-1)
 
+        if plot_froude:
+            # Put horizontal line at y=breaking_froude
+            ax[ax_ylabel_list.index('Froude'+'\n'+'Number'+'\n'+r'$u(x)/c$'),ix].item().axhline(
+                    data_arrays[ix].attrs['breaking_froude'], color='0.75', zorder=-1)
+
         if plot_skewness:
             # Put horizontal line at y=1
             ax[ax_ylabel_list.index('Skewness'+'\n'+'$\Sk/\Sk_0$'),ix].item().axhline(

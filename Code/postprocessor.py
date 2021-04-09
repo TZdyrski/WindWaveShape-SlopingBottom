@@ -185,6 +185,8 @@ def trim_pre_breaking(profile, var='t*sqrt(g/h)', periodic=None,
             breaking_froude=breaking_froude, var=other_var,
             periodic=periodic)
 
+    profile.attrs['breaking_froude'] = breaking_froude
+
     if np.isnan(breaking_time):
         # breaking_froude was not reached
         profile.attrs['prebreaking'] = False
