@@ -1393,9 +1393,9 @@ def process_shoaling_rate_validation(load_prefix, save_prefix, *args, **kwargs):
         statistics = statistics.swap_dims({'x/h' : 'depth/h'})
         statistics = statistics.drop('x/h')
 
-#        # Remove duplicates (from the flat bottoms)
-#        _, index = np.unique(statistics['depth/h'], return_index=True)
-#        statistics = statistics[{'depth/h':index}]
+        # Remove duplicates (from the flat bottoms)
+        _, index = np.unique(statistics['depth/h'], return_index=True)
+        statistics = statistics[{'depth/h':index}]
 
         # Save statistics
         data_csv.save_data(statistics, save_prefix+'Shoaling-Rate-Validation',
