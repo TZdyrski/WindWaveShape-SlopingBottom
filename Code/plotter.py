@@ -3879,13 +3879,14 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = data_arrays[0,0].drop('slope')
     data_arrays[0,0] = data_arrays[0,0].sortby('P')
 
-    subplot_adjust_params={'left':0.125, 'right':0.55}
+    subplot_adjust_params={'left':0.15, 'right':0.59}
 
     ax_xlabel = r'Distance $x_{{\text{{center}}}}/h_0$'
+    ax_ylabel = 'Normalized'+'\n'+r'profile'+'\n'+r'$\eta / \max_x(\eta)$'
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             show_inflection_points=False, x_coordinate=x_coordinate,
-            wind_arrows=False, ax_xlabel=ax_xlabel,
+            wind_arrows=False, ax_xlabel=ax_xlabel, ax_ylabel=ax_ylabel,
             plot_bathymetry=False, sort_lines=False, show_legend=False,
             adjust_ax_lims=False,
             subplot_adjust_params=subplot_adjust_params)
@@ -3902,7 +3903,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
                 r'$P /(\rho_w g L_0 \epsilon_0)$',
                 'slope' : 'Slope'+'\n'+r'$\dv*{h}{x}$'}[var]
         loc = {'P' : 'upper center', 'slope' : 'lower center'}[var]
-        bbox_to_anchor = {'P' : (0.775,1), 'slope' : (0.775,0)}[var]
+        bbox_to_anchor = {'P' : (0.795,1), 'slope' : (0.795,0)}[var]
         legend = fig.legend(lines,
                 round_sig_figs(data_arrays[iy,ix].coords[var]),
                 title=title, ncol=2, loc=loc,
