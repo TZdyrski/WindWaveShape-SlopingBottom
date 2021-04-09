@@ -63,8 +63,9 @@ def property_cycle(num_lines,color_class='sequential'):
 
         # Make the first half dash-dotted
         linestyles = [*((0,(1,1,3+2*i,1)) for i in reversed(range(round((num_lines-1)/2))))]
-        # Make middle one solid
-        linestyles.extend([(0,(1,0))])
+        if num_lines % 2 == 1:
+            # Make middle one solid
+            linestyles.extend([(0,(1,0))])
         # Make the second half dashed
         linestyles.extend([*((0,(3+2*i,2)) for i in range(round((num_lines-1)/2)))])
     else:
