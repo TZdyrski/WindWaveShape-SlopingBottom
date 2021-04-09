@@ -171,7 +171,7 @@ def full_width_half_maximum(profile, var='t*sqrt(g/h)', periodic=False):
     return full_width_half_maximum
 
 def trim_pre_breaking(profile, var='t*sqrt(g/h)', periodic=None,
-        breaking_froude=0.5):
+        breaking_froude=1/3):
 
     if breaking_froude is None:
         return profile
