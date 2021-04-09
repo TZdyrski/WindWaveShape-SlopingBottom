@@ -2796,7 +2796,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     for iy, P_val in enumerate([P/2,0,-P/2]):
         filename = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type' : 'solitary', **kwargs,
-                'P' : P_val, 'slope' : 0.005})
+                'P' : P_val, 'slope' : 0.01})
 
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
@@ -2831,7 +2831,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
         if ix == 0:
             ax[0,ix].set_xlim(left=-10, right=35)
         else:
-            ax[0,ix].set_xlim(left=-10, right=160)
+            ax[0,ix].set_xlim(left=-10, right=47.5)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
