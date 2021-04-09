@@ -2878,6 +2878,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((3,2),dtype=object)
     ax_ylabel = np.empty((3,2), dtype=object)
+    c_arrays = np.empty((1,2), dtype=object)
 
     P = float(kwargs.get('P'))
 
@@ -2989,9 +2990,8 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
                     vectorize=True)
 
                 c = np.sqrt(depths+heights)
-                c = c.assign_coords({'t*sqrt(g/h)':np.inf})
-                velocity_array = xr.concat([velocity_array, c],
-                        dim='t*sqrt(g/h)')
+                c = c.reindex_like(data_array)
+                c_arrays[0,indx_num] = c
 
             data_array_list.append(velocity_array)
 
@@ -3029,6 +3029,10 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
         ax[0,ix].set_xlim(left=-10, right=35)
 
     for ix in range(ax.shape[1]):
+        # Add speed line
+        ax[-2,ix].plot(data_arrays[0,ix]['x/h'],
+                c_arrays[0,ix], c='r')
+
         # Add legend
         lines = ax[0,ix].get_lines()
         title = r'Time'+'\n'+r'$t \sqrt{g / h_0}$'
