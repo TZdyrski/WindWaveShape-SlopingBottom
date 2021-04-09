@@ -3964,7 +3964,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
             allow_multiple_files=True)
 
     # Arrange data and parameters into 2d array for plotting
-    data_arrays = np.empty((1,1),dtype=object)
+    data_arrays = np.empty((1,2),dtype=object)
 
     data_array_list = []
     P_val_list = []
@@ -4075,25 +4075,51 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     surfzone_width = shoreline-break_locations
     centered_break_locations = centered_break_locations/surfzone_width.sel({'P':0})
 
+    attrs = data_arrays[0,0].attrs
+
     data_arrays[0,0] = centered_break_locations
+    data_arrays[0,1] = centered_break_locations
+
+    data_arrays[0,0].attrs = attrs
+    data_arrays[0,1].attrs = attrs
+
+    # Change x-coordinate from P to U
+    rho_a_on_rho_w = 1.225e-3
+    mu = data_arrays[0,1].attrs['mu']
+    data_arrays[0,1] = data_arrays[0,1].assign_coords(
+            {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(data_arrays[0,1]['P'])\
+                    /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
+                    *np.sign(data_arrays[0,1]['P']))})
+    data_arrays[0,1] = data_arrays[0,1].swap_dims({'P':'U/c'})
+    data_arrays[0,1] = data_arrays[0,1].drop('P')
+    # Change the name of U/c to P since our plotter can't handle
+    # subplots with different x_coordinate names. However, it still
+    # represents U/c
+    data_arrays[0,1] = data_arrays[0,1].rename({'U/c':'P'})
+
+    ax_xlabel = atleast_2d(np.array([[r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$',
+        r'Wind Speed $U_{{L_0/2}}/c_0$']]))
+
+    label_padding = 0.12
 
     fig = plot_break_locations_template(data_arrays,
+            ax_xlabel = ax_xlabel,
             legend_loc='lower left',
-            bbox_to_anchor_legend=(0.2,0.15),
+            label_padding=label_padding,
+            bbox_to_anchor_legend=(0.65,0.155),
+            sharex=False,
             )
 
-    ax = atleast_2d(fig.axes)
+    ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
     for iy, ix in np.ndindex(ax.shape):
-        # Set aspect ratio
-        ax[iy,ix].set_aspect(2/5)
         # Enable grid lines
         ax[iy,ix].grid()
         ax[iy,ix].set_axisbelow(True)
 
     # Adjust figure height
     figsize = fig.get_size_inches()
-    fig.set_size_inches(0.9*np.array([figsize[0],0.9*figsize[0]]))
-    fig.subplots_adjust(top=0.95,bottom=0.1,right=0.98)
+    fig.set_size_inches(np.array([figsize[0],0.5*figsize[0]]))
+    fig.subplots_adjust(top=0.95,bottom=0.175,right=0.98)
 
     texplot.savefig(fig,save_prefix+'Break-Locations')
 
