@@ -4590,6 +4590,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             plot_peak_speed_integrated=False, plot_inflection_points=False,
             plot_fwhm=False, plot_relative_fwhm=False,
             plot_fwhm_spatial=False,
+            plot_skewness=False, plot_asymmetry=False,
             subplot_adjust_params=subplot_adjust_params,
             label_padding=label_padding)
 

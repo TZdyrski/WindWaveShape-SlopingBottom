@@ -16,10 +16,6 @@
 \usepackage{preamble}
 \graphicspath{{./Figures/}}
 
-% Define custom math symbols
-\DeclareMathOperator{\Sk}{Sk}
-\DeclareMathOperator{\As}{As}
-
 % Useful definitions
 \newcommand{\htil}{\tilde{h}}
 \newcommand{\dhtil}{\dot{\tilde{h}}}
@@ -571,7 +567,7 @@ slopes ($\gamma \ll 1$) yields Green's Law for the wave height $H(x)
 ($\epsilon \lessapprox 1$) on very weak slopes ($\gamma \lll 1$) gives
 Miles' adiabatic law $H(x) \propto h(x)^{-1}$~\citep{miles1983solitary}.
 
-\subsection{Shape statistics}
+\subsection{\label{sec:shape_params} Shape statistics}
 We quantify the wave shape using a number of parameters, including the
 maximum height relative to the local water depth $\max_t(\eta)/h(x)$
 and the maximum slope $\max_t(\partial \eta / \partial x)$, both of
@@ -582,43 +578,11 @@ with both $u(x)$ and $c$ defined in \cref{sec:breaking_criteria}.
 In addition to these local shape parameters defined at each location
 $x/h_0$, we also investigate global shape parameters.
 For these, we use the full width of the wave at half of the wave's
-maximum (FWHM) normalized by the local water depth $L_W/h(x)$, skewness
-$\Sk$ and asymmetry $\As$ to quantify the wave shape:
-\begin{subequations}
-\begin{equation}
-  \Sk \coloneqq \frac{\langle \eta_0^3 \rangle}{\langle \eta_0^2
-  \rangle^{3/2}} \
-  \qq{and}
-  \As \coloneqq \frac{\langle \hilbert \Bqty{\eta_0^3} \rangle}{\langle
-    \eta_0^2 \rangle^{3/2}}
-  \,, \qq{with}
-  \langle f \rangle \coloneqq \frac{1}{L} \int_{-L/2}^{L/2} f
-  \dd{x} \,.
-  \tag{\theequation\textit{a,b}}
-  \label{eq:shape_stats_def}
-\end{equation}
-\end{subequations}
-We have used the Fourier $\fourier(f)$ and Hilbert $\hilbert$
-transforms.
-The Hilbert transform of $f$ is the imaginary part of $\fourier^{-1}
-\pqty{ \fourier \pqty{f} 2U}$, where $U$ is the unit step function.
-We will normalize the skewness $\Sk$ by its initial value to remove its
-dependence on the domain size $L$.
-Note that the skewness and asymmetry are defined by integrals over the
-spatial domain.
-This differs from the time-integration used when dealing with
-time-series data usually collected in laboratory experiments or field
-studies.
-While the temporal integrations and spatial integrations are directly
-related for unforced, the explicit time-dependence imposed by the
-pressure-induced growth means spatial integrations provide more accurate
-descriptions of the wave shape.
-We seek to compare these global shape parameters defined at each
-point in time $t$ with the local parameters defined at each
-point in space.
+maximum (FWHM) normalized by the local water depth $L_W/h(x)$.
+We seek to compare this global shape parameter defined at each point in
+time $t$ with the local parameters defined at each point in space.
 Therefore, we define $L_W(x)$ as the FWHM at the time $t_{\text{peak}}$
-when the peak passed location $x$, with similar definitions for $\Sk$
-and $\As$.
+when the peak passed location $x$.
 
 \section{Results}
 \noindent
@@ -724,14 +688,10 @@ and $\As$.
     \subref{fig:statistics_solitary:b}
     maximum slope,
     \subref{fig:statistics_solitary:c}
-    Froude number,
-    \subref{fig:statistics_solitary:d}
-    full width (at) half maximum (normalized by the local water depth),
-    \subref{fig:statistics_solitary:e}
-    skewness (normalized by the initial skewness)
+    Froude number
     and
-    \subref{fig:statistics_solitary:f}
-    asymmetry
+    \subref{fig:statistics_solitary:d}
+    full width (at) half maximum (normalized by the local water depth)
     are displayed at each location of the
     \subref{fig:statistics_solitary:g}
     sloping bottom.
