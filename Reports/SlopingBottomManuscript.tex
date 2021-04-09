@@ -63,7 +63,7 @@ Sloping Bottom}
   \end{itemize}
 \end{itemize}
 
-\section{Damped vcKdV--Burgers Equation Derivation}
+\section{Damped vKdV--Burgers Equation Derivation}
 \noindent
 \subsection{Governing Equations and non-dimensionalization}
 \noindent
@@ -200,7 +200,7 @@ For the remainder of this section, we will remove the primes for
 clarity.
 
 \subsection{\label{sec:boussinesq} Boussinesq equations, multiple-scale
-expansion and damped vcKdV--Burgers equation}
+expansion and damped vKdV--Burgers equation}
 \noindent
 We follow the conventional Boussinesq equation derivation presented in,
 \eg{}, \citet{mei2005nonlinear} or \citet{ablowitz2011nonlinear}.
@@ -333,7 +333,7 @@ Eliminating $\eta_1$ from these equations gives
 Assuming that $\eta_1$ and $\phi_1$ are also right-moving with speed
 $\ctil$ implies $\partial_{\eta_-} \phi_1 = 0$.
 Thus, the right-hand side becomes the damped, variable-coefficient
-Korteweg--de Vries--Burgers (vcKdV--Burgers) equation
+Korteweg--de Vries--Burgers (vKdV--Burgers) equation
 \begin{equation}
   \frac{\gamma}{\epsilon} \ctil \pdv{\eta_0}{x_1}
   + \frac{1}{2} \frac{\gamma}{\epsilon} \pdv{\ctil}{x_1} \eta_0
@@ -357,12 +357,12 @@ original, non-dimensional variables $x$ and $t$ yields
 \end{equation}
 The pressure term $P \partial^2_x \eta_0$ functions as a damping,
 positive viscosity for offshore $P<0$ wind, making
-\cref{eq:vckdvb_lab_frame} a (forward) damped vcKdV--Burgers equation.
+\cref{eq:vckdvb_lab_frame} a (forward) damped vKdV--Burgers equation.
 Conversely, onshore $P>0$ wind causes a growth-inducing, negative
-viscosity giving the backward damped vcKdV--Burgers equation.
+viscosity giving the backward damped vKdV--Burgers equation.
 The backward Kdv--Burgers equation with constant coefficients is ill
 posed in the sense of Hadamard~\citep{hadamard1902problemes}.
-Though it is possible the backward damped vcKdV--Burgers equation is
+Though it is possible the backward damped vKdV--Burgers equation is
 also ill posed, this is irrelevant for our problem owing to the finite
 time it takes the wave to reach the beach.
 
@@ -398,7 +398,7 @@ solitary waves have fewer degrees of freedom than cnoidal wave which
 clarifies the effect of wind on shoaling waves.
 Thus, we will only consider solitary waves, and we will numerically
 solve \cref{eq:vckdvb_lab_frame} to investigate the effect of wind on
-solitary waves since the damped vcKdV--Burgers equation lacks analytic,
+solitary waves since the damped vKdV--Burgers equation lacks analytic,
 solitary-wave-type solutions.
 
 \subsection{Convective breaking criterion}
@@ -416,7 +416,7 @@ However, our asymptotic assumptions break down if $\eta$ becomes too large,
 so we restrict to ``pre-breaking'' defined as when any point on the wave
 has $u(x)/c = F_{pb}$, with $F_{pb} < 1$.
 We choose $F_{pb} = 1/2$ for our simulations.
-Using the Taylor expansion for $\phi$ and the vcKdV--Burgers equation,
+Using the Taylor expansion for $\phi$ and the vKdV--Burgers equation,
 the pre-breaking condition becomes \cref{sec:breaking_condition}
 \begin{equation}
   \begin{split}
@@ -916,7 +916,7 @@ descriptions of the wave shape.
 
 \section{\label{sec:breaking_condition} Pre-breaking condition}
 Here, we follow the example of \citet{brun2018convective}.
-We begin by combining the vcKdV--Burgers equation
+We begin by combining the vKdV--Burgers equation
 \cref{eq:vckdvb_lab_frame} and kinematic boundary condition
 \cref{eq:kinematic_bc_varphi} to eliminate $\partial_t \eta$, we have
 \begin{equation}
