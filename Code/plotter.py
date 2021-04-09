@@ -1157,17 +1157,17 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     return fig
 
-def plot_break_locations_template(data_arrays, breaking_slope, **kwargs):
+def plot_break_locations_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
     ax_xlabel = r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$'
 
     ax_ylabel = r'Distance from Shore'+'\n'+\
-            r'$-\Delta x_{{{{\text{{{{slope}}}}={slope}}}}}/'.format(slope=breaking_slope)+\
+            r'$-\Delta x_{{\text{{pre-break}}}}/'+\
             r'(\eval{{\langle x_{{\text{{surfzone}}}} \rangle }}_{{P=0}})$'
 
-    ax_title = r'First location where local slope $\abs{{{{\partial_x \eta}}}}={slope}$'.format(slope=breaking_slope)
+    ax_title = r'Pre-breaking location'
 
     x_coordinate = 'P'
 
@@ -3907,7 +3907,7 @@ def plot_froude_dependence(load_prefix, save_prefix, *args, **kwargs):
     texplot.savefig(fig,save_prefix+'Froude-Dependence')
 
 def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
-    filename_base = 'Slope-Maximums'
+    filename_base = 'Water-Velocities'
 
     # Remove 'P' parameter
     kwargs.pop('P', None)
@@ -3923,34 +3923,55 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.empty((1,1),dtype=object)
 
     data_array_list = []
+    P_val_list = []
+    slope_val_list = []
     for filename in filenames:
         # Extract data
-        data_array = data_csv.load_data(filename, stack_coords=False)
+        data_array = data_csv.load_data(filename, stack_coords=True)
 
-        data_array = data_array.expand_dims({
-            'P':[data_array.attrs['P']],
-            'slope':[data_array.attrs['slope']]})
+        P_val_list.append(data_array.attrs['P'])
+        slope_val_list.append(data_array.attrs['slope'])
 
-        # Remove P parameter attribute
-        data_array.attrs.pop('P', None)
-        # Remove slope parameter attribute
-        data_array.attrs.pop('slope', None)
+        # We already trimmed the results to pre-breaking, so take the
+        # final time
+        data_array = data_array[{'t*sqrt(g/h)':-1}]
+        data_array = data_array.drop('t*sqrt(g/h)')
 
         data_array_list.append(data_array)
 
-    data_sets = xr.merge(data_array_list,
-            combine_attrs='override')
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along P
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        P_val_matching_slope_list = [P_val_list[index] for index in
+                indices]
 
-    data_arrays[0,0] = data_sets['Slope Maximum']
-    data_arrays[0,0].attrs = data_sets.attrs
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(P_val_matching_slope_list,
+                name='P', dims='P'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
 
-    # Transpose to put P and slope coordinates at end; this makes plotting easier
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
     data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+    data_arrays[0,0].attrs.pop('slope', None)
 
-    breaking_slope = 0.08
-    # Find first index where maximum slope is greater than breaking
-    # slope (idxmax will return the first True index)
-    break_locations = (data_arrays[0,0]-breaking_slope>0).idxmax(dim='x/h')
+    # Determine where on the wave the pre-breaking condition is met;
+    # note that these final snapshots were chosen so that max(Froude) on
+    # the wave was the pre-breaking criterion, so we only need to find
+    # the location of the Froude maximum. And since Froude(x) is
+    # proportional to u(x), we can just find the maximum of the water
+    # velocity
+    break_locations = data_arrays[0,0].idxmax(dim='x/h')
     # If a given condition never reaches breaking_slope, it will return
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
@@ -4012,12 +4033,12 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
 
     data_arrays[0,0] = centered_break_locations
 
-    fig = plot_break_locations_template(data_arrays, breaking_slope=breaking_slope)
+    fig = plot_break_locations_template(data_arrays)
 
     texplot.savefig(fig,save_prefix+'Break-Locations')
 
 def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
-    filename_base = 'Slope-Maximums'
+    filename_base = 'Water-Velocities'
 
     # Remove 'P' parameter
     kwargs.pop('P', None)
@@ -4033,34 +4054,55 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.empty((1,1),dtype=object)
 
     data_array_list = []
+    P_val_list = []
+    slope_val_list = []
     for filename in filenames:
         # Extract data
-        data_array = data_csv.load_data(filename, stack_coords=False)
+        data_array = data_csv.load_data(filename, stack_coords=True)
 
-        data_array = data_array.expand_dims({
-            'P':[data_array.attrs['P']],
-            'slope':[data_array.attrs['slope']]})
+        P_val_list.append(data_array.attrs['P'])
+        slope_val_list.append(data_array.attrs['slope'])
 
-        # Remove P parameter attribute
-        data_array.attrs.pop('P', None)
-        # Remove slope parameter attribute
-        data_array.attrs.pop('slope', None)
+        # We already trimmed the results to pre-breaking, so take the
+        # final time
+        data_array = data_array[{'t*sqrt(g/h)':-1}]
+        data_array = data_array.drop('t*sqrt(g/h)')
 
         data_array_list.append(data_array)
 
-    data_sets = xr.merge(data_array_list,
-            combine_attrs='override')
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along P
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        P_val_matching_slope_list = [P_val_list[index] for index in
+                indices]
 
-    data_arrays[0,0] = data_sets['Slope Maximum']
-    data_arrays[0,0].attrs = data_sets.attrs
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(P_val_matching_slope_list,
+                name='P', dims='P'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
 
-    # Transpose to put P and slope coordinates at end; this makes plotting easier
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
     data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+    data_arrays[0,0].attrs.pop('slope', None)
 
-    breaking_slope = 0.08
-    # Find first index where maximum slope is greater than breaking
-    # slope (idxmax will return the first True index)
-    break_locations = (data_arrays[0,0]-breaking_slope>0).idxmax(dim='x/h')
+    # Determine where on the wave the pre-breaking condition is met;
+    # note that these final snapshots were chosen so that max(Froude) on
+    # the wave was the pre-breaking criterion, so we only need to find
+    # the location of the Froude maximum. And since Froude(x) is
+    # proportional to u(x), we can just find the maximum of the water
+    # velocity
+    break_locations = data_arrays[0,0].idxmax(dim='x/h')
     # If a given condition never reaches breaking_slope, it will return
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
@@ -4130,7 +4172,6 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     ax_title = ''
 
     fig = plot_break_locations_template(data_arrays,
-            breaking_slope=breaking_slope,
             legend_loc='lower right',
             bbox_to_anchor_legend=(0.975,0.15),
             title_pos=(0.15,1.09),
@@ -4164,7 +4205,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     texplot.savefig(fig,save_prefix+'Break-Locations-Falk')
 
 def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
-    filename_base = 'Slope-Maximums'
+    filename_base = 'Water-Velocities'
 
     # Remove 'P' parameter
     kwargs.pop('P', None)
@@ -4180,34 +4221,55 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.empty((1,1),dtype=object)
 
     data_array_list = []
+    P_val_list = []
+    slope_val_list = []
     for filename in filenames:
         # Extract data
-        data_array = data_csv.load_data(filename, stack_coords=False)
+        data_array = data_csv.load_data(filename, stack_coords=True)
 
-        data_array = data_array.expand_dims({
-            'P':[data_array.attrs['P']],
-            'slope':[data_array.attrs['slope']]})
+        P_val_list.append(data_array.attrs['P'])
+        slope_val_list.append(data_array.attrs['slope'])
 
-        # Remove P parameter attribute
-        data_array.attrs.pop('P', None)
-        # Remove slope parameter attribute
-        data_array.attrs.pop('slope', None)
+        # We already trimmed the results to pre-breaking, so take the
+        # final time
+        data_array = data_array[{'t*sqrt(g/h)':-1}]
+        data_array = data_array.drop('t*sqrt(g/h)')
 
         data_array_list.append(data_array)
 
-    data_sets = xr.merge(data_array_list,
-            combine_attrs='override')
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along P
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        P_val_matching_slope_list = [P_val_list[index] for index in
+                indices]
 
-    data_arrays[0,0] = data_sets['Slope Maximum']
-    data_arrays[0,0].attrs = data_sets.attrs
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(P_val_matching_slope_list,
+                name='P', dims='P'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
 
-    # Transpose to put P and slope coordinates at end; this makes plotting easier
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
     data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+    data_arrays[0,0].attrs.pop('slope', None)
 
-    breaking_slope = 0.08
-    # Find first index where maximum slope is greater than breaking
-    # slope (idxmax will return the first True index)
-    break_locations = (data_arrays[0,0]-breaking_slope>0).idxmax(dim='x/h')
+    # Determine where on the wave the pre-breaking condition is met;
+    # note that these final snapshots were chosen so that max(Froude) on
+    # the wave was the pre-breaking criterion, so we only need to find
+    # the location of the Froude maximum. And since Froude(x) is
+    # proportional to u(x), we can just find the maximum of the water
+    # velocity
+    break_locations = data_arrays[0,0].idxmax(dim='x/h')
     # If a given condition never reaches breaking_slope, it will return
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
@@ -4237,11 +4299,9 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
 
     data_arrays[0,0] = -break_depths
 
-    ax_ylabel = r'Depth at breaking'+'\n'+\
-            r'$h(x_{{{{\text{{{{slope}}}}={slope}}}}})/h_0$'.format(slope=breaking_slope)
+    ax_ylabel = r'Depth at breaking'+'\n'+r'$h(x_{{\text{{pre-break}}}})/h_0$'
 
-    fig = plot_break_locations_template(data_arrays,
-            breaking_slope=breaking_slope, ax_ylabel=ax_ylabel)
+    fig = plot_break_locations_template(data_arrays, ax_ylabel=ax_ylabel)
 
     texplot.savefig(fig,save_prefix+'Break-Depths')
 
