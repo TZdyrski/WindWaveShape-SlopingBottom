@@ -962,16 +962,17 @@ We begin by combining the vKdV--Burgers equation
   \label{eq:vckdvb_and_kinematic}
 \end{equation}
 Assuming an ansatz
-\begin{equation}
-  \pdv{\varphi}{x} = \frac{1}{\ctil} \eta + \epsilon A(x,t) + \gamma
-    B(x,t) + \mu_E C(x,t)
-  \implies
-  \pdv[2]{\varphi}{x} = \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon
-  \pdv{A}{x}
-  + \gamma \pqty{\pdv{B}{x} - \frac{1}{\ctil^2} \eta \pdv{\ctil}{x_1}}
-  + \mu_E \pdv{C}{x} \,,
+\begin{align}
+    \pdv{\varphi}{x} &= \frac{1}{\ctil} \eta + \epsilon A(x,t) + \gamma
+      B(x,t) + \mu_E C(x,t)
+      \\
+    \implies
+    \pdv[2]{\varphi}{x} &= \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon
+    \pdv{A}{x}
+    + \gamma \pqty{\pdv{B}{x} - \frac{1}{\ctil^2} \eta \pdv{\ctil}{x_1}}
+    + \mu_E \pdv{C}{x} \,,
   \label{eq:varphi_expr}
-\end{equation}
+\end{align}
 we can insert this into \cref{eq:vckdvb_and_kinematic} and solve for
 $A$, $B$, and $C$ by using the independence of $\epsilon$, $\mu_E$ and
 $\gamma$:
