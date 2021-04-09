@@ -307,12 +307,12 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
       +  \pdv[2]{\varphi_1}{\xi_-}
     =
       - \pdv{\eta_0}{t_1}
-      - 2 \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\varphi_0}{\xi_+}{x_1}
+      - 2 \frac{\gamma}{\epsilon} \ctil \pdv{\varphi_0}{\xi_+}{x_1}
       + \pdv{\ctil}{x_1} \pdv{\varphi_0}{\xi_+}
     \\ &\qquad
-      - \frac{1}{\ctil^2(x_1)} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
-      - \frac{\gamma}{\epsilon} \frac{\dhtil}{\ctil(x_1)} \pdv{\varphi_0}{\xi_+}
-      - \frac{1}{\ctil^2(x_1)} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
+      - \frac{1}{\ctil^2} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
+      - \frac{\gamma}{\epsilon} \frac{\dhtil}{\ctil} \pdv{\varphi_0}{\xi_+}
+      - \frac{1}{\ctil^2} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
       + \frac{\mu_E}{\epsilon} \htil \frac{1}{6} \pdv[4]{\varphi_0}{\xi_+}
       \,,
   \end{split}
@@ -322,7 +322,7 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
     - \frac{\alpha}{\epsilon} p_0
     - \pdv{\varphi_0}{t_1}
     - \frac{1}{2} \frac{\mu_E}{\epsilon} \htil \frac{\partial^3 \varphi_0}{\partial^3 \xi_+}
-    - \frac{1}{2} \frac{1}{\ctil^2(x_1)} \pqty{\pdv{\varphi_0}{\xi_+}}^2
+    - \frac{1}{2} \frac{1}{\ctil^2} \pqty{\pdv{\varphi_0}{\xi_+}}^2
     \,.
   \end{split}
 \end{gather}
@@ -331,11 +331,11 @@ $\ctil$ yields the damped, variable-coefficient Korteweg--de
 Vries--Burgers (vcKdV--Burgers) equation
 \begin{equation}
   \pdv{\eta_0}{t_1}
-  + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  + \frac{\gamma}{\epsilon} \ctil \pdv{\eta_0}{x_1}
   + \frac{1}{2} \frac{\gamma}{\epsilon} \pdv{\ctil}{x_1} \eta_0
-  + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
-  + \frac{1}{6} \frac{\mu_E}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
-  + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{\xi_+}
+  + \frac{3}{2} \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
+  + \frac{1}{6} \frac{\mu_E}{\epsilon} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
+  + \frac{1}{2} \frac{P_J}{\ctil} \pdv[2]{\eta_0}{\xi_+}
   = 0 \,.
   \label{eq:vckdv_burgers}
 \end{equation}
