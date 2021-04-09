@@ -2805,6 +2805,11 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             subplot_adjust_params=subplot_adjust_params,
             wind_arrows=False)
 
+    ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
+        data_arrays.shape[1]))
+    for iy,ix in np.ndindex(ax.shape):
+        ax[0,ix].set_xlim(left=-10, right=35)
+
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
 def plot_pos_neg_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
@@ -2990,6 +2995,10 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
             label_padding=label_padding,
             subplot_adjust_params=subplot_adjust_params)
 
+    ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
+        data_arrays.shape[1]))
+    for iy,ix in np.ndindex(ax.shape):
+        ax[0,ix].set_xlim(left=-10, right=35)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Slope-Velocity')
 
