@@ -3800,6 +3800,10 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
 
@@ -3980,6 +3984,10 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
 
@@ -4153,6 +4161,10 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
 
@@ -4319,6 +4331,10 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
     for filename in filenames:
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
+
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
 
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])

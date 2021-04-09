@@ -187,10 +187,12 @@ def trim_pre_breaking(profile, var='t*sqrt(g/h)', periodic=None,
 
     if np.isnan(breaking_time):
         # breaking_froude was not reached
+        profile.attrs['prebreaking'] = False
         return profile
     else:
         trimmed_profile = profile.where(profile[var] <=
                 breaking_time, drop=True)
+        trimmed_profile.attrs['prebreaking'] = True
 
         return trimmed_profile
 
