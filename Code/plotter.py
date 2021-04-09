@@ -3029,9 +3029,10 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
         ax[0,ix].set_xlim(left=-10, right=35)
 
     for ix in range(ax.shape[1]):
+        breaking_froude = data_arrays[0,ix].attrs['breaking_froude']
         # Add speed line
         ax[-2,ix].plot(data_arrays[0,ix]['x/h'],
-                c_arrays[0,ix], c='r')
+                c_arrays[0,ix]*breaking_froude, c='r')
 
         # Add legend
         lines = ax[0,ix].get_lines()
