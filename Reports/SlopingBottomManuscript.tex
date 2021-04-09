@@ -200,7 +200,7 @@ For the remainder of this section, we will remove the primes for
 clarity.
 
 \subsection{\label{sec:boussinesq} Boussinesq equations, multiple-scale
-expansion, damped vcKdV--Burgers equation and initial condition}
+expansion and damped vcKdV--Burgers equation}
 \noindent
 We follow the conventional Boussinesq equation derivation presented in,
 \eg{}, \citet{mei2005nonlinear} or \citet{ablowitz2011nonlinear}.
@@ -366,6 +366,14 @@ Though it is possible the backward damped vcKdV--Burgers equation is
 also ill posed, this is irrelevant for our problem owing to the finite
 time it takes the wave to reach the beach.
 
+\subsection{Problem domain}
+The domain length depends on the beach slope $\gamma$ because the initial
+condition begins in the middle of a flat section \num{20} units long,
+followed by a slope up to a minimum depth of $h = 0.1$, a flat plateau
+of \num{40} units, and finally a slope down with the same angle with
+periodic boundary conditions (\cf{} \cref{fig:schematic}).
+
+\subsection{Initial conditions}
 Our initial condition will be the solitary-wave solutions of the
 unforced ($P=0$), flat-bottom KdV equation.
 These waves balance the KdV equation's focusing nonlinearity $\eta_0
@@ -393,42 +401,7 @@ solve \cref{eq:vckdvb_lab_frame} to investigate the effect of wind on
 solitary waves since the damped vcKdV--Burgers equation lacks analytic,
 solitary-wave-type solutions.
 
-\subsection{Numerics, breaking criterion and shape statistics}
-\noindent
-To solve \cref{eq:vckdvb_lab_frame} numerically, we use a
-third-order explicit Runge-Kutta adaptive time-stepper with the error
-controlled by a second-order Runge-Kutta method as implemented in Scipy.
-We discretize the spatial domain using a fourth-order finite difference
-method on a periodic domain with grid spacing $dx = 0.05$.
-The domain length depends on the beach slope $\gamma$ because the initial
-condition begins in the middle of a flat section \num{20} units long,
-followed by a slope up to a minimum depth of $h = 0.1$, a flat plateau
-of \num{40} units, and finally a slope down with the same angle.
-We employ adaptive time stepping such that the relative error is kept
-below \num{e-6} and the absolute error is kept below \num{e-3} at each
-step.
-For all cases, the average time-step is $\Delta t \approx \num{1.5e-3}$.
-The pressure is initially turned off until the solitary wave is one unit
-(\ie{} a half-width $L_0$) away from the start of the beach slope.
-The pressure is linearly ramped up to its full value over the time it
-takes the wave to cross a full-width $2 L_0$.
-For numerical stability, we included a biviscosity $\nu_{\text{bi}}
-\partial_x^4 \eta_0$ with $\nu_{\text{bi}} = \num{1e-3}$.
-We validated the solver against the unforced, flat-bottom analytical
-solution and had a normalized root-mean-square error of \num{1.2e-2}
-after $T = 24$ as well as a normalized wave height change of
-$1-\bqty{\max(\eta_0) - \min(\eta_0)}/\allowbreak
-\bqty{\max(\eta^{(0)}_0) - \min(\eta^{(0)}_0)} = \num{4.5e-3}$.
-Furthermore, the results were qualitatively consistent with the
-simulations of \citet{knowles2018shoaling} of an unforced solitary wave
-shoaling on a slope.
-Finally, the simulation reproduced the finding of
-\citet{knowles2018shoaling} that small waves ($\epsilon \ll 1$) on weak
-slopes ($\gamma \ll 1$) yields Green's Law for the wave height $H(x)
-\propto h(x)^{1/4}$, while large waves ($\epsilon \lessapprox 1$) on
-very weak slopes ($\gamma \lll 1$) gives Miles' adiabatic law $H(x)
-\propto h(x)^{-1}$~\citep{miles1983solitary}.
-
+\subsection{Convective breaking criterion}
 The simulations were run until the waves' peaks reached the flat plateau
 at the top of the slope, or until the waves were ``pre-breaking''.
 We derived a convective breaking criterion similar to
@@ -461,9 +434,41 @@ the pre-breaking condition becomes \cref{sec:breaking_condition}
   \label{eq:water_velocity}
 \end{equation}
 
-We use the full width of the wave at half
-of the wave's maximum (FWHM), skewness $\Sk$
-and asymmetry $\As$ to quantify the wave shape:
+\subsection{Numerics}
+\noindent
+To solve \cref{eq:vckdvb_lab_frame} numerically, we use a
+third-order explicit Runge-Kutta adaptive time-stepper with the error
+controlled by a second-order Runge-Kutta method as implemented in Scipy.
+We discretize the spatial domain using a fourth-order finite difference
+method on a periodic domain with grid spacing $dx = 0.05$.
+We employ adaptive time stepping such that the relative error is kept
+below \num{e-6} and the absolute error is kept below \num{e-3} at each
+step.
+For all cases, the average time-step is $\Delta t \approx \num{1.5e-3}$.
+The pressure is initially turned off until the solitary wave is one unit
+(\ie{} a half-width $L_0$) away from the start of the beach slope.
+The pressure is linearly ramped up to its full value over the time it
+takes the wave to cross a full-width $2 L_0$.
+For numerical stability, we included a biviscosity $\nu_{\text{bi}}
+\partial_x^4 \eta_0$ with $\nu_{\text{bi}} = \num{1e-3}$.
+We validated the solver against the unforced, flat-bottom analytical
+solution and had a normalized root-mean-square error of \num{1.2e-2}
+after $T = 24$ as well as a normalized wave height change of
+$1-\bqty{\max(\eta_0) - \min(\eta_0)}/\allowbreak
+\bqty{\max(\eta^{(0)}_0) - \min(\eta^{(0)}_0)} = \num{4.5e-3}$.
+Furthermore, the results were qualitatively consistent with the
+simulations of \citet{knowles2018shoaling} of an unforced solitary wave
+shoaling on a slope.
+Finally, the simulation reproduced the finding of
+\citet{knowles2018shoaling} that small waves ($\epsilon \ll 1$) on weak
+slopes ($\gamma \ll 1$) yields Green's Law for the wave height $H(x)
+\propto h(x)^{1/4}$, while large waves ($\epsilon \lessapprox 1$) on
+very weak slopes ($\gamma \lll 1$) gives Miles' adiabatic law $H(x)
+\propto h(x)^{-1}$~\citep{miles1983solitary}.
+
+\subsection{Shape statistics}
+We use the full width of the wave at half of the wave's maximum (FWHM),
+skewness $\Sk$ and asymmetry $\As$ to quantify the wave shape:
 \begin{subequations}
 \begin{equation}
   \Sk \coloneqq \frac{\langle \eta_0^3 \rangle}{\langle \eta_0^2
