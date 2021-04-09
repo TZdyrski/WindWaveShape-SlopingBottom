@@ -436,6 +436,20 @@ the pre-breaking condition becomes \cref{sec:breaking_condition}
 
 \subsection{Numerics}
 \noindent
+\begin{table}
+  \centering
+  \begin{tabular}{ c l }
+    Parameter & Range \\
+    \hline
+    $\epsilon$ & 0.05, 0.2 \\
+    $\mu = (3/4) H_0 \epsilon$ & -- \\
+    $\abs{P / (\rho_w g L_0 \epsilon)}$ & 0.003125, 0.00625, 0.0125, 0.025, 0.05 \\
+    $\gamma$ & 0.005, 0.01, 0.015, 0.02, 0.025
+  \end{tabular}
+  \caption{
+    Range of nondimensional parameters simulated.
+  }
+\end{table}
 To solve \cref{eq:vckdvb_lab_frame} numerically, we use a
 third-order explicit Runge-Kutta adaptive time-stepper with the error
 controlled by a second-order Runge-Kutta method as implemented in Scipy.
