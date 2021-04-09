@@ -408,7 +408,7 @@ at the top of the slope, or until the waves were ``pre-breaking''.
 We derived a convective breaking criterion similar to
 \citet{brun2018convective} but with the inclusion of a sloping bottom
 and pressure forcing.
-The local Froude number of the wave is $\epsilon u(x)/c(x)$ with $u =
+The local Froude number of the wave is $\epsilon u(x)/c$ with $u =
 \partial_x \phi(x,z=\epsilon \eta)$ the local water velocity, $c$ the
 phase speed and the $\epsilon$ coming from the non-dimensionalization of
 $u$.
@@ -481,12 +481,12 @@ gives the fluid velocity at the surface $u(x)$,
   \end{split}
 \end{equation}
 
-The local Froude number is then $\epsilon u(x)/c(x)$ with $c$ the wave
+The local Froude number is then $\epsilon u(x)/c$ with $c$ the wave
 phase speed.
 When the wave is changing shape, the phase speed is ill-defined.
 \Citet{derakhti2020unified} considered unforced wave breaking on a slope
 and found the velocity divided by the speed of the peak
-$u(x)/c_{\text{peak}}(x)$ predicted breaking.
+$u(x)/c_{\text{peak}}$ predicted breaking.
 However, they also found that the first-order correction to the
 shallow-water phase speed  $c \approx \sqrt{h(x) + \epsilon H(x)}$
 is within \SI{15}{\percent} of $c_{\text{peak}}$ near breaking.
@@ -497,10 +497,10 @@ c_{\text{peak}}$ and will use the standard approximation $c =
 h(x_{\text{peak}}))}$
 \citep[\eg][]{miles1979korteweg} for our pre-breaking condition.
 \Citet{brun2018convective} defined breaking as when any point on
-the wave has $\epsilon u(x)/c(x) = 1$.
+the wave has $\epsilon u(x)/c = 1$.
 However, our asymptotic assumptions break down if $\eta$ becomes too large,
 so we restrict to ``pre-breaking'' defined as when any point on the wave
-has $\epsilon u(x)/c(x) = F_{pb}$, with $F_{pb} < 1$.
+has $\epsilon u(x)/c = F_{pb}$, with $F_{pb} < 1$.
 We choose $F_{pb} = 1/2$ for our simulations.
 Thus, the pre-breaking condition becomes
 \begin{equation}
@@ -571,8 +571,8 @@ We quantify the wave shape using a number of parameters, including the
 maximum height relative to the local water depth $\max_t(\eta)/h(x)$
 and the maximum slope $\max_t(\partial \eta / \partial x)$, both of
 which contribute to the convective breaking criterion.
-Likewise, we will directly investigate the Froude number $u(x)/c(x)$
-with both $u(x)$ and $c(x)$ defined in \cref{sec:breaking_criteria}.
+Likewise, we will directly investigate the Froude number $u(x)/c$
+with both $u(x)$ and $c$ defined in \cref{sec:breaking_criteria}.
 
 In addition to these local shape parameters defined at each location
 $x/h_0$, we also investigate global shape parameters.
@@ -787,7 +787,7 @@ and $\As$.
   \includegraphics{Froude-Dependence.eps}
   \caption{
     The contributions of each term to the total Froude number
-    $u(x)/c(x)$ \cref{eq:water_velocity} versus non-dimensional distance
+    $u(x)/c$ \cref{eq:water_velocity} versus non-dimensional distance
     $x/h_0$.
     The linear term corresponds to $\epsilon = \mu_E = P = \gamma = 0$,
     the higher-order terms are the contribution from $\epsilon \neq 0$

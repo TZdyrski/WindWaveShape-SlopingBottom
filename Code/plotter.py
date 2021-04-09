@@ -846,7 +846,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     if plot_biphase:
         ax_ylabel_list.append('Biphase')
     if plot_froude:
-        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$u(x)/c(x)$')
+        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$u(x)/c$')
 
     ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
 
@@ -1855,7 +1855,7 @@ def plot_froude_dependence_template(data_arrays, **kwargs):
     x_coordinate = 'x/h'
 
     ax_xlabel = r'Distance $x/h_0$'
-    ax_ylabel = r'Froude Number $u(x)/c(x)$'
+    ax_ylabel = r'Froude Number $u(x)/c$'
 
     subplot_adjust_params = {'right' : 0.65}
 
