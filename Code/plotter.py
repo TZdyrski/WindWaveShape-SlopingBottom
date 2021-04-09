@@ -3881,7 +3881,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
 
     subplot_adjust_params={'left':0.15, 'right':0.59}
 
-    ax_xlabel = r'Distance $x_{{\text{{center}}}}/h_0$'
+    ax_xlabel = r'Distance $(x-x_{{\text{{peak}}}})/h_0$'
     ax_ylabel = 'Normalized'+'\n'+r'profile'+'\n'+r'$\eta / \max_x(\eta)$'
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
