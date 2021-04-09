@@ -4119,9 +4119,9 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
 
     fig = plot_break_locations_template(data_arrays,
             ax_xlabel = ax_xlabel,
-            legend_loc='lower left',
+            legend_loc='upper right',
             label_padding=label_padding,
-            bbox_to_anchor_legend=(0.65,0.155),
+            bbox_to_anchor_legend=(0.99,0.97),
             sharex=False,
             )
 
