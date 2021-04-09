@@ -2789,10 +2789,13 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx] = data_array
 
     label_padding = np.zeros(data_arrays.shape)
-    label_padding[:,0] = 0.6
-    label_padding[:,1:] = 0.15
+    label_padding[:,0] = 0.3
+    label_padding[:,1:] = 0.12
 
-    subplot_adjust_params = {'left' : 0.175}
+    subplot_adjust_params = {'left' : 0.15, 'right' : 0.99,
+            'wspace' : 0.15}
+    legend_loc='lower left'
+    bbox_to_anchor_legend=(0.59,0.175)
 
     ax_title = np.array([['Onshore Wind','Onshore Wind'],
         ['Unforced','Unforced'],
@@ -2803,7 +2806,12 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             show_inflection_points=False,
             axes_single_col=False, label_padding=label_padding,
             subplot_adjust_params=subplot_adjust_params,
+            legend_loc=legend_loc,
+            bbox_to_anchor_legend=bbox_to_anchor_legend,
             wind_arrows=False)
+
+    figsize = fig.get_size_inches()
+    fig.set_size_inches(np.array([figsize[0],1.2*figsize[0]]))
 
     ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
         data_arrays.shape[1]))
@@ -2981,10 +2989,14 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     ax_ylabel[:,1:] = ''
 
     label_padding = np.zeros(data_arrays.shape)
-    label_padding[:,0] = 0.6
-    label_padding[:,1:] = 0.15
+    label_padding[:,0] = 0.3
+    label_padding[:,1:] = 0.12
 
-    subplot_adjust_params = {'left' : 0.175}
+    subplot_adjust_params = {'left' : 0.15, 'right' : 0.99,
+            'wspace' : 0.15}
+
+    legend_loc='lower left'
+    bbox_to_anchor_legend=(0.59,0.175)
 
     ax_title = np.array([['Onshore Wind','Offshore Wind'], ['',''], ['','']])
 
@@ -2993,7 +3005,12 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
             all_sharey=False, ax_ylabel=ax_ylabel,
             wind_arrows=False, axes_single_col=False,
             label_padding=label_padding,
-            subplot_adjust_params=subplot_adjust_params)
+            subplot_adjust_params=subplot_adjust_params,
+            legend_loc=legend_loc,
+            bbox_to_anchor_legend=bbox_to_anchor_legend)
+
+    figsize = fig.get_size_inches()
+    fig.set_size_inches(np.array([figsize[0],1.2*figsize[0]]))
 
     ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
         data_arrays.shape[1]))
