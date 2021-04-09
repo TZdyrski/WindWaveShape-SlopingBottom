@@ -401,7 +401,7 @@ solve \cref{eq:vckdvb_lab_frame} to investigate the effect of wind on
 solitary waves since the damped vKdV--Burgers equation lacks analytic,
 solitary-wave-type solutions.
 
-\subsection{Convective breaking criterion}
+\subsection{\label{sec:breaking_criteria} Convective breaking criterion}
 The simulations were run until the waves' peaks reached the flat plateau
 at the top of the slope, or until the waves were ``pre-breaking''.
 We derived a convective breaking criterion similar to
@@ -481,8 +481,18 @@ slopes ($\gamma \ll 1$) yields Green's Law for the wave height $H(x)
 Miles' adiabatic law $H(x) \propto h(x)^{-1}$~\citep{miles1983solitary}.
 
 \subsection{Shape statistics}
-We use the full width of the wave at half of the wave's maximum (FWHM),
-skewness $\Sk$ and asymmetry $\As$ to quantify the wave shape:
+We quantify the wave shape using a number of parameters, including the
+maximum height relative to the local water depth $\max_t(\eta)/h(x)$
+and the maximum slope $\max_t(\partial \eta / \partial x)$, both of
+which contribute to the convective breaking criterion.
+Likewise, we will directly investigate the Froude number $u(x)/c(x)$
+with both $u(x)$ and $c(x)$ defined in \cref{sec:breaking_criteria}.
+
+In addition to these local shape parameters defined at each location
+$x/h_0$, we also investigate global shape parameters.
+For these, we use the full width of the wave at half of the wave's
+maximum (FWHM) normalized by the local water depth $L_W/h(x)$, skewness
+$\Sk$ and asymmetry $\As$ to quantify the wave shape:
 \begin{subequations}
 \begin{equation}
   \Sk \coloneqq \frac{\langle \eta_0^3 \rangle}{\langle \eta_0^2
