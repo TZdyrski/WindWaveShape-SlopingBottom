@@ -61,10 +61,12 @@ def property_cycle(num_lines,color_class='sequential'):
         new_colors = [plt.get_cmap('twilight')((i-num_lines/2+1/2)*2*
             MaxColorAbs/(num_lines+1)+0.5) for i in range(num_lines)]
 
-        # Make the first half dotted
-        linestyles = [*((0,(1,1+i)) for i in reversed(range(round((num_lines-1)/2))))]
-        # Make the second half dashed (with the middle one solid)
-        linestyles.extend([*((0,(3+i,i)) for i in range(round((num_lines+1)/2)))])
+        # Make the first half dash-dotted
+        linestyles = [*((0,(1,1,3+2*i,1)) for i in reversed(range(round((num_lines-1)/2))))]
+        # Make middle one solid
+        linestyles.extend([(0,(1,0))])
+        # Make the second half dashed
+        linestyles.extend([*((0,(3+2*i,2)) for i in range(round((num_lines-1)/2)))])
     else:
         raise(ValueError(
             "color_class must be either 'sequential', "\
