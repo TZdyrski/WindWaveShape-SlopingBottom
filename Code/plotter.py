@@ -2803,8 +2803,6 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
 
     subplot_adjust_params = {'left' : 0.15, 'right' : 0.99,
             'wspace' : 0.15}
-    legend_loc='lower left'
-    bbox_to_anchor_legend=(0.59,0.175)
 
     ax_title = np.array([['Onshore Wind','Onshore Wind'],
         ['Unforced','Unforced'],
@@ -2815,8 +2813,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             show_inflection_points=False,
             axes_single_col=False, label_padding=label_padding,
             subplot_adjust_params=subplot_adjust_params,
-            legend_loc=legend_loc,
-            bbox_to_anchor_legend=bbox_to_anchor_legend,
+            show_legend=False, sort_lines=False,
             wind_arrows=False, sharex='col')
 
     figsize = fig.get_size_inches()
@@ -2829,6 +2826,19 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             ax[0,ix].set_xlim(left=-10, right=35)
         else:
             ax[0,ix].set_xlim(left=-10, right=160)
+
+    for ix in range(ax.shape[1]):
+        # Add legend
+        lines = ax[0,ix].get_lines()
+        title = r'Time'+'\n'+r'$t \sqrt{g / h_0}$'
+        bbox_to_anchor = [(0.14,0.175), (0.59,0.175)][ix]
+        legend = fig.legend(lines,
+                round_sig_figs(data_arrays[0,ix].coords['t*sqrt(g/h)']),
+                title=title, loc='lower left',
+                bbox_to_anchor=bbox_to_anchor)
+
+        # Set alignment in case provided legend_title is multilined
+        legend.get_title().set_multialignment('center')
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
@@ -3007,9 +3017,6 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     subplot_adjust_params = {'left' : 0.15, 'right' : 0.99,
             'wspace' : 0.15}
 
-    legend_loc='lower left'
-    bbox_to_anchor_legend=(0.59,0.175)
-
     ax_title = np.array([['Onshore Wind','Offshore Wind'], ['',''], ['','']])
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
@@ -3018,8 +3025,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
             wind_arrows=False, axes_single_col=False,
             label_padding=label_padding,
             subplot_adjust_params=subplot_adjust_params,
-            legend_loc=legend_loc,
-            bbox_to_anchor_legend=bbox_to_anchor_legend)
+            show_legend=False, sort_lines=False)
 
     figsize = fig.get_size_inches()
     fig.set_size_inches(np.array([figsize[0],1.2*figsize[0]]))
@@ -3028,6 +3034,19 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
         data_arrays.shape[1]))
     for iy,ix in np.ndindex(ax.shape):
         ax[0,ix].set_xlim(left=-10, right=35)
+
+    for ix in range(ax.shape[1]):
+        # Add legend
+        lines = ax[0,ix].get_lines()
+        title = r'Time'+'\n'+r'$t \sqrt{g / h_0}$'
+        bbox_to_anchor = [(0.14,0.15), (0.59,0.15)][ix]
+        legend = fig.legend(lines,
+                round_sig_figs(data_arrays[0,ix].coords['t*sqrt(g/h)']),
+                title=title, loc='lower left',
+                bbox_to_anchor=bbox_to_anchor)
+
+        # Set alignment in case provided legend_title is multilined
+        legend.get_title().set_multialignment('center')
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Slope-Velocity')
 
