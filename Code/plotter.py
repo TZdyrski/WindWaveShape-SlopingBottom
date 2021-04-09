@@ -3878,7 +3878,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
     ax = atleast_2d(fig.axes)
     for iy, ix in np.ndindex(ax.shape):
         # Zoom in on wave
-        ax[iy,ix].set_xlim(-30,5)
+        ax[iy,ix].set_xlim(-15,5)
 
         # Add legend
         lines = ax[iy,ix].get_lines()
