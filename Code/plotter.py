@@ -2827,19 +2827,6 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
         else:
             ax[0,ix].set_xlim(left=-10, right=160)
 
-    for ix in range(ax.shape[1]):
-        # Add legend
-        lines = ax[0,ix].get_lines()
-        title = r'Time'+'\n'+r'$t \sqrt{g / h_0}$'
-        bbox_to_anchor = [(0.14,0.175), (0.59,0.175)][ix]
-        legend = fig.legend(lines,
-                round_sig_figs(data_arrays[0,ix].coords['t*sqrt(g/h)']),
-                title=title, loc='lower left',
-                bbox_to_anchor=bbox_to_anchor)
-
-        # Set alignment in case provided legend_title is multilined
-        legend.get_title().set_multialignment('center')
-
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
 def plot_pos_neg_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
