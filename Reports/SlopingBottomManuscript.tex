@@ -412,14 +412,96 @@ The local Froude number of the wave is $\epsilon u(x)/c(x)$ with $u =
 \partial_x \phi(x,z=\epsilon \eta)$ the local water velocity, $c$ the
 phase speed and the $\epsilon$ coming from the non-dimensionalization of
 $u$.
+Following the example of \citet{brun2018convective}, we derive the water
+velocity $u$ by combining the vKdV--Burgers equation
+\cref{eq:vckdvb_lab_frame} and kinematic boundary condition
+\cref{eq:kinematic_bc_varphi} to eliminate $\partial_t \eta$, we have
+\begin{equation}
+  \begin{split}
+  & \ctil^2 \pdv[2]{\varphi}{x}
+  - \ctil \pdv{\eta}{x}
+  + \epsilon \pqty{
+    \eta \pdv[2]{\varphi}{x}
+    + \pdv{\eta}{x} \pdv{\varphi}{x}
+    - \frac{3}{2} \frac{1}{\ctil} \eta \pdv{\eta}{x}
+    - \frac{1}{2} P_J \ctil \pdv[2]{\eta}{x}
+  }
+  \\ & \qquad
+  - \mu_E \pqty{
+    \frac{1}{6} \ctil^6 \pdv[4]{\varphi}{x}
+    + \frac{1}{6} \ctil^5 \pdv[3]{\eta}{x}
+  }
+  + \gamma \pqty{
+    2 \ctil \pdv{\ctil}{x_1} \pdv{\varphi}{x}
+    - \frac{1}{2} \eta \pdv{\ctil}{x_1}
+  }
+  = 0 \,.
+  \end{split}
+  \label{eq:vckdvb_and_kinematic}
+\end{equation}
+Assuming an ansatz
+\begin{align}
+    \pdv{\varphi}{x} &= \frac{1}{\ctil} \eta + \epsilon A(x,t) + \gamma
+      B(x,t) + \mu_E C(x,t)
+      \\
+    \implies
+    \pdv[2]{\varphi}{x} &= \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon
+    \pdv{A}{x}
+    + \gamma \pqty{\pdv{B}{x} - \frac{1}{\ctil^2} \eta \pdv{\ctil}{x_1}}
+    + \mu_E \pdv{C}{x} \,,
+  \label{eq:varphi_expr}
+\end{align}
+we can insert this into \cref{eq:vckdvb_and_kinematic} and solve for
+$A$, $B$, and $C$ by using the independence of $\epsilon$, $\mu_E$ and
+$\gamma$:
+\begin{equation}
+  A = -\frac{1}{4 \ctil^3} \eta^2
+    + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
+  \,, \qquad
+  B = -\frac{\ctil'}{2 \ctil^2} \int^x_{+\infty} \eta(x') \dd{x'}
+  \,, \qquad
+  C = \frac{\ctil^3}{3} \pdv[2]{\eta}{x} \,.
+  \tag{\theequation\textit{a--c}}
+\end{equation}
+Finally, the Taylor expansion of $\phi(x,z)$ \cref{eq:phi_expansion}
+gives the fluid velocity at the surface $u(x)$,
+\begin{equation}
+  \begin{split}
+    u(x) &= \pdv{\phi(x,z=\epsilon \eta(x))}{x}
+      = \varphi - \mu_E \frac{1}{2} \ctil^4 \partial^2_x \varphi
+    \\ &=
+    \frac{1}{\ctil} \eta
+    + \epsilon \bqty{
+      -\frac{1}{4 \ctil^3} \eta^2
+      + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
+    }
+    - \mu \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
+    - \gamma \frac{\ctil'}{2 \ctil^2} \int_{\infty}^x \eta(x') \dd{x'}
+    \,.
+  \end{split}
+\end{equation}
+
+The local Froude number is then $u(x)/c(x)$ with $c$ the wave phase speed.
+When the wave is changing shape, the phase speed is ill-defined.
+\Citet{derakhti2020unified} considered unforced wave breaking on a slope
+and found the velocity divided by the speed of the peak
+$u(x)/c_{\text{peak}}(x)$ predicted breaking.
+However, they also found that the first-order correction to the
+shallow-water phase speed  $c \approx \sqrt{h(x) + \epsilon H(x)}$
+is within \SI{15}{\percent} of $c_{\text{peak}}$ near breaking.
+Further, our results show that $c_{\text{peak}}$ has only a very weak
+dependence on the pressure forcing, so we expect $c \approx
+c_{\text{peak}}$ and will use the standard approximation $c =
+\sqrt{h(x_{\text{peak}})} \pqty{1 + \epsilon \eta(x_{\text{peak}})/(2
+h(x_{\text{peak}}))}$
+\citep[\eg][]{miles1979korteweg} for our pre-breaking condition.
 \Citet{brun2018convective} defined breaking as when any point on
 the wave has $\epsilon u(x)/c(x) = 1$.
 However, our asymptotic assumptions break down if $\eta$ becomes too large,
 so we restrict to ``pre-breaking'' defined as when any point on the wave
 has $\epsilon u(x)/c(x) = F_{pb}$, with $F_{pb} < 1$.
 We choose $F_{pb} = 1/2$ for our simulations.
-Using the Taylor expansion for $\phi$ and the vKdV--Burgers equation,
-the pre-breaking condition becomes \cref{sec:breaking_condition}
+Thus, the pre-breaking condition becomes
 \begin{equation}
   \begin{split}
   u &= \frac{1}{\ctil} \eta
@@ -932,90 +1014,6 @@ and $\As$.
 \noindent
 
 \appendix
-
-\section{\label{sec:breaking_condition} Pre-breaking condition}
-Here, we follow the example of \citet{brun2018convective}.
-We begin by combining the vKdV--Burgers equation
-\cref{eq:vckdvb_lab_frame} and kinematic boundary condition
-\cref{eq:kinematic_bc_varphi} to eliminate $\partial_t \eta$, we have
-\begin{equation}
-  \begin{split}
-  & \ctil^2 \pdv[2]{\varphi}{x}
-  - \ctil \pdv{\eta}{x}
-  + \epsilon \pqty{
-    \eta \pdv[2]{\varphi}{x}
-    + \pdv{\eta}{x} \pdv{\varphi}{x}
-    - \frac{3}{2} \frac{1}{\ctil} \eta \pdv{\eta}{x}
-    - \frac{1}{2} P_J \ctil \pdv[2]{\eta}{x}
-  }
-  \\ & \qquad
-  - \mu_E \pqty{
-    \frac{1}{6} \ctil^6 \pdv[4]{\varphi}{x}
-    + \frac{1}{6} \ctil^5 \pdv[3]{\eta}{x}
-  }
-  + \gamma \pqty{
-    2 \ctil \pdv{\ctil}{x_1} \pdv{\varphi}{x}
-    - \frac{1}{2} \eta \pdv{\ctil}{x_1}
-  }
-  = 0 \,.
-  \end{split}
-  \label{eq:vckdvb_and_kinematic}
-\end{equation}
-Assuming an ansatz
-\begin{align}
-    \pdv{\varphi}{x} &= \frac{1}{\ctil} \eta + \epsilon A(x,t) + \gamma
-      B(x,t) + \mu_E C(x,t)
-      \\
-    \implies
-    \pdv[2]{\varphi}{x} &= \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon
-    \pdv{A}{x}
-    + \gamma \pqty{\pdv{B}{x} - \frac{1}{\ctil^2} \eta \pdv{\ctil}{x_1}}
-    + \mu_E \pdv{C}{x} \,,
-  \label{eq:varphi_expr}
-\end{align}
-we can insert this into \cref{eq:vckdvb_and_kinematic} and solve for
-$A$, $B$, and $C$ by using the independence of $\epsilon$, $\mu_E$ and
-$\gamma$:
-\begin{equation}
-  A = -\frac{1}{4 \ctil^3} \eta^2
-    + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
-  \,, \qquad
-  B = -\frac{\ctil'}{2 \ctil^2} \int^x_{+\infty} \eta(x') \dd{x'}
-  \,, \qquad
-  C = \frac{\ctil^3}{3} \pdv[2]{\eta}{x} \,.
-  \tag{\theequation\textit{a--c}}
-\end{equation}
-Finally, the Taylor expansion of $\phi(x,z)$ \cref{eq:phi_expansion}
-gives the fluid velocity at the surface $u(x)$,
-\begin{equation}
-  \begin{split}
-    u(x) &= \pdv{\phi(x,z=\epsilon \eta(x))}{x}
-      = \varphi - \mu_E \frac{1}{2} \ctil^4 \partial^2_x \varphi
-    \\ &=
-    \frac{1}{\ctil} \eta
-    + \epsilon \bqty{
-      -\frac{1}{4 \ctil^3} \eta^2
-      + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
-    }
-    - \mu \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
-    - \gamma \frac{\ctil'}{2 \ctil^2} \int_{\infty}^x \eta(x') \dd{x'}
-    \,.
-  \end{split}
-\end{equation}
-The local Froude number is then $u(x)/c(x)$ with $c$ the wave phase speed.
-When the wave is changing shape, the phase speed is ill-defined.
-\Citet{derakhti2020unified} considered unforced wave breaking on a slope
-and found the velocity divided by the speed of the peak
-$u(x)/c_{\text{peak}}(x)$ predicted breaking.
-However, they also found that the first-order correction to the
-shallow-water phase speed  $c \approx \sqrt{h(x) + \epsilon H(x)}$
-is within \SI{15}{\percent} of $c_{\text{peak}}$ near breaking.
-Further, our results show that $c_{\text{peak}}$ has only a very weak
-dependence on the pressure forcing, so we expect $c \approx
-c_{\text{peak}}$ and will use the standard approximation $c =
-\sqrt{h(x_{\text{peak}})} \pqty{1 + \epsilon \eta(x_{\text{peak}})/(2
-h(x_{\text{peak}}))}$
-\citep[\eg][]{miles1979korteweg} for our pre-breaking condition.
 
 % Bibliography
 \bibliographystyle{jfm}
