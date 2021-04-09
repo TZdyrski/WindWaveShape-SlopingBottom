@@ -780,14 +780,14 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_fwhm_spatial = 'x_fwhm/h' in data_arrays[0].data_vars
     if plot_relative_fwhm_spatial is None:
         plot_relative_fwhm_spatial = 'x_fwhm/h(x)' in data_arrays[0].data_vars
+    if plot_froude is None:
+        plot_froude = 'froude' in data_arrays[0].data_vars
     if plot_skewness is None:
         plot_skewness = 'skewness' in data_arrays[0].data_vars
     if plot_asymmetry is None:
         plot_asymmetry = 'asymmetry' in data_arrays[0].data_vars
     if plot_biphase is None:
         plot_biphase = 'biphase' in data_arrays[0].data_vars
-    if plot_froude is None:
-        plot_froude = 'froude' in data_arrays[0].data_vars
 
     if plot_peak_speed:
         for ix in np.ndindex(data_arrays.shape):
@@ -839,14 +839,14 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h_0$')
     if plot_relative_fwhm_spatial:
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h(x)$')
+    if plot_froude:
+        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$u(x)/c$')
     if plot_skewness:
         ax_ylabel_list.append('Skewness'+'\n'+r'$\Sk/\Sk_0$')
     if plot_asymmetry:
         ax_ylabel_list.append('Asymmetry'+'\n'+'$\As$')
     if plot_biphase:
         ax_ylabel_list.append('Biphase')
-    if plot_froude:
-        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$u(x)/c$')
 
     ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
 
@@ -881,6 +881,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             split_data_arrays.append(data_arrays[shape_group]['x_fwhm/h'])
         if plot_relative_fwhm_spatial:
             split_data_arrays.append(data_arrays[shape_group]['x_fwhm/h(x)'])
+        if plot_froude:
+            split_data_arrays.append(data_arrays[shape_group]['froude'])
         if plot_skewness:
             initial_vals = data_arrays[shape_group]['skewness'].\
                     dropna(dim=x_coordinate)[{x_coordinate:0}]
@@ -890,8 +892,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             split_data_arrays.append(data_arrays[shape_group]['asymmetry'])
         if plot_biphase:
             split_data_arrays.append(data_arrays[shape_group]['biphase'])
-        if plot_froude:
-            split_data_arrays.append(data_arrays[shape_group]['froude'])
 
         data_arrays_rearranged[:,shape_group] = split_data_arrays
         for iy in range(data_arrays_rearranged.shape[0]):
