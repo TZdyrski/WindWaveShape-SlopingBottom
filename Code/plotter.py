@@ -822,7 +822,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     if plot_max_relative_height:
         ax_ylabel_list.append('Relative'+'\n'+'Height'+'\n'+r'$\max(\eta)/h(x)$')
     if plot_max_slope:
-        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\abs{{\partial \eta / \partial x}}$')
+        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\partial \eta / \partial x$')
     if plot_peak_time:
         ax_ylabel_list.append('Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
     if plot_peak_speed_integrated is None:
@@ -1123,7 +1123,7 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Distance $x/h_0$'
 
-    ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\abs{{\partial \eta/ \partial x}}$'
+    ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\partial \eta/ \partial x$'
 
     # Convert psiP to fractions of pi
     pi_parameters = ['psiP']
@@ -2884,7 +2884,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
                 slope_array.attrs['L_beach/h_0'] = 1/slope_array.attrs['slope']
 
             # Append y-label
-            ax_ylabel_list.append(r'Wave'+'\n'+r'Slope $\abs{{\partial \eta/ \partial x}}$')
+            ax_ylabel_list.append(r'Wave'+'\n'+r'Slope $\partial \eta/ \partial x$')
 
             data_array_list.append(slope_array)
 
@@ -3444,7 +3444,7 @@ def plot_pos_neg_slope_solitary(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx].attrs = data_array.attrs
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$',
+            ax_ylabel=r'Wave Slope $\partial \eta/ \partial x$',
             show_inflection_points=True, inflections_to_check=5)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative')
@@ -3473,7 +3473,7 @@ def plot_pos_neg_slope_cnoidal(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx].attrs = data_array.attrs
 
     fig = plot_snapshots_template(data_arrays,
-            ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$',
+            ax_ylabel=r'Wave Slope $\partial \eta/ \partial x$',
             show_inflection_points=True, inflections_to_check=5)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal')
@@ -3501,7 +3501,7 @@ def plot_pos_neg_slope_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx].attrs = data_array.attrs
 
     fig = plot_snapshots_template(data_arrays,
-            ax_ylabel=r'Wave Slope $\abs{{\partial \eta/ \partial x}}$',
+            ax_ylabel=r'Wave Slope $\partial \eta/ \partial x$',
             show_inflection_points=True, inflections_to_check=5)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal-GM')
@@ -3552,7 +3552,7 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
                     slope_array.attrs['L_beach/h_0'] = 1/slope_array.attrs['slope']
 
                 # Append y-label
-                ax_ylabel_list.append(r'Wave'+'\n'+r'Slope $\abs{{\partial \eta/ \partial x}}$')
+                ax_ylabel_list.append(r'Wave'+'\n'+r'Slope $\partial \eta/ \partial x$')
 
                 data_array_list.append(slope_array)
 
