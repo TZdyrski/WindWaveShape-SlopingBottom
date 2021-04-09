@@ -397,10 +397,7 @@ allow us to study individual, transient changes.
 Furthermore, since the width and height of solitary waves are connected,
 solitary waves have fewer degrees of freedom than cnoidal wave which
 clarifies the effect of wind on shoaling waves.
-Thus, we will only consider solitary waves, and we will numerically
-solve \cref{eq:vckdvb_lab_frame} to investigate the effect of wind on
-solitary waves since the damped vKdV--Burgers equation lacks analytic,
-solitary-wave-type solutions.
+Thus, we will only consider solitary waves.
 
 \subsection{\label{sec:breaking_criteria} Convective breaking criterion}
 The simulations were run until the waves' peaks reached the flat plateau
@@ -534,9 +531,10 @@ Thus, the pre-breaking condition becomes
     Range of non-dimensional parameters simulated.
   }
 \end{table}
-To solve \cref{eq:vckdvb_lab_frame} numerically, we use a
-third-order explicit Runge-Kutta adaptive time-stepper with the error
-controlled by a second-order Runge-Kutta method as implemented in
+The damped vKdV--Burgers equation \cref{eq:vckdvb_lab_frame} lacks
+analytic, solitary-wave-type solutions, so we will solve it numerically
+using a third-order explicit Runge-Kutta adaptive time-stepper with the
+error controlled by a second-order Runge-Kutta method as implemented in
 SciPy~\citep{virtanen2020scipy}.
 We discretize the spatial domain using a fourth-order finite difference
 method on a periodic domain with grid spacing $dx = 0.05$.
