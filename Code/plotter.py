@@ -822,7 +822,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     if plot_max_relative_height:
         ax_ylabel_list.append('Relative'+'\n'+'Height'+'\n'+r'$\max(\eta)/h(x)$')
     if plot_max_slope:
-        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\partial \eta / \partial x$')
+        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\max(\partial \eta / \partial x)$')
     if plot_peak_time:
         ax_ylabel_list.append('Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
     if plot_peak_speed_integrated is None:
@@ -1123,7 +1123,7 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Distance $x/h_0$'
 
-    ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\partial \eta/ \partial x$'
+    ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\max(\partial \eta/ \partial x)$'
 
     # Convert psiP to fractions of pi
     pi_parameters = ['psiP']
