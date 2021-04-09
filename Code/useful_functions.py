@@ -714,7 +714,7 @@ def calculate_phase_speed(profile, x, **kwargs):
     peak_depth = depth(peak_coord, **kwargs)
 
     # Calculate phase speed
-    c = np.sqrt(peak_depth + kwargs['eps']*peak_height)
+    c = np.sqrt(peak_depth)*(1 + 1/2*kwargs['eps']*peak_height/peak_depth)
 
     return c
 
