@@ -326,9 +326,21 @@ Continuing to $\order{\epsilon}$ of the asymptotic expansion gives
     \,.
   \end{split}
 \end{gather}
+Eliminating $\eta_1$ from these equations gives
+\begin{equation}
+  4 \pdv{\phi_1}{\eta_+}{\eta_-} =
+  -2 \pdv{\eta_0}{t_1}
+  - 2\frac{\gamma}{\epsilon} \ctil \pdv{\eta_0}{x_1}
+  - \frac{\gamma}{\epsilon} \pdv{\ctil}{x_1} \eta_0
+  - 3 \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
+  - \frac{1}{3} \frac{\mu_E}{\epsilon} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
+  - \frac{P_J}{\ctil} \pdv[2]{\eta_0}{\xi_+}
+  \,.
+\end{equation}
 Assuming that $\eta_1$ and $\phi_1$ are also right-moving with speed
-$\ctil$ yields the damped, variable-coefficient Korteweg--de
-Vries--Burgers (vcKdV--Burgers) equation
+$\ctil$ implies $\partial_{\eta_-} \phi_1 = 0$.
+Thus, the right-hand side becomes the damped, variable-coefficient
+Korteweg--de Vries--Burgers (vcKdV--Burgers) equation
 \begin{equation}
   \pdv{\eta_0}{t_1}
   + \frac{\gamma}{\epsilon} \ctil \pdv{\eta_0}{x_1}
