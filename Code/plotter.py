@@ -2977,28 +2977,19 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     subplot_adjust_params = {'left' : 0.175}
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            all_sharey=False, sharey=False, ax_ylabel=ax_ylabel,
+            all_sharey=False, ax_ylabel=ax_ylabel,
             wind_arrows=False, axes_single_col=False,
             label_padding=label_padding,
             subplot_adjust_params=subplot_adjust_params)
 
     ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
         data_arrays.shape[1]))
-    # Share all y-axes (don't use sharey=True in plot_multiplot_template
-    # since that will make plot_bathymetry share a y-axes also, which we
-    # don't want)
     for iy,ix in np.ndindex(ax.shape):
         if iy == 0:
             # Add wind arrows only to top panel
             annotate_arrow(ax[iy,ix],
                     data_arrays[iy,ix].attrs['P']>0,
                     wave_type=data_arrays[iy,ix].attrs['wave_type'])
-        if iy < 2:
-            ax[iy,ix].sharey(ax[0,0])
-        if ix > 0:
-            ax[iy,ix].yaxis.set_tick_params(which='both', labelleft=False, labelright=False)
-            ax[iy,ix].yaxis.offsetText.set_visible(False)
-            ax[iy,ix].yaxis.label.set_visible(False)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Slope-Velocity')
 
