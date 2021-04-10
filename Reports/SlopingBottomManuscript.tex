@@ -124,26 +124,44 @@ waves is discussed in \eg{} \citet{zdyrski2021wind}.
   }\label{fig:schematic}
 \end{figure}
 
-\subsection{Model domain}
+\subsection{\label{sec:domain} Model domain and model parameters}
 The problem domain, shown in \cref{fig:schematic}, consists of an
-initial flat section \num{20} units long at a depth of $h = 1$.
+initial flat section \num{20} units long at a depth of $h_0 = 1$.
 This transitions smoothly into a section with constant beach slope
 $\beta$ up to a minimum depth of $h = 0.1$.
 The bathymetry then smoothly transitions to a flat plateau \num{40}
 units long followed by a downward slope with slope $-\beta$.
 Finally, there is another flat section at a depth of $h= -1$ before the
 domain wraps periodically.
-The solitary wave begins centered on the left boundary, in between the
-two flat, deep, \num{20} unit-long sections.
+We have also denoted the beach width $L_b \coloneqq h_0/\beta$ defined
+by \citet{knowles2018shoaling}.
 
-\subsection{Non-dimensionalization}
 The initial condition will be a KdV solitary wave with height $H_0$ and
 width $L_0$.
 The meaning of ``width'' will not be specified until later, though it
 will eventually take the same definition as that by
 \citet{knowles2018shoaling}.
-Then, we non-dimensionalize our system's variables using characteristic
-scales:
+The solitary wave begins centered on the left boundary, in between the
+two flat, deep, \num{20} unit-long sections.
+From these, we can define four non-dimensional parameters,
+\begin{equation}
+  \epsilon \coloneqq \frac{H_0}{h_0}, \qquad
+  \mu_E \coloneqq \pqty{\frac{h_0}{L_0}}^2, \qquad
+  P' \coloneqq \frac{P}{\rho_w g L_0} \,, \qquad
+  \gamma \coloneqq \frac{L_0}{L_b} \,.
+  \tag{\theequation\textit{a--d}}
+\end{equation}
+Here, $\epsilon$ is the non-dimensional initial wave height, $\mu_E$ is
+the square of the non-dimensional inverse wave width, $P'$ is the
+non-dimensional pressure magnitude, and $\gamma$ is ratio of solitary
+wave width to the beach width.
+Together, these four non-dimensional parameters control the system's
+dynamics, and we will later assume they are small to simplify our
+analysis.
+
+\subsection{Non-dimensionalization}
+We non-dimensionalize our system's variables using characteristic
+scales described in \cref{sec:domain}:
 the initial depth $h_0$;
 the initial wave's height $H_0$;
 the initial wave's horizontal length scale $L_0$;
@@ -168,22 +186,6 @@ Using primes for non-dimensional variables, we define
   \end{aligned}
   \label{eq:nondim_expressions}
 \end{equation}
-We have defined three non-dimensional parameters,
-\begin{equation}
-  \epsilon \coloneqq \frac{H_0}{h_0}, \qquad
-  \mu_E \coloneqq \pqty{\frac{h_0}{L_0}}^2, \qquad
-  P' \coloneqq \frac{P}{\rho_w g L_0} \,.
-  \tag{\theequation\textit{a--c}}
-\end{equation}
-Additionally, for a beach with slope $\beta$, we will use the ratio of
-solitary wave width $L_0$ to beach width $L_b \coloneqq h_0/\beta$
-defined by \citet{knowles2018shoaling} as
-\begin{equation}
-  \gamma \coloneqq \frac{L_0}{L_b} = \frac{L_0 \beta}{h_0} \,.
-\end{equation}
-Together, these four non-dimensional parameters $\epsilon$, $\mu_E$,
-$P'$, and $\gamma$ control the system's dynamics, and we will later
-assume they are small to simplify our analysis.
 For our beach with constant slope $\beta$, the spatial derivative of the
 bathymetry is small $\partial_x h = \beta = \gamma \sqrt{\mu_E} \ll 1$.
 To simplify our perturbation expansion, we define a non-dimensional,
