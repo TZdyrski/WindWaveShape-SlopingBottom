@@ -821,17 +821,17 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
     ax_ylabel_list = []
     if plot_max_height:
-        ax_ylabel_list.append('Height'+'\n'+r'$\max_x(\eta)/h_0$')
+        ax_ylabel_list.append('Height'+'\n'+r'$\max_t(\eta)/h_0$')
     if plot_max_relative_height:
-        ax_ylabel_list.append('Relative'+'\n'+'Height'+'\n'+r'$\max_x(\eta)/h(x)$')
+        ax_ylabel_list.append('Relative'+'\n'+'Height'+'\n'+r'$\max_t(\eta)/h(x)$')
     if plot_max_slope:
-        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\max_x(\partial \eta / \partial x)$')
+        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\max_t(\partial \eta / \partial x)$')
     if plot_peak_time:
         ax_ylabel_list.append('Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
     if plot_peak_speed_integrated is None:
         ax_ylabel_list.append('Integrated'+'\n'+'Speed'+'\n'+r'$\int dx \sqrt{{g / h_0}} / c_{{\text{{peak}}}}$')
     if plot_inflection_points:
-        ax_ylabel_list.append(r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/\max_x(\eta)$')
+        ax_ylabel_list.append(r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/\max_t(\eta)$')
     if plot_peak_speed:
         ax_ylabel_list.append(r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
     if plot_froude:
@@ -922,7 +922,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     for ix in np.ndindex(ax.shape[1]):
         if plot_max_height:
             # Put horizontal line at y=0.2
-            ax[ax_ylabel_list.index('Height'+'\n'+r'$\max_x(\eta)/h_0$'),ix].item().axhline(
+            ax[ax_ylabel_list.index('Height'+'\n'+r'$\max_t(\eta)/h_0$'),ix].item().axhline(
                 0.2, color='0.75', zorder=-1)
 
         if plot_froude:
@@ -1131,7 +1131,7 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Distance $x/h_0$'
 
-    ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\max_x(\partial \eta/ \partial x)$'
+    ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\max_t(\partial \eta/ \partial x)$'
 
     # Convert psiP to fractions of pi
     pi_parameters = ['psiP']
@@ -1241,7 +1241,7 @@ def plot_shoaling_rate_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Depth $h(x)/h_0$'
 
-    ax_ylabel = r'Wave Height $\max_x(\eta)/h_0$'
+    ax_ylabel = r'Wave Height $\max_t(\eta)/h_0$'
 
     x_coordinate = 'depth/h'
 
