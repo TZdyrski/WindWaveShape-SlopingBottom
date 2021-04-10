@@ -4047,90 +4047,119 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
             data_arrays[0,0]['x/h'][0], np.nan)
-    centered_break_locations = break_locations - break_locations.sel({'P':0})
-    centered_break_locations.attrs = data_arrays[0,0].attrs
 
-    # Calculate the shoreline by assuming the local slope is constant
-    shoreline = xr.apply_ufunc(depth,
-            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
-            break_locations['slope'],
-            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
-                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
-                **({'shelf_break' :
-                    data_arrays[0,0].attrs.get('shelf_break',
-                        None)} if
-                    data_arrays[0,0].attrs.get('shelf_break',
-                        None) is not None else {}),
-                **({'slope_break_param' :
-                    data_arrays[0,0].attrs.get('slope_break_param',
-                        None)} if
-                    data_arrays[0,0].attrs.get('slope_break_param',
-                        None) is not None else {}),
-                **({'min_depth' :
-                    data_arrays[0,0].attrs.get('min_depth', None)}
-                    if data_arrays[0,0].attrs.get('min_depth',
-                        None) is not None else {})
-                },
-            vectorize=True)\
-    / xr.apply_ufunc(depth_deriv,
-            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
-            break_locations['slope'],
-            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
-                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
-                **({'shelf_break' :
-                    data_arrays[0,0].attrs.get('shelf_break',
-                        None)} if
-                    data_arrays[0,0].attrs.get('shelf_break',
-                        None) is not None else {}),
-                **({'slope_break_param' :
-                    data_arrays[0,0].attrs.get('slope_break_param',
-                        None)} if
-                    data_arrays[0,0].attrs.get('slope_break_param',
-                        None) is not None else {}),
-                **({'min_depth' :
-                    data_arrays[0,0].attrs.get('min_depth', None)}
-                    if data_arrays[0,0].attrs.get('min_depth',
-                        None) is not None else {})
-                },
-            vectorize=True)\
-    / np.sqrt(data_arrays[0,0].attrs['mu'])
+    centered_break_locations = np.empty((1,2),dtype=object)
+    for indx, ind_var in enumerate(['P', 'U/c']):
 
-    # Convert centered_break_location from
-    # \Delta x_break/h_0
-    # to
-    # (\Delta x_break/h_0)/((x(h=0)-x_break)/h_0) = (\Delta x_break/h_0)/(x(h=0)-x_break)
-    surfzone_width = shoreline-break_locations
-    centered_break_locations = centered_break_locations/surfzone_width.sel({'P':0})
+        if ind_var == 'U/c':
+            # Change x-coordinate from P to U/c
+            rho_a_on_rho_w = 1.225e-3
+            mu = data_arrays[0,0].attrs['mu']
+            break_locations_U = break_locations.assign_coords(
+                    {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(break_locations['P'])\
+                            /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
+                            *np.sign(break_locations['P']))})
+            break_locations_U = break_locations_U.swap_dims({'P':'U/c'})
+            break_locations_U = break_locations_U.drop('P')
+            break_locations_U = break_locations_U.sortby('U/c')
+            centered_break_locations[0,indx] = break_locations_U - break_locations_U.sel({ind_var:0}, method='nearest')
+        else:
+            centered_break_locations[0,indx] = break_locations - break_locations.sel({ind_var:0})
+
+        centered_break_locations[0,indx].attrs = data_arrays[0,0].attrs
+
+        # Calculate the shoreline by assuming the local slope is constant
+        shoreline = xr.apply_ufunc(depth,
+                break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+                break_locations['slope'],
+                kwargs={'mu' : data_arrays[0,0].attrs['mu'],
+                    'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                    **({'shelf_break' :
+                        data_arrays[0,0].attrs.get('shelf_break',
+                            None)} if
+                        data_arrays[0,0].attrs.get('shelf_break',
+                            None) is not None else {}),
+                    **({'slope_break_param' :
+                        data_arrays[0,0].attrs.get('slope_break_param',
+                            None)} if
+                        data_arrays[0,0].attrs.get('slope_break_param',
+                            None) is not None else {}),
+                    **({'min_depth' :
+                        data_arrays[0,0].attrs.get('min_depth', None)}
+                        if data_arrays[0,0].attrs.get('min_depth',
+                            None) is not None else {})
+                    },
+                vectorize=True)\
+        / xr.apply_ufunc(depth_deriv,
+                break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+                break_locations['slope'],
+                kwargs={'mu' : data_arrays[0,0].attrs['mu'],
+                    'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                    **({'shelf_break' :
+                        data_arrays[0,0].attrs.get('shelf_break',
+                            None)} if
+                        data_arrays[0,0].attrs.get('shelf_break',
+                            None) is not None else {}),
+                    **({'slope_break_param' :
+                        data_arrays[0,0].attrs.get('slope_break_param',
+                            None)} if
+                        data_arrays[0,0].attrs.get('slope_break_param',
+                            None) is not None else {}),
+                    **({'min_depth' :
+                        data_arrays[0,0].attrs.get('min_depth', None)}
+                        if data_arrays[0,0].attrs.get('min_depth',
+                            None) is not None else {})
+                    },
+                vectorize=True)\
+        / np.sqrt(data_arrays[0,0].attrs['mu'])
+
+        # Convert centered_break_location from
+        # \Delta x_break/h_0
+        # to
+        # (\Delta x_break/h_0)/((x(h=0)-x_break)/h_0) = (\Delta x_break/h_0)/(x(h=0)-x_break)
+        surfzone_width = shoreline-break_locations
+        if ind_var == 'U/c':
+            # Change x-coordinate from P to U/c
+            rho_a_on_rho_w = 1.225e-3
+            mu = data_arrays[0,0].attrs['mu']
+            surfzone_width_U = surfzone_width.assign_coords(
+                    {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(surfzone_width['P'])\
+                            /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
+                            *np.sign(surfzone_width['P']))})
+            surfzone_width_U = surfzone_width_U.swap_dims({'P':'U/c'})
+            surfzone_width_U = surfzone_width_U.drop('P')
+            surfzone_width_U = surfzone_width_U.sortby('U/c')
+            centered_break_locations[0,indx] = centered_break_locations[0,indx]/surfzone_width_U.sel({ind_var:0}, method='nearest')
+        else:
+            surfzone_width = surfzone_width.sortby(ind_var)
+            centered_break_locations[0,indx] = centered_break_locations[0,indx]/surfzone_width.sel({ind_var:0}, method='nearest')
+
+        centered_break_locations[0,indx] = centered_break_locations[0,indx].where(
+                np.abs(centered_break_locations[0,indx]['slope'] - 0.005) > 1e-4, drop=True)
 
     attrs = data_arrays[0,0].attrs
 
-    data_arrays[0,0] = centered_break_locations
-    data_arrays[0,1] = centered_break_locations
+    data_arrays = centered_break_locations
 
-    data_arrays[0,0].attrs = attrs
-    data_arrays[0,1].attrs = attrs
-
-    # Change x-coordinate from P to U
-    rho_a_on_rho_w = 1.225e-3
-    mu = data_arrays[0,1].attrs['mu']
-    data_arrays[0,1] = data_arrays[0,1].assign_coords(
-            {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(data_arrays[0,1]['P'])\
-                    /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
-                    *np.sign(data_arrays[0,1]['P']))})
-    data_arrays[0,1] = data_arrays[0,1].swap_dims({'P':'U/c'})
-    data_arrays[0,1] = data_arrays[0,1].drop('P')
     # Change the name of U/c to P since our plotter can't handle
     # subplots with different x_coordinate names. However, it still
     # represents U/c
     data_arrays[0,1] = data_arrays[0,1].rename({'U/c':'P'})
 
+    data_arrays[0,0].attrs = attrs
+    data_arrays[0,1].attrs = attrs
+
     ax_xlabel = atleast_2d(np.array([[r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$',
         r'Wind Speed $U_{{L_0/2}}/c_0$']]))
+
+    ax_ylabel = r'Distance from Shore'+'\n'+\
+            r'$-\Delta x_{{\text{{pre-break}}}}/'+\
+            r'(\langle x_{{\text{{surfzone}}}} \rangle)$'
 
     label_padding = atleast_2d(np.array([0.45, 0.12])).T
 
     fig = plot_break_locations_template(data_arrays,
-            ax_xlabel = ax_xlabel,
+            ax_xlabel = ax_xlabel, ax_ylabel=ax_ylabel,
             legend_loc='upper right',
             label_padding=label_padding,
             bbox_to_anchor_legend=(0.99,0.97),
