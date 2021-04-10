@@ -145,9 +145,6 @@ def label_subplots(ax, label_padding=0.275):
         # Add subplot labels
         t = ax[indx].text(-label_padding[indx], 1.0, subplotLabel,
                 transform=ax[indx].transAxes, va='top',ha='left')
-        # Make box behind text semitransparent
-        t.set_bbox(dict(facecolor='white', edgecolor='white',
-            boxstyle='round'))
 
 def atleast_2d(input_data):
 
