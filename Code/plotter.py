@@ -1181,6 +1181,8 @@ def plot_break_locations_template(data_arrays, **kwargs):
     for iy,ix in np.ndindex(data_arrays.shape):
         data_arrays[iy,ix] = -data_arrays[iy,ix]
 
+    color_class = kwargs.get('color_class', 'cyclic')
+
     def scatter_plotter(data_array, x_name, axis):
 
         legend_dim = list(data_array.dims)
@@ -1190,7 +1192,7 @@ def plot_break_locations_template(data_arrays, **kwargs):
 
         # Set property cycle
         prop_cycle = property_cycle( data_array[legend_dim].size,
-                color_class='cyclic')
+                color_class=color_class)
         axis.set_prop_cycle(prop_cycle)
 
         for legend_coord in data_array[legend_dim]:
@@ -4142,12 +4144,15 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     print('Residuals for linear fit of pre-breaking distance from '+\
             'shore vs P: '+str(residuals.values))
 
+    color_class = 'sequential'
+
     fig = plot_break_locations_template(data_arrays,
             ax_xlabel = ax_xlabel,
             legend_loc='upper right',
             label_padding=label_padding,
             bbox_to_anchor_legend=(0.99,0.97),
             sharex=False,
+            color_class=color_class,
             )
 
     ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
@@ -4304,13 +4309,17 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     ax_ylabel = r'non-dim breakpoint $\Delta x_{{\text{{b}}}}/\langle x_{{\text{{b|nw}}}} \rangle$'
     ax_title = ''
 
+    color_class = 'sequential'
+
     fig = plot_break_locations_template(data_arrays,
             legend_loc='lower right',
             bbox_to_anchor_legend=(0.975,0.15),
             title_pos=(0.15,1.09),
             ax_title=ax_title,
             ax_xlabel=ax_xlabel,
-            ax_ylabel=ax_ylabel,)
+            ax_ylabel=ax_ylabel,
+            color_class=color_class,
+            )
 
     ax = atleast_2d(fig.axes)
     import matplotlib.ticker as pltticker
@@ -4441,7 +4450,12 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
 
     ax_ylabel = r'Depth at breaking'+'\n'+r'$h(x_{{\text{{pre-break}}}})/h_0$'
 
-    fig = plot_break_locations_template(data_arrays, ax_ylabel=ax_ylabel)
+    color_class = 'sequential'
+
+    fig = plot_break_locations_template(data_arrays,
+            ax_ylabel=ax_ylabel,
+            color_class=color_class,
+            )
 
     texplot.savefig(fig,save_prefix+'Break-Depths')
 
