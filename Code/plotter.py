@@ -4622,6 +4622,23 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         ax[-1,ix].set_ylim(top=0)
         ax[0,ix].set_xlim(left=-10)
 
+    print('Prebreaking relative heights: '+\
+            str(data_arrays[0]['max(eta)/h(x)'].max('x/h').values))
+
+    for var in ['max(eta)/h(x)','d(eta)/dx', 'x_fwhm/h(x)']:
+        # Get first value
+        initial_var = data_arrays[0][var].bfill('x/h')[{'x/h':0}]
+        # Get change in last value
+        change_var = (data_arrays[0][var] - initial_var).ffill('x/h')[{'x/h':-1}]
+        change_var_ratio = change_var.max('P')/change_var.min('P')
+        pretty_text = {
+                'max(eta)/h(x)' : 'max relative height',
+                'd(eta)/dx' : 'slope',
+                'x_fwhm/h(x)' : 'L_W/h(x)'
+                }[var]
+        print('Ratio of largest change in '+pretty_text+' to smallest: '+\
+                str(change_var_ratio.data))
+
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Production')
 
 def plot_shape_statistics_solitary_bulk(load_prefix, save_prefix, *args, **kwargs):
