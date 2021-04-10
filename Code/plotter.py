@@ -4130,7 +4130,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     ax_xlabel = atleast_2d(np.array([[r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$',
         r'Wind Speed $U_{{L_0/2}}/c_0$']]))
 
-    label_padding = 0.12
+    label_padding = atleast_2d(np.array([0.45, 0.12])).T
 
     fig = plot_break_locations_template(data_arrays,
             ax_xlabel = ax_xlabel,
