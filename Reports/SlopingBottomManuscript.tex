@@ -147,14 +147,15 @@ From these, we can define four non-dimensional parameters,
 \begin{equation}
   \epsilon_0 \coloneqq \frac{H_0}{h_0}, \qquad
   \mu_0 \coloneqq \pqty{\frac{h_0}{L_0}}^2, \qquad
-  P' \coloneqq \frac{P}{\rho_w g L_0} \,, \qquad
+  P_0 \coloneqq \frac{P}{\rho_w g L_0} \,, \qquad
   \gamma_0 \coloneqq \frac{L_0}{L_b} \,.
   \tag{\theequation\textit{a--d}}
 \end{equation}
 Here, $\epsilon_0$ is the non-dimensional initial wave height, $\mu_0$ is
-the square reciprocal of the non-dimensional initial wave width, $P'$ is the
-non-dimensional pressure magnitude, and $\gamma_0$ is ratio of the
-initial wave width to the beach width.
+the square reciprocal of the non-dimensional initial wave width, $P_0$ is the
+non-dimensional pressure magnitude (normalized by the initial wave
+width), and $\gamma_0$ is ratio of the initial wave width to the beach
+width.
 Together, these four non-dimensional parameters control the system's
 dynamics, and we will later assume they are small to simplify our
 analysis.
@@ -173,16 +174,14 @@ Using primes for non-dimensional variables, we define
   x &= L_0 x' = h_0 \frac{x'}{\sqrt{\mu_0}}\,, \\
   z &= h_0 z' \,, \\
   t &= \frac{t' L_0}{\sqrt{g h_0}}
-    = \frac{t'}{\sqrt{\mu_0}} \sqrt{\frac{h_0}{g}} \,, \\
-  h &= h' h_0 \,,
+    = \frac{t'}{\sqrt{\mu_0}} \sqrt{\frac{h_0}{g}} \,,
   \end{aligned}
   \qquad
   \begin{aligned}[t]
+  h &= h' h_0 \,, \\
   \eta &= H_0 \eta' = h_0 \epsilon_0 \eta' \,, \\
   \phi &= \phi' H_0 L_0 \sqrt{\frac{g}{h_0}} =
-    \frac{\phi'\epsilon_0}{\sqrt{\mu_0}}\sqrt{g h_0^3} \,, \\
-  P &= \epsilon_0 P' \rho_w g L_0
-    = \frac{\epsilon_0}{\sqrt{\mu_0}} P' \rho_w g h_0 \,.
+    \frac{\phi'\epsilon_0}{\sqrt{\mu_0}}\sqrt{g h_0^3} \,. \\
   \end{aligned}
   \label{eq:nondim_expressions}
 \end{equation}
@@ -204,7 +203,7 @@ Now, the non-dimensional equations take the form
   \pdv{\phi'}{z'} &= \mu_0 \pdv{\eta'}{t'} + \epsilon_0 \mu_0
     \pdv{\phi'}{x'} \pdv{\eta'}{x'} &&\qq{on} z' = \epsilon_0 \eta' \,,
     \label{eq:kinematic_bc_nondim} \\
-  0 &= \epsilon_0 P' \pdv{\eta'}{x'} + \eta' + \pdv{\phi'}{t'} + \frac{1}{2}
+  0 &= \epsilon_0 P_0 \pdv{\eta'}{x'} + \eta' + \pdv{\phi'}{t'} + \frac{1}{2}
     \bqty{\epsilon_0 \pqty{\pdv{\phi'}{x'}}^2
     + \frac{\epsilon_0}{\mu_0} \pqty{\pdv{\phi'}{z'}}^2}
     &&\qq{on} z'= \epsilon_0 \eta' \,.
@@ -256,7 +255,7 @@ Boussinesq-type equations with a pressure forcing term,
     - \mu_0 \frac{1}{6} \htil^3 \partial^4_x \varphi
     = \order{\mu_0^2, \gamma_0^2, \gamma_0 \mu_0}
     \label{eq:kinematic_bc_varphi} \,, \\
-  \epsilon_0 P \partial_x \eta + \eta + \partial_t \varphi
+  \epsilon_0 P_0 \partial_x \eta + \eta + \partial_t \varphi
     - \frac{1}{2} \mu_0 \htil^2 \partial^2_x \partial_t \varphi
     + \frac{1}{2} \epsilon_0 \pqty{\partial_x \varphi}^2
     = \order{\mu_0^2, \gamma_0^2, \gamma_0 \mu_0} \,.
@@ -371,10 +370,10 @@ original, non-dimensional variables $x$ and $t$ yields
   = 0 \,.
   \label{eq:vckdvb_lab_frame}
 \end{equation}
-The pressure term $P \partial^2_x \eta_0$ functions as a damping,
-positive viscosity for offshore $P<0$ wind, making
+The pressure term $P_0 \partial^2_x \eta_0$ functions as a damping,
+positive viscosity for offshore $P_0<0$ wind, making
 \cref{eq:vckdvb_lab_frame} a (forward) damped vKdV--Burgers equation.
-Conversely, onshore $P>0$ wind causes a growth-inducing, negative
+Conversely, onshore $P_0>0$ wind causes a growth-inducing, negative
 viscosity giving the backward damped vKdV--Burgers equation.
 The backward Kdv--Burgers equation with constant coefficients is ill
 posed in the sense of Hadamard~\citep{hadamard1902problemes}.
@@ -384,7 +383,7 @@ time it takes the wave to reach the beach.
 
 \subsection{\label{sec:ICs} Initial conditions}
 Our initial condition will be the solitary-wave solutions of the
-unforced ($P=0$), flat-bottom KdV equation.
+unforced ($P_0=0$), flat-bottom KdV equation.
 These waves balance the KdV equation's focusing nonlinearity $\eta_0
 \partial_x \eta_0$ and dispersion $\partial_x^3 \eta_0$ propagate
 without changing shape and require that the height $H_0$ and width $L_0$
