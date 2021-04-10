@@ -3908,9 +3908,9 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         # Add legend
         lines = ax[iy,ix].get_lines()
         var = data_arrays[iy,ix].dims[-1]
-        title = {'P' : r'Pressure'+'\n'+r'Magnitude'+'\n'+ \
+        title = {'P' : r'Pressure Magnitude'+' '+ \
                 r'$P /(\rho_w g L_0 \epsilon_0)$',
-                'slope' : 'Slope'+'\n'+r'$\beta$'}[var]
+                'slope' : r'Slope $\beta$'}[var]
         loc = {'P' : 'upper center', 'slope' : 'lower center'}[var]
         bbox_to_anchor = {'P' : (0.795,1), 'slope' : (0.795,0)}[var]
         legend = fig.legend(lines,
