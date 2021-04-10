@@ -4129,6 +4129,10 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
 
     label_padding = atleast_2d(np.array([0.45, 0.12])).T
 
+    residuals = data_arrays[0,0].polyfit('P', 1, full=True)['polyfit_residuals']
+    print('Residuals for linear fit of pre-breaking distance from '+\
+            'shore vs P: '+str(residuals.values))
+
     fig = plot_break_locations_template(data_arrays,
             ax_xlabel = ax_xlabel,
             legend_loc='upper right',
