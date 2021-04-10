@@ -801,28 +801,6 @@ x_{\text{pre-breaking}}(P=0) - x_{\text{shore}}$.
   }\label{fig:wave_shapes}
 \end{figure}
 
-\begin{figure}
-  \centering
-  \includegraphics{Froude-Dependence.eps}
-  \caption{
-    The contributions of each term to the total Froude number
-    $u(x)/c$ \cref{eq:water_velocity} versus non-dimensional distance
-    $x/h_0$.
-    The linear term corresponds to $\epsilon = \mu_E = P = \gamma = 0$,
-    the higher-order terms are the contribution from $\epsilon \neq 0$
-    and $\mu_E \neq 0$, the pressure term is the contribution from $P
-    \neq 0$, and the slope term is the contribution from $\gamma \neq
-    0$.
-    The pressure and slope terms were increased by a factor of \num{10}
-    for increased visibility.
-    Results are shown for $\epsilon=0.2$, $\mu_E = 0.15$ and
-    slope $\dv*{h}{x} = 0.015$ and
-    pressure magnitude $P / (\rho_w g L_0 \epsilon_0) = 0.05$.
-    The gray line at $u/c = 1/3$ represents the pre-breaking Froude
-    number $F_{pb}$.
-  }\label{fig:froude}
-\end{figure}
-
 \section{Discussion}
 \noindent
 \subsection{\label{sec:press_mag} Wind Speed}
@@ -949,6 +927,28 @@ x_{\text{pre-breaking}}(P=0) - x_{\text{shore}}$.
 \end{itemize}
 \subsubsection{Breaker Type}
 \noindent
+\begin{figure}
+  \centering
+  \includegraphics{Froude-Dependence.eps}
+  \caption{
+    The contributions of each term to the total Froude number
+    $u(x)/c$ \cref{eq:water_velocity} versus non-dimensional distance
+    $x/h_0$.
+    The linear term corresponds to $\epsilon = \mu_E = P = \gamma = 0$,
+    the higher-order terms are the contribution from $\epsilon \neq 0$
+    and $\mu_E \neq 0$, the pressure term is the contribution from $P
+    \neq 0$, and the slope term is the contribution from $\gamma \neq
+    0$.
+    The pressure and slope terms were increased by a factor of \num{10}
+    for increased visibility.
+    Results are shown for $\epsilon=0.2$, $\mu_E = 0.15$ and
+    slope $\dv*{h}{x} = 0.015$ and
+    pressure magnitude $P / (\rho_w g L_0 \epsilon_0) = 0.05$.
+    The gray line at $u/c = 1/3$ represents the pre-breaking Froude
+    number $F_{pb}$.
+  }\label{fig:froude}
+\end{figure}
+
 \begin{itemize}
   \item Relate $\gamma_{\text{knowles}} = L_0/L_b$ (similar to Iribarren
     number) to breaker type
