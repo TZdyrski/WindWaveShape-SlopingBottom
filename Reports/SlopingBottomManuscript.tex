@@ -171,7 +171,7 @@ Together, these four non-dimensional parameters $\epsilon$, $\mu_E$,
 $P'$, and $\gamma$ control the system's dynamics, and we will later
 assume they are small to simplify our analysis.
 For our beach with constant slope $\beta$, the spatial derivative of the
-bathymetry is small $\partial_x h = \beta = \gamma \sqrt{\mu} \ll 1$.
+bathymetry is small $\partial_x h = \beta = \gamma \sqrt{\mu_E} \ll 1$.
 To simplify our perturbation expansion, we define a non-dimensional,
 stretched bathymetry $\htil'(x')$ such that $h'(x') = \htil'(\gamma x')$
 with derivative $\dhtil' \coloneqq \partial_{x'} \htil'(x') =
@@ -227,8 +227,8 @@ $\order{\gamma} = \order{\mu_E} \ll 1$, this simplifies to
     \label{eq:phi_expansion}
 \end{equation}
 Note that this is a very weak slope $\beta$.
-For instance, if $\mu_E = \gamma = 0.1$, then $\beta = \gamma \sqrt{\mu}
-= 0.03$.
+For instance, if $\mu_E = \gamma = 0.1$, then $\beta = \gamma
+\sqrt{\mu_E} = 0.03$.
 
 Substituting this $\phi$ expansion \cref{eq:phi_expansion} into the
 kinematic and dynamic boundary conditions
@@ -507,7 +507,7 @@ gives the fluid velocity at the surface $u(x,t, z=\epsilon \eta) =
       -\frac{1}{4 \ctil^3} \eta^2
       + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
     }
-    - \mu \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
+    - \mu_E \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
     - \gamma \frac{\ctil'}{2 \ctil^2} \int_{\infty}^x \eta(x') \dd{x'}
     \,.
   \end{split}
@@ -536,7 +536,7 @@ pre-breaking condition.
     Parameter & Range \\
     \hline
     $\epsilon$ & 0.2 \\
-    $\mu = (3/4) H_0 \epsilon$ & -- \\
+    $\mu_E = (3/4) H_0 \epsilon$ & -- \\
     $\abs{P / (\rho_w g L_0 \epsilon)}$ & 0.003125, 0.00625, 0.0125, 0.025, 0.05 \\
     $\beta$ & 0.005, 0.01, 0.015, 0.02, 0.025
   \end{tabular}
