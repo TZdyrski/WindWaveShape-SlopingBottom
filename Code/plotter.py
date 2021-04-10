@@ -335,8 +335,8 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         # Set property cycle
         prop_cycle = property_cycle(
                 atleast_2d(data_arrays[iy,ix]).shape[1],
-                **({'color_class':color_class} if color_class is not None
-                    else {}),
+                **({'color_class':atleast_2d(fill_to_shape(color_class,ax.shape))[iy,ix]} if
+                    color_class is not None else {}),
                 )
         ax[iy,ix].set_prop_cycle(prop_cycle)
 
