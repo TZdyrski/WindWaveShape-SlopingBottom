@@ -378,7 +378,7 @@ domain wraps periodically.
 The solitary wave begins in on the left boundary, in between the two
 flat, deep, \num{20} unit-long sections.
 
-\subsection{Initial conditions}
+\subsection{\label{sec:ICs} Initial conditions}
 Our initial condition will be the solitary-wave solutions of the
 unforced ($P=0$), flat-bottom KdV equation.
 These waves balance the KdV equation's focusing nonlinearity $\eta_0
@@ -543,6 +543,7 @@ pre-breaking condition.
   \caption{
     Range of non-dimensional parameters simulated.
   }
+  \label{tab:parameters}
 \end{table}
 The damped vKdV--Burgers equation \cref{eq:vckdvb_lab_frame} lacks
 analytic, solitary-wave-type solutions, so we will solve it numerically
@@ -575,6 +576,15 @@ slopes ($\gamma \ll 1$) yields Green's Law for the wave height $H(x)
 \coloneqq \max_t (\eta) \propto h(x)^{1/4}$, while large waves
 ($\epsilon \lessapprox 1$) on very weak slopes ($\gamma \lll 1$) gives
 Miles' adiabatic law $H(x) \propto h(x)^{-1}$~\citep{miles1983solitary}.
+
+The damped vKdV--Burgers equation \cref{eq:vckdv_burgers} is determined
+by two non-dimensional parameter groups: the beach slope
+$\gamma/\epsilon$ and the pressure term $P_J$ (the dispersive term
+$\mu_E/\epsilon$ is a redundancy which we fixed by specifying $L_0$
+\cf{} \cref{sec:ICs}).
+We investigate this two-dimensional parameter space for multiple values
+of the beach slope $\beta = \gamma \sqrt{\mu_E}$ and pressure $P$, as
+shown in \cref{tab:parameters}.
 
 \subsection{\label{sec:shape_params} Shape statistics}
 We quantify the wave shape using a number of parameters, including the
