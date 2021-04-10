@@ -3911,11 +3911,10 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         title = {'P' : r'Pressure Magnitude'+' '+ \
                 r'$P /(\rho_w g L_0 \epsilon_0)$',
                 'slope' : r'Slope $\beta$'}[var]
-        loc = {'P' : 'upper center', 'slope' : 'lower center'}[var]
-        bbox_to_anchor = {'P' : (0.795,1), 'slope' : (0.795,0)}[var]
+        bbox_to_anchor = {'P' : (0.796,1), 'slope' : (0.796,0.5)}[var]
         legend = fig.legend(lines,
                 round_sig_figs(data_arrays[iy,ix].coords[var]),
-                title=title, ncol=2, loc=loc,
+                title=title, ncol=2, loc='upper center',
                 bbox_to_anchor=bbox_to_anchor)
 
         # Set alignment in case provided legend_title is multilined
