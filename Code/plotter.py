@@ -659,7 +659,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_fwhm=None, plot_relative_fwhm=None, plot_fwhm_spatial=None,
         plot_relative_fwhm_spatial=None, plot_skewness=None,
         plot_asymmetry=None, plot_biphase=None,
-        plot_ax_title=None, plot_fwhm_hline=True,
+        plot_ax_title=None, plot_fwhm_hline=False,
         plot_froude=None,
         **kwargs):
 
