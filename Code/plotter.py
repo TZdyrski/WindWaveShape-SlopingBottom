@@ -437,7 +437,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
             data_arrays[iy,ix].attrs['gamma'] = gamma
 
     title_string =  r'$\epsilon_0 = {eps}$,'+\
-            r' $\mu_E = {mu}$,'+\
+            r' $\mu_0 = {mu}$,'+\
             r' $P /(\rho_w g L_0 \epsilon_0) = {P}$,'+\
             r' $\gamma = {gamma}$'+\
             (r', $\psi_P = {psiP}$' if
@@ -1068,7 +1068,7 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
         data_arrays[iy] = data_arrays[iy].interpolate_na(
                 't*sqrt(g/h)', method='linear')
 
-    title_string =  r'$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
+    title_string =  r'$\epsilon_0 = {eps}$, $\mu_0 = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1314,7 +1314,7 @@ def plot_energy_template(data_arrays, **kwargs):
 
     # Use parameters from first data_array since we assume they're all
     # the same
-    title_string = r'Total Energy: $\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
+    title_string = r'Total Energy: $\epsilon_0 = {eps}$, $\mu_0 = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1368,7 +1368,7 @@ def plot_power_spec_vs_kappa_template(data_arrays, **kwargs):
 
     # Use parameters from first data_array since we assume they're all
     # the same
-    suptitle = r'$\epsilon_0={eps}$, $\mu_E = {mu}$'+\
+    suptitle = r'$\epsilon_0={eps}$, $\mu_0 = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1467,7 +1467,7 @@ def plot_power_spec_vs_time_template(data_arrays, **kwargs):
 
     # Use parameters from first data_array since we assume they're all
     # the same
-    suptitle = r'$\epsilon_0={eps}$, $\mu_E = {mu}$'+\
+    suptitle = r'$\epsilon_0={eps}$, $\mu_0 = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1519,7 +1519,7 @@ def plot_wavenum_freq_template(data_arrays, **kwargs):
 
     # Use parameters from first data_array since we assume they're all
     # the same
-    suptitle = '$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
+    suptitle = '$\epsilon_0 = {eps}$, $\mu_0 = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1618,7 +1618,7 @@ def plot_spacetime_mesh_template(data_arrays, norm_by_wavelength=False,
             r'Distance $x/h_0$'
 
     title_string =  r'$\epsilon_0 = {eps}$,'+\
-            r' $\mu_E = {mu}$,'+\
+            r' $\mu_0 = {mu}$,'+\
             r' $P /(\rho_w g L_0 \epsilon_0) = {P}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
@@ -1691,7 +1691,7 @@ def plot_metrics_mesh_template(data_arrays, norm_by_wavelength=False,
     ax_ylabel = r'$t$-step $\Delta t$'
 
     title_string =  r'$\epsilon_0 = {eps}$,'+\
-            r' $\mu_E = {mu}$,'+\
+            r' $\mu_0 = {mu}$,'+\
             r' $P /(\rho_w g L_0 \epsilon_0) = {P}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
@@ -1828,7 +1828,7 @@ def plot_trig_verf_no_nu_bi(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.atleast_2d(np.array(data_arrays))
 
     title_string = r'{solver} Solver after exactly 1 Period: '+\
-                '$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
+                '$\epsilon_0 = {eps}$, $\mu_0 = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -1910,7 +1910,7 @@ def plot_trig_statistics_no_nu_bi(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx] = data
 
     title_string = r'Solver after exactly 1 Period: '+\
-                '$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
+                '$\epsilon_0 = {eps}$, $\mu_0 = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -2016,7 +2016,7 @@ def plot_trig_verf(load_prefix, save_prefix, *args, **kwargs):
     data_arrays = np.atleast_2d(np.array(data_arrays))
 
     title_string = r'{solver} Solver after exactly 1 Period: '+\
-                '$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
+                '$\epsilon_0 = {eps}$, $\mu_0 = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -2047,7 +2047,7 @@ def plot_trig_statistics(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx] = data
 
     title_string = r'Solver after exactly 1 Period: '+\
-                '$\epsilon_0 = {eps}$, $\mu_E = {mu}$'+\
+                '$\epsilon_0 = {eps}$, $\mu_0 = {mu}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0].attrs.get('forcing_type',None) ==
                     'GM' else '')

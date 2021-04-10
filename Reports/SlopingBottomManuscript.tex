@@ -146,13 +146,13 @@ two flat, deep, \num{20} unit-long sections.
 From these, we can define four non-dimensional parameters,
 \begin{equation}
   \epsilon_0 \coloneqq \frac{H_0}{h_0}, \qquad
-  \mu_E \coloneqq \pqty{\frac{h_0}{L_0}}^2, \qquad
+  \mu_0 \coloneqq \pqty{\frac{h_0}{L_0}}^2, \qquad
   P' \coloneqq \frac{P}{\rho_w g L_0} \,, \qquad
   \gamma \coloneqq \frac{L_0}{L_b} \,.
   \tag{\theequation\textit{a--d}}
 \end{equation}
-Here, $\epsilon_0$ is the non-dimensional initial wave height, $\mu_E$ is
-the square of the non-dimensional inverse wave width, $P'$ is the
+Here, $\epsilon_0$ is the non-dimensional initial wave height, $\mu_0$ is
+the square reciprocal of the non-dimensional initial wave width, $P'$ is the
 non-dimensional pressure magnitude, and $\gamma$ is ratio of solitary
 wave width to the beach width.
 Together, these four non-dimensional parameters control the system's
@@ -170,24 +170,24 @@ and the pressure magnitude $P$.
 Using primes for non-dimensional variables, we define
 \begin{equation}
   \begin{aligned}[t]
-  x &= L_0 x' = h_0 \frac{x'}{\sqrt{\mu_E}}\,, \\
+  x &= L_0 x' = h_0 \frac{x'}{\sqrt{\mu_0}}\,, \\
   z &= h_0 z' \,, \\
   t &= \frac{t' L_0}{\sqrt{g h_0}}
-    = \frac{t'}{\sqrt{\mu_E}} \sqrt{\frac{h_0}{g}} \,, \\
+    = \frac{t'}{\sqrt{\mu_0}} \sqrt{\frac{h_0}{g}} \,, \\
   h &= h' h_0 \,,
   \end{aligned}
   \qquad
   \begin{aligned}[t]
   \eta &= H_0 \eta' = h_0 \epsilon_0 \eta' \,, \\
   \phi &= \phi' H_0 L_0 \sqrt{\frac{g}{h_0}} =
-    \frac{\phi'\epsilon_0}{\sqrt{\mu_E}}\sqrt{g h_0^3} \,, \\
+    \frac{\phi'\epsilon_0}{\sqrt{\mu_0}}\sqrt{g h_0^3} \,, \\
   P &= \epsilon_0 P' \rho_w g L_0
-    = \frac{\epsilon_0}{\sqrt{\mu_E}} P' \rho_w g h_0 \,.
+    = \frac{\epsilon_0}{\sqrt{\mu_0}} P' \rho_w g h_0 \,.
   \end{aligned}
   \label{eq:nondim_expressions}
 \end{equation}
 For our beach with constant slope $\beta$, the spatial derivative of the
-bathymetry is small $\partial_x h = \beta = \gamma \sqrt{\mu_E} \ll 1$.
+bathymetry is small $\partial_x h = \beta = \gamma \sqrt{\mu_0} \ll 1$.
 To simplify our perturbation expansion, we define a non-dimensional,
 stretched bathymetry $\htil'(x')$ such that $h'(x') = \htil'(\gamma x')$
 with derivative $\dhtil' \coloneqq \partial_{x'} \htil'(x') =
@@ -197,16 +197,16 @@ Then, the small slope becomes explicit as $\partial_{x'} h' = \gamma
 
 Now, the non-dimensional equations take the form
 \begin{alignat}{2}
-  0 &= \mu_E \pdv[2]{\phi'}{{x'}} + \pdv[2]{\phi'}{{z'}} &&\qq{on}
+  0 &= \mu_0 \pdv[2]{\phi'}{{x'}} + \pdv[2]{\phi'}{{z'}} &&\qq{on}
     -1 < z' < \epsilon_0 \eta' \,, \label{eq:laplace_nondim} \\
-    \pdv{\phi'}{z'} &= -\mu_E \gamma \dhtil' \pdv{\phi'}{x'}
+    \pdv{\phi'}{z'} &= -\mu_0 \gamma \dhtil' \pdv{\phi'}{x'}
     &&\qq{on} z'=-\htil'(\gamma x') \,, \label{eq:bottom_bc_nondim} \\
-  \pdv{\phi'}{z'} &= \mu_E \pdv{\eta'}{t'} + \epsilon_0 \mu_E
+  \pdv{\phi'}{z'} &= \mu_0 \pdv{\eta'}{t'} + \epsilon_0 \mu_0
     \pdv{\phi'}{x'} \pdv{\eta'}{x'} &&\qq{on} z' = \epsilon_0 \eta' \,,
     \label{eq:kinematic_bc_nondim} \\
   0 &= \epsilon_0 P' \pdv{\eta'}{x'} + \eta' + \pdv{\phi'}{t'} + \frac{1}{2}
     \bqty{\epsilon_0 \pqty{\pdv{\phi'}{x'}}^2
-    + \frac{\epsilon_0}{\mu_E} \pqty{\pdv{\phi'}{z'}}^2}
+    + \frac{\epsilon_0}{\mu_0} \pqty{\pdv{\phi'}{z'}}^2}
     &&\qq{on} z'= \epsilon_0 \eta' \,.
     \label{eq:dynamic_bc_nondim}
 \end{alignat}
@@ -231,20 +231,20 @@ bottom $z=-h(x)$ as
 \end{equation}
 Substituting this expansion into the incompressibility equation
 \cref{eq:laplace_nondim} and bottom boundary condition
-\cref{eq:bottom_bc_nondim} and assuming $\mu_E \ll 1$ gives $\phi$ as a
+\cref{eq:bottom_bc_nondim} and assuming $\mu_0 \ll 1$ gives $\phi$ as a
 function of the velocity potential evaluated at the bottom $\varphi
 \coloneqq \phi_0$.
 If we further assume that the bottom is very weakly sloping
-$\order{\gamma} = \order{\mu_E} \ll 1$, this simplifies to
+$\order{\gamma} = \order{\mu_0} \ll 1$, this simplifies to
 \begin{equation}
     \phi = \varphi
-    - \mu_E \frac{1}{2} (z+\htil)^2 \partial_x^2 \varphi
-    + \order{\mu_E^2, \gamma^2, \gamma \mu_E} \,.
+    - \mu_0 \frac{1}{2} (z+\htil)^2 \partial_x^2 \varphi
+    + \order{\mu_0^2, \gamma^2, \gamma \mu_0} \,.
     \label{eq:phi_expansion}
 \end{equation}
 Note that this is a very weak slope $\beta$.
-For instance, if $\mu_E = \gamma = 0.1$, then $\beta = \gamma
-\sqrt{\mu_E} = 0.03$.
+For instance, if $\mu_0 = \gamma = 0.1$, then $\beta = \gamma
+\sqrt{\mu_0} = 0.03$.
 
 Substituting this $\phi$ expansion \cref{eq:phi_expansion} into the
 kinematic and dynamic boundary conditions
@@ -253,13 +253,13 @@ Boussinesq-type equations with a pressure forcing term,
 \begin{gather}
   \partial_t \eta + \pqty{\htil + \epsilon_0 \eta} \partial^2_x \varphi \
     + \pqty{\gamma \dhtil + \epsilon_0 \partial_x \eta} \partial_x \varphi
-    - \mu_E \frac{1}{6} \htil^3 \partial^4_x \varphi
-    = \order{\mu_E^2, \gamma^2, \gamma \mu_E}
+    - \mu_0 \frac{1}{6} \htil^3 \partial^4_x \varphi
+    = \order{\mu_0^2, \gamma^2, \gamma \mu_0}
     \label{eq:kinematic_bc_varphi} \,, \\
   \epsilon_0 P \partial_x \eta + \eta + \partial_t \varphi
-    - \frac{1}{2} \mu_E \htil^2 \partial^2_x \partial_t \varphi
+    - \frac{1}{2} \mu_0 \htil^2 \partial^2_x \partial_t \varphi
     + \frac{1}{2} \epsilon_0 \pqty{\partial_x \varphi}^2
-    = \order{\mu_E^2, \gamma^2, \gamma \mu_E} \,.
+    = \order{\mu_0^2, \gamma^2, \gamma \mu_0} \,.
     \label{eq:dynamic_bc_varphi}
 \end{gather}
 Note that replacing $\htil$ with the total depth $h_{\text{total}} =
@@ -269,11 +269,11 @@ flat-bottomed Boussinesq equations with $h_{\text{total}} = h_0 +
 In other words, any sloping-bottom terms $\dhtil$ only appear in the
 combination $\partial_x h_{\text{total}} = \gamma \dhtil + \epsilon_0
 \partial_x \eta$.
-This is expected since the only sloping-bottom term $\mu_E \gamma \dhtil
+This is expected since the only sloping-bottom term $\mu_0 \gamma \dhtil
 \partial_x \phi$ in the governing equations
 \cref{eq:laplace_nondim,eq:bottom_bc_nondim,eq:kinematic_bc_nondim,eq:dynamic_bc_nondim}
-was dropped when we neglected terms of $\order{\mu_E^2, \gamma^2, \gamma
-\mu_E}$.
+was dropped when we neglected terms of $\order{\mu_0^2, \gamma^2, \gamma
+\mu_0}$.
 
 Since the bathymetry varies on the slow scale $x/\gamma$, we will expand
 our system in multiple spatial scales $x_n = \gamma^n x$ for $n=
@@ -298,7 +298,7 @@ $\ctil(x_1)$:
   \qquad
   \xi_- = t + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma x'_0)} \,.
 \end{equation}
-Now, we will assume that $\order{\epsilon_0} = \order{\mu_E} \ll 1$ and
+Now, we will assume that $\order{\epsilon_0} = \order{\mu_0} \ll 1$ and
 follow the standard multiple-scale
 technique~\citep[\eg][]{mei2005nonlinear,ablowitz2011nonlinear}.
 The order-one terms $\order{\epsilon_0^0}$ from
@@ -324,14 +324,14 @@ Continuing to $\order{\epsilon_0}$ of the asymptotic expansion gives
       - \frac{1}{\ctil^2} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
       - \frac{\gamma}{\epsilon_0} \frac{\dhtil}{\ctil} \pdv{\varphi_0}{\xi_+}
       - \frac{1}{\ctil^2} \pdv{\eta_0}{\xi_+} \pdv{\varphi_0}{\xi_+}
-      + \frac{\mu_E}{\epsilon_0} \htil \frac{1}{6} \pdv[4]{\varphi_0}{\xi_+}
+      + \frac{\mu_0}{\epsilon_0} \htil \frac{1}{6} \pdv[4]{\varphi_0}{\xi_+}
       \,,
   \end{split}
     \\
   \begin{split}
     &\eta_1 - \pdv{\varphi_1}{\xi_+} + \pdv{\varphi_1}{\xi_-} =
     - \frac{\alpha}{\epsilon_0} p_0
-    - \frac{1}{2} \frac{\mu_E}{\epsilon_0} \htil \frac{\partial^3 \varphi_0}{\partial^3 \xi_+}
+    - \frac{1}{2} \frac{\mu_0}{\epsilon_0} \htil \frac{\partial^3 \varphi_0}{\partial^3 \xi_+}
     - \frac{1}{2} \frac{1}{\ctil^2} \pqty{\pdv{\varphi_0}{\xi_+}}^2
     \,.
   \end{split}
@@ -342,7 +342,7 @@ Eliminating $\eta_1$ from these equations gives
   - 2\frac{\gamma}{\epsilon_0} \ctil \pdv{\eta_0}{x_1}
   - \frac{\gamma}{\epsilon_0} \pdv{\ctil}{x_1} \eta_0
   - 3 \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
-  - \frac{1}{3} \frac{\mu_E}{\epsilon_0} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
+  - \frac{1}{3} \frac{\mu_0}{\epsilon_0} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
   - \frac{P_J}{\ctil} \pdv[2]{\eta_0}{\xi_+}
   \,.
 \end{equation}
@@ -354,7 +354,7 @@ Korteweg--de Vries--Burgers (vKdV--Burgers) equation
   \frac{\gamma}{\epsilon_0} \ctil \pdv{\eta_0}{x_1}
   + \frac{1}{2} \frac{\gamma}{\epsilon_0} \pdv{\ctil}{x_1} \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
-  + \frac{1}{6} \frac{\mu_E}{\epsilon_0} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
+  + \frac{1}{6} \frac{\mu_0}{\epsilon_0} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2} \frac{P_J}{\ctil} \pdv[2]{\eta_0}{\xi_+}
   = 0 \,.
   \label{eq:vckdv_burgers}
@@ -366,7 +366,7 @@ original, non-dimensional variables $x$ and $t$ yields
   + c \pdv{\eta_0}{x}
   + \frac{1}{2} \pdv{c}{x} \eta_0
   + \frac{3}{2} \epsilon_0 \frac{1}{c} \eta_0 \pdv{\eta_0}{x}
-  + \frac{1}{6} \mu_E c^5 \pdv[3]{\eta_0}{x}
+  + \frac{1}{6} \mu_0 c^5 \pdv[3]{\eta_0}{x}
   + \frac{1}{2} \epsilon_0 P_J c \pdv[2]{\eta_0}{x}
   = 0 \,.
   \label{eq:vckdvb_lab_frame}
@@ -390,7 +390,7 @@ These waves balance the KdV equation's focusing nonlinearity $\eta_0
 without changing shape and require that the height $H_0$ and width $L_0$
 satisfy $H_0 L_0^2 = \text{constant}$.
 Therefore, we will now fix the previously arbitrary
-$L_0$ by choosing $\mu_E = (3/4) \epsilon_0$ so it acts like an effective
+$L_0$ by choosing $\mu_0 = (3/4) \epsilon_0$ so it acts like an effective
 half-width and gives the initial condition a simple
 form~\citep[\eg][]{mei2005nonlinear}
 \begin{equation}
@@ -463,7 +463,7 @@ We begin by combining the vKdV--Burgers equation
     - \frac{1}{2} P_J \ctil \pdv[2]{\eta}{x}
   }
   \\ & \qquad
-  - \mu_E \pqty{
+  - \mu_0 \pqty{
     \frac{1}{6} \ctil^6 \pdv[4]{\varphi}{x}
     + \frac{1}{6} \ctil^5 \pdv[3]{\eta}{x}
   }
@@ -478,17 +478,17 @@ We begin by combining the vKdV--Burgers equation
 Assuming an ansatz
 \begin{align}
     \pdv{\varphi}{x} &= \frac{1}{\ctil} \eta + \epsilon_0 A(x,t) + \gamma
-      B(x,t) + \mu_E C(x,t)
+      B(x,t) + \mu_0 C(x,t)
       \\
     \implies
     \pdv[2]{\varphi}{x} &= \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon_0
     \pdv{A}{x}
     + \gamma \pqty{\pdv{B}{x} - \frac{1}{\ctil^2} \eta \pdv{\ctil}{x_1}}
-    + \mu_E \pdv{C}{x} \,,
+    + \mu_0 \pdv{C}{x} \,,
   \label{eq:varphi_expr}
 \end{align}
 we can insert this into \cref{eq:vckdvb_and_kinematic} and solve for
-$A$, $B$, and $C$ by using the independence of $\epsilon_0$, $\mu_E$ and
+$A$, $B$, and $C$ by using the independence of $\epsilon_0$, $\mu_0$ and
 $\gamma$:
 \begin{equation}
   A = -\frac{1}{4 \ctil^3} \eta^2
@@ -504,14 +504,14 @@ gives the fluid velocity at the surface $u(x,t, z=\epsilon_0 \eta) =
 \partial_x \phi$ as
 \begin{equation}
   \begin{split}
-    u(x,t) &= \partial_x \varphi - \mu_E \frac{1}{2} \ctil^4 \partial^3_x \varphi
+    u(x,t) &= \partial_x \varphi - \mu_0 \frac{1}{2} \ctil^4 \partial^3_x \varphi
     \\ &=
     \frac{1}{\ctil} \eta
     + \epsilon_0 \bqty{
       -\frac{1}{4 \ctil^3} \eta^2
       + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
     }
-    - \mu_E \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
+    - \mu_0 \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
     - \gamma \frac{\ctil'}{2 \ctil^2} \int_{\infty}^x \eta(x') \dd{x'}
     \,.
   \end{split}
@@ -540,7 +540,7 @@ pre-breaking condition.
     Parameter & Range \\
     \hline
     $\epsilon_0$ & 0.2 \\
-    $\mu_E = (3/4) H_0 \epsilon_0$ & -- \\
+    $\mu_0 = (3/4) H_0 \epsilon_0$ & -- \\
     $\abs{P / (\rho_w g L_0 \epsilon_0)}$ & 0.003125, 0.00625, 0.0125, 0.025, 0.05 \\
     $\beta$ & 0.005, 0.01, 0.015, 0.02, 0.025
   \end{tabular}
@@ -584,10 +584,10 @@ Miles' adiabatic law $H(x) \propto h(x)^{-1}$~\citep{miles1983solitary}.
 The damped vKdV--Burgers equation \cref{eq:vckdv_burgers} is determined
 by two non-dimensional parameter groups: the beach slope
 $\gamma/\epsilon_0$ and the pressure term $P_J$ (the dispersive term
-$\mu_E/\epsilon_0$ is a redundancy which we fixed by specifying $L_0$
+$\mu_0/\epsilon_0$ is a redundancy which we fixed by specifying $L_0$
 \cf{} \cref{sec:ICs}).
 We investigate this two-dimensional parameter space for multiple values
-of the beach slope $\beta = \gamma \sqrt{\mu_E}$ and pressure $P$, as
+of the beach slope $\beta = \gamma \sqrt{\mu_0}$ and pressure $P$, as
 shown in \cref{tab:parameters}.
 
 \subsection{\label{sec:shape_params} Shape statistics}
@@ -657,7 +657,7 @@ for easier comparison to experiments and observations.
     \subref{fig:snapshots_solitary:g}, \subref{fig:snapshots_solitary:h}
     sloping bottom.
     Non-dimensional wave height $\eta/h_0$ versus
-    non-dimensional distance $x/h_0$ for $\epsilon_0=0.2$ and $\mu_E =
+    non-dimensional distance $x/h_0$ for $\epsilon_0=0.2$ and $\mu_0 =
     0.15$.
     The snapshot times are chosen such that the purple wave occurs
     when the peak is located at $x=-L_0$, the green wave occurs when the
@@ -771,7 +771,7 @@ approximately $5 h_0$.
     \subref{fig:snapshots_solitary_slope_velocity:g}, \subref{fig:snapshots_solitary_slope_velocity:h}
     sloping bottom.
     Values are shown versus non-dimensional distance $x/h_0$ for
-    $\epsilon_0=0.2$, $\mu_E = 0.15$, $\abs{P /(\rho_w g L_0 \epsilon_0)} =
+    $\epsilon_0=0.2$, $\mu_0 = 0.15$, $\abs{P /(\rho_w g L_0 \epsilon_0)} =
     0.05$, $\beta=0.015$ and non-dimensional times $t' = t
     \sqrt{gh}/L_0$ indicated in the legends.
     We only display a subset of the full spatial domain.
@@ -790,7 +790,7 @@ of onshore (\cref{fig:snapshots_solitary_slope_velocity:a}) and offshore
 winds (\cref{fig:snapshots_solitary_slope_velocity:b}).
 \Cref{fig:snapshots_solitary_slope_velocity} uses the same parameters as
 \cref{fig:snapshots_solitary}, namely $\epsilon_0 = 0.2$,
-$\mu_E = 0.15$, and slope $\beta = 0.015$.
+$\mu_0 = 0.15$, and slope $\beta = 0.015$.
 The
 second row
 (\cref{fig:snapshots_solitary_slope_velocity:c,fig:snapshots_solitary_slope_velocity:d})
@@ -868,7 +868,7 @@ convective pre-breaking.
     These parameters are defined in \cref{sec:shape_params} and are
     calculated at each time-step, and the values are plotted as a
     function of the peak location at that time.
-    Results are shown for $\epsilon_0=0.2$, $\mu_E = 0.15$, $\beta=0.015$
+    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$, $\beta=0.015$
     and pressure magnitude $\abs{P /(\rho_w g L_0 \epsilon_0)}$ up to
     $0.05$, as indicated in the legend.
     The solid black line is the unforced case, $P = 0$.
@@ -952,7 +952,7 @@ strongly effected by the wind speed.
     and the
     \subref{fig:wave_shapes:b}
     bottom slope $\dv*{h}{x}$, as indicated in the legend.
-    Results are shown for $\epsilon_0=0.2$, $\mu_E = 0.15$ and
+    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$ and
     \subref{fig:wave_shapes:a}
     slope $\dv*{h}{x} = 0.015$ or
     \subref{fig:wave_shapes:b}
@@ -1210,14 +1210,14 @@ pressure $P$ is used instead.
     The contributions of each term to the total Froude number
     $u(x)/c$ \cref{eq:water_velocity} versus non-dimensional distance
     $x/h_0$.
-    The linear term corresponds to $\epsilon_0 = \mu_E = P = \gamma = 0$,
+    The linear term corresponds to $\epsilon_0 = \mu_0 = P = \gamma = 0$,
     the higher-order terms are the contribution from $\epsilon_0 \neq 0$
-    and $\mu_E \neq 0$, the pressure term is the contribution from $P
+    and $\mu_0 \neq 0$, the pressure term is the contribution from $P
     \neq 0$, and the slope term is the contribution from $\gamma \neq
     0$.
     The pressure and slope terms were increased by a factor of \num{10}
     for increased visibility.
-    Results are shown for $\epsilon_0=0.2$, $\mu_E = 0.15$ and
+    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$ and
     slope $\dv*{h}{x} = 0.015$ and
     pressure magnitude $P / (\rho_w g L_0 \epsilon_0: = 0.05$.
     The gray line at $u/c = 1/3$ represents the pre-breaking Froude
