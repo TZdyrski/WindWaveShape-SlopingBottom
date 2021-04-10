@@ -124,6 +124,18 @@ waves is discussed in \eg{} \citet{zdyrski2021wind}.
   }\label{fig:schematic}
 \end{figure}
 
+\subsection{Model domain}
+The problem domain, shown in \cref{fig:schematic}, consists of an
+initial flat section \num{20} units long at a depth of $h=-1$.
+This transitions smoothly into a section with constant beach slope
+$\gamma$ up to a minimum depth of $h = 0.1$.
+The bathymetry then smoothly transitions to a flat plateau \num{40}
+units long followed by a downward slope with slope $-\gamma$.
+Finally, there is another flat section at a depth of $h= -1$ before the
+domain wraps periodically.
+The solitary wave begins in on the left boundary, in between the two
+flat, deep, \num{20} unit-long sections.
+
 \subsection{Non-dimensionalization}
 The initial condition will be a KdV solitary wave with height $H_0$ and
 width $L_0$.
@@ -367,18 +379,6 @@ posed in the sense of Hadamard~\citep{hadamard1902problemes}.
 Though it is possible the backward damped vKdV--Burgers equation is
 also ill posed, this is irrelevant for our problem owing to the finite
 time it takes the wave to reach the beach.
-
-\subsection{Model domain}
-The problem domain, shown in \cref{fig:schematic}, consists of an
-initial flat section \num{20} units long at a depth of $h=-1$.
-This transitions smoothly into a section with constant beach slope
-$\gamma$ up to a minimum depth of $h = 0.1$.
-The bathymetry then smoothly transitions to a flat plateau \num{40}
-units long followed by a downward slope with slope $-\gamma$.
-Finally, there is another flat section at a depth of $h= -1$ before the
-domain wraps periodically.
-The solitary wave begins in on the left boundary, in between the two
-flat, deep, \num{20} unit-long sections.
 
 \subsection{\label{sec:ICs} Initial conditions}
 Our initial condition will be the solitary-wave solutions of the
