@@ -439,7 +439,7 @@ def plot_snapshots_template(data_arrays, norm_by_wavelength=True,
     title_string =  r'$\epsilon_0 = {eps}$,'+\
             r' $\mu_0 = {mu}$,'+\
             r' $P /(\rho_w g L_0 \epsilon_0) = {P}$,'+\
-            r' $\gamma = {gamma}$'+\
+            r' $\gamma_0 = {gamma}$'+\
             (r', $\psi_P = {psiP}$' if
                     data_arrays[0,0].attrs.get('forcing_type',None) ==
                     'GM' else '')
@@ -3700,7 +3700,7 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
                     r' $L_0/h_0 = {L_0/h_0}$,'+\
                     r' $L_b/h_0 = {L_beach/h_0}$,'+\
                     '\n'+\
-                    r' $\gamma = {gamma}$'
+                    r' $\gamma_0 = {gamma}$'
 
             fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
                     ax_ylabel=ax_ylabel, show_inflection_points=False,
