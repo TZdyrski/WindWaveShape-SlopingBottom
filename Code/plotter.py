@@ -3885,11 +3885,14 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
     ax_xlabel = r'Distance $(x-x_{{\text{{peak}}}})/h_0$'
     ax_ylabel = 'Normalized'+'\n'+r'profile'+'\n'+r'$\eta / \max_x(\eta)$'
 
+    color_class = ['cyclic', 'sequential']
+
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             show_inflection_points=False, x_coordinate=x_coordinate,
             wind_arrows=False, ax_xlabel=ax_xlabel, ax_ylabel=ax_ylabel,
             plot_bathymetry=False, sort_lines=False, show_legend=False,
             adjust_ax_lims=False,
+            color_class=color_class,
             subplot_adjust_params=subplot_adjust_params)
 
     ax = atleast_2d(fig.axes)
