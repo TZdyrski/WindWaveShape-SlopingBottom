@@ -1206,7 +1206,7 @@ def plot_break_locations_template(data_arrays, **kwargs):
     mpl.rcParams['axes.ymargin'] = 3*mpl.rcParamsDefault['axes.ymargin']
 
     # Legend title
-    legend_title = r'Slope $\frac{d h}{d x}$'
+    legend_title = r'Slope $\beta$'
 
     # Plot data
     fig = plot_multiplot_template(**{
@@ -3902,7 +3902,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         var = data_arrays[iy,ix].dims[-1]
         title = {'P' : r'Pressure'+'\n'+r'Magnitude'+'\n'+ \
                 r'$P /(\rho_w g L_0 \epsilon_0)$',
-                'slope' : 'Slope'+'\n'+r'$\dv*{h}{x}$'}[var]
+                'slope' : 'Slope'+'\n'+r'$\beta$'}[var]
         loc = {'P' : 'upper center', 'slope' : 'lower center'}[var]
         bbox_to_anchor = {'P' : (0.795,1), 'slope' : (0.795,0)}[var]
         legend = fig.legend(lines,
