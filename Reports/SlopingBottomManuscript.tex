@@ -752,6 +752,32 @@ x_{\text{pre-breaking}}(P=0) - x_{\text{shore}}$.
   \centering
   { % Put \phantomsubcaption in their own group to prevent it from
     % affecting the main figure's numbering
+    \phantomsubcaption{}\label{fig:wave_shapes:a}
+    \phantomsubcaption{}\label{fig:wave_shapes:b}
+  }
+  \includegraphics{Breaking-Wave-Shape.eps}
+  \caption{
+    Wave profile $\eta/\max_x(\eta)$ normalized by the maximum height
+    versus non-dimensional position $(x-x_{\text{peak}})/h_0$ relative to
+    the peak $x_{\text{peak}}$ at pre-breaking (\cf{}
+    \cref{sec:breaking_criteria} for different values of the
+    \subref{fig:wave_shapes:a}
+    pressure magnitude $P / (\rho_w g L_0 \epsilon_0)$
+    and the
+    \subref{fig:wave_shapes:b}
+    bottom slope $\dv*{h}{x}$, as indicated in the legend.
+    Results are shown for $\epsilon=0.2$, $\mu_E = 0.15$ and
+    \subref{fig:wave_shapes:a}
+    slope $\dv*{h}{x} = 0.015$ or
+    \subref{fig:wave_shapes:b}
+    pressure magnitude $P / (\rho_w g L_0 \epsilon_0) = 0.05$.
+  }\label{fig:wave_shapes}
+\end{figure}
+
+\begin{figure}
+  \centering
+  { % Put \phantomsubcaption in their own group to prevent it from
+    % affecting the main figure's numbering
     \phantomsubcaption{}\label{fig:break_locations:a}
     \phantomsubcaption{}\label{fig:break_locations:b}
   }
@@ -775,31 +801,6 @@ x_{\text{pre-breaking}}(P=0) - x_{\text{shore}}$.
   }\label{fig:break_locations}
 \end{figure}
 
-\begin{figure}
-  \centering
-  { % Put \phantomsubcaption in their own group to prevent it from
-    % affecting the main figure's numbering
-    \phantomsubcaption{}\label{fig:wave_shapes:a}
-    \phantomsubcaption{}\label{fig:wave_shapes:b}
-  }
-  \includegraphics{Breaking-Wave-Shape.eps}
-  \caption{
-    Wave profile $\eta/\max_x(\eta)$ normalized by the maximum height
-    versus non-dimensional position $(x-x_{\text{peak}})/h_0$ relative to
-    the peak $x_{\text{peak}}$ at pre-breaking (\cf{}
-    \cref{sec:breaking_criteria} for different values of the
-    \subref{fig:wave_shapes:a}
-    pressure magnitude $P / (\rho_w g L_0 \epsilon_0)$
-    and the
-    \subref{fig:wave_shapes:b}
-    bottom slope $\dv*{h}{x}$, as indicated in the legend.
-    Results are shown for $\epsilon=0.2$, $\mu_E = 0.15$ and
-    \subref{fig:wave_shapes:a}
-    slope $\dv*{h}{x} = 0.015$ or
-    \subref{fig:wave_shapes:b}
-    pressure magnitude $P / (\rho_w g L_0 \epsilon_0) = 0.05$.
-  }\label{fig:wave_shapes}
-\end{figure}
 
 \section{Discussion}
 \noindent
