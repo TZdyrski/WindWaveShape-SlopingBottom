@@ -775,6 +775,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_inflection_points = 'z_inflection/h' in data_arrays[0].data_vars
     if plot_peak_speed is None:
         plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
+    if plot_froude is None:
+        plot_froude = 'froude' in data_arrays[0].data_vars
     if plot_fwhm is None:
         plot_fwhm = 't_fwhm*sqrt(g/h)' in data_arrays[0].data_vars
     if plot_relative_fwhm is None:
@@ -783,8 +785,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_fwhm_spatial = 'x_fwhm/h' in data_arrays[0].data_vars
     if plot_relative_fwhm_spatial is None:
         plot_relative_fwhm_spatial = 'x_fwhm/h(x)' in data_arrays[0].data_vars
-    if plot_froude is None:
-        plot_froude = 'froude' in data_arrays[0].data_vars
     if plot_skewness is None:
         plot_skewness = 'skewness' in data_arrays[0].data_vars
     if plot_asymmetry is None:
@@ -834,6 +834,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         ax_ylabel_list.append(r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/\max_x(\eta)$')
     if plot_peak_speed:
         ax_ylabel_list.append(r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
+    if plot_froude:
+        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$u(x)/c$')
     if plot_fwhm:
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$')
     if plot_relative_fwhm:
@@ -842,8 +844,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h_0$')
     if plot_relative_fwhm_spatial:
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h(x)$')
-    if plot_froude:
-        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$u(x)/c$')
     if plot_skewness:
         ax_ylabel_list.append('Skewness'+'\n'+r'$\Sk/\Sk_0$')
     if plot_asymmetry:
@@ -876,6 +876,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                             /data_arrays[shape_group]['max(eta)/h'])
         if plot_peak_speed:
             split_data_arrays.append(data_arrays[shape_group]['c_peak/sqrt(g*h(x))'])
+        if plot_froude:
+            split_data_arrays.append(data_arrays[shape_group]['froude'])
         if plot_fwhm:
             split_data_arrays.append(data_arrays[shape_group]['t_fwhm*sqrt(g/h)'])
         if plot_relative_fwhm:
@@ -884,8 +886,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             split_data_arrays.append(data_arrays[shape_group]['x_fwhm/h'])
         if plot_relative_fwhm_spatial:
             split_data_arrays.append(data_arrays[shape_group]['x_fwhm/h(x)'])
-        if plot_froude:
-            split_data_arrays.append(data_arrays[shape_group]['froude'])
         if plot_skewness:
             initial_vals = data_arrays[shape_group]['skewness'].\
                     dropna(dim=x_coordinate)[{x_coordinate:0}]
