@@ -217,8 +217,7 @@ Now, the non-dimensional equations take the form
     &&\qq{on} z'= \epsilon_0 \eta' \,.
     \label{eq:dynamic_bc_nondim}
 \end{alignat}
-For the remainder of this section, we will remove the primes for
-clarity.
+For the remainder of this section, we remove the primes for clarity.
 
 \subsection{\label{sec:boussinesq} Boussinesq equations, multiple-scale
 expansion and vKdV--Burgers equation}
@@ -228,8 +227,7 @@ We follow the conventional Boussinesq equation derivation presented in,
 The two modifications are the weakly sloping bottom, similar to the
 treatment in \citet{johnson1973development}, and the inclusion of a
 pressure forcing like that of \citet{zdyrski2021wind}.
-For the sake of brevity, we will only detail the relevant differences
-here.
+For the sake of brevity, we only detail the relevant differences here.
 First, we expand the velocity potential in a Taylor series about the
 bottom $z=-h(x)$ as
 \begin{equation}
@@ -282,7 +280,7 @@ This is expected since the only sloping-bottom term $\mu_0 \gamma_0 \dhtil
 was dropped when we neglected terms of $\order{\mu_0^2, \gamma_0^2, \gamma_0
 \mu_0}$.
 
-Since the bathymetry varies on the slow scale $x/\gamma_0$, we will expand
+Since the bathymetry varies on the slow scale $x/\gamma_0$, we expand
 our system in multiple spatial scales $x_n = \gamma_0^n x$ for $n=
 0,1,2,\ldots$, so the derivatives become
 \begin{equation}
@@ -396,23 +394,22 @@ These waves balance the KdV equation's focusing nonlinearity $\eta_0
 \partial_x \eta_0$ and dispersion $\partial_x^3 \eta_0$ propagate
 without changing shape and require that the height $H_0$ and width $L_0$
 satisfy $H_0 L_0^2 = \text{constant}$.
-Therefore, we will now fix the previously arbitrary
-$L_0$ by choosing $\mu_0 = (3/4) \epsilon_0$ so it acts like an effective
-half-width and gives the initial condition a simple
-form~\citep[\eg][]{mei2005nonlinear}
+Therefore, we now fix the previously arbitrary $L_0$ by choosing $\mu_0
+= (3/4) \epsilon_0$ so it acts like an effective half-width and gives
+the initial condition a simple form~\citep[\eg][]{mei2005nonlinear}
 \begin{equation}
   \eta_0 = \sech^2\pqty{x} \,,
   \label{eq:initial_condition}
 \end{equation}
 While the unforced KdV equation also possesses periodic solutions called
-cnoidal waves, we will only considered solitary waves.
+cnoidal waves, we only considered solitary waves.
 Periodic, cnoidal waves would have required appropriate damping
 conditions at the beach to reach a steady state, while solitary waves
 allow us to study individual, transient changes.
 Furthermore, since the width and height of solitary waves are connected,
 solitary waves have fewer degrees of freedom than cnoidal wave which
 clarifies the effect of wind on shoaling waves.
-Thus, we will only consider solitary waves.
+Thus, we only consider solitary waves.
 
 \subsection{\label{sec:breaking_criteria} Convective breaking criterion}
 The simulations were run until the waves' peaks reached the flat plateau
@@ -557,9 +554,9 @@ pre-breaking condition.
   \label{tab:parameters}
 \end{table}
 The vKdV--Burgers equation \cref{eq:vckdvb_lab_frame} lacks
-analytic, solitary-wave-type solutions, so we will solve it numerically
-using a third-order explicit Runge-Kutta adaptive time-stepper with the
-error controlled by a second-order Runge-Kutta method as implemented in
+analytic, solitary-wave-type solutions, so we solve it numerically using
+a third-order explicit Runge-Kutta adaptive time-stepper with the error
+controlled by a second-order Runge-Kutta method as implemented in
 SciPy~\citep{virtanen2020scipy}.
 We discretize the spatial domain using a fourth-order finite difference
 method on a periodic domain with grid spacing $dx = 0.05$.
@@ -602,8 +599,8 @@ We quantify the wave shape using a number of parameters, including the
 maximum height relative to the local water depth $\max_t(\eta)/h(x)$
 and the maximum slope $\max_t(\partial \eta / \partial x)$, both of
 which contribute to the convective breaking criterion.
-Likewise, we will directly investigate the Froude number $u(x)/c$
-with both $u(x)$ and $c$ defined in \cref{sec:breaking_criteria}.
+Likewise, we directly investigate the Froude number $u(x)/c$ with both
+$u(x)$ and $c$ defined in \cref{sec:breaking_criteria}.
 
 In addition to these local shape parameters defined at each location
 $x/h_0$, we also investigate global shape parameters.
@@ -628,8 +625,8 @@ x_{\text{pre-breaking}}(P=0) - x_{\text{shore}}$.
 
 \section{Results}
 \noindent
-Now, we will use the results of the numerical simulations to investigate
-the impacts of beach slope $\beta$ and wind---parameterized through a
+Now, we use the results of the numerical simulations to investigate the
+impacts of beach slope $\beta$ and wind---parameterized through a
 surface pressure magnitude $P/(\rho_w g L_0 \epsilon_0)$---on solitary
 waves.
 In particular, we are interested in qualitative descriptions of wind-
@@ -682,8 +679,8 @@ for easier comparison to experiments and observations.
   }\label{fig:snapshots_solitary}
 \end{figure}
 
-First, we will qualitatively investigate the result of the simulation
-for different pressures and slopes.
+First, we qualitatively investigate the result of the simulation for
+different pressures and slopes.
 \Cref{fig:snapshots_solitary} shows the wave profile $\eta/h_0$
 normalized by the initial depth $h_0$ as a function of distance $x/h_0$
 at three different times $t \sqrt{g/h}$.
@@ -970,9 +967,9 @@ strongly effected by the wind speed.
 While \cref{fig:statistics_solitary} quantified the shape statistics at
 pre-breaking, we can also directly investigate the pre-breaking wave
 shape for different values of the pressure and slope.
-In particular, we will normalize each wave profile $\eta$ at pre-breaking by
-its maximum height $\max_x(\eta)$, and we will shift the profile so that
-its position $x/h_0$ is measured relative to the peak location
+In particular, we normalize each wave profile $\eta$ at pre-breaking by
+its maximum height $\max_x(\eta)$, and we shift the profile so that its
+position $x/h_0$ is measured relative to the peak location
 $x_{\text{peak}}/h_0$.
 \Cref{fig:wave_shapes:a} depicts these overlapping, pre-breaking wave
 shapes for values of the pressure magnitude from $P/(\rho_w g L_0
