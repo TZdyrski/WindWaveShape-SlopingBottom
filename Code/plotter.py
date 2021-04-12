@@ -763,7 +763,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     if plot_max_relative_height is None:
         plot_max_relative_height = 'max(eta)/h(x)' in data_arrays[0].data_vars
     if plot_max_slope is None:
-        plot_max_slope = 'd(eta)/dx' in data_arrays[0].data_vars
+        plot_max_slope = 'd(-eta)/dx' in data_arrays[0].data_vars
     if plot_peak_time is None:
         plot_peak_time = 't_peak*sqrt(g/h)' in data_arrays[0].data_vars
     if plot_peak_speed_integrated is None:
@@ -822,7 +822,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     if plot_max_relative_height:
         ax_ylabel_list.append('Relative'+'\n'+'Height'+'\n'+r'$\max_t(\eta)/h(x)$')
     if plot_max_slope:
-        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\max_t(\partial \eta / \partial x)$')
+        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\max_t(-\partial \eta / \partial x)$')
     if plot_peak_time:
         ax_ylabel_list.append('Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
     if plot_peak_speed_integrated is None:
@@ -863,7 +863,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         if plot_max_relative_height:
             split_data_arrays.append(data_arrays[shape_group]['max(eta)/h(x)'])
         if plot_max_slope:
-            split_data_arrays.append(data_arrays[shape_group]['d(eta)/dx'])
+            split_data_arrays.append(data_arrays[shape_group]['d(-eta)/dx'])
         if plot_peak_time:
             split_data_arrays.append(data_arrays[shape_group]['t_peak*sqrt(g/h)'])
         if plot_peak_speed_integrated is None:
@@ -4532,7 +4532,7 @@ def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
+            data_array['d(-eta)/dx'] = slope_array['min(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -4605,7 +4605,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
                     stack_coords=False)
 
             slope_array = slope_array.interp_like(data_array, method='linear')
-            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
+            data_array['d(-eta)/dx'] = slope_array['min(eta)/h']
         # Did we peak-location statistics?
         try:
             peak_location_filename = data_csv.find_filenames(load_prefix,
@@ -4689,7 +4689,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     print('Prebreaking relative heights: '+\
             str(data_arrays[0]['max(eta)/h(x)'].max('x/h').values))
 
-    for var in ['max(eta)/h(x)','d(eta)/dx', 'x_fwhm/h(x)']:
+    for var in ['max(eta)/h(x)','d(-eta)/dx', 'x_fwhm/h(x)']:
         # Get first value
         initial_var = data_arrays[0][var].bfill('x/h')[{'x/h':0}]
         # Get change in last value
@@ -4697,7 +4697,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         change_var_ratio = change_var.max('P')/change_var.min('P')
         pretty_text = {
                 'max(eta)/h(x)' : 'max relative height',
-                'd(eta)/dx' : 'slope',
+                'd(-eta)/dx' : 'slope',
                 'x_fwhm/h(x)' : 'L_W/h(x)'
                 }[var]
         print('Ratio of largest change in '+pretty_text+' to smallest: '+\
@@ -4747,7 +4747,7 @@ def plot_shape_statistics_solitary_bulk(load_prefix, save_prefix, *args, **kwarg
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
+            data_array['d(-eta)/dx'] = slope_array['min(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -4815,7 +4815,7 @@ def plot_shape_statistics_solitary_bulk_peak_location(load_prefix, save_prefix, 
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
+            data_array['d(-eta)/dx'] = slope_array['min(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -4898,7 +4898,7 @@ def plot_shape_statistics_solitary_falk(load_prefix, save_prefix, *args, **kwarg
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
+            data_array['d(-eta)/dx'] = slope_array['min(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -4977,7 +4977,7 @@ def plot_shape_statistics_flat_bottom_forced_validation(load_prefix, save_prefix
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            data_array['d(eta)/dx'] = slope_array['max(eta)/h']
+            data_array['d(-eta)/dx'] = slope_array['min(eta)/h']
 
         data_array_list.append(data_array)
 
@@ -5050,7 +5050,7 @@ def plot_shape_statistics_cnoidal(load_prefix, save_prefix, *args, **kwargs):
                 slope_array = data_csv.load_data(slope_filename,
                         stack_coords=False)
 
-                data_array['d(eta)/dx'] = slope_array['max(eta)/h']
+                data_array['d(-eta)/dx'] = slope_array['min(eta)/h']
 
                 data_array_list.append(data_array)
 
@@ -5116,7 +5116,7 @@ def plot_shape_statistics_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
                 slope_array = data_csv.load_data(slope_filename,
                         stack_coords=False)
 
-                data_array['d(eta)/dx'] = slope_array['max(eta)/h']
+                data_array['d(-eta)/dx'] = slope_array['min(eta)/h']
 
             data_array_list.append(data_array)
 

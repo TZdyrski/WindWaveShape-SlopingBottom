@@ -1726,6 +1726,11 @@ def process_slope_statistics(load_prefix, save_prefix, *args, **kwargs):
         statistics = generate_statistics(data_array=slopes,
                 save_inflection_heights=False)
 
+        integration_var = signature(generate_statistics).\
+                parameters['integration_var'].default
+        statistics['min(eta)/h'] = maximum(-slopes,
+                var=integration_var)
+
         # Save statistics
         data_csv.save_data(statistics, save_prefix+'Slope-Statistics',
                 **statistics.attrs)
