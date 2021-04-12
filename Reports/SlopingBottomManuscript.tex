@@ -63,7 +63,7 @@ Sloping Bottom}
   \end{itemize}
 \end{itemize}
 
-\section{\label{sec:derivation} Damped vKdV--Burgers Equation Derivation}
+\section{\label{sec:derivation} vKdV--Burgers Equation Derivation}
 \noindent
 \subsection{Governing equations}
 \noindent
@@ -216,7 +216,7 @@ For the remainder of this section, we will remove the primes for
 clarity.
 
 \subsection{\label{sec:boussinesq} Boussinesq equations, multiple-scale
-expansion and damped vKdV--Burgers equation}
+expansion and vKdV--Burgers equation}
 \noindent
 We follow the conventional Boussinesq equation derivation presented in,
 \eg{}, \citet{mei2005nonlinear} or \citet{ablowitz2011nonlinear}.
@@ -350,8 +350,8 @@ Eliminating $\eta_1$ from these equations gives
 \end{equation}
 Assuming that $\eta_1$ and $\phi_1$ are also right-moving with speed
 $\ctil$ implies $\partial_{\xi_-} \phi_1 = 0$.
-Thus, the right-hand side becomes the damped, variable-coefficient
-Korteweg--de Vries--Burgers (vKdV--Burgers) equation
+Thus, the right-hand side becomes the variable-coefficient Korteweg--de
+Vries--Burgers (vKdV--Burgers) equation
 \begin{equation}
   \frac{\gamma_0}{\epsilon_0} \ctil \pdv{\eta_0}{x_1}
   + \frac{1}{2} \frac{\gamma_0}{\epsilon_0} \pdv{\ctil}{x_1} \eta_0
@@ -375,12 +375,12 @@ original, non-dimensional variables $x$ and $t$ yields
 \end{equation}
 The pressure term $P_0 \partial^2_x \eta_0$ functions as a damping,
 positive viscosity for offshore $P_0<0$ wind, making
-\cref{eq:vckdvb_lab_frame} a (forward) damped vKdV--Burgers equation.
+\cref{eq:vckdvb_lab_frame} a (forward) vKdV--Burgers equation.
 Conversely, onshore $P_0>0$ wind causes a growth-inducing, negative
-viscosity giving the backward damped vKdV--Burgers equation.
+viscosity giving the backward vKdV--Burgers equation.
 The backward Kdv--Burgers equation with constant coefficients is ill
 posed in the sense of Hadamard~\citep{hadamard1902problemes}.
-Though it is possible the backward damped vKdV--Burgers equation is
+Though it is possible the backward vKdV--Burgers equation is
 also ill posed, this is irrelevant for our problem owing to the finite
 time it takes the wave to reach the beach.
 
@@ -551,7 +551,7 @@ pre-breaking condition.
   }
   \label{tab:parameters}
 \end{table}
-The damped vKdV--Burgers equation \cref{eq:vckdvb_lab_frame} lacks
+The vKdV--Burgers equation \cref{eq:vckdvb_lab_frame} lacks
 analytic, solitary-wave-type solutions, so we will solve it numerically
 using a third-order explicit Runge-Kutta adaptive time-stepper with the
 error controlled by a second-order Runge-Kutta method as implemented in
@@ -583,7 +583,7 @@ slopes ($\gamma_0 \ll 1$) yields Green's Law for the wave height $H(x)
 ($\epsilon_0 \lessapprox 1$) on very weak slopes ($\gamma_0 \lll 1$) gives
 Miles' adiabatic law $H(x) \propto h(x)^{-1}$~\citep{miles1983solitary}.
 
-The damped vKdV--Burgers equation \cref{eq:vckdv_burgers} is determined
+The vKdV--Burgers equation \cref{eq:vckdv_burgers} is determined
 by two non-dimensional parameter groups: the beach slope
 $\gamma_0/\epsilon_0$ and the pressure term $P_J$ (the dispersive term
 $\mu_0/\epsilon_0$ is a redundancy which we fixed by specifying $L_0$
@@ -1037,8 +1037,7 @@ pre-breaking from the shore \cf{} \cref{sec:shape_params}.
 We can consider this pre-breaking distance from shore as a
 function of pressure $P/(\rho_w g L_0 \epsilon_0)$
 \cref{fig:break_locations:a}, which is a very natural parameter given
-its appearance in the damped vKdV--Burgers equation
-\cref{eq:vckdv_burgers}.
+its appearance in the vKdV--Burgers equation \cref{eq:vckdv_burgers}.
 Here, we considered the pre-breaking distance from shore for four
 different values of the slope.
 We notice that the pre-breaking distance depends linearly on the
