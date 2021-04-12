@@ -192,13 +192,15 @@ Using primes for non-dimensional variables, we normalize as
 For our beach with constant slope $\beta$, the spatial derivative of the
 bathymetry is small $\partial_{x'} h' = \beta/\sqrt{\mu_0} = \gamma_0
 \ll 1$.
-To simplify our perturbation expansion, we define a non-dimensional,
-stretched bathymetry $\htil'(x')$ such that $h'(x') = \htil'(\gamma_0 x')$
-with derivative $\dhtil' \coloneqq \partial_{\gamma x'} \htil'(\gamma
-x') = \order{1}$ and the overdot representing the derivative with
-respect to $\gamma x'$.
-Then, the small slope becomes explicit as $\partial_{x'} h' = \gamma_0
-\dhtil'$.
+The perturbation analysis is simplest when all variables are order-one.
+Therefore, we leverage the two, horizontal length scales $L_0$ and $L_b$
+(\cf{} \cref{sec:domain}) to define a non-dimensional, stretched
+bathymetry $\htil'$ that depends on $x/L_b = \gamma_0 x'$ as
+$\htil'(\gamma x') = h'(x')$.
+Then, denoting derivatives with respect to $\gamma x'$ using an overdot,
+the derivative of $\htil$ is derivative $\dhtil' \coloneqq
+\partial_{\gamma x'} \htil'(\gamma x') = \order{1}$ and the small slope
+becomes explicit as $\partial_{x'} h' = \gamma_0 \dhtil'$.
 
 Now, the non-dimensional equations take the form
 \begin{alignat}{2}
