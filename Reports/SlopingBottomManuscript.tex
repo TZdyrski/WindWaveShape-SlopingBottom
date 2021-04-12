@@ -347,7 +347,7 @@ Eliminating $\eta_1$ from these equations gives
   - \frac{\gamma_0}{\epsilon_0} \pdv{\ctil}{x_1} \eta_0
   - 3 \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
   - \frac{1}{3} \frac{\mu_0}{\epsilon_0} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
-  - \frac{P_J}{\ctil} \pdv[2]{\eta_0}{\xi_+}
+  - \frac{P_0}{\ctil} \pdv[2]{\eta_0}{\xi_+}
   \,.
 \end{equation}
 Assuming that $\eta_1$ and $\phi_1$ are also right-moving with speed
@@ -359,7 +359,7 @@ Vries--Burgers (vKdV--Burgers) equation
   + \frac{1}{2} \frac{\gamma_0}{\epsilon_0} \pdv{\ctil}{x_1} \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu_0}{\epsilon_0} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
-  + \frac{1}{2} \frac{P_J}{\ctil} \pdv[2]{\eta_0}{\xi_+}
+  + \frac{1}{2} \frac{P_0}{\ctil} \pdv[2]{\eta_0}{\xi_+}
   = 0 \,.
   \label{eq:vckdv_burgers}
 \end{equation}
@@ -371,7 +371,7 @@ original, non-dimensional variables $x$ and $t$ yields
   + \frac{1}{2} \pdv{c}{x} \eta_0
   + \frac{3}{2} \epsilon_0 \frac{1}{c} \eta_0 \pdv{\eta_0}{x}
   + \frac{1}{6} \mu_0 c^5 \pdv[3]{\eta_0}{x}
-  + \frac{1}{2} \epsilon_0 P_J c \pdv[2]{\eta_0}{x}
+  + \frac{1}{2} \epsilon_0 P_0 c \pdv[2]{\eta_0}{x}
   = 0 \,.
   \label{eq:vckdvb_lab_frame}
 \end{equation}
@@ -464,7 +464,7 @@ We begin by combining the vKdV--Burgers equation
     \eta \pdv[2]{\varphi}{x}
     + \pdv{\eta}{x} \pdv{\varphi}{x}
     - \frac{3}{2} \frac{1}{\ctil} \eta \pdv{\eta}{x}
-    - \frac{1}{2} P_J \ctil \pdv[2]{\eta}{x}
+    - \frac{1}{2} P_0 \ctil \pdv[2]{\eta}{x}
   }
   \\ & \qquad
   - \mu_0 \pqty{
@@ -496,7 +496,7 @@ $A$, $B$, and $C$ by using the independence of $\epsilon_0$, $\mu_0$ and
 $\gamma_0$:
 \begin{equation}
   A = -\frac{1}{4 \ctil^3} \eta^2
-    + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
+    + \frac{1}{2} \frac{P_0}{\ctil} \pdv{\eta}{x}
   \,, \qquad
   B = -\frac{\ctil'}{2 \ctil^2} \int^x_{+\infty} \eta(x') \dd{x'}
   \,, \qquad
@@ -513,7 +513,7 @@ gives the fluid velocity at the surface $u(x,t, z=\epsilon_0 \eta) =
     \frac{1}{\ctil} \eta
     + \epsilon_0 \bqty{
       -\frac{1}{4 \ctil^3} \eta^2
-      + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
+      + \frac{1}{2} \frac{P_0}{\ctil} \pdv{\eta}{x}
     }
     - \mu_0 \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
     - \gamma_0 \frac{\ctil'}{2 \ctil^2} \int_{\infty}^x \eta(x') \dd{x'}
@@ -587,7 +587,7 @@ Miles' adiabatic law $H(x) \propto h(x)^{-1}$~\citep{miles1983solitary}.
 
 The vKdV--Burgers equation \cref{eq:vckdv_burgers} is determined
 by two non-dimensional parameter groups: the beach slope
-$\gamma_0/\epsilon_0$ and the pressure term $P_J$ (the dispersive term
+$\gamma_0/\epsilon_0$ and the pressure term $P_0$ (the dispersive term
 $\mu_0/\epsilon_0$ is a redundancy which we fixed by specifying $L_0$
 \cf{} \cref{sec:ICs}).
 We investigate this two-dimensional parameter space for multiple values
