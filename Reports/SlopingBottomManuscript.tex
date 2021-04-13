@@ -548,12 +548,16 @@ Though \citet{brun2018convective} defined convective breaking to occur
 whenever the Froude number reaches unity, our asymptotic assumptions
 used for deriving the vKdV--Burgers equation break down if $\eta$
 becomes too large.
-Therefore, we restrict to ``pre-breaking'' defined as when
+Therefore, we stop our simulations at the ``pre-breaking'' time
+$t_{\text{pb}}$ defined as the first time when
 \begin{equation}
   \max_x (\Fr)_ =
   \max_x \pqty{ \epsilon_0 \frac{u(x)}{c_{\text{adi}}} } = \Fr_{\text{pb}} \,.
   \label{eq:prebreaking_condition}
 \end{equation}
+Furthermore, we define $x_{\text{pb}}$ as the location on the wave where
+$\Fr = \Fr_{\ext{pb}}$, which is very near the peak since $\Fr \propto
+u \propto \eta$.
 We choose $\Fr_{\text{pb}} = 1/3$ for our simulations, as this is where the
 Froude number has an inflection point as the wave propagates up the
 slope (\cf{} \cref{sec:prebreaking}).
