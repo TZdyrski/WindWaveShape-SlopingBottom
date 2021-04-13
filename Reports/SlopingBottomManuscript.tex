@@ -608,13 +608,20 @@ Miles' adiabatic law $H(x) \propto h(x)^{-1}$~\citep{miles1983solitary}.
 
 The vKdV--Burgers equation \cref{eq:vckdv_burgers} is determined
 by two non-dimensional parameter groups: the pressure term $P_0$ and the
-ratio of wave width to beach width divided by the initial height
-$\gamma_0/\epsilon_0$.
+shoaling term $\gamma_0/\epsilon_0$.
 Recall that the dispersive term $\mu_0/\epsilon_0$ is a redundancy which
 we fixed by specifying $L_0$ (\cf{} \cref{sec:ICs}).
-We investigate this two-dimensional parameter space for multiple values
-of the beach slope $\beta = \gamma_0 \sqrt{\mu_0}$ and pressure $P$, as
-shown in \cref{tab:parameters}.
+We investigate this two-dimensional parameter space by choosing
+$\epsilon_0 = 0.2$ and varying the beach slope $\beta =
+\numrange{0.005}{0.025}$ and pressure $P = \numrange{0.003125}{0.05}$
+for a total of \num{25} simulations (\cf{} \cref{tab:parameters}).
+Note that \cref{eq:vckdv_burgers} demonstrates changing $\epsilon_0 \to
+\lambda \epsilon_0$ is equivalent to $\gamma_0 \to \gamma_0/\lambda$ in
+the wave's comoving reference frame.
+Therefore, solutions for waves with different heights $\epsilon_0$ can
+be generated from our solutions to the vKdV--Burgers equation in the lab
+frame \cref{eq:vckdvb_lab_frame} by scaling the height, boosting, and
+adjusting $\gamma_0$.
 
 \subsection{\label{sec:shape_params} Shape statistics}
 We quantify the wave shape using a number of parameters, including the
