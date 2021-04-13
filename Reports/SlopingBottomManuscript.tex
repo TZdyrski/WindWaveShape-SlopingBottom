@@ -500,17 +500,19 @@ Assuming an ansatz
 \begin{align}
     \pdv{\varphi}{x} &= \frac{1}{\ctil} \eta + \epsilon_0 A(x,t) + \gamma_0
       B(x,t) + \mu_0 C(x,t)
+  \label{eq:varphi_expr_dx1}
       \\
     \implies
     \pdv[2]{\varphi}{x} &= \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon_0
     \pdv{A}{x}
     + \gamma_0 \pqty{\pdv{B}{x} - \frac{1}{\ctil^2} \eta \pdv{\ctil}{x_1}}
     + \mu_0 \pdv{C}{x} \,,
-  \label{eq:varphi_expr}
+  \label{eq:varphi_expr_dx2}
 \end{align}
-we can insert this into \cref{eq:vckdvb_and_kinematic} and solve for
-$A$, $B$, and $C$ by using the independence of $\epsilon_0$, $\mu_0$ and
-$\gamma_0$:
+we can insert \cref{eq:varphi_expr_dx1,eq:varphi_expr_dx2} into
+\cref{eq:vckdvb_and_kinematic}, drop terms of $\order{\epsilon^2}$ and
+solve for $A$, $B$, and $C$ by using the independence of $\epsilon_0$,
+$\mu_0$ and $\gamma_0$:
 \begin{equation}
   A = -\frac{1}{4 \ctil^3} \eta^2
     + \frac{1}{2} \frac{P_0}{\ctil} \pdv{\eta}{x}
