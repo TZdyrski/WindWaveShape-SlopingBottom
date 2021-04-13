@@ -4688,7 +4688,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         ax[0,ix].set_ylim(bottom=0)
         ax[1,ix].set_ylim(bottom=0)
         ax[-1,ix].set_ylim(bottom=-1.1,top=0)
-        ax[0,ix].set_xlim(left=-10)
+        ax[0,ix].set_xlim(left=-3)
 
     print('Prebreaking relative heights: '+\
             str(data_arrays[0]['max(eta)/h(x)'].max('x/h').values))
