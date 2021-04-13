@@ -136,6 +136,7 @@ pgf_with_latex = {                      # Setup matplotlib to use latex
         +r'\renewcommand*{\epsilon}{\varepsilon}' # Replace epsilon with varepsilon
         +r'\DeclareMathOperator{\Sk}{Sk}' # Define skewness
         +r'\DeclareMathOperator{\As}{As}' # Define asymmetry
+        +r'\DeclareMathOperator{\Fr}{Fr}' # Define Froude number
     ,
     }
 
@@ -160,6 +161,7 @@ if useBackend == 'pgf':
             +r'\renewcommand*{\epsilon}{\varepsilon}' # Replace epsilon with varepsilon
             +r'\DeclareMathOperator{\Sk}{Sk}' # Define skewness
             +r'\DeclareMathOperator{\As}{As}' # Define asymmetry
+            +r'\DeclareMathOperator{\Fr}{Fr}' # Define Froude number
         ,
     })
 elif useBackend == 'mplcairoEps':

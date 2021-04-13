@@ -24,6 +24,8 @@
 \newcommand{\fourier}{\mathcal{F}}
 \newcommand{\hilbert}{\mathcal{H}}
 
+\DeclareMathOperator{\Fr}{Fr}
+
 % Define \im as Roman i
 \newcommand{\im}{\mathrm{i}}
 % Replace epsilon with varepsilon
@@ -433,9 +435,9 @@ at the top of the slope, or until the waves experienced convective
 \Citet{brun2018convective} derived a convective breaking criteria for
 solitary waves on a flat-bottom depending on the water velocity $u(x,t)$
 at the surface and the phase speed $c$.
-They utilized the Froude number $\epsilon_0 u(x,t)/c$, with the $\epsilon_0$
-comoving from non-dimensionalization, and defined convective breaking to
-occur wherever the Froude number reaches unity.
+They utilized the local Froude number $\Fr \coloneqq \epsilon_0
+u(x,t)/c$, with the $\epsilon_0$ comoving from non-dimensionalization,
+and defined convective breaking to occur wherever $\max_x(\Fr) = 1$.
 However, when the solitary wave travels on a slope, the wave evolves
 over time and the phase speed can be ambiguous.
 One option is to use the adiabatic approximation derived by
@@ -451,8 +453,8 @@ with $x_{\text{peak}}$ the location of the wave peak.
 Alternatively, \citet{derakhti2020unified} numerically investigated the
 breaking of unforced solitary waves on a slope for different choices of
 $c$.
-They found that wave breaking at a Froude number of \num{0.85} when
-using the speed of the wave peak $c_{\text{peak}}$.
+They found wave breaking at $\max_x(\Fr) = 0.85$ when using the speed of
+the wave peak $c_{\text{peak}}$.
 However, they also found that the shallow-water approximation
 $c_{\text{shallow}} = \sqrt{h(x_{\text{peak}}) + \epsilon_0
 \eta(x_{\text{peak}})}$ (equivalent to $c_{\text{adi}}$ to
@@ -539,10 +541,9 @@ gives the fluid velocity at the surface $u(x,t, z=\epsilon_0 \eta) =
 Though \citet{brun2018convective} defined convective breaking to occur
 whenever the Froude number reaches unity, our asymptotic assumptions
 break down if $\eta$ becomes too large.
-Therefore, we restrict to ``pre-breaking'' defined as when any point on
-the wave reaches
+Therefore, we restrict to ``pre-breaking'' defined as when
 \begin{equation}
-  \epsilon_0 \frac{u(x)}{c_{\text{adi}}} = F_{pb} \,.
+  \max_x \pqty{ \epsilon_0 \frac{u(x)}{c_{\text{adi}}} } = F_{pb} \,.
   \label{eq:prebreaking_condition}
 \end{equation}
 We choose $F_{pb} = 1/3$ for our simulations, as this is where the
@@ -614,8 +615,9 @@ We quantify the wave shape using a number of parameters, including the
 maximum height relative to the local water depth $\max_t(\eta)/h(x)$
 and the maximum slope $\max_t(\partial \eta / \partial x)$, both of
 which contribute to the convective breaking criterion.
-Likewise, we directly investigate the Froude number $u(x)/c$ with both
-$u(x)$ and $c$ defined in \cref{sec:breaking_criteria}.
+Likewise, we directly investigate the Froude number $\Fr \coloneqq
+\epsilon_0 u(x)/c$ with both $u(x)$ and $c$ defined in
+\cref{sec:breaking_criteria}.
 
 In addition to these local shape parameters defined at each location
 $x/h_0$, we also investigate global shape parameters.
@@ -915,7 +917,7 @@ maritally suppresses the growth.
 Likewise, both the maximum slope (taken across time) $\max_t(\partial
 \eta/\partial x)$
 (\cref{fig:statistics_solitary:b})
-and Froude number $u(x)/c$
+and maximum Froude number $\max_t(\Fr) = \max_t[u(x,t)/c]$
 (\cref{fig:statistics_solitary:c})
 increase as the wave
 shoals, with the onshore/offshore winds enhancing/suppressing this
@@ -1226,8 +1228,8 @@ pressure $P$ is used instead.
   \includegraphics{Froude-Dependence.eps}
   \caption{
     The contributions of each term to the total Froude number
-    $u(x)/c$ \cref{eq:water_velocity} versus non-dimensional distance
-    $x/h_0$.
+    $\Fr = u(x)/c$ \cref{eq:water_velocity} versus non-dimensional
+    distance $x/h_0$.
     The linear term corresponds to $\epsilon_0 = \mu_0 = P = \gamma_0 = 0$,
     the higher-order terms are the contribution from $\epsilon_0 \neq 0$
     and $\mu_0 \neq 0$, the pressure term is the contribution from $P
