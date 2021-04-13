@@ -362,6 +362,10 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                 trim_times is not None:
             ax[iy,ix].set_xlim(right=trim_times)
 
+        # Adjust ticks
+        ax[iy,ix].tick_params(which='both', direction='in', bottom=True,
+                top=True, left=True, right=True)
+
     if suptitle is not None:
         if format_title:
             # Use values from first dataset since we assume they all use
