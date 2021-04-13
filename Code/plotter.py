@@ -4684,6 +4684,10 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     fig.set_size_inches([figsize[0],figsize[1]*0.8])
 
     ax = atleast_2d(fig.axes)
+    for iy, ix in np.ndindex(ax.shape):
+        # Add extra padding around lines to ensure edges are visible
+        ax[iy,ix].margins(y=0.2,x=0.02)
+        ax[iy,ix].autoscale()
     for ix in range(ax.shape[1]):
         ax[0,ix].set_ylim(bottom=0)
         ax[1,ix].set_ylim(bottom=0)
