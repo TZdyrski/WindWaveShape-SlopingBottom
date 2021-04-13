@@ -1174,7 +1174,7 @@ def plot_break_locations_template(data_arrays, **kwargs):
 
     ax_ylabel = r'Distance from Shore'+'\n'+\
             r'$-\Delta x_{{\text{{pb}}}}/'+\
-            r'(\eval{{\langle x_{{\text{{surfzone}}}} \rangle }}_{{P=0}})$'
+            r'(\eval{{\langle x_{{\text{{sz}}}} \rangle }}_{{P=0}})$'
 
     ax_title = r'Pre-breaking location'
 
