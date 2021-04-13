@@ -762,6 +762,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                         }))
 
 
+    if plot_froude is None:
+        plot_froude = 'froude' in data_arrays[0].data_vars
     if plot_max_height is None:
         plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
     if plot_max_relative_height is None:
@@ -776,8 +778,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_inflection_points = 'z_inflection/h' in data_arrays[0].data_vars
     if plot_peak_speed is None:
         plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
-    if plot_froude is None:
-        plot_froude = 'froude' in data_arrays[0].data_vars
     if plot_fwhm is None:
         plot_fwhm = 't_fwhm*sqrt(g/h)' in data_arrays[0].data_vars
     if plot_relative_fwhm is None:
@@ -821,6 +821,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                         })
 
     ax_ylabel_list = []
+    if plot_froude:
+        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$\max_t(\Fr)$')
     if plot_max_height:
         ax_ylabel_list.append('Height'+'\n'+r'$\max_t(\eta)/h_0$')
     if plot_max_relative_height:
@@ -835,8 +837,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         ax_ylabel_list.append(r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/\max_t(\eta)$')
     if plot_peak_speed:
         ax_ylabel_list.append(r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
-    if plot_froude:
-        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$\max_t(\Fr)$')
     if plot_fwhm:
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$')
     if plot_relative_fwhm:
@@ -862,6 +862,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
     for shape_group in range(data_arrays_rearranged.shape[1]):
         split_data_arrays = []
+        if plot_froude:
+            split_data_arrays.append(data_arrays[shape_group]['froude'])
         if plot_max_height:
             split_data_arrays.append(data_arrays[shape_group]['max(eta)/h'])
         if plot_max_relative_height:
@@ -877,8 +879,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                             /data_arrays[shape_group]['max(eta)/h'])
         if plot_peak_speed:
             split_data_arrays.append(data_arrays[shape_group]['c_peak/sqrt(g*h(x))'])
-        if plot_froude:
-            split_data_arrays.append(data_arrays[shape_group]['froude'])
         if plot_fwhm:
             split_data_arrays.append(data_arrays[shape_group]['t_fwhm*sqrt(g/h)'])
         if plot_relative_fwhm:
@@ -4689,8 +4689,8 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         ax[iy,ix].margins(y=0.2,x=0.02)
         ax[iy,ix].autoscale()
     for ix in range(ax.shape[1]):
-        ax[0,ix].set_ylim(bottom=0)
         ax[1,ix].set_ylim(bottom=0)
+        ax[2,ix].set_ylim(bottom=0)
         ax[-1,ix].set_ylim(bottom=-1.1,top=0)
         ax[0,ix].set_xlim(left=-3)
 

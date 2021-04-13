@@ -904,11 +904,11 @@ convective pre-breaking.
     Jeffreys forcing versus non-dimensional distance $x/h_0$.
     The
     \subref{fig:statistics_solitary:a}
-    maximum height (normalized by the local water depth),
+    Froude number,
     \subref{fig:statistics_solitary:b}
-    maximum slope,
+    maximum height (normalized by the local water depth),
     \subref{fig:statistics_solitary:c}
-    Froude number
+    maximum slope
     and
     \subref{fig:statistics_solitary:d}
     full width (at) half maximum (normalized by the local water depth)
@@ -922,7 +922,7 @@ convective pre-breaking.
     and pressure magnitude $\abs{P /(\rho_w g L_0 \epsilon_0)}$ up to
     $0.05$, as indicated in the legend.
     The solid black line is the unforced case, $P = 0$.
-    The light gray line on \subref{fig:statistics_solitary:c} represents
+    The light gray line on \subref{fig:statistics_solitary:a} represents
     the full width at half maximum of the initial solitary wave, and the
     light gray line on \subref{fig:statistics_solitary:d} represents
     the convective pre-breaking Froude number at which the simulations
@@ -937,7 +937,7 @@ Specifically, we include a variety of onshore ($P>0$) and offshore
 ($P<0$) wind speeds of various strengths.
 First, we consider the maximum (taken across time) height at a fixed
 location $\max_t(\eta)$ normalized by the local water depth $h(x)$
-(\cref{fig:statistics_solitary:a}).
+(\cref{fig:statistics_solitary:b}).
 Far offshore $x<0$, all the runs begin at $\max_t(\eta)/h(x) = \epsilon_0
 = 0.2$ and increase as the waves shoal.
 While even the unforced case ($P=0$, black) grows as it shoals,
@@ -945,9 +945,9 @@ the onshore winds cause the waves to grow faster while the offshore wind
 maritally suppresses the growth.
 Likewise, both the maximum slope (taken across time) $\max_t(\partial
 \eta/\partial x)$
-(\cref{fig:statistics_solitary:b})
-and maximum Froude number $\max_t(\Fr) = \max_t[u(x,t)/c]$
 (\cref{fig:statistics_solitary:c})
+and maximum Froude number $\max_t(\Fr) = \max_t[u(x,t)/c]$
+(\cref{fig:statistics_solitary:a})
 increase as the wave
 shoals, with the onshore/offshore winds enhancing/suppressing this
 shoaling-based effect.
@@ -965,14 +965,14 @@ As we did in
 we end the simulations of \cref{fig:statistics_solitary} when the waves
 reach the convective pre-breaking Froude number $\Fr_{\text{pb}} = 1/3$.
 This Froude number is denoted with a light-gray line in
-\cref{fig:statistics_solitary:c}, resulting a horizontal truncation of
+\cref{fig:statistics_solitary:a}, resulting a horizontal truncation of
 this subplot.
 Similarly, since $u \propto \eta$ to leading order, the relative height
-subplot (\cref{fig:statistics_solitary:a}) is also truncated nearly
+subplot (\cref{fig:statistics_solitary:b}) is also truncated nearly
 horizontally, with all waves pre-breaking at approximately the same
 height of \num{0.42}.
 However, the wind induces a significant change in the maximum slope at
-pre-breaking (\cref{fig:statistics_solitary:b}).
+pre-breaking (\cref{fig:statistics_solitary:c}).
 For our parameters, the deviation of the final $\max_t(\partial
 \eta/\partial x)$ compared to the initial $\max_t(\partial \eta/\partial
 x)$ is \SI{80}{\percent} larger for onshore $P=0.05$ than offshore
@@ -1029,7 +1029,7 @@ winds slightly lift it.
 However, while it appears the slope on the front face of the
 wave is nearly identical at pre-breaking for all pressures, recall that
 each profile is scaled by its maximum height so the absolute slopes
-differ noticeably (\cf{} \cref{fig:statistics_solitary:b} and
+differ noticeably (\cf{} \cref{fig:statistics_solitary:c} and
 \cref{fig:snapshots_solitary_slope_velocity:c} \vs{}
 \cref{fig:snapshots_solitary_slope_velocity:d}).
 Furthermore, the different profiles all display the rear protrusion
