@@ -4108,7 +4108,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
             allow_multiple_files=True)
 
     # Arrange data and parameters into 2d array for plotting
-    data_arrays = np.empty((1,2),dtype=object)
+    data_arrays = np.empty((1,1),dtype=object)
 
     data_array_list = []
     P_val_list = []
@@ -4229,29 +4229,8 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     attrs = data_arrays[0,0].attrs
 
     data_arrays[0,0] = centered_break_locations
-    data_arrays[0,1] = centered_break_locations
 
     data_arrays[0,0].attrs = attrs
-    data_arrays[0,1].attrs = attrs
-
-    # Change x-coordinate from P to U
-    rho_a_on_rho_w = 1.225e-3
-    mu = data_arrays[0,1].attrs['mu']
-    data_arrays[0,1] = data_arrays[0,1].assign_coords(
-            {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(data_arrays[0,1]['P'])\
-                    /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
-                    *np.sign(data_arrays[0,1]['P']))})
-    data_arrays[0,1] = data_arrays[0,1].swap_dims({'P':'U/c'})
-    data_arrays[0,1] = data_arrays[0,1].drop('P')
-    # Change the name of U/c to P since our plotter can't handle
-    # subplots with different x_coordinate names. However, it still
-    # represents U/c
-    data_arrays[0,1] = data_arrays[0,1].rename({'U/c':'P'})
-
-    ax_xlabel = atleast_2d(np.array([[r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$',
-        r'Wind Speed $U/c_0$']]))
-
-    label_padding = atleast_2d(np.array([0.45, 0.12])).T
 
     residuals = data_arrays[0,0].polyfit('P', 1, full=True)['polyfit_residuals']
     print('Residuals for linear fit of pre-breaking distance from '+\
@@ -4260,10 +4239,184 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     color_class = 'sequential'
 
     fig = plot_break_locations_template(data_arrays,
+            legend_loc='right',
+            bbox_to_anchor_legend=(0.89,0.58),
+            color_class=color_class,
+            )
+
+    ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
+    for iy, ix in np.ndindex(ax.shape):
+        # Enable grid lines
+        ax[iy,ix].grid()
+        ax[iy,ix].set_axisbelow(True)
+        ax[iy,ix].set_aspect(2/5)
+
+    # Adjust figure height
+    figsize = fig.get_size_inches()
+    fig.set_size_inches(np.array([figsize[0],0.5*figsize[0]]))
+
+    texplot.savefig(fig,save_prefix+'Break-Locations')
+
+def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Water-Velocities'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove slope parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    P_val_list = []
+    slope_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(data_array.attrs['slope'], 0.005):
+            continue
+
+        P_val_list.append(data_array.attrs['P'])
+        slope_val_list.append(data_array.attrs['slope'])
+
+        # We already trimmed the results to pre-breaking, so take the
+        # final time
+        data_array = data_array[{'t*sqrt(g/h)':-1}]
+        data_array = data_array.drop('t*sqrt(g/h)')
+
+        data_array_list.append(data_array)
+
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along P
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        P_val_matching_slope_list = [P_val_list[index] for index in
+                indices]
+
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(P_val_matching_slope_list,
+                name='P', dims='P'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
+
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+    data_arrays[0,0].attrs.pop('slope', None)
+
+    # Determine where on the wave the pre-breaking condition is met;
+    # note that these final snapshots were chosen so that max(Froude) on
+    # the wave was the pre-breaking criterion, so we only need to find
+    # the location of the Froude maximum. And since Froude(x) is
+    # proportional to u(x), we can just find the maximum of the water
+    # velocity
+    break_locations = data_arrays[0,0].idxmax(dim='x/h')
+    # If a given condition never reaches breaking_slope, it will return
+    # the first index; so replace these occurrences with np.nan
+    break_locations = break_locations.where(break_locations !=
+            data_arrays[0,0]['x/h'][0], np.nan)
+    centered_break_locations = break_locations - break_locations.sel({'P':0})
+    centered_break_locations.attrs = data_arrays[0,0].attrs
+
+    # Calculate the shoreline by assuming the local slope is constant
+    shoreline = xr.apply_ufunc(depth,
+            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+            break_locations['slope'],
+            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None) is not None else {}),
+                **({'slope_break_param' :
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0,0].attrs.get('min_depth', None)}
+                    if data_arrays[0,0].attrs.get('min_depth',
+                        None) is not None else {})
+                },
+            vectorize=True)\
+    / xr.apply_ufunc(depth_deriv,
+            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+            break_locations['slope'],
+            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None) is not None else {}),
+                **({'slope_break_param' :
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0,0].attrs.get('min_depth', None)}
+                    if data_arrays[0,0].attrs.get('min_depth',
+                        None) is not None else {})
+                },
+            vectorize=True)\
+    / np.sqrt(data_arrays[0,0].attrs['mu'])
+
+    # Convert centered_break_location from
+    # \Delta x_break/h_0
+    # to
+    # (\Delta x_break/h_0)/((x(h=0)-x_break)/h_0) = (\Delta x_break/h_0)/(x(h=0)-x_break)
+    surfzone_width = shoreline-break_locations
+    centered_break_locations = centered_break_locations/surfzone_width.sel({'P':0})
+
+    attrs = data_arrays[0,0].attrs
+
+    data_arrays[0,0] = centered_break_locations
+
+    data_arrays[0,0].attrs = attrs
+
+    # Change x-coordinate from P to U
+    rho_a_on_rho_w = 1.225e-3
+    mu = data_arrays[0,0].attrs['mu']
+    data_arrays[0,0] = data_arrays[0,0].assign_coords(
+            {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(data_arrays[0,0]['P'])\
+                    /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
+                    *np.sign(data_arrays[0,0]['P']))})
+    data_arrays[0,0] = data_arrays[0,0].swap_dims({'P':'U/c'})
+    data_arrays[0,0] = data_arrays[0,0].drop('P')
+    # Change the name of U/c to P since our plotter can't handle
+    # subplots with different x_coordinate names. However, it still
+    # represents U/c
+    data_arrays[0,0] = data_arrays[0,0].rename({'U/c':'P'})
+
+    ax_xlabel = r'Wind Speed $U/c_0$'
+
+    color_class = 'sequential'
+
+    fig = plot_break_locations_template(data_arrays,
             ax_xlabel = ax_xlabel,
-            legend_loc='upper right',
-            label_padding=label_padding,
-            bbox_to_anchor_legend=(0.99,0.97),
+            legend_loc='right',
+            bbox_to_anchor_legend=(0.89,0.58),
             sharex=False,
             color_class=color_class,
             )
@@ -4273,13 +4426,13 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
         # Enable grid lines
         ax[iy,ix].grid()
         ax[iy,ix].set_axisbelow(True)
+        ax[iy,ix].set_aspect(24)
 
     # Adjust figure height
     figsize = fig.get_size_inches()
     fig.set_size_inches(np.array([figsize[0],0.5*figsize[0]]))
-    fig.subplots_adjust(top=0.95,bottom=0.175,right=0.98)
 
-    texplot.savefig(fig,save_prefix+'Break-Locations')
+    texplot.savefig(fig,save_prefix+'Break-Locations-U')
 
 def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Water-Velocities'
@@ -5942,6 +6095,7 @@ def main():
             'slope_max' : plot_slope_maximums,
             'froude_dependence' : plot_froude_dependence,
             'break_locations' : plot_break_locations,
+            'break_locations_U' : plot_break_locations_U,
             'break_locations_falk' : plot_break_locations_falk,
             'break_depths' : plot_break_depths,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
