@@ -556,7 +556,7 @@ $t_{\text{pb}}$ defined as the first time when
   \label{eq:prebreaking_condition}
 \end{equation}
 Furthermore, we define $x_{\text{pb}}$ as the location on the wave where
-$\Fr = \Fr_{\ext{pb}}$, which is very near the peak since $\Fr \propto
+$\Fr = \Fr_{\text{pb}}$, which is very near the peak since $\Fr \propto
 u \propto \eta$.
 We choose $\Fr_{\text{pb}} = 1/3$ for our simulations, as this is where the
 Froude number has an inflection point as the wave propagates up the
@@ -658,11 +658,11 @@ First, we calculate the shoreline $x_{\text{shore}}$ as the location
 where the bathymetry would intersect $z=0$ if it had a constant slope
 $\beta$ without our shallow plateau.
 Then, for a given beach slope $\beta$ we can calculate the difference in
-pre-breaking location $x_{\text{pre-breaking}}$ compared to the unforced
+pre-breaking location $x_{\text{pb}}$ compared to the unforced
 case $P=0$.
 We will normalize this quantity by the unforced surfzone width
 $\eval{\langle x_{\text{surfzone}} \rangle}_{P=0} \coloneqq
-x_{\text{pre-breaking}}(P=0) - x_{\text{shore}}$.
+x_{\text{pb}}(P=0) - x_{\text{shore}}$.
 
 \section{Results}
 \noindent
@@ -1066,7 +1066,7 @@ the rear protrusion extending nearly $10 h_0$ behind the wave for $\beta
     non-dimensional wind speed $U_{L_0/2}/c_0$ normalized by the
     shallow-water phase speed $c_0 = \sqrt{g h_0}$ and evaluated at a
     height of half the solitary wave width $L_0$.
-    The distance from shore $-\Delta x_{\text{pre-break}}$, relative to
+    The distance from shore $-\Delta x_{\text{pb}}$, relative to
     the unforced case $P /(\rho_w g L_0 \epsilon_0) = 0$, is
     non-dimensionalized by the surfzone width $ \eval{\langle
     x_{\text{surfzone}} \rangle}_{P=0}$ with no wind $P = 0$.
@@ -1099,20 +1099,20 @@ Then, the pre-breaking distance from shore can be expressed as a
 function of the wind speed measured in the lab frame
 \cref{fig:break_locations:b}.
 Note however that the surfzone width is still determined at $P=0$ and
-the change in pre-breaking distance $\Delta x_{\text{pre-break}}$ from
+the change in pre-breaking distance $\Delta x_{\text{pb}}$ from
 shore is measured relative to the $P=0$ pre-breaking distance.
 Pressure is the most relevant determining parameter since it is directly
 related to the growth rate, and measuring the surfzone width and $\Delta
-x_{\text{pre-break}}$ relative to $U_{L_0/2}/c_0 = 0$ would obscure the
+x_{\text{pb}}$ relative to $U_{L_0/2}/c_0 = 0$ would obscure the
 most important features.
 For instance, the change from $P$ to $U_{L_0/2}/c_0 \sim \sqrt{P}$
 transforms the initially straight lines of
 \cref{fig:break_locations:a} into pairs of upward- and downward-facing
-$\sqrt{\Delta x_{\text{pre-break}}}$ curves shifted to the right.
+$\sqrt{\Delta x_{\text{pb}}}$ curves shifted to the right.
 Furthermore, notice that all of the curves now intersect at
 $U_{L_0/2}/c_0 = 1$ compared to intersecting at $P=0$ in
 \cref{fig:break_locations:a}.
-This is because we calculated $\Delta x_{\text{pre-break}}$ relative to
+This is because we calculated $\Delta x_{\text{pb}}$ relative to
 the non-wind-forced $P=0$ pre-breaking location,
 and non-wind-forced ($P=0$) waves correspond to wind moving at the same
 speed as the wave $U_{L_0/2} = c_0$, not $U_{L_0/2} = 0$.

@@ -1169,7 +1169,7 @@ def plot_break_locations_template(data_arrays, **kwargs):
     ax_xlabel = r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$'
 
     ax_ylabel = r'Distance from Shore'+'\n'+\
-            r'$-\Delta x_{{\text{{pre-break}}}}/'+\
+            r'$-\Delta x_{{\text{{pb}}}}/'+\
             r'(\eval{{\langle x_{{\text{{surfzone}}}} \rangle }}_{{P=0}})$'
 
     ax_title = r'Pre-breaking location'
@@ -4479,7 +4479,7 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
 
     data_arrays[0,0] = -break_depths
 
-    ax_ylabel = r'Depth at breaking'+'\n'+r'$h(x_{{\text{{pre-break}}}})/h_0$'
+    ax_ylabel = r'Depth at breaking'+'\n'+r'$h(x_{{\text{{pb}}}})/h_0$'
 
     color_class = 'sequential'
 
