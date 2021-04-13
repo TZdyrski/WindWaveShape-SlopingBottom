@@ -3015,6 +3015,13 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
 
     ax_title = np.array([['Onshore Wind','Offshore Wind'], ['',''], ['','']])
 
+    # Redefine time so t=0 at first snapshot
+    initial_time = data_arrays[0,0]['t*sqrt(g/h)'][0]
+    for iy,ix in np.ndindex(data_arrays.shape):
+        data_arrays[iy,ix] = data_arrays[iy,ix].assign_coords(
+                {'t*sqrt(g/h)' : data_arrays[iy,ix]['t*sqrt(g/h)'] -
+                    initial_time})
+
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             ax_title=ax_title, show_title=True,
             all_sharey=False, ax_ylabel=ax_ylabel,
