@@ -3832,16 +3832,41 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         normed_data_array.attrs = data_array.attrs
         data_array = normed_data_array
 
-        # Shift so that maximum is at x=0
-        peak_location = interpolated_peak_coords(data_array,
-                num_peaks=1, dim_to_search='x/h',
-                periodic=data_array.attrs.get('periodic',True))
-        data_array = data_array.assign_coords({
-            'x_peak/h':data_array['x/h']-peak_location})
-        data_array = data_array.swap_dims({'x/h':'x_peak/h'})
-        data_array = data_array.drop('x/h')
+        # Did we calculate water velocities?
+        try:
+            velocity_filename = data_csv.find_filenames(load_prefix,
+                    'Water-Velocities', parameters=data_array.attrs)
+        except:
+            # There were no velocity filenames
+            continue
+        else:
+            # There was a velocity filenames
 
-        data_array_list.append(data_array)
+            # Extract data
+            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+
+            # Determine where on the wave the pre-breaking condition is met;
+            # note that these final snapshots were chosen so that max(Froude) on
+            # the wave was the pre-breaking criterion, so we only need to find
+            # the location of the Froude maximum. And since Froude(x) is
+            # proportional to u(x), we can just find the maximum of the water
+            # velocity
+            break_locations = velocity_array.idxmax(dim='x/h')
+            # If a given condition never reaches breaking_slope, it will return
+            # the first index; so replace these occurrences with np.nan
+            break_locations = break_locations.where(break_locations !=
+                    velocity_array['x/h'][0], np.nan)
+
+            # We only care about the final time
+            break_locations = break_locations[{'t*sqrt(g/h)':-1}]
+
+            # Shift so that maximum is at x=0
+            data_array = data_array.assign_coords({
+                'x_break/h':data_array['x/h']-break_locations})
+            data_array = data_array.swap_dims({'x/h':'x_break/h'})
+            data_array = data_array.drop('x/h')
+
+            data_array_list.append(data_array)
 
     slope_val_unique_list = np.unique(slope_val_list)
     data_arrays_grouped_by_slope_list = []
@@ -3870,10 +3895,10 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0].attrs.pop('slope', None)
 
     # Interpolate
-    data_arrays[0,0] = data_arrays[0,0].interpolate_na('x_peak/h',
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na('x_break/h',
             method='linear')
 
-    x_coordinate = 'x_peak/h'
+    x_coordinate = 'x_break/h'
 
     data_arrays[1,0] = data_arrays[0,0].sel({'P':kwargs_orig['P']})
     data_arrays[1,0].attrs['P'] = data_arrays[1,0]['P'].data
@@ -3887,7 +3912,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
 
     subplot_adjust_params={'left':0.15, 'right':0.59}
 
-    ax_xlabel = r'Distance $(x-x_{{\text{{peak}}}})/h_0$'
+    ax_xlabel = r'Distance $(x-x_{{\text{{pb}}}})/h_0$'
     ax_ylabel = 'Normalized'+'\n'+r'profile'+'\n'+r'$\eta / \max_x(\eta)$'
 
     color_class = ['cyclic', 'sequential']
