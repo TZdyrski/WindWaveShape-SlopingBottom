@@ -3814,6 +3814,9 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
             continue
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(data_array.attrs['slope'], 0.005):
+            continue
 
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
@@ -4002,6 +4005,9 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
             continue
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(data_array.attrs['slope'], 0.005):
+            continue
 
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
@@ -4183,6 +4189,9 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
             continue
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(data_array.attrs['slope'], 0.005):
+            continue
 
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
@@ -4353,6 +4362,9 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
 
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
+            continue
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(data_array.attrs['slope'], 0.005):
             continue
 
         P_val_list.append(data_array.attrs['P'])
