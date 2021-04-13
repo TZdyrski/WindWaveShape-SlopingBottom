@@ -2787,6 +2787,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
 
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((3,2),dtype=object)
+    y_pb_arrays = np.empty((3,2),dtype=object)
 
     P = float(kwargs.get('P'))
 
@@ -2800,6 +2801,33 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
 
         data_arrays[iy,0] = data_array
 
+        # Did we calculate water velocities?
+        try:
+            velocity_filename = data_csv.find_filenames(load_prefix,
+                    'Water-Velocities', parameters=data_array.attrs)
+        except:
+            # There were no velocity filenames
+            continue
+        else:
+            # There was a velocity filenames
+
+            # Extract data
+            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+
+            # Determine where on the wave the pre-breaking condition is met;
+            # note that these final snapshots were chosen so that max(Froude) on
+            # the wave was the pre-breaking criterion, so we only need to find
+            # the location of the Froude maximum. And since Froude(x) is
+            # proportional to u(x), we can just find the maximum of the water
+            # velocity
+            break_locations = velocity_array.idxmax(dim='x/h')
+            # If a given condition never reaches breaking_slope, it will return
+            # the first index; so replace these occurrences with np.nan
+            break_locations = break_locations.where(break_locations !=
+                    velocity_array['x/h'][0], np.nan)
+
+            y_pb_arrays[iy,0] = data_array.sel({'x/h':break_locations})
+
     for iy, P_val in enumerate([P/2,0,-P/2]):
         filename = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type' : 'solitary', **kwargs,
@@ -2809,6 +2837,33 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_csv.load_data(filename, stack_coords=True)
 
         data_arrays[iy,1] = data_array
+
+        # Did we calculate water velocities?
+        try:
+            velocity_filename = data_csv.find_filenames(load_prefix,
+                    'Water-Velocities', parameters=data_array.attrs)
+        except:
+            # There were no velocity filenames
+            continue
+        else:
+            # There was a velocity filenames
+
+            # Extract data
+            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+
+            # Determine where on the wave the pre-breaking condition is met;
+            # note that these final snapshots were chosen so that max(Froude) on
+            # the wave was the pre-breaking criterion, so we only need to find
+            # the location of the Froude maximum. And since Froude(x) is
+            # proportional to u(x), we can just find the maximum of the water
+            # velocity
+            break_locations = velocity_array.idxmax(dim='x/h')
+            # If a given condition never reaches breaking_slope, it will return
+            # the first index; so replace these occurrences with np.nan
+            break_locations = break_locations.where(break_locations !=
+                    velocity_array['x/h'][0], np.nan)
+
+            y_pb_arrays[iy,1] = data_array.sel({'x/h':break_locations})
 
     label_padding = np.zeros(data_arrays.shape)
     label_padding[:,0] = 0.3
@@ -2839,6 +2894,11 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             ax[0,ix].set_xlim(left=-10, right=35)
         else:
             ax[0,ix].set_xlim(left=-10, right=47.5)
+
+        if iy != ax.shape[0]-1:
+            # Mark y_pb
+            ax[iy,ix].plot(y_pb_arrays[iy,ix]['x/h'],
+                    y_pb_arrays[iy,ix], 'x')
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
@@ -2886,6 +2946,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     data_arrays = np.empty((3,2),dtype=object)
     ax_ylabel = np.empty((3,2), dtype=object)
     c_arrays = np.empty((1,2), dtype=object)
+    y_pb_arrays = np.empty((1,2),dtype=object)
 
     P = float(kwargs.get('P'))
 
@@ -2955,6 +3016,20 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
                 velocity_array.attrs['L_beach/h_0'] = np.inf
             else:
                 velocity_array.attrs['L_beach/h_0'] = 1/velocity_array.attrs['velocity']
+
+            # Determine where on the wave the pre-breaking condition is met;
+            # note that these final snapshots were chosen so that max(Froude) on
+            # the wave was the pre-breaking criterion, so we only need to find
+            # the location of the Froude maximum. And since Froude(x) is
+            # proportional to u(x), we can just find the maximum of the water
+            # velocity
+            break_locations = velocity_array.idxmax(dim='x/h')
+            # If a given condition never reaches breaking_slope, it will return
+            # the first index; so replace these occurrences with np.nan
+            break_locations = break_locations.where(break_locations !=
+                    velocity_array['x/h'][0], np.nan)
+
+            y_pb_arrays[0,indx_num] = data_array.sel({'x/h':break_locations})
 
             # Append y-label
             ax_ylabel_list.append(r'Water'+'\n'+r'Velocity $u/\sqrt{{g h_0}}$')
@@ -3047,6 +3122,9 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
         # Add speed line
         ax[-2,ix].plot(data_arrays[0,ix]['x/h'],
                 c_arrays[0,ix]*breaking_froude, c='r')
+
+        # Mark y_pb
+        ax[0,ix].plot(y_pb_arrays[0,ix]['x/h'], y_pb_arrays[0,ix], 'x')
 
         # Add legend
         lines = ax[0,ix].get_lines()
