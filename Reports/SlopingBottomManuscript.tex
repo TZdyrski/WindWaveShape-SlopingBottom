@@ -429,9 +429,12 @@ While the unforced KdV equation also possesses periodic solutions called
 cnoidal waves, we only consider solitary waves.
 
 \subsection{\label{sec:breaking_criteria} Convective breaking criterion}
-The simulations were run until the waves' peaks reached the flat plateau
-at the top of the slope, or until the waves experienced convective
-``pre-breaking''.
+The asymptotic assumptions used to derive the vKdV--Burgers equation
+\cref{eq:vckdvb_lab_frame} fail when the wave gets too large.
+Therefore, we require a condition to determine when the simulations
+should stop.
+We chose to use a convective ``pre-breaking'' condition similar to
+\citet{brun2018convective}.
 \Citet{brun2018convective} derived a convective breaking criteria for
 solitary waves on a flat-bottom depending on the water velocity $u(x,t)$
 at the surface and the phase speed $c$.
