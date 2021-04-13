@@ -736,31 +736,6 @@ slopes on wave shoaling.
 \Cref{fig:snapshots_solitary} shows the wave profile $\eta/h_0$
 normalized by the initial depth $h_0$ as a function of distance $x/h_0$
 at three different times $t \sqrt{g/h}$.
-The top row (\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b})
-shows onshore winds $P>0$ enhancing the shoaling-induced growth.
-The second row
-(\cref{fig:snapshots_solitary:c,fig:snapshots_solitary:d})
-is the unforced case $P=0$ and shows how the slope alone causes the wave
-to grow and change shape.
-Finally, the third row
-(\cref{fig:snapshots_solitary:e,fig:snapshots_solitary:f}) represents
-offshore winds $P<0$ with the wind inhibiting the shoaling-induced
-growth.
-The bottom row
-(\cref{fig:snapshots_solitary:g,fig:snapshots_solitary:h})
-shows the bathymetry $h(x)/h_0$, including the flat section in the
-$-x$-direction where the solitary wave starts and the smooth transition
-to sloping section with constant beach slope $\beta$ in the
-$+x$-direction.
-For all simulations, the first snapshot (purple) occurs when the peak of
-the wave reaches $-L_0$, meaning it is one half-width away from the
-slope break at $x=0$.
-The final snapshots (green) occur once the convective pre-breaking criterion
-$\max_x(\Fr) = \Fb_{\text{pb}} = 1/3$ is achieved, and the middle
-snapshots (blue) are halfway between these two times.
-The onshore winds (top row) reach the pre-breaking condition (green
-line) sooner (\ie{} further offshore) than the offshore winds (third
-row) do.
 
 The initial snapshots (purple) are nearly identical to the
 $\sech^2(x/L_0)$ initial condition \cref{eq:initial_condition} since the
@@ -775,9 +750,21 @@ offshore winds
 Furthermore, the protrusion extends higher for the offshore winds
 ($\approx 0.1 h_0$) than it does for the onshore winds ($\approx 0.05
 h_0$).
-Finally, we can see that all the green cases have very
-small-amplitude, oscillatory tails behind the waves with wavelengths of
-approximately $5 h_0$.
+Additionally, we can see that all the initial profile (purple) have
+very small-amplitude, oscillatory tails behind the waves with
+wavelengths of approximately $5 h_0$.
+Notice that the onshore winds $P>0$
+(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b})
+enhance the shoaling-induced growth
+(\cref{fig:snapshots_solitary:c,fig:snapshots_solitary:d}) while the
+offshore winds $P<0$
+(\cref{fig:snapshots_solitary:e,fig:snapshots_solitary:f}) inhibit it.
+Finally, the onshore winds
+(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b})
+reach the pre-breaking condition (green
+line) sooner (\ie{} further offshore) than the offshore winds
+(\cref{fig:snapshots_solitary:c,fig:snapshots_solitary:d})
+do.
 
 \begin{figure}
   \centering
@@ -830,40 +817,6 @@ approximately $5 h_0$.
     The crosses denote the location of $x_{\text{pb}}$.
   }\label{fig:snapshots_solitary_slope_velocity}
 \end{figure}
-
-While the simulation only output the wave profile $\eta(x,t)$, we can
-use the theory from \cref{sec:derivation} to calculate additional
-physical observables.
-In \cref{fig:snapshots_solitary_slope_velocity}, the top row shows
-the wave profile $\eta/h_0$ versus distance $x/h_0$ under the influence
-of onshore (\cref{fig:snapshots_solitary_slope_velocity:a}) and offshore
-winds (\cref{fig:snapshots_solitary_slope_velocity:b}).
-\Cref{fig:snapshots_solitary_slope_velocity} uses the same parameters as
-\cref{fig:snapshots_solitary}, namely $\epsilon_0 = 0.2$,
-$\mu_0 = 0.15$, and slope $\beta = 0.015$.
-The
-second row
-(\cref{fig:snapshots_solitary_slope_velocity:c,fig:snapshots_solitary_slope_velocity:d})
-shows the wave slope $\partial \eta/\partial x$ under the
-two wind conditions.
-In the
-third row
-(\cref{fig:snapshots_solitary_slope_velocity:e,fig:snapshots_solitary_slope_velocity:f}),
-we show the water velocity \cref{eq:water_velocity}
-for each snapshot as well as the phase speed $c_{\text{adi}}$
-\cref{eq:c_adiabatic} calculated using the maximum height
-$\max_x(\eta)$ observed at each location.
-The red line is the phase speed scaled by the pre-breaking Froude number
-$c_{\text{adi}} \Fr_{\text{pb}}$ so that the wave is considered to be
-pre-breaking when the $u$ and $c_{\text{adi}} \Fr_{\text{pb}}$ lines intersect.
-The
-bottom row
-(\cref{fig:snapshots_solitary_slope_velocity:g,fig:snapshots_solitary_slope_velocity:h})
-displays the bathymetry for reference.
-Similar to \cref{fig:snapshots_solitary}, the purple profile occurs when
-the wave is a distance $L_0$ from the slope break, the green profile
-occurs when the wave is pre-breaking, and the blue profile occurs at a
-time halfway between these two snapshots.
 
 The wave slope
 (\cref{fig:snapshots_solitary_slope_velocity:c,fig:snapshots_solitary_slope_velocity:d})
@@ -1014,12 +967,7 @@ shape for different values of the pressure and slope.
 In particular, we normalize each wave profile $\eta$ at pre-breaking by
 its maximum height $\max_x(\eta)$, and we shift the profile so that its
 position $x/h_0$ is measured relative to the peak location
-$x_{\text{peak}}/h_0$.
-\Cref{fig:wave_shapes}(\subref{fig:wave_shapes:a}) depicts these
-overlapping, pre-breaking wave shapes for values of the pressure
-magnitude from $P/(\rho_w g L_0 \epsilon_0) = 0$ (unforced) to
-$\abs{P/(\rho_w g L_0 \epsilon_0)} = 0.05$ with reds corresponding to
-onshore winds $P>0$ and blues corresponding to offshore winds $P<0$.
+$x_{\text{peak}}/h_0$ (\cref{fig:wave_shapes}).
 The front face of the waves at pre-breaking are qualitatively very
 similar, with the only notable difference being that offshore winds
 slightly depress the toe of the wave (near $x=2 h_0$) while onshore
