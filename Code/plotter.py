@@ -4409,7 +4409,7 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
     # represents U/c
     data_arrays[0,0] = data_arrays[0,0].rename({'U/c':'P'})
 
-    ax_xlabel = r'Wind Speed $U/c_0$'
+    ax_xlabel = r'Wind Speed $U_W/c_0$'
 
     color_class = 'sequential'
 
