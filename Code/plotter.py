@@ -1172,8 +1172,8 @@ def plot_break_locations_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$'
 
-    ax_ylabel = r'Distance from Shore'+'\n'+\
-            r'$-\Delta x_{{\text{{pb}}}}/'+\
+    ax_ylabel = r'Change in surfzone width'+'\n'+\
+            r'$\Delta x_{{\text{{sz}}}}/'+\
             r'(\eval{{x_{{\text{{sz}}}}}}_{{P=0}})$'
 
     ax_title = r'Pre-breaking location'
@@ -4174,8 +4174,6 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
             data_arrays[0,0]['x/h'][0], np.nan)
-    centered_break_locations = break_locations - break_locations.sel({'P':0})
-    centered_break_locations.attrs = data_arrays[0,0].attrs
 
     # Calculate the shoreline by assuming the local slope is constant
     shoreline = xr.apply_ufunc(depth,
@@ -4222,16 +4220,14 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
             vectorize=True)\
     / np.sqrt(data_arrays[0,0].attrs['mu'])
 
-    # Convert centered_break_location from
-    # \Delta x_break/h_0
-    # to
-    # (\Delta x_break/h_0)/((x(h=0)-x_break)/h_0) = (\Delta x_break/h_0)/(x(h=0)-x_break)
-    surfzone_width = shoreline-break_locations
-    centered_break_locations = centered_break_locations/surfzone_width.sel({'P':0})
+    # Calculate surfzone width
+    surfzone_width = break_locations-shoreline.sel({'P':0})
+    fractional_surfzone_width_change = (surfzone_width -
+            surfzone_width.sel({'P':0}))/surfzone_width.sel({'P':0})
 
     attrs = data_arrays[0,0].attrs
 
-    data_arrays[0,0] = centered_break_locations
+    data_arrays[0,0] = fractional_surfzone_width_change
 
     data_arrays[0,0].attrs = attrs
 
@@ -4337,8 +4333,6 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
             data_arrays[0,0]['x/h'][0], np.nan)
-    centered_break_locations = break_locations - break_locations.sel({'P':0})
-    centered_break_locations.attrs = data_arrays[0,0].attrs
 
     # Calculate the shoreline by assuming the local slope is constant
     shoreline = xr.apply_ufunc(depth,
@@ -4385,16 +4379,14 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
             vectorize=True)\
     / np.sqrt(data_arrays[0,0].attrs['mu'])
 
-    # Convert centered_break_location from
-    # \Delta x_break/h_0
-    # to
-    # (\Delta x_break/h_0)/((x(h=0)-x_break)/h_0) = (\Delta x_break/h_0)/(x(h=0)-x_break)
-    surfzone_width = shoreline-break_locations
-    centered_break_locations = centered_break_locations/surfzone_width.sel({'P':0})
+    # Calculate surfzone width
+    surfzone_width = break_locations-shoreline.sel({'P':0})
+    fractional_surfzone_width_change = (surfzone_width -
+            surfzone_width.sel({'P':0}))/surfzone_width.sel({'P':0})
 
     attrs = data_arrays[0,0].attrs
 
-    data_arrays[0,0] = centered_break_locations
+    data_arrays[0,0] = fractional_surfzone_width_change
 
     data_arrays[0,0].attrs = attrs
 

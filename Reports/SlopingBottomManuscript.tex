@@ -641,12 +641,12 @@ the waves are when they pre-break.
 To quantify this, we first calculate the shoreline $x_{\text{shore}}$ as
 the location where the bathymetry would intersect $z=0$ if it had a
 constant slope $\beta$ without our shallow plateau.
-Then, for a given beach slope $\beta$ we can calculate the difference in
-pre-breaking location $x_{\text{pb}}$ compared to the unforced
-case $P=0$.
-We then normalize this quantity by the unforced surfzone width
-$\eval{x_{\text{sz}}}_{P=0} \coloneqq
-\eval{x_{\text{pb}}}_{P=0} - x_{\text{shore}}$.
+Then, we calculate the surfzone width as $x_{\text{sz}} \coloneqq
+x_{\text{pb}} - x_{\text{shore}}$.
+For a given beach slope $\beta$, we will analyze the change in
+surfzone width relative to the unforced case $\Delta x_{\text{sz}}
+\coloneqq x_{\text{sz}} - \eval{x_{\text{sz}}}_{P=0}$ normalized by the
+unforced surfzone width $\eval{x_{\text{sz}}}_{P=0}$.
 This global statistic determines the variance in break locations as a
 fraction of the surfzone width.
 
@@ -940,33 +940,29 @@ shape.
   \centering
   \includegraphics{Break-Locations.eps}
   \caption{
-    The change in non-dimensional distance from shore $-\Delta
-    x_{\text{pb}}$ of the first
-    location where the wave reaches the convective pre-breaking
-    criterion $u(x)/c = \Fr_{\text{pb}} = 1/3$ divided by the surf
-    width $\eval{x_{\text{sz}}}_{P=0}$ (\cf{}
-    \cref{sec:shape_params}) versus the
-    non-dimensional pressure magnitude $P/(\rho_w g L_0 \epsilon_0)$.
+    The fractional change in surfzone width $\Delta x_{\text{sz}}$
+    compared to the unforced case $\eval{x_{\text{sz}}}_{P=0}$ (\cf{}
+    \cref{sec:shape_params}) versus the non-dimensional pressure
+    magnitude $P/(\rho_w g L_0 \epsilon_0)$.
     The results are shown for beach slopes $\beta =
     \numrange[range-phrase={\text{--}}]{0.01}{0.025}$.
   }\label{fig:break_locations}
 \end{figure}
 
-Another pre-breaking quantity of interest is the change in location of
-pre-breaking from the shore \cf{} \cref{sec:shape_params}.
-We can consider this pre-breaking distance from shore as a
-function of pressure $P/(\rho_w g L_0 \epsilon_0)$
-(\cref{fig:break_locations}) defined in \cref{fig:break_locations}.
-Here, we considered the pre-breaking distance from shore for four
-different values of the slope.
-We notice that the pre-breaking distance depends linearly on the
-pressure magnitude (with residuals less than \num{3e-4} for all slopes)
-and smaller beach slopes $\beta$ cause the distance from shore the
-change more quickly with pressure $P$.
+Another pre-breaking quantity of interest is the change in the surfzone
+width $\Delta x_{\text{sz}}$ (\cref{fig:break_locations}) defined in
+\cref{sec:shape_params}.
+In particular, we investigate how the surfzone width varies as a
+function of pressure $P/(\rho_w g L_0 \epsilon_0)$ for four different
+values of the beach slope $\beta$.
+We notice that the fractional change in the surfzone width depends
+linearly on the pressure magnitude (with residuals less than \num{3e-4}
+for all slopes), and smaller beach slopes $\beta$ cause the wind to have
+a greater effect on the surfzone width.
 Furthermore, this change is relatively large for the weakest beach
 slopes (purple), where the strongest offshore pressure ($P/(\rho_w g L_0
-\epsilon_0) = -0.05$) changes the location of the pre-breaking point by
-nearly \SI{10}{\percent}.
+\epsilon_0) = -0.05$) changes the surfzone width by nearly
+\SI{10}{\percent}.
 
 \begin{figure}
   \centering
@@ -1134,15 +1130,12 @@ behind the wave, extending nearly $10 h_0$ behind the wave for $\beta =
   \centering
   \includegraphics{Break-Locations-U.eps}
   \caption{
-    The change in non-dimensional distance from shore $-\Delta
-    x_{\text{pb}}$ of the first
-    location where the wave reaches the convective pre-breaking
-    criterion $u(x)/c = \Fr_{\text{pb}} = 1/3$ divided by the surf
-    width $\eval{x_{\text{sz}}}_{P=0}$ (\cf{}
-    \cref{sec:shape_params}) versus the
-    non-dimensional wind speed $U_W/c_0$ normalized by the shallow-water
-    phase speed $c_0 = \sqrt{g h_0}$ and evaluated at a height of half
-    the solitary wave width $L_0$.
+    The fractional change in surfzone width $\Delta x_{\text{sz}}$
+    compared to the unforced case $\eval{x_{\text{sz}}}_{P=0}$ (\cf{}
+    \cref{sec:shape_params}) versus the non-dimensional wind speed
+    $U_W/c_0$ normalized by the shallow-water phase speed $c_0 = \sqrt{g
+    h_0}$ and evaluated at a height of half the solitary wave width
+    $L_0$.
     The results are shown for beach slopes $\beta =
     \numrange[range-phrase={\text{--}}]{0.01}{0.025}$.
   }\label{fig:break_locations_U}
@@ -1204,27 +1197,25 @@ behind the wave, extending nearly $10 h_0$ behind the wave for $\beta =
 It is possible to change independent variables from
 pressure $P/(\rho_w g L_0 \epsilon_0)$ to wind speed $U_W/c_0$
 measured at a height $z=L_0/2$ (\cf{} \cref{sec:press_mag}).
-Then, the pre-breaking distance from shore can be expressed as a
-function of the wind speed measured in the lab frame
-\cref{fig:break_locations_U}.
-Note however that the surfzone width is still determined at $P=0$ and
-the change in pre-breaking distance $\Delta x_{\text{pb}}$ from
-shore is measured relative to the $P=0$ pre-breaking distance.
+Then, the surfzone width change $\Delta x_{\text{sz}}$
+(\cref{sec:shape_params}) can be expressed as a function of the wind
+speed measured in the lab frame \cref{fig:break_locations_U}.
+Note however that the surfzone width is still compared to the $P=0$
+surfzone width $\eval{x_{\text{sz}}}_{P=0}$.
 Pressure is the most relevant determining parameter since it is directly
-related to the growth rate, and measuring the surfzone width and $\Delta
-x_{\text{pb}}$ relative to $U_W/c_0 = 0$ would obscure the
-most important features.
+related to the growth rate, and measuring the surfzone width relative to
+$U_W/c_0 = 0$ would obscure the most important features.
 For instance, the change from $P$ to $U_W/c_0 \sim \sqrt{P}$
 transforms the initially straight lines of
 \cref{fig:break_locations} into pairs of upward- and downward-facing
-$\sqrt{\Delta x_{\text{pb}}}$ curves shifted to the right.
+$\sqrt{\Delta x_{\text{sz}}}$ curves shifted to the right.
 Furthermore, notice that all of the curves now intersect at
 $U_W/c_0 = 1$ compared to intersecting at $P=0$ in
 \cref{fig:break_locations}.
-This is because we calculated $\Delta x_{\text{pb}}$ relative to
-the non-wind-forced $P=0$ pre-breaking location,
-and non-wind-forced ($P=0$) waves correspond to wind moving at the same
-speed as the wave $U_W = c_0$, not $U_W = 0$.
+This is because we calculated $\Delta x_{\text{sz}}$ relative to the
+non-wind-forced $P=0$ surfzone width, and non-wind-forced ($P=0$) waves
+correspond to wind moving at the same speed as the wave $U_W = c_0$, not
+$U_W = 0$.
 \Cref{fig:break_locations_U} shows that, though direct wind speed
 measurements may be more directly applicable to field and laboratory
 measurements, relationships and symmetries are more apparent when the
