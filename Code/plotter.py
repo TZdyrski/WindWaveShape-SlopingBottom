@@ -832,7 +832,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     if plot_peak_speed:
         ax_ylabel_list.append(r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
     if plot_froude:
-        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$u(x)/c$')
+        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$\max_t(\Fr)$')
     if plot_fwhm:
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$')
     if plot_relative_fwhm:
@@ -924,7 +924,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
         if plot_froude:
             # Put horizontal line at y=breaking_froude
-            ax[ax_ylabel_list.index('Froude'+'\n'+'Number'+'\n'+r'$u(x)/c$'),ix].item().axhline(
+            ax[ax_ylabel_list.index('Froude'+'\n'+'Number'+'\n'+r'$\max_t(\Fr)$'),ix].item().axhline(
                     data_arrays[ix].attrs['breaking_froude'], color='0.75', zorder=-1)
 
         if plot_skewness:
@@ -1169,7 +1169,7 @@ def plot_break_locations_template(data_arrays, **kwargs):
     ax_xlabel = r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$'
 
     ax_ylabel = r'Distance from Shore'+'\n'+\
-            r'$-\Delta x_{{\text{{pre-break}}}}/'+\
+            r'$-\Delta x_{{\text{{pb}}}}/'+\
             r'(\eval{{\langle x_{{\text{{surfzone}}}} \rangle }}_{{P=0}})$'
 
     ax_title = r'Pre-breaking location'
@@ -1862,7 +1862,7 @@ def plot_froude_dependence_template(data_arrays, **kwargs):
     x_coordinate = 'x/h'
 
     ax_xlabel = r'Distance $x/h_0$'
-    ax_ylabel = r'Froude Number $u(x)/c$'
+    ax_ylabel = r'Froude Number $\max_t(\Fr)$'
 
     subplot_adjust_params = {'right' : 0.65}
 
@@ -4479,7 +4479,7 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
 
     data_arrays[0,0] = -break_depths
 
-    ax_ylabel = r'Depth at breaking'+'\n'+r'$h(x_{{\text{{pre-break}}}})/h_0$'
+    ax_ylabel = r'Depth at breaking'+'\n'+r'$h(x_{{\text{{pb}}}})/h_0$'
 
     color_class = 'sequential'
 

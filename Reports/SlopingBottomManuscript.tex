@@ -24,6 +24,8 @@
 \newcommand{\fourier}{\mathcal{F}}
 \newcommand{\hilbert}{\mathcal{H}}
 
+\DeclareMathOperator{\Fr}{Fr}
+
 % Define \im as Roman i
 \newcommand{\im}{\mathrm{i}}
 % Replace epsilon with varepsilon
@@ -63,13 +65,13 @@ Sloping Bottom}
   \end{itemize}
 \end{itemize}
 
-\section{\label{sec:derivation} vKdV--Burgers equation derivation}
+\section{\label{sec:derivation} vKdV--Burgers equation derivation and
+model setup}
 \noindent
 \subsection{Governing equations}
 \noindent
 We simplify the problem by considering incompressible, irrotational,
-inviscid flows and neglecting surface tension since we are only
-interested in scales much longer than the capillary length.
+inviscid flows and neglecting surface tension.
 In addition, we restrict our attention to planar, two-dimensional waves
 traveling in the $+x$-direction.
 We choose the $z = 0$ datum at the mean water level and impose a bottom
@@ -95,9 +97,9 @@ acceleration $g$ and the water density $\rho_w$ which is much larger
 than the air density $\rho_a \approx \num{1.225e-3} \rho_w$.
 Additionally, we removed the Bernoulli constant from the dynamic
 boundary condition  by using the $\phi$ gauge freedom.
-Next, we impose the analytically-simple Jeffreys-type surface pressure
-$p(x,t)$ forcing \citep{jeffreys1925formation} to highlight the relevant
-physics:
+Next, to examine wind's effect on shoaling waves, we impose the
+analytically-simple Jeffreys-type surface pressure $p(x,t)$ forcing
+\citep{jeffreys1925formation}:
 \begin{equation}
   p(x,t) = P \pdv{\eta(x,t)}{x} \,.
   \label{eq:press_def}
@@ -107,8 +109,8 @@ speed $U$ and full, nonlinear wave phase speed $c$ (\cf{}
 \cref{sec:press_mag}).
 For a wave propagating towards the shore, onshore winds yield $P>0$
 while offshore winds give $P<0$.
-The applicability of Jeffreys-type forcing to shallow-water solitary
-waves is discussed in \eg{} \citet{zdyrski2021wind}.
+The applicability of Jeffreys-type forcing to flat-bottom, shallow-water
+solitary waves is discussed in \eg{} \citet{zdyrski2021wind}.
 
 \begin{figure}
   \centering
@@ -134,16 +136,15 @@ This transitions smoothly into a section with constant beach slope
 $\beta$ up to a minimum depth of $h = 0.1$.
 The bathymetry then smoothly transitions to a flat plateau \num{40}
 units long followed by a downward slope with slope $-\beta$.
-Finally, there is another flat section at a depth of $h= -1$ before the
-domain wraps periodically.
-We have also denoted the beach width $L_b \coloneqq h_0/\beta$ defined
-by \citet{knowles2018shoaling}.
+Finally, there is another flat section at a depth of $h_0 = 1$ before
+the domain wraps periodically.
+We have also labeled the beach width $L_b \coloneqq h_0/\beta$ in
+\cref{fig:schematic} defined by \citet{knowles2018shoaling}.
 
 The initial condition will be a KdV solitary wave with height $H_0$ and
 width $L_0$.
-The meaning of ``width'' will not be specified until later, though it
-will eventually take the same definition as that by
-\citet{knowles2018shoaling}.
+The meaning of ``width'' will be that of \citet{knowles2018shoaling} and
+will be specified later.
 The solitary wave begins centered on the left boundary, in between the
 two flat, deep, \num{20} unit-long sections.
 From these, we can define four non-dimensional parameters,
@@ -159,9 +160,10 @@ the square reciprocal of the non-dimensional initial wave width, $P_0$ is the
 non-dimensional pressure magnitude (normalized by the initial wave
 width), and $\gamma_0$ is ratio of the initial wave width to the beach
 width.
+Note that the wave-to-beach width parameter $\gamma_0$ is related to the
+beach slope $\beta$ as $\gamma_0 = \beta/\sqrt{\mu_0}$.
 Together, these four non-dimensional parameters control the system's
-dynamics, and we will later assume they are small to simplify our
-analysis.
+dynamics and will be assumed small to simplify our analysis.
 
 \subsection{Non-dimensionalization}
 We non-dimensionalize our system's variables using characteristic
@@ -171,7 +173,8 @@ the initial wave's height $H_0$;
 the initial wave's horizontal length scale $L_0$;
 the gravitational acceleration $g$;
 and the pressure magnitude $P$.
-Using primes for non-dimensional variables, we define
+Using primes for non-dimensional variables, we normalize as
+\citet{zdyrski2021wind} did and define
 \begin{equation}
   \begin{aligned}[t]
   x &= L_0 x' = h_0 \frac{x'}{\sqrt{\mu_0}}\,, \\
@@ -189,13 +192,17 @@ Using primes for non-dimensional variables, we define
   \label{eq:nondim_expressions}
 \end{equation}
 For our beach with constant slope $\beta$, the spatial derivative of the
-bathymetry is small $\partial_x h = \beta = \gamma_0 \sqrt{\mu_0} \ll 1$.
-To simplify our perturbation expansion, we define a non-dimensional,
-stretched bathymetry $\htil'(x')$ such that $h'(x') = \htil'(\gamma_0 x')$
-with derivative $\dhtil' \coloneqq \partial_{x'} \htil'(x') =
-\order{1}$.
-Then, the small slope becomes explicit as $\partial_{x'} h' = \gamma_0
-\dhtil'$.
+bathymetry is small $\partial_{x'} h' = \beta/\sqrt{\mu_0} = \gamma_0
+\ll 1$.
+The perturbation analysis is simplest when all variables are order-one.
+Therefore, we leverage the two, horizontal length scales $L_0$ and $L_b$
+(\cf{} \cref{sec:domain}) to define a non-dimensional, stretched
+bathymetry $\htil'$ that depends on $x/L_b = \gamma_0 x'$ as
+$\htil'(\gamma x') = h'(x')$.
+Then, denoting derivatives with respect to $\gamma x'$ using an overdot,
+the derivative of $\htil$ is derivative $\dhtil' \coloneqq
+\partial_{\gamma x'} \htil'(\gamma x') = \order{1}$ and the small slope
+becomes explicit as $\partial_{x'} h' = \gamma_0 \dhtil'$.
 
 Now, the non-dimensional equations take the form
 \begin{alignat}{2}
@@ -212,8 +219,7 @@ Now, the non-dimensional equations take the form
     &&\qq{on} z'= \epsilon_0 \eta' \,.
     \label{eq:dynamic_bc_nondim}
 \end{alignat}
-For the remainder of this section, we will remove the primes for
-clarity.
+For the remainder of this section, we remove the primes for clarity.
 
 \subsection{\label{sec:boussinesq} Boussinesq equations, multiple-scale
 expansion and vKdV--Burgers equation}
@@ -223,8 +229,7 @@ We follow the conventional Boussinesq equation derivation presented in,
 The two modifications are the weakly sloping bottom, similar to the
 treatment in \citet{johnson1973development}, and the inclusion of a
 pressure forcing like that of \citet{zdyrski2021wind}.
-For the sake of brevity, we will only detail the relevant differences
-here.
+For the sake of brevity, we only detail the relevant differences here.
 First, we expand the velocity potential in a Taylor series about the
 bottom $z=-h(x)$ as
 \begin{equation}
@@ -237,16 +242,20 @@ Substituting this expansion into the incompressibility equation
 function of the velocity potential evaluated at the bottom $\varphi
 \coloneqq \phi_0$.
 If we further assume that the bottom is very weakly sloping
-$\order{\gamma_0} = \order{\mu_0} \ll 1$, this simplifies to
+$\gamma_0 \sim \mu_0 \ll 1$, this simplifies to
 \begin{equation}
     \phi = \varphi
     - \mu_0 \frac{1}{2} (z+\htil)^2 \partial_x^2 \varphi
     + \order{\mu_0^2, \gamma_0^2, \gamma_0 \mu_0} \,.
     \label{eq:phi_expansion}
 \end{equation}
-Note that this is a very weak slope $\beta$.
-For instance, if $\mu_0 = \gamma_0 = 0.1$, then $\beta = \gamma_0
-\sqrt{\mu_0} = 0.03$.
+Note that this assumption implies a moderate slope $\beta =
+\sim \mu_0^{3/2}$ and is used by several other authors
+\citep[\eg][]{johnson1973development,miles1979korteweg,knowles2018shoaling}.
+For reference, if $\mu_0 = \gamma_0 = 0.1$, then this implies a
+physically realistic $\beta = \gamma_0 \sqrt{\mu_0} = 0.03$.
+\Citet{svendsen1978deformation} compares this moderate slope to other
+rheoretical derivations using larger or smaller slopes.
 
 Substituting this $\phi$ expansion \cref{eq:phi_expansion} into the
 kinematic and dynamic boundary conditions
@@ -277,7 +286,7 @@ This is expected since the only sloping-bottom term $\mu_0 \gamma_0 \dhtil
 was dropped when we neglected terms of $\order{\mu_0^2, \gamma_0^2, \gamma_0
 \mu_0}$.
 
-Since the bathymetry varies on the slow scale $x/\gamma_0$, we will expand
+Since the bathymetry varies on the slow scale $x/\gamma_0$, we expand
 our system in multiple spatial scales $x_n = \gamma_0^n x$ for $n=
 0,1,2,\ldots$, so the derivatives become
 \begin{equation}
@@ -294,18 +303,31 @@ Then, we expand $\eta$ and $\varphi$ in asymptotic series of $\epsilon_0$
 \end{align}
 Similar to \citet{johnson1973development}, we replace $x_0$ and $t$ with
 left- and right-moving coordinates, respectively, translating with speed
-$\ctil(x_1)$:
+$\ctil(x_1)$ dependent on the stretched coordinate $x_1$:
 \begin{equation}
   \xi_+ = - t + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma_0 x'_0)} \,,
   \qquad
   \xi_- = t + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma_0 x'_0)} \,.
 \end{equation}
-Now, we will assume that $\order{\epsilon_0} = \order{\mu_0} \ll 1$ and
+Then, the $\partial_t$ and $\partial_{x_0}$ derivatives are replaced
+with
+\begin{equation}
+  \pdv{t} = \pdv{\xi_-} - \pdv{\xi_+} \,, \qquad
+  \pdv{x_0} = \frac{1}{\ctil} \pqty{ \pdv{\xi_-} + \pdv{\xi_+} } \,.
+\end{equation}
+Now, we will assume that $\epsilon_0 \sim \mu_0 \ll 1$ and
 follow the standard multiple-scale
 technique~\citep[\eg][]{mei2005nonlinear,ablowitz2011nonlinear}.
 The order-one terms $\order{\epsilon_0^0}$ from
 \cref{eq:kinematic_bc_varphi,eq:dynamic_bc_varphi} yield wave equations
-for $\phi_0$ and $\eta_0$ with right-moving solutions
+for $\phi_0$ and $\eta_0$
+\begin{equation}
+  \pdv{\phi_0}{\eta_+}{\eta_-}  = 0 \,, \qquad
+  \pdv{\eta_0}{\eta_+}{\eta_-}  = 0 \,,
+  \tag{\theequation\textit{a,b}}
+  \label{eq:order1-wave}
+\end{equation}
+with right-moving solutions
 \begin{equation}
   \varphi_0 = f_0(\xi_+,x_1) \qq{and}
   \eta_0 = \partial_{\xi_+} f_0(\xi_+,x_1) \,,
@@ -345,11 +367,13 @@ Eliminating $\eta_1$ from these equations gives
   - \frac{\gamma_0}{\epsilon_0} \pdv{\ctil}{x_1} \eta_0
   - 3 \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
   - \frac{1}{3} \frac{\mu_0}{\epsilon_0} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
-  - \frac{P_J}{\ctil} \pdv[2]{\eta_0}{\xi_+}
+  - \frac{P_0}{\ctil} \pdv[2]{\eta_0}{\xi_+}
   \,.
 \end{equation}
-Assuming that $\eta_1$ and $\phi_1$ are also right-moving with speed
-$\ctil$ implies $\partial_{\xi_-} \phi_1 = 0$.
+The left-hand operator $\partial^2/\partial \xi_- \partial \xi_+$ is the
+same as the $\order{1}$ differential operator \cref{eq:order1-wave}.
+Therefore, the right-hand side must vanish to prevent $\phi_1$ from
+developing secular terms.
 Thus, the right-hand side becomes the variable-coefficient Korteweg--de
 Vries--Burgers (vKdV--Burgers) equation
 \begin{equation}
@@ -357,19 +381,21 @@ Vries--Burgers (vKdV--Burgers) equation
   + \frac{1}{2} \frac{\gamma_0}{\epsilon_0} \pdv{\ctil}{x_1} \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu_0}{\epsilon_0} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
-  + \frac{1}{2} \frac{P_J}{\ctil} \pdv[2]{\eta_0}{\xi_+}
+  + \frac{1}{2} \frac{P_0}{\ctil} \pdv[2]{\eta_0}{\xi_+}
   = 0 \,.
   \label{eq:vckdv_burgers}
 \end{equation}
-Finally, returning to the lab frame and transforming back to the
-original, non-dimensional variables $x$ and $t$ yields
+Finally, multiplying \cref{eq:vckdv_burgers} by $\epsilon$, adding the
+$\order{1}$ differential equation $\partial_{\xi_-} \eta_0 = 0$ derived
+from \cref{eq:order1-wave}, and transforming back to the original,
+non-dimensional variables $x$ and $t$ yields
 \begin{equation}
   \pdv{\eta_0}{t}
   + c \pdv{\eta_0}{x}
   + \frac{1}{2} \pdv{c}{x} \eta_0
   + \frac{3}{2} \epsilon_0 \frac{1}{c} \eta_0 \pdv{\eta_0}{x}
   + \frac{1}{6} \mu_0 c^5 \pdv[3]{\eta_0}{x}
-  + \frac{1}{2} \epsilon_0 P_J c \pdv[2]{\eta_0}{x}
+  + \frac{1}{2} \epsilon_0 P_0 c \pdv[2]{\eta_0}{x}
   = 0 \,.
   \label{eq:vckdvb_lab_frame}
 \end{equation}
@@ -378,64 +404,61 @@ positive viscosity for offshore $P_0<0$ wind, making
 \cref{eq:vckdvb_lab_frame} a (forward) vKdV--Burgers equation.
 Conversely, onshore $P_0>0$ wind causes a growth-inducing, negative
 viscosity giving the backward vKdV--Burgers equation.
-The backward Kdv--Burgers equation with constant coefficients is ill
+The backward KdV--Burgers equation with constant coefficients is ill
 posed in the sense of Hadamard~\citep{hadamard1902problemes}.
 Though it is possible the backward vKdV--Burgers equation is
-also ill posed, this is irrelevant for our problem owing to the finite
-time it takes the wave to reach the beach.
+also ill posed, this is irrelevant here owing to the finite time it
+takes the wave to reach the beach.
 
 \subsection{\label{sec:ICs} Initial conditions}
 Our initial condition will be the solitary-wave solutions of the
 unforced ($P_0=0$), flat-bottom KdV equation.
 These waves balance the KdV equation's focusing nonlinearity $\eta_0
-\partial_x \eta_0$ and dispersion $\partial_x^3 \eta_0$ propagate
+\partial_x \eta_0$ and dispersion $\partial_x^3 \eta_0$, propagate
 without changing shape and require that the height $H_0$ and width $L_0$
 satisfy $H_0 L_0^2 = \text{constant}$.
-Therefore, we will now fix the previously arbitrary
-$L_0$ by choosing $\mu_0 = (3/4) \epsilon_0$ so it acts like an effective
-half-width and gives the initial condition a simple
+Therefore, we now fix the previously unspecified $L_0$ by choosing
+$\mu_0 = (3/4) \epsilon_0$ so it acts like an effective half-width and
+gives the initial condition a simple
 form~\citep[\eg][]{mei2005nonlinear}
 \begin{equation}
   \eta_0 = \sech^2\pqty{x} \,,
   \label{eq:initial_condition}
 \end{equation}
 While the unforced KdV equation also possesses periodic solutions called
-cnoidal waves, we will only considered solitary waves.
-Periodic, cnoidal waves would have required appropriate damping
-conditions at the beach to reach a steady state, while solitary waves
-allow us to study individual, transient changes.
-Furthermore, since the width and height of solitary waves are connected,
-solitary waves have fewer degrees of freedom than cnoidal wave which
-clarifies the effect of wind on shoaling waves.
-Thus, we will only consider solitary waves.
+cnoidal waves, we only consider solitary waves.
 
 \subsection{\label{sec:breaking_criteria} Convective breaking criterion}
-The simulations were run until the waves' peaks reached the flat plateau
-at the top of the slope, or until the waves experienced convective
-``pre-breaking''.
+The asymptotic assumptions used to derive the vKdV--Burgers equation
+\cref{eq:vckdvb_lab_frame} fail when the wave gets too large.
+Therefore, we require a condition to determine when the simulations
+should stop.
+We chose to use a convective ``pre-breaking'' condition similar to
+\citet{brun2018convective}.
 \Citet{brun2018convective} derived a convective breaking criteria for
 solitary waves on a flat-bottom depending on the water velocity $u(x,t)$
 at the surface and the phase speed $c$.
-They utilized the Froude number $\epsilon_0 u(x,t)/c$, with the $\epsilon_0$
-comoving from non-dimensionalization, and defined convective breaking to
-occur wherever the Froude number reaches unity.
+They utilized the local Froude number $\Fr \coloneqq \epsilon_0
+u(x,t)/c$, with the $\epsilon_0$ comoving from non-dimensionalization,
+and defined convective breaking to occur wherever $\max_x(\Fr) = 1$.
 However, when the solitary wave travels on a slope, the wave evolves
 over time and the phase speed can be ambiguous.
-Once option is to use the adiabatic approximation derived by
+One option is to use the adiabatic approximation derived by
 \citep{miles1979korteweg} for unforced solitary waves on very gentle
 slopes:
 \begin{equation}
   c_{\text{adi}} = \sqrt{h(x_{\text{peak}})}
-    \pqty{1 + \epsilon_0 \frac{\eta(x_{\text{peak}})}{h(x_{\text{peak}})}}
+    \pqty{1 + \frac{\epsilon_0}{2} \frac{\eta(x_{\text{peak}})}{h(x_{\text{peak}})}}
     \,,
   \label{eq:c_adiabatic}
 \end{equation}
 with $x_{\text{peak}}$ the location of the wave peak.
-Alternatively, \citet{derakhti2020unified} numerically investigated the
-breaking of unforced solitary waves on a slope for different choices of
+Alternatively, \citet{derakhti2020unified} used large eddy simulations
+to numerically investigate the unforced solitary wave breaking on slopes
+ranging from $\beta = \numrange{0.2}{0.005}$ for two difference types of
 $c$.
-They found that wave breaking at a Froude number of \num{0.85} when
-using the speed of the wave peak $c_{\text{peak}}$.
+They found wave breaking at $\max_x(\Fr) = 0.85$ when using the speed of
+the numerically-tracked wave peak $c_{\text{peak}}$.
 However, they also found that the shallow-water approximation
 $c_{\text{shallow}} = \sqrt{h(x_{\text{peak}}) + \epsilon_0
 \eta(x_{\text{peak}})}$ (equivalent to $c_{\text{adi}}$ to
@@ -462,7 +485,7 @@ We begin by combining the vKdV--Burgers equation
     \eta \pdv[2]{\varphi}{x}
     + \pdv{\eta}{x} \pdv{\varphi}{x}
     - \frac{3}{2} \frac{1}{\ctil} \eta \pdv{\eta}{x}
-    - \frac{1}{2} P_J \ctil \pdv[2]{\eta}{x}
+    - \frac{1}{2} P_0 \ctil \pdv[2]{\eta}{x}
   }
   \\ & \qquad
   - \mu_0 \pqty{
@@ -481,20 +504,22 @@ Assuming an ansatz
 \begin{align}
     \pdv{\varphi}{x} &= \frac{1}{\ctil} \eta + \epsilon_0 A(x,t) + \gamma_0
       B(x,t) + \mu_0 C(x,t)
+  \label{eq:varphi_expr_dx1}
       \\
     \implies
     \pdv[2]{\varphi}{x} &= \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon_0
     \pdv{A}{x}
     + \gamma_0 \pqty{\pdv{B}{x} - \frac{1}{\ctil^2} \eta \pdv{\ctil}{x_1}}
     + \mu_0 \pdv{C}{x} \,,
-  \label{eq:varphi_expr}
+  \label{eq:varphi_expr_dx2}
 \end{align}
-we can insert this into \cref{eq:vckdvb_and_kinematic} and solve for
-$A$, $B$, and $C$ by using the independence of $\epsilon_0$, $\mu_0$ and
-$\gamma_0$:
+we can insert \cref{eq:varphi_expr_dx1,eq:varphi_expr_dx2} into
+\cref{eq:vckdvb_and_kinematic}, drop terms of $\order{\epsilon^2}$ and
+solve for $A$, $B$, and $C$ by using the independence of $\epsilon_0$,
+$\mu_0$ and $\gamma_0$:
 \begin{equation}
   A = -\frac{1}{4 \ctil^3} \eta^2
-    + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
+    + \frac{1}{2} \frac{P_0}{\ctil} \pdv{\eta}{x}
   \,, \qquad
   B = -\frac{\ctil'}{2 \ctil^2} \int^x_{+\infty} \eta(x') \dd{x'}
   \,, \qquad
@@ -511,7 +536,7 @@ gives the fluid velocity at the surface $u(x,t, z=\epsilon_0 \eta) =
     \frac{1}{\ctil} \eta
     + \epsilon_0 \bqty{
       -\frac{1}{4 \ctil^3} \eta^2
-      + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
+      + \frac{1}{2} \frac{P_0}{\ctil} \pdv{\eta}{x}
     }
     - \mu_0 \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
     - \gamma_0 \frac{\ctil'}{2 \ctil^2} \int_{\infty}^x \eta(x') \dd{x'}
@@ -521,16 +546,21 @@ gives the fluid velocity at the surface $u(x,t, z=\epsilon_0 \eta) =
 \end{equation}
 Though \citet{brun2018convective} defined convective breaking to occur
 whenever the Froude number reaches unity, our asymptotic assumptions
-break down if $\eta$ becomes too large.
-Therefore, we restrict to ``pre-breaking'' defined as when any point on
-the wave reaches
+used for deriving the vKdV--Burgers equation break down if $\eta$
+becomes too large.
+Therefore, we stop our simulations at the ``pre-breaking'' time
+$t_{\text{pb}}$ defined as the first time when
 \begin{equation}
-  \epsilon_0 \frac{u(x)}{c_{\text{adi}}} = F_{pb} \,.
+  \max_x (\Fr)_ =
+  \max_x \pqty{ \epsilon_0 \frac{u(x)}{c_{\text{adi}}} } = \Fr_{\text{pb}} \,.
   \label{eq:prebreaking_condition}
 \end{equation}
-We choose $F_{pb} = 1/3$ for our simulations, as this is where the
+Furthermore, we define $x_{\text{pb}}$ as the location on the wave where
+$\Fr = \Fr_{\text{pb}}$, which is very near the peak since $\Fr \propto
+u \propto \eta$.
+We choose $\Fr_{\text{pb}} = 1/3$ for our simulations, as this is where the
 Froude number has an inflection point as the wave propagates up the
-slope.
+slope (\cf{} \cref{sec:prebreaking}).
 Therefore, \cref{eq:prebreaking_condition} together with
 \cref{eq:water_velocity} and \cref{eq:c_adiabatic} define our
 pre-breaking condition.
@@ -552,12 +582,12 @@ pre-breaking condition.
   \label{tab:parameters}
 \end{table}
 The vKdV--Burgers equation \cref{eq:vckdvb_lab_frame} lacks
-analytic, solitary-wave-type solutions, so we will solve it numerically
-using a third-order explicit Runge-Kutta adaptive time-stepper with the
-error controlled by a second-order Runge-Kutta method as implemented in
+analytic, solitary-wave-type solutions, so we solve it numerically using
+a third-order explicit Runge-Kutta adaptive time-stepper with the error
+controlled by a second-order Runge-Kutta method as implemented in
 SciPy~\citep{virtanen2020scipy}.
 We discretize the spatial domain using a fourth-order finite difference
-method on a periodic domain with grid spacing $dx = 0.05$.
+method on a periodic domain with grid spacing $\dd{x} = 0.05$.
 We employ adaptive time stepping such that the relative error is kept
 below \num{e-6} and the absolute error is kept below \num{e-3} at each
 step.
@@ -568,6 +598,7 @@ The pressure is linearly ramped up to its full value over the time it
 takes the wave to cross a full-width $2 L_0$.
 For numerical stability, we included a biviscosity $\nu_{\text{bi}}
 \partial_x^4 \eta_0$ with $\nu_{\text{bi}} = \num{1e-3}$.
+
 We validated the solver against the unforced, flat-bottom analytical
 solution and had a normalized root-mean-square error of \num{1.2e-2}
 after $t = 77$ as well as a normalized wave height change of
@@ -579,52 +610,71 @@ shoaling on a slope.
 Finally, the simulation reproduced the finding of
 \citet{knowles2018shoaling} that small waves ($\epsilon_0 \ll 1$) on weak
 slopes ($\gamma_0 \ll 1$) yields Green's Law for the wave height $H(x)
-\coloneqq \max_t (\eta) \propto h(x)^{1/4}$, while large waves
-($\epsilon_0 \lessapprox 1$) on very weak slopes ($\gamma_0 \lll 1$) gives
+\coloneqq \max_t (\eta) \propto h(x)^{1/4}$, while moderate waves
+($\epsilon_0 < 1$) on very weak slopes ($\gamma_0 \lll 1$) gives
 Miles' adiabatic law $H(x) \propto h(x)^{-1}$~\citep{miles1983solitary}.
 
 The vKdV--Burgers equation \cref{eq:vckdv_burgers} is determined
-by two non-dimensional parameter groups: the beach slope
-$\gamma_0/\epsilon_0$ and the pressure term $P_J$ (the dispersive term
-$\mu_0/\epsilon_0$ is a redundancy which we fixed by specifying $L_0$
-\cf{} \cref{sec:ICs}).
-We investigate this two-dimensional parameter space for multiple values
-of the beach slope $\beta = \gamma_0 \sqrt{\mu_0}$ and pressure $P$, as
-shown in \cref{tab:parameters}.
+by two non-dimensional parameter groups: the pressure term $P_0$ and the
+shoaling term $\gamma_0/\epsilon_0$.
+Recall that the dispersive term $\mu_0/\epsilon_0$ is a redundancy which
+we fixed by specifying $L_0$ (\cf{} \cref{sec:ICs}).
+We investigate this two-dimensional parameter space by choosing
+$\epsilon_0 = 0.2$ and varying the beach slope $\beta =
+\numrange{0.005}{0.025}$ and pressure $P = \numrange{0.003125}{0.05}$
+(\cf{} \cref{sec:press_mag} for a discussion of the size of $P$).
+This yields a total of \num{25} simulations (\cref{tab:parameters}).
+Note that \cref{eq:vckdv_burgers} demonstrates changing $\epsilon_0 \to
+\lambda \epsilon_0$ is equivalent to $\gamma_0 \to \gamma_0/\lambda$ in
+the wave's comoving reference frame.
+Therefore, solutions for waves with different heights $\epsilon_0$ can
+be generated from our solutions to the vKdV--Burgers equation in the lab
+frame \cref{eq:vckdvb_lab_frame} by scaling the height, boosting, and
+adjusting $\gamma_0$.
 
 \subsection{\label{sec:shape_params} Shape statistics}
-We quantify the wave shape using a number of parameters, including the
-maximum height relative to the local water depth $\max_t(\eta)/h(x)$
-and the maximum slope $\max_t(\partial \eta / \partial x)$, both of
-which contribute to the convective breaking criterion.
-Likewise, we will directly investigate the Froude number $u(x)/c$
-with both $u(x)$ and $c$ defined in \cref{sec:breaking_criteria}.
+When stopping the simulations at $t_{\text{pb}}$
+(\cref{sec:breaking_criteria}), we are interested in determining where
+the waves are when they pre-break.
+To quantify this, we first calculate the shoreline $x_{\text{shore}}$ as
+the location where the bathymetry would intersect $z=0$ if it had a
+constant slope $\beta$ without our shallow plateau.
+Then, for a given beach slope $\beta$ we can calculate the difference in
+pre-breaking location $x_{\text{pb}}$ compared to the unforced
+case $P=0$.
+We then normalize this quantity by the unforced surfzone width
+$\eval{\langle x_{\text{surfzone}} \rangle}_{P=0} \coloneqq
+\eval{x_{\text{pb}}}_{P=0} - x_{\text{shore}}$.
+This global statistic determines the variance in break locations as a
+fraction of the surfzone width.
 
-In addition to these local shape parameters defined at each location
-$x/h_0$, we also investigate global shape parameters.
-For these, we use the full width of the wave at half of the wave's
-maximum (FWHM) normalized by the local water depth $L_W/h(x)$.
+Additionally, we will investigate four more shape statistics that vary
+as the wave propagates.
+The first three are local shape parameters defined at each location $x$.
+First, we investigate the maximum height relative to the local water
+depth $\max_t(\eta)/h(x)$, with the maximum taken over time $t$ at each
+location $x$.
+Second, we use the maximum slope $\max_t(\partial \eta / \partial x)$.
+Both of these statistics contribute to the convective breaking
+criterion.
+Third, we directly investigate the maximum Froude number
+$\max_t(\Fr) = \max_t [\epsilon_0 u(x,t)/c_{\text{adi}}]$ with both
+$u(x,t)$ and $c_{\text{adi}}$ defined in \cref{sec:breaking_criteria}.
+Finally, we introduce a global shape parameter, the full width of the
+wave at half of the wave's maximum (FWHM) $L_W(t)$ normalized by the
+local water depth $L_W/h(x)$.
+For our unforced KdV solitary wave initial condition
+\cref{eq:initial_condition}, $L_W = 2 \cosh^{-1}(\sqrt{2})/\sqrt{\mu_0}$
+when non-dimensionalized by $h_0$.
 We seek to compare this global shape parameter defined at each point in
 time $t$ with the local parameters defined at each point in space.
-Therefore, we define $L_W(x)$ as the FWHM at the time $t_{\text{peak}}$
-when the peak passed location $x$.
-
-We are also interested in the location at which waves first reach the
-pre-breaking condition.
-First, we calculate the shoreline $x_{\text{shore}}$ as the location
-where the bathymetry would intersect $z=0$ if it had a constant slope
-$\beta$ without our shallow plateau.
-Then, for a given beach slope $\beta$ we can calculate the difference in
-pre-breaking location $x_{\text{pre-breaking}}$ compared to the unforced
-case $P=0$.
-We will normalize this quantity by the unforced surfzone width
-$\eval{\langle x_{\text{surfzone}} \rangle}_{P=0} \coloneqq
-x_{\text{pre-breaking}}(P=0) - x_{\text{shore}}$.
+Therefore, we define $L_W(x)$ as the $L_W(t_{\text{peak}}(x))$ at the
+time $t_{\text{peak}}(x)$ when the peak passed location $x$.
 
 \section{Results}
 \noindent
-Now, we will use the results of the numerical simulations to investigate
-the impacts of beach slope $\beta$ and wind---parameterized through a
+Now, we use the results of the numerical simulations to investigate the
+impacts of beach slope $\beta$ and wind---parameterized through a
 surface pressure magnitude $P/(\rho_w g L_0 \epsilon_0)$---on solitary
 waves.
 In particular, we are interested in qualitative descriptions of wind-
@@ -677,8 +727,8 @@ for easier comparison to experiments and observations.
   }\label{fig:snapshots_solitary}
 \end{figure}
 
-First, we will qualitatively investigate the result of the simulation
-for different pressures and slopes.
+First, we qualitatively investigate the result of the simulation for
+different pressures and slopes.
 \Cref{fig:snapshots_solitary} shows the wave profile $\eta/h_0$
 normalized by the initial depth $h_0$ as a function of distance $x/h_0$
 at three different times $t \sqrt{g/h}$.
@@ -779,7 +829,7 @@ approximately $5 h_0$.
     We only display a subset of the full spatial domain.
     The red line represents the phase speed \cref{eq:c_adiabatic} at
     each location $c_{\text{adi}}$ multiplied by pre-breaking Froude
-    number $F_{pb} = 1/3$.
+    number $\Fr_{\text{pb}} = 1/3$.
   }\label{fig:snapshots_solitary_slope_velocity}
 \end{figure}
 
@@ -806,8 +856,8 @@ for each snapshot as well as the phase speed $c_{\text{adi}}$
 \cref{eq:c_adiabatic} calculated using the maximum height
 $\max_x(\eta)$ observed at each location.
 The red line is the phase speed scaled by the pre-breaking Froude number
-$c_{\text{adi}} F_{pb}$ so that the wave is considered to be
-pre-breaking when the $u$ and $c_{\text{adi}} F_{pb}$ lines intersect.
+$c_{\text{adi}} \Fr_{\text{pb}}$ so that the wave is considered to be
+pre-breaking when the $u$ and $c_{\text{adi}} \Fr_{\text{pb}}$ lines intersect.
 The
 bottom row
 (\cref{fig:snapshots_solitary_slope_velocity:g,fig:snapshots_solitary_slope_velocity:h})
@@ -898,7 +948,7 @@ maritally suppresses the growth.
 Likewise, both the maximum slope (taken across time) $\max_t(\partial
 \eta/\partial x)$
 (\cref{fig:statistics_solitary:b})
-and Froude number $u(x)/c$
+and maximum Froude number $\max_t(\Fr) = \max_t[u(x,t)/c]$
 (\cref{fig:statistics_solitary:c})
 increase as the wave
 shoals, with the onshore/offshore winds enhancing/suppressing this
@@ -915,7 +965,7 @@ thinner waves with low rear-protrusions.
 As we did in
 \cref{fig:snapshots_solitary,fig:snapshots_solitary_slope_velocity},
 we end the simulations of \cref{fig:statistics_solitary} when the waves
-reach the convective pre-breaking Froude number $F_{pb} = 1/3$.
+reach the convective pre-breaking Froude number $\Fr_{\text{pb}} = 1/3$.
 This Froude number is denoted with a light-gray line in
 \cref{fig:statistics_solitary:c}, resulting a horizontal truncation of
 this subplot.
@@ -965,9 +1015,9 @@ strongly effected by the wind speed.
 While \cref{fig:statistics_solitary} quantified the shape statistics at
 pre-breaking, we can also directly investigate the pre-breaking wave
 shape for different values of the pressure and slope.
-In particular, we will normalize each wave profile $\eta$ at pre-breaking by
-its maximum height $\max_x(\eta)$, and we will shift the profile so that
-its position $x/h_0$ is measured relative to the peak location
+In particular, we normalize each wave profile $\eta$ at pre-breaking by
+its maximum height $\max_x(\eta)$, and we shift the profile so that its
+position $x/h_0$ is measured relative to the peak location
 $x_{\text{peak}}/h_0$.
 \Cref{fig:wave_shapes:a} depicts these overlapping, pre-breaking wave
 shapes for values of the pressure magnitude from $P/(\rho_w g L_0
@@ -1016,14 +1066,14 @@ the rear protrusion extending nearly $10 h_0$ behind the wave for $\beta
   \caption{
     The change in non-dimensional distance from shore of the first
     location where the wave reaches the convective pre-breaking
-    criterion $u(x)/c = F_{pb} = 1/3$ versus the
+    criterion $u(x)/c = \Fr_{\text{pb}} = 1/3$ versus the
     \subref{fig:break_locations:a}
     non-dimensional pressure magnitude $P/(\rho_w g L_0 \epsilon_0)$ and
     \subref{fig:break_locations:a}
     non-dimensional wind speed $U_{L_0/2}/c_0$ normalized by the
     shallow-water phase speed $c_0 = \sqrt{g h_0}$ and evaluated at a
     height of half the solitary wave width $L_0$.
-    The distance from shore $-\Delta x_{\text{pre-break}}$, relative to
+    The distance from shore $-\Delta x_{\text{pb}}$, relative to
     the unforced case $P /(\rho_w g L_0 \epsilon_0) = 0$, is
     non-dimensionalized by the surfzone width $ \eval{\langle
     x_{\text{surfzone}} \rangle}_{P=0}$ with no wind $P = 0$.
@@ -1056,20 +1106,20 @@ Then, the pre-breaking distance from shore can be expressed as a
 function of the wind speed measured in the lab frame
 \cref{fig:break_locations:b}.
 Note however that the surfzone width is still determined at $P=0$ and
-the change in pre-breaking distance $\Delta x_{\text{pre-break}}$ from
+the change in pre-breaking distance $\Delta x_{\text{pb}}$ from
 shore is measured relative to the $P=0$ pre-breaking distance.
 Pressure is the most relevant determining parameter since it is directly
 related to the growth rate, and measuring the surfzone width and $\Delta
-x_{\text{pre-break}}$ relative to $U_{L_0/2}/c_0 = 0$ would obscure the
+x_{\text{pb}}$ relative to $U_{L_0/2}/c_0 = 0$ would obscure the
 most important features.
 For instance, the change from $P$ to $U_{L_0/2}/c_0 \sim \sqrt{P}$
 transforms the initially straight lines of
 \cref{fig:break_locations:a} into pairs of upward- and downward-facing
-$\sqrt{\Delta x_{\text{pre-break}}}$ curves shifted to the right.
+$\sqrt{\Delta x_{\text{pb}}}$ curves shifted to the right.
 Furthermore, notice that all of the curves now intersect at
 $U_{L_0/2}/c_0 = 1$ compared to intersecting at $P=0$ in
 \cref{fig:break_locations:a}.
-This is because we calculated $\Delta x_{\text{pre-break}}$ relative to
+This is because we calculated $\Delta x_{\text{pb}}$ relative to
 the non-wind-forced $P=0$ pre-breaking location,
 and non-wind-forced ($P=0$) waves correspond to wind moving at the same
 speed as the wave $U_{L_0/2} = c_0$, not $U_{L_0/2} = 0$.
@@ -1184,8 +1234,9 @@ pressure $P$ is used instead.
   \item Add plot, related to one in results, but as a function of $U$
     rather than $P$ to show the difference (recreated so $U$ is
     symmetric about zero?)
+  \item Comment on size of $P$ and how it should be $\order{1}$
 \end{itemize}
-\subsection{Wave Breaking}
+\subsection{\label{sec:prebreaking} Wave Breaking}
 \noindent
 \subsubsection{Break Location}
 \noindent
@@ -1209,8 +1260,8 @@ pressure $P$ is used instead.
   \includegraphics{Froude-Dependence.eps}
   \caption{
     The contributions of each term to the total Froude number
-    $u(x)/c$ \cref{eq:water_velocity} versus non-dimensional distance
-    $x/h_0$.
+    $\Fr = u(x)/c$ \cref{eq:water_velocity} versus non-dimensional
+    distance $x/h_0$.
     The linear term corresponds to $\epsilon_0 = \mu_0 = P = \gamma_0 = 0$,
     the higher-order terms are the contribution from $\epsilon_0 \neq 0$
     and $\mu_0 \neq 0$, the pressure term is the contribution from $P
@@ -1222,7 +1273,7 @@ pressure $P$ is used instead.
     slope $\dv*{h}{x} = 0.015$ and
     pressure magnitude $P / (\rho_w g L_0 \epsilon_0: = 0.05$.
     The gray line at $u/c = 1/3$ represents the pre-breaking Froude
-    number $F_{pb}$.
+    number $\Fr_{\text{pb}}$.
   }\label{fig:froude}
 \end{figure}
 
