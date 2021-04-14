@@ -4958,6 +4958,8 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
 
     print('Prebreaking relative heights: '+\
             str(data_arrays[0]['max(eta)/h(x)'].max('x/h').values))
+    print('Prebreaking max slopes: '+\
+            str(data_arrays[0]['d(eta)/dx'].max('x/h').values))
 
     for var in ['max(eta)/h(x)','d(eta)/dx', 'x_fwhm/h(x)']:
         # Get first value
