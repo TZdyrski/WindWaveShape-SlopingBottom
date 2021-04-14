@@ -826,9 +826,9 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     if plot_max_height:
         ax_ylabel_list.append('Height'+'\n'+r'$\max_t(\eta)/h_0$')
     if plot_max_relative_height:
-        ax_ylabel_list.append('Relative'+'\n'+'Height'+'\n'+r'$\max_t(\eta)/h(x)$')
+        ax_ylabel_list.append('Relative'+'\n'+'Height'+'\n'+r'$\max_t(\eta) / h(x)$')
     if plot_max_slope:
-        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\max_t(\abs{{\partial \eta / \partial x}})$')
+        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\max_t\abs{{\pdv{{\eta}}{{x}}}}$')
     if plot_peak_time:
         ax_ylabel_list.append('Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
     if plot_peak_speed_integrated is None:
