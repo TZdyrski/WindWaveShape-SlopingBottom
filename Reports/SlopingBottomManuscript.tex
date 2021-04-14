@@ -442,7 +442,8 @@ solitary waves on a flat-bottom depending on the water velocity $u(x,t)$
 at the surface and the phase speed $c$.
 They utilized the local Froude number $\Fr \coloneqq \epsilon_0
 u(x,t)/c$, with the $\epsilon_0$ coming from non-dimensionalization,
-and defined convective breaking to occur wherever $\max_x(\Fr) = 1$.
+and defined convective breaking to occur wherever $\max_x(\Fr) = 1$,
+where $\max_x$ represents the maximum over $x$.
 However, when the solitary wave propagates on a slope, the wave evolves
 over time and the phase speed can be ambiguous.
 One option is to use the adiabatic approximation derived by
@@ -612,9 +613,10 @@ shoaling on a slope.
 Finally, the simulation reproduced the finding of
 \citet{knowles2018shoaling} that small waves ($\epsilon_0 \ll 1$) on weak
 slopes ($\gamma_0 \ll 1$) yields Green's Law for the wave height $H(x)
-\coloneqq \max_t (\eta) \propto h(x)^{1/4}$, while moderate waves
-($\epsilon_0 < 1$) on very weak slopes ($\gamma_0 \lll 1$) gives
-Miles' adiabatic law $H(x) \propto h(x)^{-1}$~\citep{miles1983solitary}.
+\coloneqq \max_t (\eta) \propto h(x)^{1/4}$ (with $\max_t$ the maximum
+over time $t$), while moderate waves ($\epsilon_0 < 1$) on very weak
+slopes ($\gamma_0 \lll 1$) gives Miles' adiabatic law $H(x) \propto
+h(x)^{-1}$~\citep{miles1983solitary}.
 
 The vKdV--Burgers equation \cref{eq:vckdv_burgers} is determined
 by two non-dimensional parameter groups: the pressure term $P_0$ and the
@@ -654,8 +656,7 @@ Additionally, we will investigate four more shape statistics that vary
 as the wave propagates.
 The first three are local shape parameters defined at each location $x$.
 First, we investigate the maximum height relative to the local water
-depth $\max_t(\eta)/h(x)$, with the maximum taken over time $t$ at each
-location $x$.
+depth $\max_t(\eta)/h(x)$ at each location $x$.
 Second, we use the maximum slope $\max_t(\abs{\partial \eta / \partial
 x})$.
 Both of these statistics contribute to the convective breaking
@@ -902,16 +903,16 @@ profile, slope, and water velocity, we can also quantify the change of
 shape parameters as the wave shoals.
 Specifically, we include a variety of onshore ($P>0$) and offshore
 ($P<0$) wind speeds of various strengths.
-First, we consider the maximum (taken across time) height at a fixed
-location $\max_t(\eta)$ normalized by the local water depth $h(x)$
+First, we consider the maximum height at a fixed location $\max_t(\eta)$
+normalized by the local water depth $h(x)$
 (\cref{fig:statistics_solitary:b}).
 Far offshore $x<0$, all the runs begin at $\max_t(\eta)/h(x) = \epsilon_0
 = 0.2$ and increase as the waves shoal.
 While even the unforced case ($P=0$, black) grows as it shoals,
 the onshore winds cause the waves to grow faster while the offshore wind
 maritally suppresses the growth.
-Likewise, both the maximum slope (taken across time)
-$\max_t(\abs{\partial \eta/\partial x})$
+Likewise, both the maximum slope $\max_t(\abs{\partial \eta/\partial
+x})$
 (\cref{fig:statistics_solitary:c})
 and maximum Froude number $\max_t(\Fr) = \max_t[u(x,t)/c_{\text{adi}}]$
 (\cref{fig:statistics_solitary:a})
