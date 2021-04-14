@@ -2872,9 +2872,9 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     subplot_adjust_params = {'left' : 0.15, 'right' : 0.99,
             'wspace' : 0.15}
 
-    ax_title = np.array([[r'Onshore Wind $P_0>0$',r'Onshore Wind $P_0>0$'],
-        [r'Unforced $P_0=0$',r'Unforced $P_0=0$'],
-        [r'Offshore Wind $P_0<0$',r'Offshore Wind $P_0<0$']])
+    ax_title = np.array([[r'Onshore Wind $P>0$',r'Onshore Wind $P>0$'],
+        [r'Unforced $P=0$',r'Unforced $P=0$'],
+        [r'Offshore Wind $P<0$',r'Offshore Wind $P<0$']])
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             ax_title=ax_title, show_title=True,
@@ -3092,7 +3092,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     subplot_adjust_params = {'left' : 0.15, 'right' : 0.99,
             'wspace' : 0.15}
 
-    ax_title = np.array([[r'Onshore Wind $P_0>0$',r'Offshore Wind $P_0<0$'], ['',''], ['','']])
+    ax_title = np.array([[r'Onshore Wind $P>0$',r'Offshore Wind $P<0$'], ['',''], ['','']])
 
     # Redefine time so t=0 at first snapshot
     initial_time = data_arrays[0,0]['t*sqrt(g/h)'][0]
