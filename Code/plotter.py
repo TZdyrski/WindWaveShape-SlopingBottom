@@ -4929,6 +4929,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     for ix in range(ax.shape[1]):
         ax[1,ix].set_ylim(bottom=0)
         ax[2,ix].set_ylim(bottom=0)
+        ax[3,ix].set_ylim(top=4.9)
         ax[-1,ix].set_ylim(bottom=-1.1,top=0)
         ax[0,ix].set_xlim(left=-3)
 
