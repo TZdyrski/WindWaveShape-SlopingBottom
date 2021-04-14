@@ -602,10 +602,10 @@ For numerical stability, we included a biviscosity $\nu_{\text{bi}}
 \partial_x^4 \eta_0$ with $\nu_{\text{bi}} = \num{1e-3}$.
 
 We validated the solver against the unforced, flat-bottom analytical
-solution and had a normalized root-mean-square error of \num{1.2e-2}
+solution and had a normalized root-mean-square error of \num{4.8e-2}
 after $t = 77$ as well as a normalized wave height change of
 $1-\bqty{\max(\eta_0) - \min(\eta_0)}/\allowbreak
-\bqty{\max(\eta^{(0)}_0) - \min(\eta^{(0)}_0)} = \num{4.5e-3}$.
+\bqty{\max(\eta^{(0)}_0) - \min(\eta^{(0)}_0)} = \num{3.5e-2}$.
 Furthermore, the results were qualitatively consistent with the
 simulations of \citet{knowles2018shoaling} of an unforced solitary wave
 shoaling on a slope.
@@ -934,18 +934,15 @@ Similarly, since $u \propto \eta$ to leading order, the relative height
 subplot (\cref{fig:statistics_solitary:b}) is also truncated nearly
 horizontally, with all waves pre-breaking at approximately the same
 height of \num{0.42}.
-However, the wind induces a significant change in the maximum slope at
-pre-breaking (\cref{fig:statistics_solitary:c}).
-For our parameters, the maximum slope $\max_t(\abs{\partial
-\eta/\partial x})$ changes over \SI{80}{\percent} more for onshore
-$P=0.05$ than offshore $P=-0.05$ from start to pre-breaking.
-Likewise, the full width at half maximum $L_W/h(x)$ changes nearly
-\SI{60}{\percent} more for $P=0.05$ compared to $P=-0.05$ from start to
-pre-breaking.
-Hence, while the relative height at pre-breaking is largely similar for
-all the wind speeds, the maximum slope and $L_W$ at pre-breaking are
-strongly affected by the wind speed indicating wind effects on shoaling
-shape.
+Likewise, the maximum slope $\max_t(\abs{\partial
+\eta/\partial x})$ at pre-breaking is approximately \num{0.15} for all
+pressure magnitudes (\cref{fig:statistics_solitary:c}).
+However, the wind induces a significant change in FWHM $L_W/h(x)$.
+For our parameters, $L_W/h(x)$ changes nearly \SI{60}{\percent} more for
+onshore $P=0.05$ than offshore $P=-0.05$ from start to pre-breaking.
+Hence, while the relative height and slope at pre-breaking are largely similar for
+all the wind speeds, the FWHM at pre-breaking is strongly affected by
+the wind speed indicating wind effects on shoaling shape.
 
 \begin{figure}
   \centering
@@ -967,7 +964,7 @@ In particular, we investigate how the surfzone width varies as a
 function of pressure $P/(\rho_w g L_0 \epsilon_0)$ for four different
 values of the beach slope $\beta$.
 We notice that the fractional change in the surfzone width depends
-linearly on the pressure magnitude (with residuals less than \num{3e-4}
+linearly on the pressure magnitude (with residuals less than \num{4e-4}
 for all slopes), and smaller beach slopes $\beta$ cause the wind to have
 a greater effect on the surfzone width.
 Furthermore, this change is relatively large for the weakest beach
