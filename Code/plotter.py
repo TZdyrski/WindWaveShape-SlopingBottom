@@ -2947,6 +2947,8 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     ax_ylabel = np.empty((3,2), dtype=object)
     c_arrays = np.empty((1,2), dtype=object)
     y_pb_arrays = np.empty((1,2),dtype=object)
+    slope_max_arrays = np.empty((1,2),dtype=object)
+    u_max_arrays = np.empty((1,2),dtype=object)
 
     P = float(kwargs.get('P'))
 
@@ -2997,6 +2999,10 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
 
             data_array_list.append(slope_array)
 
+            # Save slope maximums
+            slope_max_coords = xr.ufuncs.fabs(slope_array).idxmax(dim='x/h')
+            slope_max_arrays[0,indx_num] = slope_array.sel({'x/h':slope_max_coords})
+
         # Did we calculate water velocities?
         try:
             velocity_filename = data_csv.find_filenames(load_prefix,
@@ -3033,6 +3039,10 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
 
             # Append y-label
             ax_ylabel_list.append(r'Water'+'\n'+r'Velocity $u/\sqrt{{g h_0}}$')
+
+            # Save u maximums
+            u_max_coords = velocity_array.idxmax(dim='x/h')
+            u_max_arrays[0,indx_num] = velocity_array.sel({'x/h':u_max_coords})
 
             # Add phase speed
             # Did we calculate maximum?
@@ -3125,6 +3135,10 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
 
         # Mark y_pb
         ax[0,ix].plot(y_pb_arrays[0,ix]['x/h'], y_pb_arrays[0,ix], 'x')
+        # Mark max(abs(d(eta)/dx))
+        ax[1,ix].plot(slope_max_arrays[0,ix]['x/h'], slope_max_arrays[0,ix], 's')
+        # Mark max(u)
+        ax[2,ix].plot(u_max_arrays[0,ix]['x/h'], u_max_arrays[0,ix], 'v')
 
         # Add legend
         lines = ax[0,ix].get_lines()
