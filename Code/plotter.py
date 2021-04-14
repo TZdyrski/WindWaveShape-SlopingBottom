@@ -3908,6 +3908,9 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         # slope = 0.005 seems to be weird; don't use it
         if np.isclose(data_array.attrs['slope'], 0.005):
             continue
+        # The plot is crowded enough, so drop P=+/- 0.003125
+        if np.isclose(np.abs(data_array.attrs['P']), 0.003125):
+            continue
 
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
