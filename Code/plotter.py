@@ -4956,6 +4956,8 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         ax[-1,ix].set_ylim(bottom=-1.1,top=0)
         ax[0,ix].set_xlim(left=-3)
 
+    print('Initial Froude numbers: '+\
+            str(data_arrays[0]['froude'].bfill('x/h')[{'x/h':0}].values))
     print('Prebreaking relative heights: '+\
             str(data_arrays[0]['max(eta)/h(x)'].max('x/h').values))
     print('Prebreaking max slopes: '+\
