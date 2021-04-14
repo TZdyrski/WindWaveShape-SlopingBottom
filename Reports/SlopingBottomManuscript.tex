@@ -1193,9 +1193,12 @@ shape change.
 ,0])^(0.5))^(0.5))
   \end{spreadtab}
   \caption{
-    Wind speeds as functions of $\epsilon_0$, $h$, and $P /(\epsilon_0
-    \rho_w g L_0)$ for $\rho_a/\rho_w = \num{\rhoaOnrhow}$, $g =
-    \SI{\gVal}{\meter\per\second\squared}$, and $H_0 = \HVal$.
+    Wind speeds as functions of $\epsilon_0$, $h$, and $P /(\rho_w g L_0
+    \epsilon_0)$.
+    $U_{\text{onshore}}$ correspond to $P>0$ and $U_{\text{offshore}}$
+    to $P<0$.
+    The conversion from $P/(\rho_w g L_0 \epsilon_0)$ to $U$ is given in
+    \cref{eq:wind_speed}.
   }
   \label{tab:wind_speeds}
   \undef\gVal
@@ -1227,6 +1230,19 @@ shape change.
     rather than $P$ to show the difference (recreated so $U$ is
     symmetric about zero?)
   \item Comment on size of $P$ and how it should be $\order{1}$
+\begin{equation}
+  \begin{split}
+    U_{\lambda/2} &= U_{\pi h/\sqrt{\mu_E}}
+  = \sqrt{gh}\pqty{1 \pm
+    \sqrt{\frac{1}{5} \abs{\frac{P}{\epsilon \rho_w g h_0}}
+    \frac{\rho_w}{\rho_a} \frac{2}{4.91}}}
+  \\ &=
+  \sqrt{gh}\pqty{1 \pm
+    \sqrt{\frac{1}{5} \abs{\frac{P}{\epsilon \rho_w g L_0}}
+    \frac{\rho_w}{\rho_a} \frac{2}{4.91 \sqrt{3 H_0 \epsilon/4}}}} \,.
+  \end{split}
+  \label{eq:wind_speed}
+\end{equation}
 \end{itemize}
 \subsection{\label{sec:prebreaking} Wave Breaking}
 \noindent
