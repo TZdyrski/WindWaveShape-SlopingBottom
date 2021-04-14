@@ -3907,7 +3907,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
             allow_multiple_files=True)
 
     # Arrange data and parameters into 2d array for plotting
-    data_arrays = np.empty((2,1),dtype=object)
+    data_arrays = np.empty((3,1),dtype=object)
 
     data_array_list = []
     P_val_list = []
@@ -4011,6 +4011,11 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[1,0] = data_arrays[1,0].drop('P')
     data_arrays[1,0] = data_arrays[1,0].sortby('slope')
 
+    data_arrays[2,0] = data_arrays[0,0].sel({'P':-kwargs_orig['P']})
+    data_arrays[2,0].attrs['P'] = data_arrays[2,0]['P'].data
+    data_arrays[2,0] = data_arrays[2,0].drop('P')
+    data_arrays[2,0] = data_arrays[2,0].sortby('slope')
+
     data_arrays[0,0] = data_arrays[0,0].sel({'slope':kwargs_orig['slope']})
     data_arrays[0,0].attrs['slope'] = data_arrays[0,0]['slope'].data
     data_arrays[0,0] = data_arrays[0,0].drop('slope')
@@ -4021,11 +4026,15 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
     ax_xlabel = r'Distance $(x-x_{{\text{{pb}}}})/h_0$'
     ax_ylabel = 'Normalized'+'\n'+r'profile'+'\n'+r'$\eta / \max_x(\eta)$'
 
-    color_class = ['cyclic', 'sequential']
+    color_class = ['cyclic', 'sequential', 'sequential']
+
+    ax_title = atleast_2d(np.array([r'Slope $\beta = {slope}$',
+        r'Onshore Wind $P>0$', r'Offshore Wind $P<0$']))
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             show_inflection_points=False, x_coordinate=x_coordinate,
             wind_arrows=False, ax_xlabel=ax_xlabel, ax_ylabel=ax_ylabel,
+            ax_title=ax_title, show_title=True,
             plot_bathymetry=False, sort_lines=False, show_legend=False,
             adjust_ax_lims=False,
             color_class=color_class,
@@ -4042,7 +4051,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         title = {'P' : r'Pressure Magnitude'+' '+ \
                 r'$P /(\rho_w g L_0 \epsilon_0)$',
                 'slope' : r'Slope $\beta$'}[var]
-        bbox_to_anchor = {'P' : (0.796,1), 'slope' : (0.796,0.5)}[var]
+        bbox_to_anchor = {'P' : (0.796,0.8), 'slope' : (0.796,0.45)}[var]
         legend = fig.legend(lines,
                 round_sig_figs(data_arrays[iy,ix].coords[var]),
                 title=title, ncol=2, loc='upper center',
