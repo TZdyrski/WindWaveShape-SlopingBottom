@@ -1112,11 +1112,12 @@ shape change.
   \centering
   \renewcommand\STprintnum[1]{\num[round-mode=figures, round-precision=2]{#1}}
   \newcommand\gVal{9.8}
+  \newcommand\epsVal{0.2}
   \newcommand\rhoaOnrhow{0.0011225}
   \newcommand\HVal{1}
   \FPeval{\muOnEps}{3/4*\HVal}
-  \begin{spreadtab}{{tabular}{ c c || c | c c || c | c c }}
-    @ $\epsilon_0$ & @ $\abs{P / (\rho_w g L_0 \epsilon_0)}$
+  \begin{spreadtab}{{tabular}{ c || c | c c || c | c c }}
+    @ @ $\abs{P / (\rho_w g L_0 \epsilon_0)}$
                & @ $h [\si{\meter}]$
                & @ $U_{\text{onshore}} [\si{\meter\per\second}]$
                & @ $U_{\text{offshore}} [\si{\meter\per\second}]$
@@ -1125,77 +1126,79 @@ shape change.
                & @ $U_{\text{offshore}} [\si{\meter\per\second}]$
                \\
     \hline
-    0.2 & 0
+    0
         & 2.5
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-3
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-4
-,0])^(0.5))^(0.5))
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
         & 1.0
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-6
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-7
-,0])^(0.5))^(0.5)) \\
-    0.2 & 0.003125
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5)) \\
+    0.003125
         & 2.5
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-3
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-4
-,0])^(0.5))^(0.5))
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
         & 1.0
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-6
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-7
-,0])^(0.5))^(0.5)) \\
-    0.2 & 0.00625
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5)) \\
+    0.00625
         & 2.5
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-3
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-4
-,0])^(0.5))^(0.5))
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
         & 1.0
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-6
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-7
-,0])^(0.5))^(0.5)) \\
-    0.2 & 0.0125
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5)) \\
+    0.0125
         & 2.5
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-3
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-4
-,0])^(0.5))^(0.5))
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
         & 1.0
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-6
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-7
-,0])^(0.5))^(0.5)) \\
-    0.2 & 0.025
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5)) \\
+    0.025
         & 2.5
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-3
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-4
-,0])^(0.5))^(0.5))
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
         & 1.0
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-6
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-7
-,0])^(0.5))^(0.5)) \\
-    0.2 & 0.05
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5)) \\
+    0.05
         & 2.5
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-3
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-4
-,0])^(0.5))^(0.5))
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-2,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-3,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
         & 1.0
-        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-6
-,0])^(0.5))^(0.5))
-        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*[-7
-,0])^(0.5))^(0.5))
+        & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
+        & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
+)^(0.5))^(0.5))
   \end{spreadtab}
   \caption{
-    Wind speeds as functions of $\epsilon_0$, $h$, and $P /(\rho_w g L_0
-    \epsilon_0)$.
-    $U_{\text{onshore}}$ correspond to $P>0$ and $U_{\text{offshore}}$
+    Wind speeds as functions of pressure $P /(\rho_w g L_0 \epsilon_0)$
+    and local depth $h$ for solitary waves $\eta = \epsilon_0 h
+    \sech^2(\sqrt{3 \epsilon_0/4} x/h)$, which is the dimensional form of
+    \cref{eq:initial_condition}, with $\epsilon_0 = \epsVal$.
+    $U_{\text{onshore}}$ corresponds to $P>0$ and $U_{\text{offshore}}$
     to $P<0$.
     The conversion from $P/(\rho_w g L_0 \epsilon_0)$ to $U$ is given in
     \cref{eq:wind_speed}.
