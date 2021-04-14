@@ -4309,13 +4309,46 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
         if np.isclose(data_array.attrs['slope'], 0.005):
             continue
 
-        P_val_list.append(data_array.attrs['P'])
-        slope_val_list.append(data_array.attrs['slope'])
-
         # We already trimmed the results to pre-breaking, so take the
         # final time
         data_array = data_array[{'t*sqrt(g/h)':-1}]
         data_array = data_array.drop('t*sqrt(g/h)')
+
+        # Change x-coordinate from P to U
+        rho_a_on_rho_w = 1.225e-3
+        mu = data_array.attrs['mu']
+        eps_on_eps_0 = data_array.max(dim='x/h')/\
+                (data_array.attrs['eps']*data_array.attrs.get('height',1))
+        peak_location = data_array.idxmax(dim='x/h')
+        h_peak_on_h_0 = xr.apply_ufunc(depth,
+                            data_array.sel({'x/h':peak_location})['x/h']*np.sqrt(data_array.attrs['mu']),
+                            kwargs={
+                            'slope' : data_array.attrs['slope'],
+                            'mu' : data_array.attrs['mu'],
+                            'mirror_domain_boundary' :
+                                data_array.attrs.get('mirror_domain_boundary', None),
+                            **({'shelf_break' :
+                                data_array.attrs.get('shelf_break',
+                                    None)} if
+                                data_array.attrs.get('shelf_break',
+                                    None) is not None else {}),
+                            **({'slope_break_param' :
+                                data_array.attrs.get('slope_break_param',
+                                    None)} if
+                                data_array.attrs.get('slope_break_param',
+                                    None) is not None else {}),
+                            **({'min_depth' :
+                                data_array.attrs.get('min_depth', None)}
+                                if data_array.attrs.get('min_depth',
+                                    None) is not None else {})
+                            },
+                            vectorize=True)
+        U_on_c = 1+np.sqrt(1/5*np.abs(data_array.attrs['P'])\
+                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu)/eps_on_eps_0/h_peak_on_h_0)\
+                        *np.sign(data_array.attrs['P'])
+
+        P_val_list.append(U_on_c)
+        slope_val_list.append(data_array.attrs['slope'])
 
         data_array_list.append(data_array)
 
@@ -4331,7 +4364,7 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
 
         data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
                 dim=xr.DataArray(P_val_matching_slope_list,
-                name='P', dims='P'))
+                name='U/c', dims='U/c'))
         data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
 
     # Concat along slope
@@ -4344,17 +4377,6 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
     # Remove P parameter attribute
     data_arrays[0,0].attrs.pop('P', None)
     data_arrays[0,0].attrs.pop('slope', None)
-
-    # Change x-coordinate from P to U
-    rho_a_on_rho_w = 1.225e-3
-    mu = data_arrays[0,0].attrs['mu']
-    data_arrays[0,0] = data_arrays[0,0].assign_coords(
-            {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(data_arrays[0,0]['P'])\
-                    /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
-                    *np.sign(data_arrays[0,0]['P']))})
-    data_arrays[0,0] = data_arrays[0,0].swap_dims({'P':'U/c'})
-    data_arrays[0,0] = data_arrays[0,0].drop('P')
-    data_arrays[0,0] = data_arrays[0,0].sortby('U/c')
 
     # Determine where on the wave the pre-breaking condition is met;
     # note that these final snapshots were chosen so that max(Froude) on
@@ -4414,10 +4436,11 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
     / np.sqrt(data_arrays[0,0].attrs['mu'])
 
     # Calculate surfzone width
-    surfzone_width = break_locations-shoreline.sel({'U/c':0}, method='nearest')
+    # Interpolate the nan's otherwise the sel will return nan
+    surfzone_width = break_locations-shoreline.interpolate_na('U/c', method='linear').sel({'U/c':0}, method='nearest')
     fractional_surfzone_width_change = (surfzone_width -
-            surfzone_width.sel({'U/c':0},
-                method='nearest'))/surfzone_width.sel({'U/c':0},
+            surfzone_width.interpolate_na('U/c', method='linear').sel({'U/c':0},
+                method='nearest'))/surfzone_width.interpolate_na('U/c', method='linear').sel({'U/c':0},
                 method='nearest')
 
     attrs = data_arrays[0,0].attrs
