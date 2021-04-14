@@ -683,7 +683,7 @@ time $t$ with the local parameters defined at each point in space.
 Therefore, we define $L_W(x) = L_W(t_{\text{peak}}(x))$ at the
 time $t_{\text{peak}}(x)$ when the peak passed location $x$.
 
-\section{Results}
+\section{\label{sec:results} Results}
 \noindent
 Now, we use the results of the numerical simulations to investigate the
 effect of wind on solitary wave shoaling.
@@ -1104,9 +1104,76 @@ implying that stronger shoaling partially suppresses the wind-induced
 shape change.
 
 \section{Discussion}
-\noindent
 \subsection{\label{sec:press_mag} Wind Speed}
 \noindent
+Our derivation in \cref{sec:derivation} coupled wind to the wave's
+motion through the use of a surface pressure \cref{eq:press_def}.
+We then derived a vKdV--Burgers equation \cref{eq:vckdvb_lab_frame} where
+the wind-induced term was dependent on the pressure magnitude constant
+$P/(\rho_w g L_0 \epsilon_0)$, and we analyzed the evolution and
+pre-breaking of solitary waves parameterized by different values of $P$
+(\cref{sec:results}).
+While the usage of $P$ was the most natural since it is the physical
+coupling between wind and waves (in the absence of viscous tangential
+stress), measuring the surface pressure is challenging in field
+observations or lab
+experiments~\citep[\eg][]{donelan2006wave,buckley2019turbulent}.
+\textbf{TODO: is TKE in \citet{buckley2019turbulent} a proxy for $P$?}
+Therefore, we can also consider the evolution and pre-breaking of the
+shoaling solitary waves as a function of the wind speed $U_z$ measured
+in the lab frame at a height $z$.
+\Citet{zdyrski2021wind} a surface pressure acting on the dimesional form
+of the same KdV solitary wave initial condition we used
+\cref{eq:initial_condition},
+\begin{equation}
+  \eta = \epsilon h \sech^2\pqty{\sqrt{\frac{3 \epsilon}{4}}
+    \frac{x}{h}}^2 \,.
+\end{equation}
+The used energy growth rate considerations and a non-separated
+parameterization by \citet{donelan2006wave} for periodic, shallow-water
+waves to derive the wind speed at a height $z=L/2 =
+1/\sqrt{3 \epsilon}$:
+\begin{equation}
+  U_{1/\sqrt{3 \epsilon}}
+  = \sqrt{gh}\pqty{1 \pm
+    \sqrt{\frac{1}{5} \abs{\frac{P}{\rho_w g h \epsilon}}
+    \frac{\rho_w}{\rho_a} \frac{2}{4.91}}}
+\end{equation}
+Note that the radicand differs by a factor of \num{2} from their result
+owing to the different definitions of $\epsilon_0$.
+While this was originally derived for flat-bottomed KdV solitary waves
+\cref{eq:initial_condition} the choice $\gamma = L_0/L_b \ll 1$ implies
+that the bathymetry is approximately flat over the wave's width $2 L_0$.
+Therefore, we use \cref{eq:wind_speed} to approximate the wind speed for
+a sloping bathymetry where $\epsilon$ and $h$ may be slowly varying.
+However, this means the non-dimensional pressure $P/(\rho_w g h
+\epsilon)$ will be slowly varying, but we utilized a fixed
+non-dimensional pressure referenced to the initial depth $h_0$ and
+height $\epsilon_0$.
+Multiplying and dividing the radicand by $\epsilon_0 h_0$ yields the
+wind speed for variable depth $h$ and height $h_0$ in terms of the
+pressure measured at a reference depth and height $P/(\rho_w g h_0
+\epsilon_0)$:
+\begin{equation}
+  \frac{U_{1/\sqrt{3 \epsilon}}}{\sqrt{gh}}
+  = 1 \pm
+    \sqrt{\frac{1}{5} \abs{\frac{P}{\rho_w g h_0 \epsilon_0}}
+    \frac{\rho_w}{\rho_a} \frac{2}{4.91}
+    \frac{\epsilon_0 h_0}{\epsilon h}}
+  = 1 \pm
+    \sqrt{\frac{1}{5} \abs{\frac{P}{\rho_w g L_0 \epsilon_0}}
+    \frac{\rho_w}{\rho_a} \frac{4}{4.91 \sqrt{3 \epsilon_0}}
+    \frac{\epsilon_0 h_0}{\epsilon h}} \,,
+  \label{eq:wind_speed}
+\end{equation}
+where we used $h_0/L_0 = \sqrt{\mu_0} = \sqrt{3 \epsilon_0/4}$ in the
+second equality.
+Using \cref{eq:wind_speed}, we can translate between the pressure
+$P/(\rho_w g h_0 \epsilon_0)$ and the wind speed $U$, and
+\cref{tab:wind_speeds} show the onshore $P>0$ and offshore $P<0$ wind
+speeds corresponding to the pressures used in our simulations for two
+representative depths $h_0$.
+
 \begin{table}
   \centering
   \renewcommand\STprintnum[1]{\num[round-mode=figures, round-precision=2]{#1}}
@@ -1117,10 +1184,10 @@ shape change.
   \FPeval{\muOnEps}{3/4*\HVal}
   \begin{spreadtab}{{tabular}{ c || c | c c || c | c c }}
     @ @ $\abs{P / (\rho_w g L_0 \epsilon_0)}$
-               & @ $h [\si{\meter}]$
+               & @ $h_0 [\si{\meter}]$
                & @ $U_{\text{onshore}} [\si{\meter\per\second}]$
                & @ $U_{\text{offshore}} [\si{\meter\per\second}]$
-               & @ $h [\si{\meter}]$
+               & @ $h_0 [\si{\meter}]$
                & @ $U_{\text{onshore}} [\si{\meter\per\second}]$
                & @ $U_{\text{offshore}} [\si{\meter\per\second}]$
                \\
@@ -1194,8 +1261,8 @@ shape change.
   \end{spreadtab}
   \caption{
     Wind speeds as functions of pressure $P /(\rho_w g L_0 \epsilon_0)$
-    and local depth $h$ for solitary waves $\eta = \epsilon_0 h
-    \sech^2(\sqrt{3 \epsilon_0/4} x/h)$, which is the dimensional form of
+    and local depth $h_0$ for solitary waves $\eta = \epsilon_0 h_0
+    \sech^2(\sqrt{3 \epsilon_0/4} x/h_0)$, which is the dimensional form of
     \cref{eq:initial_condition}, with $\epsilon_0 = \epsVal$.
     $U_{\text{onshore}}$ corresponds to $P>0$ and $U_{\text{offshore}}$
     to $P<0$.
@@ -1206,6 +1273,22 @@ shape change.
   \undef\gVal
   \undef\rhoaOnrhow
 \end{table}
+
+Notice that unforced waves with $P=0$ correspond to a wind speed of
+$U_{L_0/2} = \sqrt{g h}$, or a wind that is moving with the wave at its
+linear phase speed $c_0 = \sqrt{g h}$.
+In particular, this means that onshore $P>0$ and offshore $P<0$ winds
+with the same pressure magnitude $\abs{P}$ will have different wind
+speed magnitudes $\abs{U}$.
+Additionally, note that as the wave shoals, $h$ and $\epsilon$ change.
+The largest effect of shoaling on the wind speed occurs in the decrease
+of the phase speed $U \propto \sqrt{gh}$, with higher-order coming from
+the $1/(\epsilon h)$ dependence of the radicand.
+Interestingly, for moderate waves on very weak slopes that satisfy
+Miles' adiabatic law~\citep{miles1983solitary}, $\epsilon \propto
+h^{-1}$, so the radicand as constant during shoaling and the only change
+to $U$ comes from the changing phase speed $\sqrt{gh}$.
+
 \begin{figure}
   \centering
   \includegraphics{Break-Locations-U.eps}
@@ -1232,19 +1315,6 @@ shape change.
     rather than $P$ to show the difference (recreated so $U$ is
     symmetric about zero?)
   \item Comment on size of $P$ and how it should be $\order{1}$
-\begin{equation}
-  \begin{split}
-    U_{\lambda/2} &= U_{\pi h/\sqrt{\mu_E}}
-  = \sqrt{gh}\pqty{1 \pm
-    \sqrt{\frac{1}{5} \abs{\frac{P}{\epsilon \rho_w g h_0}}
-    \frac{\rho_w}{\rho_a} \frac{2}{4.91}}}
-  \\ &=
-  \sqrt{gh}\pqty{1 \pm
-    \sqrt{\frac{1}{5} \abs{\frac{P}{\epsilon \rho_w g L_0}}
-    \frac{\rho_w}{\rho_a} \frac{2}{4.91 \sqrt{3 H_0 \epsilon/4}}}} \,.
-  \end{split}
-  \label{eq:wind_speed}
-\end{equation}
 \end{itemize}
 \subsection{\label{sec:prebreaking} Wave Breaking}
 \noindent
