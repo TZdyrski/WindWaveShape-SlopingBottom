@@ -656,7 +656,8 @@ The first three are local shape parameters defined at each location $x$.
 First, we investigate the maximum height relative to the local water
 depth $\max_t(\eta)/h(x)$, with the maximum taken over time $t$ at each
 location $x$.
-Second, we use the maximum slope $\max_t(\partial \eta / \partial x)$.
+Second, we use the maximum slope $\max_t(\abs{\partial \eta / \partial
+x})$.
 Both of these statistics contribute to the convective breaking
 criterion.
 Third, we directly investigate the maximum Froude number
@@ -867,7 +868,7 @@ convective pre-breaking.
     maximum height normalized by the local water depth
     $\max_t(\eta)/h(x)$,
     (\subref{fig:statistics_solitary:c})
-    maximum slope $\max_t(\partial \eta/\partial x)$
+    maximum slope $\max_t(\abs{\partial \eta/\partial x})$
     and
     (\subref{fig:statistics_solitary:d})
     full width (at) half maximum normalized by the local water depth
@@ -898,8 +899,8 @@ Far offshore $x<0$, all the runs begin at $\max_t(\eta)/h(x) = \epsilon_0
 While even the unforced case ($P=0$, black) grows as it shoals,
 the onshore winds cause the waves to grow faster while the offshore wind
 maritally suppresses the growth.
-Likewise, both the maximum slope (taken across time) $\max_t(\partial
-\eta/\partial x)$
+Likewise, both the maximum slope (taken across time)
+$\max_t(\abs{\partial \eta/\partial x})$
 (\cref{fig:statistics_solitary:c})
 and maximum Froude number $\max_t(\Fr) = \max_t[u(x,t)/c]$
 (\cref{fig:statistics_solitary:a})
@@ -924,8 +925,8 @@ horizontally, with all waves pre-breaking at approximately the same
 height of \num{0.42}.
 However, the wind induces a significant change in the maximum slope at
 pre-breaking (\cref{fig:statistics_solitary:c}).
-For our parameters, the maximum slope $\max_t(\partial
-\eta/\partial x)$ changes over \SI{80}{\percent} more for onshore
+For our parameters, the maximum slope $\max_t(\abs{\partial
+\eta/\partial x})$ changes over \SI{80}{\percent} more for onshore
 $P=0.05$ than offshore $P=-0.05$ from start to pre-breaking.
 Likewise, the full width at half maximum $L_W/h(x)$ changes nearly
 \SI{60}{\percent} more for $P=0.05$ compared to $P=-0.05$ from start to
