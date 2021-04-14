@@ -73,7 +73,7 @@ model setup}
 We simplify the problem by considering incompressible, irrotational,
 inviscid flows and neglecting surface tension.
 In addition, we restrict our attention to planar, two-dimensional waves
-traveling in the $+x$-direction.
+propagating in the $+x$-direction.
 We choose the $z = 0$ datum at the mean water level and impose a bottom
 bathymetry at $z = -h(x)$.
 The standard incompressibility, bottom boundary, kinematic boundary
@@ -138,8 +138,8 @@ The bathymetry then smoothly transitions to a flat plateau \num{40}
 units long followed by a downward slope with slope $-\beta$.
 Finally, there is another flat section at a depth of $h_0 = 1$ before
 the domain wraps periodically.
-We have also labeled the beach width $L_b \coloneqq h_0/\beta$ in
-\cref{fig:schematic} defined by \citet{knowles2018shoaling}.
+We have also labeled \cref{fig:schematic} with the beach width $L_b
+\coloneqq h_0/\beta$ defined by \citet{knowles2018shoaling}.
 
 The initial condition will be a KdV solitary wave with height $H_0$ and
 width $L_0$.
@@ -147,7 +147,8 @@ The meaning of ``width'' will be that of \citet{knowles2018shoaling} and
 will be specified later.
 The solitary wave begins centered on the left boundary, in between the
 two flat, deep, \num{20} unit-long sections.
-From these, we can define four non-dimensional parameters,
+From these, quantities we have already defined, we can define four
+non-dimensional parameters,
 \begin{equation}
   \epsilon_0 \coloneqq \frac{H_0}{h_0}, \qquad
   \mu_0 \coloneqq \pqty{\frac{h_0}{L_0}}^2, \qquad
@@ -166,7 +167,7 @@ Together, these four non-dimensional parameters control the system's
 dynamics and will be assumed small to simplify our analysis.
 
 \subsection{Non-dimensionalization}
-We non-dimensionalize our system's variables using characteristic
+We non-dimensionalize our system's variables using the characteristic
 scales described in \cref{sec:domain}:
 the initial depth $h_0$;
 the initial wave's height $H_0$;
@@ -200,9 +201,9 @@ Therefore, we leverage the two, horizontal length scales $L_0$ and $L_b$
 bathymetry $\htil'$ that depends on $x/L_b = \gamma_0 x'$ as
 $\htil'(\gamma x') = h'(x')$.
 Then, denoting derivatives with respect to $\gamma x'$ using an overdot,
-the derivative of $\htil$ is derivative $\dhtil' \coloneqq
-\partial_{\gamma x'} \htil'(\gamma x') = \order{1}$ and the small slope
-becomes explicit as $\partial_{x'} h' = \gamma_0 \dhtil'$.
+the derivative of $\htil$ is $\dhtil' \coloneqq \partial_{\gamma x'}
+\htil'(\gamma x') = \order{1}$, and the small slope becomes explicit as
+$\partial_{x'} h' = \gamma_0 \dhtil'$.
 
 Now, the non-dimensional equations take the form
 \begin{alignat}{2}
@@ -226,9 +227,9 @@ expansion and vKdV--Burgers equation}
 \noindent
 We follow the conventional Boussinesq equation derivation presented in,
 \eg{}, \citet{mei2005nonlinear} or \citet{ablowitz2011nonlinear}.
-The two modifications are the weakly sloping bottom, similar to the
-treatment in \citet{johnson1973development}, and the inclusion of a
-pressure forcing like that of \citet{zdyrski2021wind}.
+The two modifications we include are the weakly sloping bottom, similar
+to the treatment in \citet{johnson1973development}, and the inclusion of
+a pressure forcing like that of \citet{zdyrski2021wind}.
 For the sake of brevity, we only detail the relevant differences here.
 First, we expand the velocity potential in a Taylor series about the
 bottom $z=-h(x)$ as
@@ -249,13 +250,13 @@ $\gamma_0 \sim \mu_0 \ll 1$, this simplifies to
     + \order{\mu_0^2, \gamma_0^2, \gamma_0 \mu_0} \,.
     \label{eq:phi_expansion}
 \end{equation}
-Note that this assumption implies a moderate slope $\beta =
+Note that this assumption implies a moderate slope $\beta
 \sim \mu_0^{3/2}$ and is used by several other authors
 \citep[\eg][]{johnson1973development,miles1979korteweg,knowles2018shoaling}.
 For reference, if $\mu_0 = \gamma_0 = 0.1$, then this implies a
 physically realistic $\beta = \gamma_0 \sqrt{\mu_0} = 0.03$.
 \Citet{svendsen1978deformation} compares this moderate slope to other
-rheoretical derivations using larger or smaller slopes.
+theoretical derivations using larger or smaller slopes.
 
 Substituting this $\phi$ expansion \cref{eq:phi_expansion} into the
 kinematic and dynamic boundary conditions
@@ -295,15 +296,16 @@ our system in multiple spatial scales $x_n = \gamma_0^n x$ for $n=
 and the bathymetry is a function of the long spatial scale $\htil =
 \htil(x_1)$.
 Then, we expand $\eta$ and $\varphi$ in asymptotic series of $\epsilon_0$
-\begin{align}
-  \eta(x,t) &\to \sum_{k=0}^{\infty} \epsilon_0^k
-    \eta_{k}(t, x_0,x_1,\ldots) \,, \\
-  \varphi(x,t) &\to \sum_{k=0}^{\infty} \epsilon_0^k
+\begin{equation}
+  \eta(x,t) \to \sum_{k=0}^{\infty} \epsilon_0^k
+    \eta_{k}(t, x_0,x_1,\ldots) \,, \qquad
+  \varphi(x,t) \to \sum_{k=0}^{\infty} \epsilon_0^k
     \varphi_{k}(t, x_0,x_1,\ldots) \,.
-\end{align}
+  \tag{\theequation\textit{a,b}}
+\end{equation}
 Similar to \citet{johnson1973development}, we replace $x_0$ and $t$ with
-left- and right-moving coordinates, respectively, translating with speed
-$\ctil(x_1)$ dependent on the stretched coordinate $x_1$:
+left- and right-moving coordinates translating with speed $\ctil(x_1)$
+dependent on the stretched coordinate $x_1$:
 \begin{equation}
   \xi_+ = - t + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma_0 x'_0)} \,,
   \qquad
@@ -332,7 +334,7 @@ with right-moving solutions
   \varphi_0 = f_0(\xi_+,x_1) \qq{and}
   \eta_0 = \partial_{\xi_+} f_0(\xi_+,x_1) \,,
 \end{equation}
-traveling with the slowly varying, linear shallow-water phase speed
+propagating with the slowly varying, linear shallow-water phase speed
 $\ctil(x_1) = \sqrt{\htil(x_1)}$.
 Continuing to $\order{\epsilon_0}$ of the asymptotic expansion gives
 \begin{gather}
@@ -407,8 +409,8 @@ viscosity giving the backward vKdV--Burgers equation.
 The backward KdV--Burgers equation with constant coefficients is ill
 posed in the sense of Hadamard~\citep{hadamard1902problemes}.
 Though it is possible the backward vKdV--Burgers equation is
-also ill posed, this is irrelevant here owing to the finite time it
-takes the wave to reach the beach.
+also ill posed for certain bathymetries $\htil$, this is irrelevant here
+owing to the finite time it takes the wave to reach the beach.
 
 \subsection{\label{sec:ICs} Initial conditions}
 Our initial condition will be the solitary-wave solutions of the
@@ -418,8 +420,8 @@ These waves balance the KdV equation's focusing nonlinearity $\eta_0
 without changing shape and require that the height $H_0$ and width $L_0$
 satisfy $H_0 L_0^2 = \text{constant}$.
 Therefore, we now fix the previously unspecified $L_0$ by choosing
-$\mu_0 = (3/4) \epsilon_0$ so it acts like an effective half-width and
-gives the initial condition a simple
+$\mu_0 = (3/4) \epsilon_0$ so $L_0$ acts like an effective half-width
+and gives the initial condition a simple
 form~\citep[\eg][]{mei2005nonlinear}
 \begin{equation}
   \eta_0 = \sech^2\pqty{x} \,,
@@ -439,9 +441,9 @@ We chose to use a convective ``pre-breaking'' condition similar to
 solitary waves on a flat-bottom depending on the water velocity $u(x,t)$
 at the surface and the phase speed $c$.
 They utilized the local Froude number $\Fr \coloneqq \epsilon_0
-u(x,t)/c$, with the $\epsilon_0$ comoving from non-dimensionalization,
+u(x,t)/c$, with the $\epsilon_0$ coming from non-dimensionalization,
 and defined convective breaking to occur wherever $\max_x(\Fr) = 1$.
-However, when the solitary wave travels on a slope, the wave evolves
+However, when the solitary wave propagates on a slope, the wave evolves
 over time and the phase speed can be ambiguous.
 One option is to use the adiabatic approximation derived by
 \citep{miles1979korteweg} for unforced solitary waves on very gentle
@@ -643,7 +645,7 @@ Then, for a given beach slope $\beta$ we can calculate the difference in
 pre-breaking location $x_{\text{pb}}$ compared to the unforced
 case $P=0$.
 We then normalize this quantity by the unforced surfzone width
-$\eval{\langle x_{\text{surfzone}} \rangle}_{P=0} \coloneqq
+$\eval{\langle x_{\text{sz}} \rangle}_{P=0} \coloneqq
 \eval{x_{\text{pb}}}_{P=0} - x_{\text{shore}}$.
 This global statistic determines the variance in break locations as a
 fraction of the surfzone width.
@@ -674,12 +676,10 @@ time $t_{\text{peak}}(x)$ when the peak passed location $x$.
 \section{Results}
 \noindent
 Now, we use the results of the numerical simulations to investigate the
-impacts of beach slope $\beta$ and wind---parameterized through a
-surface pressure magnitude $P/(\rho_w g L_0 \epsilon_0)$---on solitary
-waves.
-In particular, we are interested in qualitative descriptions of wind-
-and shoaling-induced shape change, as well as quantitative descriptions
-of wave shape and wave-breaking details.
+effect of wind on solitary wave shoaling.
+We will present shape statistics (\cref{sec:shape_params}) for the 25
+different runs (\cref{tab:parameters}) to detail the wave shape changes
+and pre-breaking behavior across the parameter space.
 For the remainder of the paper, we will utilize dimensional variables
 for easier comparison to experiments and observations.
 
@@ -698,97 +698,76 @@ for easier comparison to experiments and observations.
   }
   \includegraphics{Snapshots-Positive-Negative-Production.eps}
   \caption{
-    Solitary-wave evolution under
-    \subref{fig:snapshots_solitary:a}, \subref{fig:snapshots_solitary:a}
-    no wind
-    \subref{fig:snapshots_solitary:c}, \subref{fig:snapshots_solitary:d}
-    and onshore
-    \subref{fig:snapshots_solitary:e}, \subref{fig:snapshots_solitary:f}
-    offshore wind-induced surface pressure
-    as the wave travels up the
-    \subref{fig:snapshots_solitary:g}, \subref{fig:snapshots_solitary:h}
-    sloping bottom.
-    Non-dimensional wave height $\eta/h_0$ versus
-    non-dimensional distance $x/h_0$ for $\epsilon_0=0.2$ and $\mu_0 =
-    0.15$.
-    The snapshot times are chosen such that the purple wave occurs
-    when the peak is located at $x=-L_0$, the green wave occurs when the
-    convective pre-breaking condition $u(x)/c = 1/3$ is met (\cf{}
-    \cref{sec:breaking_criteria}), and the blue line occurs at a time
-    halfway between the green and purple curves.
+    Shoaling solitary-wave $\eta$ evolution under
+    (\subref{fig:snapshots_solitary:a},
+    \subref{fig:snapshots_solitary:b})
+    onshore $P_0>0$,
+    (\subref{fig:snapshots_solitary:c},
+    \subref{fig:snapshots_solitary:d})
+    no wind $P_0 = 0$
+    (\subref{fig:snapshots_solitary:e},
+    \subref{fig:snapshots_solitary:f})
+    and offshore $P_0<0$ wind-induced surface pressure
+    versus non-dimensional distance $x/h_0$
+    as the wave propagates up the
+    (\subref{fig:snapshots_solitary:g},
+    \subref{fig:snapshots_solitary:h})
+    planar bathymetry.
+    The snapshot times depend on the Froude number (\cf{}
+    \cref{sec:breaking_criteria}) and therefore vary between the panels.
+    The purple wave occurs when the peak is located at $x=-L_0$ where
+    the pressure begins turning on and time is redefined so $t=0$ here.
+    The green wave occurs when the convective pre-breaking condition
+    $\max_x(\Fr) = 1/3$ is met (\cf{} \cref{sec:breaking_criteria}), and
+    the blue line occurs at a time halfway between the green and purple
+    curves.
     The top row corresponds to onshore winds with $P>0$, the second row
     is the no wind case $P=0$, and the third row represents offshore
     wind $P<0$.
-    The left-column wind-cases have $\abs{P /(\rho_w g L_0 \epsilon_0)} =
+    Both columns have $\epsilon_0=0.2$ and $\mu_0 = 0.15$, and the
+    left-column wind-cases have $\abs{P /(\rho_w g L_0 \epsilon_0)} =
     0.05$ and $\beta = 0.015$ while the right-column wind-cases use
     $\abs{P /(\rho_w g L_0 \epsilon_0)} = 0.025$ and $\beta = 0.01$.
+    The crosses denote the location of $x_{\text{pb}}$.
     We only display a subset of the full spatial domain.
-    The arrows show the wave propagation direction and wind direction.
   }\label{fig:snapshots_solitary}
 \end{figure}
 
-First, we qualitatively investigate the result of the simulation for
-different pressures and slopes.
+First, we qualitatively investigate the effect of varying pressures and
+slopes on wave shoaling.
 \Cref{fig:snapshots_solitary} shows the wave profile $\eta/h_0$
 normalized by the initial depth $h_0$ as a function of distance $x/h_0$
 at three different times $t \sqrt{g/h}$.
-The left column
-(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:c,fig:snapshots_solitary:e})
-depicts the propagation of an initial solitary wave up an incline with
-slope $\beta = 0.015$ and the wind-forced cases
-(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:e}) have pressure
-magnitude $\abs{P/(\rho_w g L_0 \epsilon_0)} = 0.05$ corresponding to
-strong winds.
-Likewise, the right column
-(\cref{fig:snapshots_solitary:b,fig:snapshots_solitary:d,fig:snapshots_solitary:f})
-depicts the propagation of an initial solitary wave up an incline with
-weak slope $\beta = 0.01$ and the wind-forced cases
-(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:e}) have pressure
-magnitude $\abs{P/(\rho_w g L_0 \epsilon_0)} = 0.025$ corresponding to
-weaker winds.
-The top row (\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b})
-corresponds to onshore winds $P>0$ with the wind enhancing the
-shoaling-induced growth.
-The second row
-(\cref{fig:snapshots_solitary:c,fig:snapshots_solitary:d})
-is the unforced case $P=0$ and shows how the slope alone causes the wave
-to grow and change shape.
-Finally, the third row
-(\cref{fig:snapshots_solitary:e,fig:snapshots_solitary:f}) represents
-offshore winds $P<0$ with the wind inhibiting the shoaling-induced
-growth.
-The bottom row
-(\cref{fig:snapshots_solitary:g,fig:snapshots_solitary:h})
-shows the bathymetry $h(x)/h_0$, including the flat section in the
-$-x$-direction where the solitary wave starts and the smooth transition
-to sloping section with constant beach slope $\beta$ in the
-$+x$-direction.
-For all simulations, the first snapshot (purple) occurs when the peak of
-the wave reaches $-L_0$, meaning it is one half-width away from the
-slope break at $x=0$.
-The final snapshots (green) occur once the convective pre-breaking criterion
-$u(x)/c = 1/3$ is achieved, and the middle snapshots (blue) are halfway
-between these two times.
-The onshore winds (top row) reach the pre-breaking condition (green
-line) sooner (\ie{} further offshore) than the offshore winds (third
-row) do.
-
-The initial snapshots (purple) are nearly identical to the
-$\sech^2(x/L_0)$ initial condition \cref{eq:initial_condition} since the
-wave has only traveled over a flat bottom and the pressure has not yet
-been turned on.
-However, the second snapshot (blue) shows that the waves start to become
+The initial profiles (purple,
+(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b,fig:snapshots_solitary:c,fig:snapshots_solitary:d,fig:snapshots_solitary:e,fig:snapshots_solitary:f})
+on the flat bottom are nearly identical to the $\sech^2(x/L_0)$ initial
+condition \cref{eq:initial_condition} since the wave has only propagated
+over a flat bottom and the pressure has not yet been turned on
+(\cref{fig:snapshots_solitary:g,fig:snapshots_solitary:h}).
+However, the second profile (blue) shows that the waves start to become
 asymmetric and tilt forward.
-By the final snapshot (green), the waves have gained rear protrusions
+By the final profile (green), the waves have gained rear protrusions
 ($-x$-direction) for all cases, though the growth is suppressed for the
 offshore winds
 (\cref{fig:snapshots_solitary:e,fig:snapshots_solitary:f}).
 Furthermore, the protrusion extends higher for the offshore winds
 ($\approx 0.1 h_0$) than it does for the onshore winds ($\approx 0.05
 h_0$).
-Finally, we can see that all the green cases have very
-small-amplitude, oscillatory tails behind the waves with wavelengths of
-approximately $5 h_0$.
+Additionally, we can see that all the initial profile (purple) have
+very small-amplitude, oscillatory tails behind the waves with
+wavelengths of approximately $5 h_0$.
+Notice that the onshore winds $P>0$
+(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b})
+enhance the shoaling-induced growth
+(\cref{fig:snapshots_solitary:c,fig:snapshots_solitary:d}) while the
+offshore winds $P<0$
+(\cref{fig:snapshots_solitary:e,fig:snapshots_solitary:f}) inhibit it.
+Finally, the onshore winds
+(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b})
+reach the pre-breaking condition (green
+line) sooner (\ie{} further offshore) than the offshore winds
+(\cref{fig:snapshots_solitary:c,fig:snapshots_solitary:d})
+do.
 
 \begin{figure}
   \centering
@@ -805,72 +784,49 @@ approximately $5 h_0$.
   }
   \includegraphics{Snapshots-Positive-Negative-Slope-Velocity.eps}
   \caption{
-    Solitary-wave
-    \subref{fig:snapshots_solitary_slope_velocity:a}, \subref{fig:snapshots_solitary_slope_velocity:b}
+    Shoaling solitary-wave
+    (\subref{fig:snapshots_solitary_slope_velocity:a},
+    \subref{fig:snapshots_solitary_slope_velocity:b})
     non-dimensional profile $\eta/h_0$,
-    \subref{fig:snapshots_solitary_slope_velocity:c}, \subref{fig:snapshots_solitary_slope_velocity:d}
+    (\subref{fig:snapshots_solitary_slope_velocity:c},
+    \subref{fig:snapshots_solitary_slope_velocity:d})
     slope $\partial \eta/\partial x$
-    \subref{fig:snapshots_solitary_slope_velocity:e}, \subref{fig:snapshots_solitary_slope_velocity:f}
+    (\subref{fig:snapshots_solitary_slope_velocity:e},
+    \subref{fig:snapshots_solitary_slope_velocity:f})
     and non-dimensional water velocity $u/\sqrt{g h_0}$
     under
-    \subref{fig:snapshots_solitary_slope_velocity:a},
-    \subref{fig:snapshots_solitary_slope_velocity:c}, \subref{fig:snapshots_solitary_slope_velocity:e}
+    (\subref{fig:snapshots_solitary_slope_velocity:a},
+    \subref{fig:snapshots_solitary_slope_velocity:c},
+    \subref{fig:snapshots_solitary_slope_velocity:e})
     onshore and
-    \subref{fig:snapshots_solitary_slope_velocity:b},
-    \subref{fig:snapshots_solitary_slope_velocity:d} \subref{fig:snapshots_solitary_slope_velocity:f}
+    (\subref{fig:snapshots_solitary_slope_velocity:b},
+    \subref{fig:snapshots_solitary_slope_velocity:d}
+    \subref{fig:snapshots_solitary_slope_velocity:f})
     offshore wind-induced surface pressure
-    as the wave travels up the
-    \subref{fig:snapshots_solitary_slope_velocity:g}, \subref{fig:snapshots_solitary_slope_velocity:h}
+    as the wave propagates up the
+    (\subref{fig:snapshots_solitary_slope_velocity:g},
+    \subref{fig:snapshots_solitary_slope_velocity:h})
     sloping bottom.
     Values are shown versus non-dimensional distance $x/h_0$ for
     $\epsilon_0=0.2$, $\mu_0 = 0.15$, $\abs{P /(\rho_w g L_0 \epsilon_0)} =
     0.05$, $\beta=0.015$ and non-dimensional times $t' = t
     \sqrt{gh}/L_0$ indicated in the legends.
     We only display a subset of the full spatial domain.
-    The red line represents the phase speed \cref{eq:c_adiabatic} at
+    The red line in (\subref{fig:snapshots_solitary_slope_velocity:e},
+    \subref{fig:snapshots_solitary_slope_velocity:f})
+    represents the phase speed \cref{eq:c_adiabatic} at
     each location $c_{\text{adi}}$ multiplied by pre-breaking Froude
     number $\Fr_{\text{pb}} = 1/3$.
+    The crosses denote the location of $x_{\text{pb}}$.
   }\label{fig:snapshots_solitary_slope_velocity}
 \end{figure}
-
-While the simulation only output the wave profile $\eta(x,t)$, we can
-use the theory from \cref{sec:derivation} to calculate additional
-physical observables.
-In \cref{fig:snapshots_solitary_slope_velocity}, the top row shows
-the wave profile $\eta/h_0$ versus distance $x/h_0$ under the influence
-of onshore (\cref{fig:snapshots_solitary_slope_velocity:a}) and offshore
-winds (\cref{fig:snapshots_solitary_slope_velocity:b}).
-\Cref{fig:snapshots_solitary_slope_velocity} uses the same parameters as
-\cref{fig:snapshots_solitary}, namely $\epsilon_0 = 0.2$,
-$\mu_0 = 0.15$, and slope $\beta = 0.015$.
-The
-second row
-(\cref{fig:snapshots_solitary_slope_velocity:c,fig:snapshots_solitary_slope_velocity:d})
-shows the wave slope $\partial \eta/\partial x$ under the
-two wind conditions.
-In the
-third row
-(\cref{fig:snapshots_solitary_slope_velocity:e,fig:snapshots_solitary_slope_velocity:f}),
-we show the water velocity \cref{eq:water_velocity}
-for each snapshot as well as the phase speed $c_{\text{adi}}$
-\cref{eq:c_adiabatic} calculated using the maximum height
-$\max_x(\eta)$ observed at each location.
-The red line is the phase speed scaled by the pre-breaking Froude number
-$c_{\text{adi}} \Fr_{\text{pb}}$ so that the wave is considered to be
-pre-breaking when the $u$ and $c_{\text{adi}} \Fr_{\text{pb}}$ lines intersect.
-The
-bottom row
-(\cref{fig:snapshots_solitary_slope_velocity:g,fig:snapshots_solitary_slope_velocity:h})
-displays the bathymetry for reference.
-Similar to \cref{fig:snapshots_solitary}, the purple profile occurs when
-the wave is a distance $L_0$ from the slope break, the green profile
-occurs when the wave is pre-breaking, and the blue profile occurs at a
-time halfway between these two snapshots.
 
 The wave slope
 (\cref{fig:snapshots_solitary_slope_velocity:c,fig:snapshots_solitary_slope_velocity:d})
 accentuates the front-rear asymmetry induced by the wind and shoaling.
-Initially (purple line), the wave slope is asymmetric about the crest.
+Initially (purple
+\cref{fig:snapshots_solitary_slope_velocity:a,fig:snapshots_solitary_slope_velocity:b}),
+the wave slope is asymmetric about the crest.
 However, as the wave propagates onshore, both the front and rear face
 steepen, though the front face steepens more dramatically.
 The influence of the wind is most noticeable in two aspects:
@@ -902,33 +858,30 @@ convective pre-breaking.
   }
   \includegraphics{Skew-Asymm-Production.eps}
   \caption{
-    Solitary-wave shape statistics under onshore and offshore
-    Jeffreys forcing versus non-dimensional distance $x/h_0$.
+    Shoaling solitary-wave shape statistics under onshore and offshore
+    pressure forcing versus non-dimensional distance $x/h_0$.
     The
-    \subref{fig:statistics_solitary:a}
-    maximum height (normalized by the local water depth),
-    \subref{fig:statistics_solitary:b}
-    maximum slope,
-    \subref{fig:statistics_solitary:c}
-    Froude number
+    (\subref{fig:statistics_solitary:a})
+    Froude number $\max_t(\Fr) = \max_t(u/c)$,
+    (\subref{fig:statistics_solitary:b})
+    maximum height normalized by the local water depth
+    $\max_t(\eta)/h(x)$,
+    (\subref{fig:statistics_solitary:c})
+    maximum slope $\max_t(\partial \eta/\partial x)$
     and
-    \subref{fig:statistics_solitary:d}
-    full width (at) half maximum (normalized by the local water depth)
-    are displayed at each location of the
-    \subref{fig:statistics_solitary:g}
-    sloping bottom.
-    These parameters are defined in \cref{sec:shape_params} and are
-    calculated at each time-step, and the values are plotted as a
-    function of the peak location at that time.
+    (\subref{fig:statistics_solitary:d})
+    full width (at) half maximum normalized by the local water depth
+    $L_W/h(x)$ (\cf{} \cref{sec:shape_params})
+    are displayed at each location along the
+    (\subref{fig:statistics_solitary:g})
+    planar bathymetry.
     Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$, $\beta=0.015$
     and pressure magnitude $\abs{P /(\rho_w g L_0 \epsilon_0)}$ up to
     $0.05$, as indicated in the legend.
     The solid black line is the unforced case, $P = 0$.
-    The light gray line on \subref{fig:statistics_solitary:c} represents
-    the full width at half maximum of the initial solitary wave, and the
-    light gray line on \subref{fig:statistics_solitary:d} represents
-    the convective pre-breaking Froude number at which the simulations
-    were stopped.
+    The light gray line on (\subref{fig:statistics_solitary:c})
+    represents the convective pre-breaking Froude number
+    $\Fr_{\text{pb}} = 1/3$ at which the simulations were stopped.
   }\label{fig:statistics_solitary}
 \end{figure}
 
@@ -939,7 +892,7 @@ Specifically, we include a variety of onshore ($P>0$) and offshore
 ($P<0$) wind speeds of various strengths.
 First, we consider the maximum (taken across time) height at a fixed
 location $\max_t(\eta)$ normalized by the local water depth $h(x)$
-(\cref{fig:statistics_solitary:a}).
+(\cref{fig:statistics_solitary:b}).
 Far offshore $x<0$, all the runs begin at $\max_t(\eta)/h(x) = \epsilon_0
 = 0.2$ and increase as the waves shoal.
 While even the unforced case ($P=0$, black) grows as it shoals,
@@ -947,9 +900,9 @@ the onshore winds cause the waves to grow faster while the offshore wind
 maritally suppresses the growth.
 Likewise, both the maximum slope (taken across time) $\max_t(\partial
 \eta/\partial x)$
-(\cref{fig:statistics_solitary:b})
-and maximum Froude number $\max_t(\Fr) = \max_t[u(x,t)/c]$
 (\cref{fig:statistics_solitary:c})
+and maximum Froude number $\max_t(\Fr) = \max_t[u(x,t)/c]$
+(\cref{fig:statistics_solitary:a})
 increase as the wave
 shoals, with the onshore/offshore winds enhancing/suppressing this
 shoaling-based effect.
@@ -962,121 +915,37 @@ Namely, the offshore winds caused thick, rear protrusion that rose high
 up the rear face of the wave, while onshore winds resulted in taller,
 thinner waves with low rear-protrusions.
 
-As we did in
-\cref{fig:snapshots_solitary,fig:snapshots_solitary_slope_velocity},
-we end the simulations of \cref{fig:statistics_solitary} when the waves
-reach the convective pre-breaking Froude number $\Fr_{\text{pb}} = 1/3$.
-This Froude number is denoted with a light-gray line in
-\cref{fig:statistics_solitary:c}, resulting a horizontal truncation of
-this subplot.
+The simulations end when the waves reach the convective pre-breaking
+Froude number $\Fr_{\text{pb}} = 1/3$ (light-gray line in
+\cref{fig:statistics_solitary:a}).
 Similarly, since $u \propto \eta$ to leading order, the relative height
-subplot (\cref{fig:statistics_solitary:a}) is also truncated nearly
+subplot (\cref{fig:statistics_solitary:b}) is also truncated nearly
 horizontally, with all waves pre-breaking at approximately the same
 height of \num{0.42}.
 However, the wind induces a significant change in the maximum slope at
-pre-breaking (\cref{fig:statistics_solitary:b}).
-For our parameters, the deviation of the final $\max_t(\partial
-\eta/\partial x)$ compared to the initial $\max_t(\partial \eta/\partial
-x)$ is \SI{80}{\percent} larger for onshore $P=0.05$ than offshore
-$P=-0.05$.
-Likewise, the deviation of the final $L_W/h(x)$ from the initial
-$L_W/h(x)$ is nearly \SI{60}{\percent} greater for $P=0.05$ compared to
-$P=-0.05$.
+pre-breaking (\cref{fig:statistics_solitary:c}).
+For our parameters, the maximum slope $\max_t(\partial
+\eta/\partial x)$ changes over \SI{80}{\percent} more for onshore
+$P=0.05$ than offshore $P=-0.05$ from start to pre-breaking.
+Likewise, the full width at half maximum $L_W/h(x)$ changes nearly
+\SI{60}{\percent} more for $P=0.05$ compared to $P=-0.05$ from start to
+pre-breaking.
 Hence, while the relative height at pre-breaking is largely similar for
 all the wind speeds, the maximum slope and $L_W$ at pre-breaking are
-strongly effected by the wind speed.
+strongly affected by the wind speed indicating wind effects on shoaling
+shape.
 
 \begin{figure}
   \centering
-  { % Put \phantomsubcaption in their own group to prevent it from
-    % affecting the main figure's numbering
-    \phantomsubcaption{}\label{fig:wave_shapes:a}
-    \phantomsubcaption{}\label{fig:wave_shapes:b}
-  }
-  \includegraphics{Breaking-Wave-Shape.eps}
-  \caption{
-    Wave profile $\eta/\max_x(\eta)$ normalized by the maximum height
-    versus non-dimensional position $(x-x_{\text{peak}})/h_0$ relative to
-    the peak $x_{\text{peak}}$ at pre-breaking (\cf{}
-    \cref{sec:breaking_criteria} for different values of the
-    \subref{fig:wave_shapes:a}
-    pressure magnitude $P / (\rho_w g L_0 \epsilon_0)$
-    and the
-    \subref{fig:wave_shapes:b}
-    bottom slope $\dv*{h}{x}$, as indicated in the legend.
-    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$ and
-    \subref{fig:wave_shapes:a}
-    slope $\dv*{h}{x} = 0.015$ or
-    \subref{fig:wave_shapes:b}
-    pressure magnitude $P / (\rho_w g L_0 \epsilon_0) = 0.05$.
-  }\label{fig:wave_shapes}
-\end{figure}
-
-While \cref{fig:statistics_solitary} quantified the shape statistics at
-pre-breaking, we can also directly investigate the pre-breaking wave
-shape for different values of the pressure and slope.
-In particular, we normalize each wave profile $\eta$ at pre-breaking by
-its maximum height $\max_x(\eta)$, and we shift the profile so that its
-position $x/h_0$ is measured relative to the peak location
-$x_{\text{peak}}/h_0$.
-\Cref{fig:wave_shapes:a} depicts these overlapping, pre-breaking wave
-shapes for values of the pressure magnitude from $P/(\rho_w g L_0
-\epsilon_0) = 0$ (unforced) to $\abs{P/(\rho_w g L_0 \epsilon_0)} =
-0.05$ with reds corresponding to onshore winds $P>0$ and blues
-corresponding to offshore winds $P<0$.
-The front face of the waves at pre-breaking are qualitatively very
-similar, with the only notable difference being that offshore winds
-slightly depress the toe of the wave (near $x=2 h_0$) while onshore
-winds slightly lift it.
-However, while it appears the slope on the front face of the
-wave is nearly identical at pre-breaking for all pressures, recall that
-each profile is scaled by its maximum height so the absolute slopes
-differ noticeably (\cf{} \cref{fig:statistics_solitary:b} and
-\cref{fig:snapshots_solitary_slope_velocity:c} \vs{}
-\cref{fig:snapshots_solitary_slope_velocity:d}).
-Furthermore, the different profiles all display the rear protrusion
-mentioned in \cref{fig:snapshots_solitary}, though the offshore winds
-(blue) have a slightly steeper protrusion that extends higher up the
-rear wave face while the onshore winds (red) have the opposite effect.
-
-We can instead consider the wave shape at breaking for different values
-of the beach slope $\beta$ \cref{fig:wave_shapes:b}.
-Compared to \cref{fig:wave_shapes:a}, the front face of the pre-breaking
-waves are virtually identical for the different beach slopes $\beta$.
-By contrast, the rear face shows that bottom slope $\beta$ impacts the
-rear protrusion differently than pressure $P/(\rho_w g L_0 \epsilon_0)$
-does (\cref{fig:wave_shapes:a}).
-Increasing the bottom slope $\beta$ causes the rear protrusion to become
-steeper, to a greater extent than the offshore wind steepened the rear
-protrusion.
-However, increasing the beach slope does not cause the protrusion to
-extend significantly higher up the wave face.
-Instead, shallower slopes (purple) extend further behind the wave, with
-the rear protrusion extending nearly $10 h_0$ behind the wave for $\beta
-= 0.1$ compared to $7 h_0$ for $\beta = 0.025$.
-
-\begin{figure}
-  \centering
-  { % Put \phantomsubcaption in their own group to prevent it from
-    % affecting the main figure's numbering
-    \phantomsubcaption{}\label{fig:break_locations:a}
-    \phantomsubcaption{}\label{fig:break_locations:b}
-  }
   \includegraphics{Break-Locations.eps}
   \caption{
-    The change in non-dimensional distance from shore of the first
+    The change in non-dimensional distance from shore $-\Delta
+    x_{\text{pb}}$ of the first
     location where the wave reaches the convective pre-breaking
-    criterion $u(x)/c = \Fr_{\text{pb}} = 1/3$ versus the
-    \subref{fig:break_locations:a}
-    non-dimensional pressure magnitude $P/(\rho_w g L_0 \epsilon_0)$ and
-    \subref{fig:break_locations:a}
-    non-dimensional wind speed $U_{L_0/2}/c_0$ normalized by the
-    shallow-water phase speed $c_0 = \sqrt{g h_0}$ and evaluated at a
-    height of half the solitary wave width $L_0$.
-    The distance from shore $-\Delta x_{\text{pb}}$, relative to
-    the unforced case $P /(\rho_w g L_0 \epsilon_0) = 0$, is
-    non-dimensionalized by the surfzone width $ \eval{\langle
-    x_{\text{surfzone}} \rangle}_{P=0}$ with no wind $P = 0$.
+    criterion $u(x)/c = \Fr_{\text{pb}} = 1/3$ divided by the surf
+    width $\eval{\langle x_{\text{sz}} \rangle}_{P=0}$ (\cf{}
+    \cref{sec:shape_params}) versus the
+    non-dimensional pressure magnitude $P/(\rho_w g L_0 \epsilon_0)$.
     The results are shown for beach slopes $\dv*{h}{x} =
     \numrange[range-phrase={\text{--}}]{0.01}{0.025}$.
   }\label{fig:break_locations}
@@ -1086,8 +955,8 @@ Another pre-breaking quantity of interest is the change in location of
 pre-breaking from the shore \cf{} \cref{sec:shape_params}.
 We can consider this pre-breaking distance from shore as a
 function of pressure $P/(\rho_w g L_0 \epsilon_0)$
-\cref{fig:break_locations:a}, which is a very natural parameter given
-its appearance in the vKdV--Burgers equation \cref{eq:vckdv_burgers}.
+\cref{fig:break_locations}, which is a very natural parameter given its
+appearance in the vKdV--Burgers equation \cref{eq:vckdv_burgers}.
 Here, we considered the pre-breaking distance from shore for four
 different values of the slope.
 We notice that the pre-breaking distance depends linearly on the
@@ -1099,34 +968,70 @@ slopes (purple), where the strongest offshore pressure ($P/(\rho_w g L_0
 \epsilon_0) = -0.05$) changes the location of the pre-breaking point by
 nearly \SI{10}{\percent}.
 
-Alternatively, it is possible to change independent variables from
-pressure $P/(\rho_w g L_0 \epsilon_0)$ to wind speed $U_{L_0/2}/c_0$
-measured at a height $z=L_0/2$ (\cf{} \cref{sec:press_mag}).
-Then, the pre-breaking distance from shore can be expressed as a
-function of the wind speed measured in the lab frame
-\cref{fig:break_locations:b}.
-Note however that the surfzone width is still determined at $P=0$ and
-the change in pre-breaking distance $\Delta x_{\text{pb}}$ from
-shore is measured relative to the $P=0$ pre-breaking distance.
-Pressure is the most relevant determining parameter since it is directly
-related to the growth rate, and measuring the surfzone width and $\Delta
-x_{\text{pb}}$ relative to $U_{L_0/2}/c_0 = 0$ would obscure the
-most important features.
-For instance, the change from $P$ to $U_{L_0/2}/c_0 \sim \sqrt{P}$
-transforms the initially straight lines of
-\cref{fig:break_locations:a} into pairs of upward- and downward-facing
-$\sqrt{\Delta x_{\text{pb}}}$ curves shifted to the right.
-Furthermore, notice that all of the curves now intersect at
-$U_{L_0/2}/c_0 = 1$ compared to intersecting at $P=0$ in
-\cref{fig:break_locations:a}.
-This is because we calculated $\Delta x_{\text{pb}}$ relative to
-the non-wind-forced $P=0$ pre-breaking location,
-and non-wind-forced ($P=0$) waves correspond to wind moving at the same
-speed as the wave $U_{L_0/2} = c_0$, not $U_{L_0/2} = 0$.
-\Cref{fig:break_locations:b} shows that, though direct wind speed
-measurements may be more directly applicable to field and laboratory
-measurements, relationships and symmetries are more apparent when the
-pressure $P$ is used instead.
+\begin{figure}
+  \centering
+  { % Put \phantomsubcaption in their own group to prevent it from
+    % affecting the main figure's numbering
+    \phantomsubcaption{}\label{fig:wave_shapes:a}
+    \phantomsubcaption{}\label{fig:wave_shapes:b}
+  }
+  \includegraphics{Breaking-Wave-Shape.eps}
+  \caption{
+    Pre-breaking wave profile $\eta(x, t_{\text{pb}})/\max_x(\eta)$
+    normalized by the maximum height versus non-dimensional position
+    $(x-x_{\text{peak}})/h_0$ relative to the peak $x_{\text{peak}}$ at
+    pre-breaking $\max_x(\Fr) = \Fr_{\text{pb}} = 1/3$ (\cf{}
+    \cref{sec:breaking_criteria}) for different values of the
+    (\subref{fig:wave_shapes:a})
+    pressure magnitude $P / (\rho_w g L_0 \epsilon_0)$
+    and the
+    (\subref{fig:wave_shapes:b})
+    bottom slope $\dv*{h}{x}$, as indicated in the legend.
+    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$ and
+    (\subref{fig:wave_shapes:a})
+    slope $\dv*{h}{x} = 0.015$ or
+    (\subref{fig:wave_shapes:b})
+    pressure magnitude $P / (\rho_w g L_0 \epsilon_0) = 0.05$.
+  }\label{fig:wave_shapes}
+\end{figure}
+
+While \cref{fig:statistics_solitary} quantified the shape statistics at
+pre-breaking, we can also directly investigate the pre-breaking wave
+shape for different values of the pressure and slope.
+In particular, we normalize each wave profile $\eta$ at pre-breaking by
+its maximum height $\max_x(\eta)$, and we shift the profile so that its
+position $x/h_0$ is measured relative to the peak location
+$x_{\text{peak}}/h_0$ (\cref{fig:wave_shapes}).
+The front face of the waves at pre-breaking are qualitatively very
+similar, with the only notable difference being that offshore winds
+slightly depress the toe of the wave (near $x=2 h_0$) while onshore
+winds slightly lift it.
+Although the slope on the front face of the wave is nearly identical at
+pre-breaking for all pressures, recall that each profile is scaled by
+its maximum height so the absolute slopes differ noticeably (\cf{}
+\cref{fig:statistics_solitary:c} and
+\cref{fig:snapshots_solitary_slope_velocity:c} \vs{}
+\cref{fig:snapshots_solitary_slope_velocity:d}).
+Furthermore, the different profiles all display the rear protrusion
+mentioned in \cref{fig:snapshots_solitary}, though the offshore winds
+(blue) have a slightly steeper protrusion that extends higher up the
+rear wave face while the onshore winds (red) have the opposite effect.
+
+We can instead consider the wave shape at breaking for different values
+of the beach slope $\beta$
+\cref{fig:wave_shapes}(\subref{fig:wave_shapes:b}).
+Compared to \cref{fig:wave_shapes}(\subref{fig:wave_shapes:a}), the
+front face of the pre-breaking waves are virtually identical for the
+different beach slopes $\beta$.
+By contrast, the rear face shows that bottom slope $\beta$ impacts the
+rear protrusion differently than pressure $P/(\rho_w g L_0 \epsilon_0)$
+does (\cref{fig:wave_shapes:a}).
+Increasing the bottom slope $\beta$ causes the rear protrusion to become
+steeper but does not cause the protrusion to extend significantly higher
+up the wave face.
+Instead, shallower slopes (purple) have the protrusion extend further
+behind the wave, extending nearly $10 h_0$ behind the wave for $\beta =
+0.1$ compared to $7 h_0$ for $\beta = 0.025$.
 
 \section{Discussion}
 \noindent
@@ -1225,6 +1130,25 @@ pressure $P$ is used instead.
   \undef\gVal
   \undef\rhoaOnrhow
 \end{table}
+\begin{figure}
+  \centering
+  \includegraphics{Break-Locations-U.eps}
+  \caption{
+    The change in non-dimensional distance from shore $-\Delta
+    x_{\text{pb}}$ of the first
+    location where the wave reaches the convective pre-breaking
+    criterion $u(x)/c = \Fr_{\text{pb}} = 1/3$ divided by the surf
+    width $\eval{\langle x_{\text{sz}} \rangle}_{P=0}$ (\cf{}
+    \cref{sec:shape_params}) versus the
+    non-dimensional wind speed $U_W/c_0$ normalized by the shallow-water
+    phase speed $c_0 = \sqrt{g h_0}$ and evaluated at a height of half
+    the solitary wave width $L_0$.
+    The results are shown for beach slopes $\dv*{h}{x} =
+    \numrange[range-phrase={\text{--}}]{0.01}{0.025}$.
+  }\label{fig:break_locations_U}
+\end{figure}
+
+
 \begin{itemize}
   \item Include table of wind speeds
   \item Comment on fact that $P \sim U - c$, so $P$ data points
@@ -1276,6 +1200,35 @@ pressure $P$ is used instead.
     number $\Fr_{\text{pb}}$.
   }\label{fig:froude}
 \end{figure}
+
+It is possible to change independent variables from
+pressure $P/(\rho_w g L_0 \epsilon_0)$ to wind speed $U_W/c_0$
+measured at a height $z=L_0/2$ (\cf{} \cref{sec:press_mag}).
+Then, the pre-breaking distance from shore can be expressed as a
+function of the wind speed measured in the lab frame
+\cref{fig:break_locations_U}.
+Note however that the surfzone width is still determined at $P=0$ and
+the change in pre-breaking distance $\Delta x_{\text{pb}}$ from
+shore is measured relative to the $P=0$ pre-breaking distance.
+Pressure is the most relevant determining parameter since it is directly
+related to the growth rate, and measuring the surfzone width and $\Delta
+x_{\text{pb}}$ relative to $U_W/c_0 = 0$ would obscure the
+most important features.
+For instance, the change from $P$ to $U_W/c_0 \sim \sqrt{P}$
+transforms the initially straight lines of
+\cref{fig:break_locations} into pairs of upward- and downward-facing
+$\sqrt{\Delta x_{\text{pb}}}$ curves shifted to the right.
+Furthermore, notice that all of the curves now intersect at
+$U_W/c_0 = 1$ compared to intersecting at $P=0$ in
+\cref{fig:break_locations}.
+This is because we calculated $\Delta x_{\text{pb}}$ relative to
+the non-wind-forced $P=0$ pre-breaking location,
+and non-wind-forced ($P=0$) waves correspond to wind moving at the same
+speed as the wave $U_W = c_0$, not $U_W = 0$.
+\Cref{fig:break_locations_U} shows that, though direct wind speed
+measurements may be more directly applicable to field and laboratory
+measurements, relationships and symmetries are more apparent when the
+pressure $P$ is used instead.
 
 \begin{itemize}
   \item Relate $\gamma_0 = L_0/L_b$ (similar to Iribarren

@@ -362,6 +362,10 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                 trim_times is not None:
             ax[iy,ix].set_xlim(right=trim_times)
 
+        # Adjust ticks
+        ax[iy,ix].tick_params(which='both', direction='in', bottom=True,
+                top=True, left=True, right=True)
+
     if suptitle is not None:
         if format_title:
             # Use values from first dataset since we assume they all use
@@ -758,6 +762,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                         }))
 
 
+    if plot_froude is None:
+        plot_froude = 'froude' in data_arrays[0].data_vars
     if plot_max_height is None:
         plot_max_height = 'max(eta)/h' in data_arrays[0].data_vars
     if plot_max_relative_height is None:
@@ -772,8 +778,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         plot_inflection_points = 'z_inflection/h' in data_arrays[0].data_vars
     if plot_peak_speed is None:
         plot_peak_speed = 'c_peak/sqrt(g*h)' in data_arrays[0].data_vars
-    if plot_froude is None:
-        plot_froude = 'froude' in data_arrays[0].data_vars
     if plot_fwhm is None:
         plot_fwhm = 't_fwhm*sqrt(g/h)' in data_arrays[0].data_vars
     if plot_relative_fwhm is None:
@@ -817,6 +821,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                         })
 
     ax_ylabel_list = []
+    if plot_froude:
+        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$\max_t(\Fr)$')
     if plot_max_height:
         ax_ylabel_list.append('Height'+'\n'+r'$\max_t(\eta)/h_0$')
     if plot_max_relative_height:
@@ -831,8 +837,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         ax_ylabel_list.append(r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/\max_t(\eta)$')
     if plot_peak_speed:
         ax_ylabel_list.append(r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
-    if plot_froude:
-        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$\max_t(\Fr)$')
     if plot_fwhm:
         ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$')
     if plot_relative_fwhm:
@@ -858,6 +862,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
     for shape_group in range(data_arrays_rearranged.shape[1]):
         split_data_arrays = []
+        if plot_froude:
+            split_data_arrays.append(data_arrays[shape_group]['froude'])
         if plot_max_height:
             split_data_arrays.append(data_arrays[shape_group]['max(eta)/h'])
         if plot_max_relative_height:
@@ -873,8 +879,6 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                             /data_arrays[shape_group]['max(eta)/h'])
         if plot_peak_speed:
             split_data_arrays.append(data_arrays[shape_group]['c_peak/sqrt(g*h(x))'])
-        if plot_froude:
-            split_data_arrays.append(data_arrays[shape_group]['froude'])
         if plot_fwhm:
             split_data_arrays.append(data_arrays[shape_group]['t_fwhm*sqrt(g/h)'])
         if plot_relative_fwhm:
@@ -1170,7 +1174,7 @@ def plot_break_locations_template(data_arrays, **kwargs):
 
     ax_ylabel = r'Distance from Shore'+'\n'+\
             r'$-\Delta x_{{\text{{pb}}}}/'+\
-            r'(\eval{{\langle x_{{\text{{surfzone}}}} \rangle }}_{{P=0}})$'
+            r'(\eval{{\langle x_{{\text{{sz}}}} \rangle }}_{{P=0}})$'
 
     ax_title = r'Pre-breaking location'
 
@@ -2783,6 +2787,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
 
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((3,2),dtype=object)
+    y_pb_arrays = np.empty((3,2),dtype=object)
 
     P = float(kwargs.get('P'))
 
@@ -2796,6 +2801,33 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
 
         data_arrays[iy,0] = data_array
 
+        # Did we calculate water velocities?
+        try:
+            velocity_filename = data_csv.find_filenames(load_prefix,
+                    'Water-Velocities', parameters=data_array.attrs)
+        except:
+            # There were no velocity filenames
+            continue
+        else:
+            # There was a velocity filenames
+
+            # Extract data
+            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+
+            # Determine where on the wave the pre-breaking condition is met;
+            # note that these final snapshots were chosen so that max(Froude) on
+            # the wave was the pre-breaking criterion, so we only need to find
+            # the location of the Froude maximum. And since Froude(x) is
+            # proportional to u(x), we can just find the maximum of the water
+            # velocity
+            break_locations = velocity_array.idxmax(dim='x/h')
+            # If a given condition never reaches breaking_slope, it will return
+            # the first index; so replace these occurrences with np.nan
+            break_locations = break_locations.where(break_locations !=
+                    velocity_array['x/h'][0], np.nan)
+
+            y_pb_arrays[iy,0] = data_array.sel({'x/h':break_locations})
+
     for iy, P_val in enumerate([P/2,0,-P/2]):
         filename = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type' : 'solitary', **kwargs,
@@ -2806,6 +2838,33 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
 
         data_arrays[iy,1] = data_array
 
+        # Did we calculate water velocities?
+        try:
+            velocity_filename = data_csv.find_filenames(load_prefix,
+                    'Water-Velocities', parameters=data_array.attrs)
+        except:
+            # There were no velocity filenames
+            continue
+        else:
+            # There was a velocity filenames
+
+            # Extract data
+            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+
+            # Determine where on the wave the pre-breaking condition is met;
+            # note that these final snapshots were chosen so that max(Froude) on
+            # the wave was the pre-breaking criterion, so we only need to find
+            # the location of the Froude maximum. And since Froude(x) is
+            # proportional to u(x), we can just find the maximum of the water
+            # velocity
+            break_locations = velocity_array.idxmax(dim='x/h')
+            # If a given condition never reaches breaking_slope, it will return
+            # the first index; so replace these occurrences with np.nan
+            break_locations = break_locations.where(break_locations !=
+                    velocity_array['x/h'][0], np.nan)
+
+            y_pb_arrays[iy,1] = data_array.sel({'x/h':break_locations})
+
     label_padding = np.zeros(data_arrays.shape)
     label_padding[:,0] = 0.3
     label_padding[:,1:] = 0.12
@@ -2813,9 +2872,9 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     subplot_adjust_params = {'left' : 0.15, 'right' : 0.99,
             'wspace' : 0.15}
 
-    ax_title = np.array([['Onshore Wind','Onshore Wind'],
-        ['Unforced','Unforced'],
-        ['Offshore Wind','Offshore Wind']])
+    ax_title = np.array([[r'Onshore Wind $P_0>0$',r'Onshore Wind $P_0>0$'],
+        [r'Unforced $P_0=0$',r'Unforced $P_0=0$'],
+        [r'Offshore Wind $P_0<0$',r'Offshore Wind $P_0<0$']])
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             ax_title=ax_title, show_title=True,
@@ -2835,6 +2894,11 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             ax[0,ix].set_xlim(left=-10, right=35)
         else:
             ax[0,ix].set_xlim(left=-10, right=47.5)
+
+        if iy != ax.shape[0]-1:
+            # Mark y_pb
+            ax[iy,ix].plot(y_pb_arrays[iy,ix]['x/h'],
+                    y_pb_arrays[iy,ix], 'x')
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
@@ -2882,6 +2946,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     data_arrays = np.empty((3,2),dtype=object)
     ax_ylabel = np.empty((3,2), dtype=object)
     c_arrays = np.empty((1,2), dtype=object)
+    y_pb_arrays = np.empty((1,2),dtype=object)
 
     P = float(kwargs.get('P'))
 
@@ -2952,6 +3017,20 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
             else:
                 velocity_array.attrs['L_beach/h_0'] = 1/velocity_array.attrs['velocity']
 
+            # Determine where on the wave the pre-breaking condition is met;
+            # note that these final snapshots were chosen so that max(Froude) on
+            # the wave was the pre-breaking criterion, so we only need to find
+            # the location of the Froude maximum. And since Froude(x) is
+            # proportional to u(x), we can just find the maximum of the water
+            # velocity
+            break_locations = velocity_array.idxmax(dim='x/h')
+            # If a given condition never reaches breaking_slope, it will return
+            # the first index; so replace these occurrences with np.nan
+            break_locations = break_locations.where(break_locations !=
+                    velocity_array['x/h'][0], np.nan)
+
+            y_pb_arrays[0,indx_num] = data_array.sel({'x/h':break_locations})
+
             # Append y-label
             ax_ylabel_list.append(r'Water'+'\n'+r'Velocity $u/\sqrt{{g h_0}}$')
 
@@ -3013,7 +3092,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     subplot_adjust_params = {'left' : 0.15, 'right' : 0.99,
             'wspace' : 0.15}
 
-    ax_title = np.array([['Onshore Wind','Offshore Wind'], ['',''], ['','']])
+    ax_title = np.array([[r'Onshore Wind $P_0>0$',r'Offshore Wind $P_0<0$'], ['',''], ['','']])
 
     # Redefine time so t=0 at first snapshot
     initial_time = data_arrays[0,0]['t*sqrt(g/h)'][0]
@@ -3043,6 +3122,9 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
         # Add speed line
         ax[-2,ix].plot(data_arrays[0,ix]['x/h'],
                 c_arrays[0,ix]*breaking_froude, c='r')
+
+        # Mark y_pb
+        ax[0,ix].plot(y_pb_arrays[0,ix]['x/h'], y_pb_arrays[0,ix], 'x')
 
         # Add legend
         lines = ax[0,ix].get_lines()
@@ -4026,7 +4108,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
             allow_multiple_files=True)
 
     # Arrange data and parameters into 2d array for plotting
-    data_arrays = np.empty((1,2),dtype=object)
+    data_arrays = np.empty((1,1),dtype=object)
 
     data_array_list = []
     P_val_list = []
@@ -4147,29 +4229,8 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     attrs = data_arrays[0,0].attrs
 
     data_arrays[0,0] = centered_break_locations
-    data_arrays[0,1] = centered_break_locations
 
     data_arrays[0,0].attrs = attrs
-    data_arrays[0,1].attrs = attrs
-
-    # Change x-coordinate from P to U
-    rho_a_on_rho_w = 1.225e-3
-    mu = data_arrays[0,1].attrs['mu']
-    data_arrays[0,1] = data_arrays[0,1].assign_coords(
-            {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(data_arrays[0,1]['P'])\
-                    /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
-                    *np.sign(data_arrays[0,1]['P']))})
-    data_arrays[0,1] = data_arrays[0,1].swap_dims({'P':'U/c'})
-    data_arrays[0,1] = data_arrays[0,1].drop('P')
-    # Change the name of U/c to P since our plotter can't handle
-    # subplots with different x_coordinate names. However, it still
-    # represents U/c
-    data_arrays[0,1] = data_arrays[0,1].rename({'U/c':'P'})
-
-    ax_xlabel = atleast_2d(np.array([[r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$',
-        r'Wind Speed $U_{{L_0/2}}/c_0$']]))
-
-    label_padding = atleast_2d(np.array([0.45, 0.12])).T
 
     residuals = data_arrays[0,0].polyfit('P', 1, full=True)['polyfit_residuals']
     print('Residuals for linear fit of pre-breaking distance from '+\
@@ -4178,10 +4239,184 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     color_class = 'sequential'
 
     fig = plot_break_locations_template(data_arrays,
+            legend_loc='right',
+            bbox_to_anchor_legend=(0.89,0.58),
+            color_class=color_class,
+            )
+
+    ax = atleast_2d(fig.axes).reshape(data_arrays.shape)
+    for iy, ix in np.ndindex(ax.shape):
+        # Enable grid lines
+        ax[iy,ix].grid()
+        ax[iy,ix].set_axisbelow(True)
+        ax[iy,ix].set_aspect(2/5)
+
+    # Adjust figure height
+    figsize = fig.get_size_inches()
+    fig.set_size_inches(np.array([figsize[0],0.5*figsize[0]]))
+
+    texplot.savefig(fig,save_prefix+'Break-Locations')
+
+def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Water-Velocities'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove slope parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    P_val_list = []
+    slope_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(data_array.attrs['slope'], 0.005):
+            continue
+
+        P_val_list.append(data_array.attrs['P'])
+        slope_val_list.append(data_array.attrs['slope'])
+
+        # We already trimmed the results to pre-breaking, so take the
+        # final time
+        data_array = data_array[{'t*sqrt(g/h)':-1}]
+        data_array = data_array.drop('t*sqrt(g/h)')
+
+        data_array_list.append(data_array)
+
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along P
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        P_val_matching_slope_list = [P_val_list[index] for index in
+                indices]
+
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(P_val_matching_slope_list,
+                name='P', dims='P'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
+
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+    data_arrays[0,0].attrs.pop('slope', None)
+
+    # Determine where on the wave the pre-breaking condition is met;
+    # note that these final snapshots were chosen so that max(Froude) on
+    # the wave was the pre-breaking criterion, so we only need to find
+    # the location of the Froude maximum. And since Froude(x) is
+    # proportional to u(x), we can just find the maximum of the water
+    # velocity
+    break_locations = data_arrays[0,0].idxmax(dim='x/h')
+    # If a given condition never reaches breaking_slope, it will return
+    # the first index; so replace these occurrences with np.nan
+    break_locations = break_locations.where(break_locations !=
+            data_arrays[0,0]['x/h'][0], np.nan)
+    centered_break_locations = break_locations - break_locations.sel({'P':0})
+    centered_break_locations.attrs = data_arrays[0,0].attrs
+
+    # Calculate the shoreline by assuming the local slope is constant
+    shoreline = xr.apply_ufunc(depth,
+            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+            break_locations['slope'],
+            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None) is not None else {}),
+                **({'slope_break_param' :
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0,0].attrs.get('min_depth', None)}
+                    if data_arrays[0,0].attrs.get('min_depth',
+                        None) is not None else {})
+                },
+            vectorize=True)\
+    / xr.apply_ufunc(depth_deriv,
+            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+            break_locations['slope'],
+            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None) is not None else {}),
+                **({'slope_break_param' :
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0,0].attrs.get('min_depth', None)}
+                    if data_arrays[0,0].attrs.get('min_depth',
+                        None) is not None else {})
+                },
+            vectorize=True)\
+    / np.sqrt(data_arrays[0,0].attrs['mu'])
+
+    # Convert centered_break_location from
+    # \Delta x_break/h_0
+    # to
+    # (\Delta x_break/h_0)/((x(h=0)-x_break)/h_0) = (\Delta x_break/h_0)/(x(h=0)-x_break)
+    surfzone_width = shoreline-break_locations
+    centered_break_locations = centered_break_locations/surfzone_width.sel({'P':0})
+
+    attrs = data_arrays[0,0].attrs
+
+    data_arrays[0,0] = centered_break_locations
+
+    data_arrays[0,0].attrs = attrs
+
+    # Change x-coordinate from P to U
+    rho_a_on_rho_w = 1.225e-3
+    mu = data_arrays[0,0].attrs['mu']
+    data_arrays[0,0] = data_arrays[0,0].assign_coords(
+            {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(data_arrays[0,0]['P'])\
+                    /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
+                    *np.sign(data_arrays[0,0]['P']))})
+    data_arrays[0,0] = data_arrays[0,0].swap_dims({'P':'U/c'})
+    data_arrays[0,0] = data_arrays[0,0].drop('P')
+    # Change the name of U/c to P since our plotter can't handle
+    # subplots with different x_coordinate names. However, it still
+    # represents U/c
+    data_arrays[0,0] = data_arrays[0,0].rename({'U/c':'P'})
+
+    ax_xlabel = r'Wind Speed $U_W/c_0$'
+
+    color_class = 'sequential'
+
+    fig = plot_break_locations_template(data_arrays,
             ax_xlabel = ax_xlabel,
-            legend_loc='upper right',
-            label_padding=label_padding,
-            bbox_to_anchor_legend=(0.99,0.97),
+            legend_loc='right',
+            bbox_to_anchor_legend=(0.89,0.58),
             sharex=False,
             color_class=color_class,
             )
@@ -4191,13 +4426,13 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
         # Enable grid lines
         ax[iy,ix].grid()
         ax[iy,ix].set_axisbelow(True)
+        ax[iy,ix].set_aspect(24)
 
     # Adjust figure height
     figsize = fig.get_size_inches()
     fig.set_size_inches(np.array([figsize[0],0.5*figsize[0]]))
-    fig.subplots_adjust(top=0.95,bottom=0.175,right=0.98)
 
-    texplot.savefig(fig,save_prefix+'Break-Locations')
+    texplot.savefig(fig,save_prefix+'Break-Locations-U')
 
 def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Water-Velocities'
@@ -4680,11 +4915,15 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     fig.set_size_inches([figsize[0],figsize[1]*0.8])
 
     ax = atleast_2d(fig.axes)
+    for iy, ix in np.ndindex(ax.shape):
+        # Add extra padding around lines to ensure edges are visible
+        ax[iy,ix].margins(y=0.2,x=0.02)
+        ax[iy,ix].autoscale()
     for ix in range(ax.shape[1]):
-        ax[0,ix].set_ylim(bottom=0)
         ax[1,ix].set_ylim(bottom=0)
-        ax[-1,ix].set_ylim(top=0)
-        ax[0,ix].set_xlim(left=-10)
+        ax[2,ix].set_ylim(bottom=0)
+        ax[-1,ix].set_ylim(bottom=-1.1,top=0)
+        ax[0,ix].set_xlim(left=-3)
 
     print('Prebreaking relative heights: '+\
             str(data_arrays[0]['max(eta)/h(x)'].max('x/h').values))
@@ -5856,6 +6095,7 @@ def main():
             'slope_max' : plot_slope_maximums,
             'froude_dependence' : plot_froude_dependence,
             'break_locations' : plot_break_locations,
+            'break_locations_U' : plot_break_locations_U,
             'break_locations_falk' : plot_break_locations_falk,
             'break_depths' : plot_break_depths,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
