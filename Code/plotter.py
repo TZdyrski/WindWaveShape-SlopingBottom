@@ -4322,6 +4322,17 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0].attrs.pop('P', None)
     data_arrays[0,0].attrs.pop('slope', None)
 
+    # Change x-coordinate from P to U
+    rho_a_on_rho_w = 1.225e-3
+    mu = data_arrays[0,0].attrs['mu']
+    data_arrays[0,0] = data_arrays[0,0].assign_coords(
+            {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(data_arrays[0,0]['P'])\
+                    /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
+                    *np.sign(data_arrays[0,0]['P']))})
+    data_arrays[0,0] = data_arrays[0,0].swap_dims({'P':'U/c'})
+    data_arrays[0,0] = data_arrays[0,0].drop('P')
+    data_arrays[0,0] = data_arrays[0,0].sortby('U/c')
+
     # Determine where on the wave the pre-breaking condition is met;
     # note that these final snapshots were chosen so that max(Froude) on
     # the wave was the pre-breaking criterion, so we only need to find
@@ -4380,36 +4391,33 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
     / np.sqrt(data_arrays[0,0].attrs['mu'])
 
     # Calculate surfzone width
-    surfzone_width = break_locations-shoreline.sel({'P':0})
+    surfzone_width = break_locations-shoreline.sel({'U/c':0}, method='nearest')
     fractional_surfzone_width_change = (surfzone_width -
-            surfzone_width.sel({'P':0}))/surfzone_width.sel({'P':0})
+            surfzone_width.sel({'U/c':0},
+                method='nearest'))/surfzone_width.sel({'U/c':0},
+                method='nearest')
 
     attrs = data_arrays[0,0].attrs
 
     data_arrays[0,0] = fractional_surfzone_width_change
 
-    data_arrays[0,0].attrs = attrs
-
-    # Change x-coordinate from P to U
-    rho_a_on_rho_w = 1.225e-3
-    mu = data_arrays[0,0].attrs['mu']
-    data_arrays[0,0] = data_arrays[0,0].assign_coords(
-            {'U/c' : ('P', 1+np.sqrt(1/5*np.abs(data_arrays[0,0]['P'])\
-                    /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
-                    *np.sign(data_arrays[0,0]['P']))})
-    data_arrays[0,0] = data_arrays[0,0].swap_dims({'P':'U/c'})
-    data_arrays[0,0] = data_arrays[0,0].drop('P')
     # Change the name of U/c to P since our plotter can't handle
     # subplots with different x_coordinate names. However, it still
     # represents U/c
     data_arrays[0,0] = data_arrays[0,0].rename({'U/c':'P'})
 
+    data_arrays[0,0].attrs = attrs
+
     ax_xlabel = r'Wind Speed $U_W/c_0$'
+    ax_ylabel = r'Change in surfzone width'+'\n'+\
+            r'$\Delta x_{{\text{{sz}}}}/'+\
+            r'(\eval{{x_{{\text{{sz}}}}}}_{{U=0}})$'
 
     color_class = 'sequential'
 
     fig = plot_break_locations_template(data_arrays,
             ax_xlabel = ax_xlabel,
+            ax_ylabel = ax_ylabel,
             legend_loc='right',
             bbox_to_anchor_legend=(0.89,0.58),
             sharex=False,
