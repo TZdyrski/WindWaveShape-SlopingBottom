@@ -1174,7 +1174,7 @@ def plot_break_locations_template(data_arrays, **kwargs):
 
     ax_ylabel = r'Distance from Shore'+'\n'+\
             r'$-\Delta x_{{\text{{pb}}}}/'+\
-            r'(\eval{{\langle x_{{\text{{sz}}}} \rangle }}_{{P=0}})$'
+            r'(\eval{{x_{{\text{{sz}}}}}}_{{P=0}})$'
 
     ax_title = r'Pre-breaking location'
 
@@ -4575,7 +4575,7 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = centered_break_locations
 
     ax_xlabel = r'pressure magnitude $P /(\rho_w g L_0 \epsilon_0)$'
-    ax_ylabel = r'non-dim breakpoint $\Delta x_{{\text{{b}}}}/\langle x_{{\text{{b|nw}}}} \rangle$'
+    ax_ylabel = r'non-dim breakpoint $\Delta x_{{\text{{b}}}}/x_{{\text{{b|nw}}}}$'
     ax_title = ''
 
     color_class = 'sequential'
