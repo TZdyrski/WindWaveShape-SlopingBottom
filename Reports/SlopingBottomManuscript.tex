@@ -924,47 +924,59 @@ profile, slope, and water velocity, we can also quantify the change of
 shape parameters as the wave shoals.
 Specifically, we include a variety of onshore ($P>0$) and offshore
 ($P<0$) wind speeds of various strengths.
-First, we consider the maximum height at a fixed location $\max_t(\eta)$
-normalized by the local water depth $h(x)$
-(\cref{fig:statistics_solitary:b}).
-Far offshore $x<0$, all the runs begin at $\max_t(\eta)/h(x) = \epsilon_0
-= 0.2$ and increase as the waves shoal.
-While even the unforced case ($P=0$, black) grows as it shoals,
-the onshore winds cause the waves to grow faster while the offshore wind
-maritally suppresses the growth.
-Likewise, both the maximum slope $\max_t(\abs{\partial \eta/\partial
-x})$
-(\cref{fig:statistics_solitary:c})
-and maximum Froude number $\max_t(\Fr) = \max_t[u(x,t)/c_{\text{adi}}]$
-(\cref{fig:statistics_solitary:a})
-increase as the wave
-shoals, with the onshore/offshore winds enhancing/suppressing this
-shoaling-based effect.
-However, the full width at half maximum $L_W$
-(\cref{fig:statistics_solitary:d}), normalized by the local
-water depth $L_W/h(x)$, decreases as the wave shoals and narrows.
-In fact, the onshore winds decrease $L_W$ even more drastically.
-We noted this fact when discussing \cref{fig:snapshots_solitary}.
-Namely, the offshore winds caused thick, rear protrusion that rose high
-up the rear face of the wave, while onshore winds resulted in taller,
-thinner waves with low rear-protrusions.
-
-The simulations end when the waves reach the convective pre-breaking
-Froude number $\Fr_{\text{pb}} = 1/3$ (light-gray line in
-\cref{fig:statistics_solitary:a}).
-Similarly, since $u \propto \eta$ to leading order, the relative height
-subplot (\cref{fig:statistics_solitary:b}) is also truncated nearly
+First, we consider the maximum Froude number $\max_t(\Fr)$ as a function
+of non-dimensional position $x/h_0$ (\cref{fig:statistics_solitary:a}).
+Far offshore $x<0$, the Froude number begins at $\max_t(\Fr) =
+\num{0.1818}$ and increases as the waves shoal to the pre-breaking
+value $\max_t(\Fr) = \Fr_{\text{pb}} = 1/3$ (light gray line).
+The onshore wind (red) causes the Froude number to increase faster and
+reach $\Fr_{\text{pb}}$ sooner than the offshore wind (blue) does.
+This can also be seen in
+\cref{fig:snapshots_solitary_slope_velocity:e,fig:snapshots_solitary_slope_velocity:f},
+where the maximum velocities $u/\sqrt{g h_0}$ (upside-down triangles),
+which are proportional to $\max_t(\Fr)$, are growing faster for the
+onshore wind (\cref{fig:snapshots_solitary_slope_velocity:e}) than
+offshore wind (\cref{fig:snapshots_solitary_slope_velocity:f}).
+Since $\Fr \propto \eta$ to leading order, the relative height
+subplot (\cref{fig:statistics_solitary:b}) is truncated nearly
 horizontally, with all waves pre-breaking at approximately the same
 height of \num{0.42}.
-Likewise, the maximum slope $\max_t(\abs{\partial
-\eta/\partial x})$ at pre-breaking is approximately \num{0.15} for all
-pressure magnitudes (\cref{fig:statistics_solitary:c}).
-However, the wind induces a significant change in FWHM $L_W/h(x)$.
+
+In addition, we can consider the maximum height at a fixed location
+$\max_t(\eta)$ normalized by the local water depth $h(x)$
+(\cref{fig:statistics_solitary:b}).
+While even the unforced case ($P=0$, black) grows as it shoals,
+the onshore winds cause the waves to grow faster while the offshore wind
+partially suppresses the growth.
+Again, this is apparent in the evolution of the maximums
+$\eta(x_{\text{peak}}/h_0$ in \cref{fig:snapshots_solitary}, which are
+closely approximated by the crosses (since $x_{\text{peak}} \approx
+x_{\text{pb}}$).
+\Cref{fig:statistics_solitary:c} shows the maximum of the wave slope's
+magnitude $\max_t \abs{\partial_x \eta}$.
+As shown by the squares in
+\cref{fig:snapshots_solitary_slope_velocity:c,fig:snapshots_solitary_slope_velocity:d},
+the steepest slopes occur on the front face, so
+\cref{fig:statistics_solitary:c} is showing the evolution of the wave's
+front-face steepness.
+Like the relative height \cref{fig:statistics_solitary:b}, the steepness
+is enhanced by onshore wind $P>0$, suppressed for offshore wind
+$P<0$, and approaches nearly the same pre-breaking value of \num{0.15}
+for all wind speeds.
+Finally, we examine the FWHM $L_W$, normalized by the local water depth
+$h(x)$ (\cref{fig:statistics_solitary:d}).
+While $L_W/h(x)$ decreases from its initial value of \num{4.55} for all
+pressure magnitudes, there is significant variation in the pre-breaking
+value.
 For our parameters, $L_W/h(x)$ changes nearly \SI{60}{\percent} more for
 onshore $P=0.05$ than offshore $P=-0.05$ from start to pre-breaking.
-Hence, while the relative height and slope at pre-breaking are largely similar for
-all the wind speeds, the FWHM at pre-breaking is strongly affected by
-the wind speed indicating wind effects on shoaling shape.
+This is visible in \cref{fig:snapshots_solitary}, where
+offshore winds cause thick rear protrusion that rise high
+up the rear face of the wave, while onshore winds resulted in taller,
+thinner waves with low rear protrusions.
+Hence, while the relative height and slope at pre-breaking are largely
+similar for all the wind speeds, the FWHM at pre-breaking is strongly
+affected by the wind speed indicating wind effects on shoaling shape.
 
 \begin{figure}
   \centering
