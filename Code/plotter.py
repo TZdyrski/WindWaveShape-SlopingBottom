@@ -4454,7 +4454,7 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
 
     data_arrays[0,0].attrs = attrs
 
-    ax_xlabel = r'Wind speed $U_W/c_0$'
+    ax_xlabel = r'Wind speed $U_W/\sqrt{{g h(x)}}$'
     ax_ylabel = r'Change in surfzone width'+'\n'+\
             r'$\Delta x_{{\text{{sz}}}}/'+\
             r'(\eval{{x_{{\text{{sz}}}}}}_{{U=0}})$'
