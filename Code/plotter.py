@@ -3674,7 +3674,9 @@ def plot_pos_neg_slope_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal-GM')
 
 def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
-    for filename_base in ['Snapshots']:
+    for filename_base in ['Snapshots', 'Knowles-Validation', \
+            'Flat-Bottom-Comoving-Validation',
+            'Flat-Bottom-Knowles-Validation']:
 
         filenames = data_csv.find_filenames(load_prefix,
                 filename_base, allow_multiple_files=True)
