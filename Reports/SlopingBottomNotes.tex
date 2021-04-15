@@ -1264,12 +1264,13 @@ we can combine these to get
 \end{equation}
 Now, to solve for $\varphi$ in terms of $\eta$, we use the ansatz
 \begin{equation}
-  \pdv{\varphi}{x} = \frac{1}{\ctil} \eta + \epsilon A + \gamma B + \mu C
+  \pdv{\varphi}{x} = \frac{1}{\ctil} \eta + \epsilon A + \gamma B
+    + \mu C + \epsilon P_J D
   \implies
   \pdv[2]{\varphi}{x} = \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon
   \pdv{A}{x}
   + \gamma \pqty{\pdv{B}{x} - \frac{\ctil'}{\ctil^2} \eta}
-  + \mu \pdv{C}{x} \,.
+  + \mu \pdv{C}{x} + \epsilon P_J \pdv{D}{x} \,.
   \label{eq:varphi_expr}
 \end{equation}
 Inserting this into \cref{eq:vckdvb_and_kinematic} gives
@@ -1279,8 +1280,11 @@ Inserting this into \cref{eq:vckdvb_and_kinematic} gives
     \frac{1}{\ctil} \eta \pdv{\eta}{x}
     + \frac{1}{\ctil} \eta \pdv{\eta}{x}
     - \frac{3}{2} \frac{1}{\ctil} \eta \pdv{\eta}{x}
-    - \frac{1}{2} P_J \ctil \pdv[2]{\eta}{x}
     + \ctil^2 \pdv{A}{x}
+  }
+  + \epsilon P_J \pqty{
+    - \frac{1}{2} \ctil \pdv[2]{\eta}{x}
+    + \ctil^2 \pdv{D}{x}
   }
   \\ & \qquad
   - \mu \pqty{
@@ -1297,17 +1301,20 @@ Inserting this into \cref{eq:vckdvb_and_kinematic} gives
   = 0 \,.
   \end{split}
 \end{equation}
-Requiring that the coefficients of $\epsilon$, $\mu$, and $\gamma$
-vanish independently means
+Requiring that the coefficients of $\epsilon$, $\mu$, $\gamma$, and
+$P_J$ vanish independently means
 \begin{gather}
   A = -\frac{1}{4 \ctil^3} \eta^2
-    + \frac{1}{2} \frac{P_J}{\ctil} \pdv{\eta}{x}
   \,,
   \\
   B = -\frac{\ctil'}{2 \ctil^2} \int^x_{+\infty} \eta(x') \dd{x'}
   \,,
   \\
-  C = \frac{\ctil^3}{3} \pdv[2]{\eta}{x} \,.
+  C = \frac{\ctil^3}{3} \pdv[2]{\eta}{x}
+  \,,
+  \\
+  D = \frac{1}{2 \ctil} \pdv{\eta}{x}
+  \,.
 \end{gather}
 Here, we chose the lower integration limit so that the integral gives
 zero ahead of ($+x$-direction) of the wave, and is non-zero behind the
