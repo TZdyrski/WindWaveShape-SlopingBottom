@@ -4776,6 +4776,104 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Break-Depths')
 
+def print_phase_speed_differences(load_prefix, save_prefix, *args, **kwargs):
+
+    filename_base = 'Shape-Statistics'
+
+    import copy
+    kwargs_orig = copy.deepcopy(kwargs)
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove 'slope' parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    P_val_list = []
+    slope_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=False)
+
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(data_array.attrs['slope'], 0.005):
+            continue
+
+        P_val_list.append(data_array.attrs['P'])
+        slope_val_list.append(data_array.attrs['slope'])
+
+        heights = data_array['max(eta)/h']
+
+        depths = xr.apply_ufunc(depth,
+            data_array['x/h']*np.sqrt(data_array.attrs['mu']),
+            data_array.attrs['slope'],
+            kwargs={'mu' : data_array.attrs['mu'],
+                'mirror_domain_boundary' : data_array.attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_array.attrs.get('shelf_break',
+                        None)} if
+                    data_array.attrs.get('shelf_break',
+                        None) is not None else {}),
+                **({'slope_break_param' :
+                    data_array.attrs.get('slope_break_param',
+                        None)} if
+                    data_array.attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_array.attrs.get('min_depth', None)}
+                    if data_array.attrs.get('min_depth',
+                        None) is not None else {})
+                },
+            vectorize=True)
+
+        c = np.sqrt(depths+heights)
+
+        data_array_list.append(c)
+
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along P
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        P_val_matching_slope_list = [P_val_list[index] for index in
+                indices]
+
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(P_val_matching_slope_list,
+                name='P', dims='P'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
+
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+    data_arrays[0,0].attrs.pop('slope', None)
+
+    # Interpolate
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na('x/h', method='linear')
+
+    interpolated_data = data_arrays[0,0].interpolate_na('x/h', method='linear')
+    change_in_P = interpolated_data.max('P') - interpolated_data.min('P')
+    change_in_P_ratio = change_in_P/interpolated_data.min('P')
+    max_change_in_P_ratio = change_in_P_ratio.max('x/h')
+    print(r'Largest fractional change in $c_{\text{adi}}$ between min_P and max_P: '+\
+            str(max_change_in_P_ratio))
+
 def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
@@ -6170,6 +6268,7 @@ def main():
             'break_locations_U' : plot_break_locations_U,
             'break_locations_falk' : plot_break_locations_falk,
             'break_depths' : plot_break_depths,
+            'print_phase_speed_differences' : print_phase_speed_differences,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
             'shape_statistics_solitary_bulk' : plot_shape_statistics_solitary_bulk,
