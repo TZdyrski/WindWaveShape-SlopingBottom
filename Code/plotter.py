@@ -109,7 +109,7 @@ def annotate_arrow(ax, windLeft=True, wave_type='solitary'):
     textBottom = (arrowLeft+arrowRight)/2 + np.array([0,0.05])
 
     # Annotate wave direction
-    ax.annotate(r'Phase'+'\n'+r'Speed', xy=textBottom, xycoords='axes fraction',
+    ax.annotate(r'Phase'+'\n'+r'speed', xy=textBottom, xycoords='axes fraction',
             ha='center',va='bottom',ma='center')
     ax.annotate('', xy=arrowLeft, xytext=arrowRight,
             xycoords="axes fraction", arrowprops={'arrowstyle': '<-',
@@ -822,29 +822,29 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
     ax_ylabel_list = []
     if plot_froude:
-        ax_ylabel_list.append('Froude'+'\n'+'Number'+'\n'+r'$\max_t(\Fr)$')
+        ax_ylabel_list.append('Froude'+'\n'+'number'+'\n'+r'$\max_t(\Fr)$')
     if plot_max_height:
         ax_ylabel_list.append('Height'+'\n'+r'$\max_t(\eta)/h_0$')
     if plot_max_relative_height:
-        ax_ylabel_list.append('Relative'+'\n'+'Height'+'\n'+r'$\max_t(\eta) / h(x)$')
+        ax_ylabel_list.append('Relative'+'\n'+'height'+'\n'+r'$\max_t(\eta) / h(x)$')
     if plot_max_slope:
-        ax_ylabel_list.append('Maximum'+'\n'+'Slope'+'\n'+r'$\max_t\abs{{\pdv{{\eta}}{{x}}}}$')
+        ax_ylabel_list.append('Maximum'+'\n'+'slope'+'\n'+r'$\max_t\abs{{\pdv{{\eta}}{{x}}}}$')
     if plot_peak_time:
-        ax_ylabel_list.append('Peak'+'\n'+'Time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
+        ax_ylabel_list.append('Peak'+'\n'+'time'+'\n'+r'$t_{{\text{{peak}}}} \sqrt{{g/h_0}}$')
     if plot_peak_speed_integrated is None:
-        ax_ylabel_list.append('Integrated'+'\n'+'Speed'+'\n'+r'$\int dx \sqrt{{g / h_0}} / c_{{\text{{peak}}}}$')
+        ax_ylabel_list.append('Integrated'+'\n'+'speed'+'\n'+r'$\int dx \sqrt{{g / h_0}} / c_{{\text{{peak}}}}$')
     if plot_inflection_points:
-        ax_ylabel_list.append(r'Inflection'+'\n'+r'Height'+'\n'+r'$z_{{\text{{inflection}}}}/\max_t(\eta)$')
+        ax_ylabel_list.append(r'Inflection'+'\n'+r'height'+'\n'+r'$z_{{\text{{inflection}}}}/\max_t(\eta)$')
     if plot_peak_speed:
-        ax_ylabel_list.append(r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
+        ax_ylabel_list.append(r'Peak speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$')
     if plot_fwhm:
-        ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$')
+        ax_ylabel_list.append('Full width'+'\n'+"half maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$')
     if plot_relative_fwhm:
-        ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h(x)}}$')
+        ax_ylabel_list.append('Full width'+'\n'+"half maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h(x)}}$')
     if plot_fwhm_spatial:
-        ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h_0$')
+        ax_ylabel_list.append('Full width'+'\n'+"half maximum"+'\n'+r'$L_{{\text{{W}}}} / h_0$')
     if plot_relative_fwhm_spatial:
-        ax_ylabel_list.append('Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h(x)$')
+        ax_ylabel_list.append('Full width'+'\n'+"half maximum"+'\n'+r'$L_{{\text{{W}}}} / h(x)$')
     if plot_skewness:
         ax_ylabel_list.append('Skewness'+'\n'+r'$\Sk/\Sk_0$')
     if plot_asymmetry:
@@ -928,7 +928,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
         if plot_froude:
             # Put horizontal line at y=breaking_froude
-            ax[ax_ylabel_list.index('Froude'+'\n'+'Number'+'\n'+r'$\max_t(\Fr)$'),ix].item().axhline(
+            ax[ax_ylabel_list.index('Froude'+'\n'+'number'+'\n'+r'$\max_t(\Fr)$'),ix].item().axhline(
                     data_arrays[ix].attrs['breaking_froude'], color='0.75', zorder=-1)
 
         if plot_skewness:
@@ -978,11 +978,11 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
 
                 if plot_fwhm:
                     ax[ax_ylabel_list.index(
-                        'Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$'
+                        'Full width'+'\n'+"half maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h_0}}$'
                         ),ix].item().axhline(unforced_t_fwhm_sqrt_g_on_h, color='0.75', zorder=-1)
                 if plot_relative_fwhm:
                     ax[ax_ylabel_list.index(
-                        'Full Width'+'\n'+"Half Maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h(x)}}$'
+                        'Full width'+'\n'+"half maximum"+'\n'+r'$t_{{\text{{FWHM}}}} \sqrt{{g/h(x)}}$'
                         ),ix].item().axhline(unforced_t_fwhm_sqrt_g_on_h, color='0.75', zorder=-1)
 
         if (plot_fwhm_spatial or plot_relative_fwhm_spatial) and plot_fwhm_hline:
@@ -1004,11 +1004,11 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             unforced_x_fwhm_on_h_0 = unforced_x_fwhm_on_L_0/np.sqrt(data_arrays[ix].attrs['mu'])
             if plot_fwhm_spatial:
                 ax[ax_ylabel_list.index(
-                    'Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h_0$'
+                    'Full width'+'\n'+"half maximum"+'\n'+r'$L_{{\text{{W}}}} / h_0$'
                     ),ix].item().axhline(unforced_x_on_h_0, color='0.75', zorder=-1)
             if plot_relative_fwhm_spatial:
                 ax[ax_ylabel_list.index(
-                    'Full Width'+'\n'+"Half Maximum"+'\n'+r'$L_{{\text{{W}}}} / h(x)$'
+                    'Full width'+'\n'+"half maximum"+'\n'+r'$L_{{\text{{W}}}} / h(x)$'
                     ),ix].item().axhline(unforced_x_fwhm_on_h_0, color='0.75', zorder=-1)
 
         if plot_asymmetry:
@@ -1019,12 +1019,12 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         if plot_peak_speed:
             # Put horizontal line at y=1
             ax[ax_ylabel_list.index(
-                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$'),
+                r'Peak speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$'),
                     ix].item().axhline(1, color='0.75', zorder=-1)
             # Add line showing corresponding flat-bottom speed
             flat_speed = 1 + 1/2*data_arrays[ix]['max(eta)/h(x)']
             ax[ax_ylabel_list.index(
-                r'Peak Speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$'),
+                r'Peak speed'+'\n'+r'$c_{{\text{{peak}}}}/\sqrt{{g h(x)}}$'),
                     ix].item().plot(data_arrays[ix][x_coordinate], flat_speed,
                             c='y')
 
@@ -1083,7 +1083,7 @@ def plot_shape_statistics_vs_time_template(data_arrays, **kwargs):
 
     x_coordinate = 'x/h'
 
-    legend_title = r'Pressure'+'\n'+r'Magnitude'+'\n'+\
+    legend_title = r'Pressure'+'\n'+r'magnitude'+'\n'+\
                         r'$P /(\rho_w g L_0 \epsilon_0)$'
 
     fig = plot_shape_statistics_template(data_arrays,
@@ -1132,7 +1132,7 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Distance $x/h_0$'
 
-    ax_ylabel = r'Maximum'+'\n'+r'Slope'+'\n'+r'$\max_t(\partial \eta/ \partial x)$'
+    ax_ylabel = r'Maximum'+'\n'+r'slope'+'\n'+r'$\max_t(\partial \eta/ \partial x)$'
 
     # Convert psiP to fractions of pi
     pi_parameters = ['psiP']
@@ -1141,7 +1141,7 @@ def plot_max_slopes_template(data_arrays, **kwargs):
 
     # Plot P' = P*k/(rho_w*g)/eps
     # (Primes denote the nondim variables used throughout this solver)
-    legend_title=r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$'
+    legend_title=r'Pressure magnitude $P /(\rho_w g L_0 \epsilon_0)$'
 
     # Plot data
     fig = plot_multiplot_template(**{
@@ -1170,7 +1170,7 @@ def plot_break_locations_template(data_arrays, **kwargs):
 
     # Set axis labels and titles
 
-    ax_xlabel = r'Pressure Magnitude $P /(\rho_w g L_0 \epsilon_0)$'
+    ax_xlabel = r'Pressure magnitude $P /(\rho_w g L_0 \epsilon_0)$'
 
     ax_ylabel = r'Change in surfzone width'+'\n'+\
             r'$\Delta x_{{\text{{sz}}}}/'+\
@@ -1244,7 +1244,7 @@ def plot_shoaling_rate_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Depth $h(x)/h_0$'
 
-    ax_ylabel = r'Wave Height $\max_t(\eta)/h_0$'
+    ax_ylabel = r'Wave height $\max_t(\eta)/h_0$'
 
     x_coordinate = 'depth/h'
 
@@ -1337,7 +1337,7 @@ def plot_energy_template(data_arrays, **kwargs):
 
     # Plot P' = P*k/(rho_w*g)/eps
     # (Primes denote the nondim variables used throughout this solver)
-    legend_title=r'Pressure'+'\n'+r'Magnitude'+'\n'+r'$P /(\rho_w g L_0 \epsilon_0)$'
+    legend_title=r'Pressure'+'\n'+r'magnitude'+'\n'+r'$P /(\rho_w g L_0 \epsilon_0)$'
 
     # Plot data
     fig = plot_multiplot_template(**{
@@ -1856,17 +1856,17 @@ def plot_froude_dependence_template(data_arrays, **kwargs):
             10*data_arrays[iy,ix]['slope_froude']
         # Rename variables
         data_arrays[iy,ix] = data_arrays[iy,ix].rename_vars({
-            'total_froude' : 'Full Froude Number',
-            'linear_froude' : 'Linear Term',
-            'higher_order_froude' : 'Higher-Order Terms',
-            'pressure_froude' : r'Pressure Term $\times 10$',
-            'slope_froude' : r'Slope Term $\times 10$'})
+            'total_froude' : 'Full Froude number',
+            'linear_froude' : 'Linear term',
+            'higher_order_froude' : 'Higher-order terms',
+            'pressure_froude' : r'Pressure term $\times 10$',
+            'slope_froude' : r'Slope term $\times 10$'})
         data_arrays[iy,ix] = data_arrays[iy,ix].to_array().T
 
     x_coordinate = 'x/h'
 
     ax_xlabel = r'Distance $x/h_0$'
-    ax_ylabel = r'Froude Number $\max_t(\Fr)$'
+    ax_ylabel = r'Froude number $\max_t(\Fr)$'
 
     subplot_adjust_params = {'right' : 0.65}
 
@@ -2995,7 +2995,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
                 slope_array.attrs['L_beach/h_0'] = 1/slope_array.attrs['slope']
 
             # Append y-label
-            ax_ylabel_list.append(r'Wave'+'\n'+r'Slope $\partial \eta/ \partial x$')
+            ax_ylabel_list.append(r'Wave'+'\n'+r'slope $\partial \eta/ \partial x$')
 
             data_array_list.append(slope_array)
 
@@ -3038,7 +3038,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
             y_pb_arrays[0,indx_num] = data_array.sel({'x/h':break_locations})
 
             # Append y-label
-            ax_ylabel_list.append(r'Water'+'\n'+r'Velocity $u/\sqrt{{g h_0}}$')
+            ax_ylabel_list.append(r'Water'+'\n'+r'velocity $u/\sqrt{{g h_0}}$')
 
             # Save u maximums
             u_max_coords = velocity_array.idxmax(dim='x/h')
@@ -3611,7 +3611,7 @@ def plot_pos_neg_slope_solitary(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx].attrs = data_array.attrs
 
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
-            ax_ylabel=r'Wave Slope $\partial \eta/ \partial x$',
+            ax_ylabel=r'Wave slope $\partial \eta/ \partial x$',
             show_inflection_points=True, inflections_to_check=5)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative')
@@ -3640,7 +3640,7 @@ def plot_pos_neg_slope_cnoidal(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx].attrs = data_array.attrs
 
     fig = plot_snapshots_template(data_arrays,
-            ax_ylabel=r'Wave Slope $\partial \eta/ \partial x$',
+            ax_ylabel=r'Wave slope $\partial \eta/ \partial x$',
             show_inflection_points=True, inflections_to_check=5)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal')
@@ -3668,7 +3668,7 @@ def plot_pos_neg_slope_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
         data_arrays[indx].attrs = data_array.attrs
 
     fig = plot_snapshots_template(data_arrays,
-            ax_ylabel=r'Wave Slope $\partial \eta/ \partial x$',
+            ax_ylabel=r'Wave slope $\partial \eta/ \partial x$',
             show_inflection_points=True, inflections_to_check=5)
 
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal-GM')
@@ -3719,7 +3719,7 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
                     slope_array.attrs['L_beach/h_0'] = 1/slope_array.attrs['slope']
 
                 # Append y-label
-                ax_ylabel_list.append(r'Wave'+'\n'+r'Slope $\partial \eta/ \partial x$')
+                ax_ylabel_list.append(r'Wave'+'\n'+r'slope $\partial \eta/ \partial x$')
 
                 data_array_list.append(slope_array)
 
@@ -3744,7 +3744,7 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
                     velocity_array.attrs['L_beach/h_0'] = 1/velocity_array.attrs['velocity']
 
                 # Append y-label
-                ax_ylabel_list.append(r'Water'+'\n'+r'Velocity $u/\sqrt{{g h_0}}$')
+                ax_ylabel_list.append(r'Water'+'\n'+r'velocity $u/\sqrt{{g h_0}}$')
 
                 # Add phase speed
                 # Did we calculate maximum?
@@ -4048,7 +4048,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         # Add legend
         lines = ax[iy,ix].get_lines()
         var = data_arrays[iy,ix].dims[-1]
-        title = {'P' : r'Pressure Magnitude'+' '+ \
+        title = {'P' : r'Pressure magnitude'+' '+ \
                 r'$P /(\rho_w g L_0 \epsilon_0)$',
                 'slope' : r'Slope $\beta$'}[var]
         bbox_to_anchor = {'P' : (0.796,0.8), 'slope' : (0.796,0.45)}[var]
@@ -4431,7 +4431,7 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
 
     data_arrays[0,0].attrs = attrs
 
-    ax_xlabel = r'Wind Speed $U_W/c_0$'
+    ax_xlabel = r'Wind speed $U_W/c_0$'
     ax_ylabel = r'Change in surfzone width'+'\n'+\
             r'$\Delta x_{{\text{{sz}}}}/'+\
             r'(\eval{{x_{{\text{{sz}}}}}}_{{U=0}})$'
