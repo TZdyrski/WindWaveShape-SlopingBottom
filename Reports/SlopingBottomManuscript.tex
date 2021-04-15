@@ -21,6 +21,14 @@
 \newcommand{\dhtil}{\dot{\tilde{h}}}
 \newcommand{\ctil}{\tilde{c}}
 
+\newcommand{\tpb}{t_{\text{pb}}}
+\newcommand{\xpb}{x_{\text{pb}}}
+\newcommand{\Frpb}{\Fr_{\text{pb}}}
+
+\newcommand{\xpeak}{x_{\text{peak}}}
+\newcommand{\xsz}{x_{\text{sz}}}
+\newcommand{\cadi}{c_{\text{adi}}}
+
 \newcommand{\fourier}{\mathcal{F}}
 \newcommand{\hilbert}{\mathcal{H}}
 
@@ -450,12 +458,12 @@ One option is to use the adiabatic approximation derived by
 \citep{miles1979korteweg} for unforced solitary waves on very gentle
 slopes:
 \begin{equation}
-  c_{\text{adi}} = \sqrt{h(x_{\text{peak}})}
-    \pqty{1 + \frac{\epsilon_0}{2} \frac{\eta(x_{\text{peak}})}{h(x_{\text{peak}})}}
+  \cadi = \sqrt{h(\xpeak)}
+    \pqty{1 + \frac{\epsilon_0}{2} \frac{\eta(\xpeak)}{h(\xpeak)}}
     \,,
   \label{eq:c_adiabatic}
 \end{equation}
-with $x_{\text{peak}}$ the location of the wave peak.
+with $\xpeak$ the location of the wave peak.
 Alternatively, \citet{derakhti2020unified} used large eddy simulations
 to numerically investigate unforced solitary wave breaking on slopes
 ranging from $\beta = \numrange{0.2}{0.005}$ for two difference forms of
@@ -463,14 +471,14 @@ $c$.
 They found wave breaking at $\max_x(\Fr) = 0.85$ when using the speed of
 the numerically-tracked wave peak $c_{\text{peak}}$.
 However, they also found that the shallow-water approximation
-$c_{\text{shallow}} = \sqrt{h(x_{\text{peak}}) + \epsilon_0
-\eta(x_{\text{peak}})}$ (equivalent to $c_{\text{adi}}$ to
+$c_{\text{shallow}} = \sqrt{h(\xpeak) + \epsilon_0
+\eta(\xpeak)}$ (equivalent to $\cadi$ to
 $\order{\epsilon_0^2}$) was within \SI{15}{\percent} of $c_{\text{peak}}$
 near breaking.
 Therefore, we will use \cref{eq:c_adiabatic} owing to its simplicity and
 theoretical foundation.
 Finally, though these studies all considered unforced solitary waves,
-our results will show that $c_{\text{adi}}$ has only a very weak
+our results will show that $\cadi$ has only a very weak
 dependence on the pressure forcing (\cf{} \cref{sec:press_mag}), so we
 expect $c_{\text{peak}}$ to still be a valid approximation.
 
@@ -552,17 +560,17 @@ whenever the Froude number reaches unity, our asymptotic assumptions
 used for deriving the vKdV--Burgers equation break down if $\eta$
 becomes too large.
 Therefore, we stop our simulations at the ``pre-breaking'' time
-$t_{\text{pb}}$ defined as the first time when
+$\tpb$ defined as the first time when
 \begin{equation}
   \max_x (\Fr)_ =
-  \max_x \pqty{ \epsilon_0 \frac{u(x)}{c_{\text{adi}}} } = \Fr_{\text{pb}} \,.
+  \max_x \pqty{ \epsilon_0 \frac{u(x)}{\cadi} } = \Frpb \,.
   \label{eq:prebreaking_condition}
 \end{equation}
-We choose $\Fr_{\text{pb}} = 1/3$ for our simulations, as this is where the
+We choose $\Frpb = 1/3$ for our simulations, as this is where the
 Froude number has an inflection point as the wave propagates up the
 slope (\cf{} \cref{sec:prebreaking}).
-Furthermore, we define $x_{\text{pb}}$ as the location on the wave where
-$\Fr = \Fr_{\text{pb}}$, which is very near the peak since $\Fr \propto
+Furthermore, we define $\xpb$ as the location on the wave where
+$\Fr = \Frpb$, which is very near the peak since $\Fr \propto
 u \propto \eta$.
 Therefore, \cref{eq:prebreaking_condition} together with
 \cref{eq:water_velocity} and \cref{eq:c_adiabatic} define our
@@ -637,18 +645,18 @@ frame \cref{eq:vckdvb_lab_frame} by scaling the height, boosting, and
 adjusting $\gamma_0$.
 
 \subsection{\label{sec:shape_params} Shape statistics}
-When stopping the simulations at $t_{\text{pb}}$
+When stopping the simulations at $\tpb$
 (\cref{sec:breaking_criteria}), we are interested in determining where
 the waves are when they pre-break.
 To quantify this, we first calculate the shoreline $x_{\text{shore}}$ as
 the location where the bathymetry would intersect $z=0$ if it had a
 constant slope $\beta$ without our shallow plateau.
-Then, we calculate the surfzone width as $x_{\text{sz}} \coloneqq
-x_{\text{pb}} - x_{\text{shore}}$.
+Then, we calculate the surfzone width as $\xsz \coloneqq
+\xpb - x_{\text{shore}}$.
 For a given beach slope $\beta$, we will analyze the change in
-surfzone width relative to the unforced case $\Delta x_{\text{sz}}
-\coloneqq x_{\text{sz}} - \eval{x_{\text{sz}}}_{P=0}$ normalized by the
-unforced surfzone width $\eval{x_{\text{sz}}}_{P=0}$.
+surfzone width relative to the unforced case $\Delta \xsz
+\coloneqq \xsz - \eval{\xsz}_{P=0}$ normalized by the
+unforced surfzone width $\eval{\xsz}_{P=0}$.
 This global statistic determines the variance in break locations as a
 fractional change of the surfzone width.
 
@@ -662,8 +670,8 @@ x})$.
 Both of these statistics contribute to the convective breaking
 criterion.
 Third, we directly investigate the maximum Froude number
-$\max_t(\Fr) = \max_t [\epsilon_0 u(x,t)/c_{\text{adi}}]$ with both
-$u(x,t)$ and $c_{\text{adi}}$ defined in \cref{sec:breaking_criteria}.
+$\max_t(\Fr) = \max_t [\epsilon_0 u(x,t)/\cadi]$ with both
+$u(x,t)$ and $\cadi$ defined in \cref{sec:breaking_criteria}.
 Finally, we introduce a global shape parameter, the full width of the
 wave at half of the wave's maximum (FWHM) $L_W(t)$ normalized by the
 local water depth $L_W/h(x)$.
@@ -722,7 +730,7 @@ for easier comparison to experiments and observations.
     $x=-L_0$ where the pressure begins turning on and time is redefined
     so $t=0$ here.
     The last profile (green) occurs when the convective pre-breaking
-    condition $\max_x(\Fr) = \Fr_{\text{pb}} = 1/3$ is met (\cf{}
+    condition $\max_x(\Fr) = \Frpb = 1/3$ is met (\cf{}
     \cref{sec:breaking_criteria}), and the middle profile (blue) occurs
     at a time halfway between the first and last profiles.
     Both columns have $\epsilon_0=0.2$ and $\mu_0 = 0.15$, and the
@@ -734,7 +742,7 @@ for easier comparison to experiments and observations.
     use $\abs{P /(\rho_w g L_0 \epsilon_0)} = 0.025$ and $\beta = 0.01$.
     The crosses denote the locations with the highest Froude number
     (\cf{} \cref{sec:breaking_criteria}), and the cross on the last
-    profile (green) is the pre-breaking location $x_{\text{pb}}$.
+    profile (green) is the pre-breaking location $\xpb$.
     We only display a subset of the full spatial domain.
   }\label{fig:snapshots_solitary}
 \end{figure}
@@ -826,12 +834,12 @@ profile) occurs further from shore for offshore winds.
     \sqrt{gh}/L_0$ indicated in the legends.
     The red lines in (\labelcref{sub@fig:snapshots_solitary_slope_velocity:e,%
     sub@fig:snapshots_solitary_slope_velocity:f})
-    represent the phase speed $c_{\text{adi}}$ \cref{eq:c_adiabatic} at
+    represent the phase speed $\cadi$ \cref{eq:c_adiabatic} at
     each location multiplied by the pre-breaking Froude number
-    $\Fr_{\text{pb}} = 1/3$.
+    $\Frpb = 1/3$.
     The crosses denote the locations with the highest Froude number, and
     the crosses on the last (green) profiles are the pre-breaking
-    locations $x_{\text{pb}}$.
+    locations $\xpb$.
     The squares are the locations of the maximum slope magnitude
     $\abs{\partial \eta/\partial x}$, and the upside-down triangles
     represent the locations of the maximum water velocity.
@@ -877,13 +885,13 @@ nearly mirrors the wave profile
 fig:snapshots_solitary_slope_velocity:b}),
 which is expected given that $u \propto \eta$ to leading order
 \cref{eq:water_velocity}.
-Finally, the phase speed $c_{\text{adi}}$ (red, \cref{eq:c_adiabatic})
+Finally, the phase speed $\cadi$ (red, \cref{eq:c_adiabatic})
 decreases as the wave shoals corresponding to a slowing of the wave that
 ultimately enhances convective pre-breaking.
 In
 \cref{fig:snapshots_solitary_slope_velocity:e,%
 fig:snapshots_solitary_slope_velocity:f},
-the phase speed is multiplied by $\Fr_{\text{pb}}$ so that the
+the phase speed is multiplied by $\Frpb$ so that the
 intersection of the red curve with the water velocity occurs where the
 wave is pre-breaking.
 
@@ -907,7 +915,7 @@ width with wind}
     pressure forcing versus non-dimensional distance $x/h_0$.
     The
     (\labelcref{sub@fig:statistics_solitary:a})
-    Froude number $\max_t(\Fr) = \max_t(u/c_{\text{adi}})$,
+    Froude number $\max_t(\Fr) = \max_t(u/\cadi)$,
     (\labelcref{sub@fig:statistics_solitary:b})
     maximum height normalized by the local water depth
     $\max_t(\eta)/h(x)$,
@@ -926,7 +934,7 @@ width with wind}
     The solid black line is the unforced case, $P = 0$.
     The light gray line on (\labelcref{sub@fig:statistics_solitary:c})
     represents the convective pre-breaking Froude number
-    $\Fr_{\text{pb}} = 1/3$ at which the simulations were stopped.
+    $\Frpb = 1/3$ at which the simulations were stopped.
   }\label{fig:statistics_solitary}
 \end{figure}
 
@@ -939,9 +947,9 @@ First, we consider the maximum Froude number $\max_t(\Fr)$ as a function
 of non-dimensional position $x/h_0$ (\pcref{fig:statistics_solitary:a}).
 Far offshore $x<0$, the Froude number begins at $\max_t(\Fr) =
 \num{0.1818}$ and increases as the waves shoal to the pre-breaking
-value $\max_t(\Fr) = \Fr_{\text{pb}} = 1/3$ (light gray line).
+value $\max_t(\Fr) = \Frpb = 1/3$ (light gray line).
 The onshore wind (red) causes the Froude number to increase faster and
-reach $\Fr_{\text{pb}}$ sooner than the offshore wind (blue) does.
+reach $\Frpb$ sooner than the offshore wind (blue) does.
 This can also be seen in
 \cref{fig:snapshots_solitary_slope_velocity:e,%
 fig:snapshots_solitary_slope_velocity:f},
@@ -956,9 +964,9 @@ While even the unforced case ($P=0$, black) grows as it shoals,
 the onshore wind causes the waves to grow faster while the offshore wind
 partially suppresses the growth.
 Again, this is apparent in the evolution of the maximums
-$\eta(x_{\text{peak}})/h_0$ in \cref{fig:snapshots_solitary}, which are
-closely approximated by the crosses (since $x_{\text{peak}} \approx
-x_{\text{pb}}$).
+$\eta(\xpeak)/h_0$ in \cref{fig:snapshots_solitary}, which are
+closely approximated by the crosses (since $\xpeak \approx
+\xpb$).
 Since $\Fr \propto \eta$ to leading order, the relative height
 subplot (\pcref{fig:statistics_solitary:b}) is truncated nearly
 horizontally, with all waves pre-breaking at approximately the same
@@ -995,8 +1003,8 @@ affected by the wind speed indicating wind effects on shoaling shape.
   \centering
   \includegraphics{Break-Locations.eps}
   \caption{
-    The fractional change in surfzone width $\Delta x_{\text{sz}}$
-    compared to the unforced case $\eval{x_{\text{sz}}}_{P=0}$ (\cf{}
+    The fractional change in surfzone width $\Delta \xsz$
+    compared to the unforced case $\eval{\xsz}_{P=0}$ (\cf{}
     \cref{sec:shape_params}) versus the non-dimensional pressure
     magnitude $P/(\rho_w g L_0 \epsilon_0)$.
     The results are shown for beach slopes $\beta =
@@ -1006,7 +1014,7 @@ affected by the wind speed indicating wind effects on shoaling shape.
 \end{figure}
 
 We can also investigate the change in the surfzone
-width $\Delta x_{\text{sz}}$ (\cref{sec:shape_params}) as a function of
+width $\Delta \xsz$ (\cref{sec:shape_params}) as a function of
 pressure $P/(\rho_w g L_0 \epsilon_0)$ for four different values of the
 beach slope $\beta$.
 \Cref{fig:break_locations} show that the fractional change in the surfzone
@@ -1018,7 +1026,7 @@ slopes (purple), where the strongest offshore pressure ($P/(\rho_w g L_0
 \epsilon_0) = -0.05$) changes the surfzone width by nearly
 \SI{10}{\percent}.
 This wind-induced change in pre-breaking location is also visible in
-\cref{fig:snapshots_solitary}, where the breakpoint $x_{\text{pb}}$
+\cref{fig:snapshots_solitary}, where the breakpoint $\xpb$
 (crosses on green profiles) occurs closer to the shoreline
 ($+x$ direction) for offshore winds $P<0$.
 
@@ -1034,11 +1042,11 @@ and shoaling}
   }
   \includegraphics{Breaking-Wave-Shape.eps}
   \caption{
-    Pre-breaking wave profile $\eta(x, t_{\text{pb}})/\max_x(\eta)$
+    Pre-breaking wave profile $\eta(x, \tpb)/\max_x(\eta)$
     normalized by the maximum height versus non-dimensional position
-    $(x-x_{\text{pb}})/h_0$ relative to the peak $x_{\text{pb}}$.
+    $(x-\xpb)/h_0$ relative to the peak $\xpb$.
     All profiles occur at
-    pre-breaking $\max_x(\Fr) = \Fr_{\text{pb}} = 1/3$ (\cf{}
+    pre-breaking $\max_x(\Fr) = \Frpb = 1/3$ (\cf{}
     \cref{sec:breaking_criteria}) and display different values of the
     (\labelcref{sub@fig:wave_shapes:a})
     pressure magnitude $P / (\rho_w g L_0 \epsilon_0)$
@@ -1063,7 +1071,7 @@ shape for different values of the pressure and slope.
 In \cref{fig:wave_shapes}, we normalize each wave profile $\eta$ at
 pre-breaking by its maximum height $\max_x(\eta)$ and shift the profile
 so that its position $x/h_0$ is measured relative to the peak location
-$x_{\text{pb}}/h_0$.
+$\xpb/h_0$.
 For a fixed slope (\pcref{fig:statistics_solitary:a}), the front wave
 faces at pre-breaking are qualitatively very similar, with the only
 notable difference being that offshore winds slightly depress the toe of
@@ -1199,8 +1207,8 @@ shape change.
   \centering
   \includegraphics{Break-Locations-U.eps}
   \caption{
-    The fractional change in surfzone width $\Delta x_{\text{sz}}$
-    compared to the unforced case $\eval{x_{\text{sz}}}_{P=0}$ (\cf{}
+    The fractional change in surfzone width $\Delta \xsz$
+    compared to the unforced case $\eval{\xsz}_{P=0}$ (\cf{}
     \cref{sec:shape_params}) versus the non-dimensional wind speed
     $U_W/c_0$ normalized by the shallow-water phase speed $c_0 = \sqrt{g
     h_0}$ and evaluated at a height of half the solitary wave width
@@ -1259,29 +1267,29 @@ shape change.
     slope $\beta = 0.015$ and
     pressure magnitude $P / (\rho_w g L_0 \epsilon_0: = 0.05$.
     The gray line at $u/c = 1/3$ represents the pre-breaking Froude
-    number $\Fr_{\text{pb}}$.
+    number $\Frpb$.
   }\label{fig:froude}
 \end{figure}
 
 It is possible to change independent variables from
 pressure $P/(\rho_w g L_0 \epsilon_0)$ to wind speed $U_W/c_0$
 measured at a height $z=L_0/2$ (\cf{} \cref{sec:press_mag}).
-Then, the surfzone width change $\Delta x_{\text{sz}}$
+Then, the surfzone width change $\Delta \xsz$
 (\cref{sec:shape_params}) can be expressed as a function of the wind
 speed measured in the lab frame \cref{fig:break_locations_U}.
 Note however that the surfzone width is still compared to the $P=0$
-surfzone width $\eval{x_{\text{sz}}}_{P=0}$.
+surfzone width $\eval{\xsz}_{P=0}$.
 Pressure is the most relevant determining parameter since it is directly
 related to the growth rate, and measuring the surfzone width relative to
 $U_W/c_0 = 0$ would obscure the most important features.
 For instance, the change from $P$ to $U_W/c_0 \sim \sqrt{P}$
 transforms the initially straight lines of
 \cref{fig:break_locations} into pairs of upward- and downward-facing
-$\sqrt{\Delta x_{\text{sz}}}$ curves shifted to the right.
+$\sqrt{\Delta \xsz}$ curves shifted to the right.
 Furthermore, notice that all of the curves now intersect at
 $U_W/c_0 = 1$ compared to intersecting at $P=0$ in
 \cref{fig:break_locations}.
-This is because we calculated $\Delta x_{\text{sz}}$ relative to the
+This is because we calculated $\Delta \xsz$ relative to the
 non-wind-forced $P=0$ surfzone width, and non-wind-forced ($P=0$) waves
 correspond to wind moving at the same speed as the wave $U_W = c_0$, not
 $U_W = 0$.
