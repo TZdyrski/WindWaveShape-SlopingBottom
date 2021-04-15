@@ -3038,7 +3038,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
             y_pb_arrays[0,indx_num] = data_array.sel({'x/h':break_locations})
 
             # Append y-label
-            ax_ylabel_list.append(r'Water'+'\n'+r'velocity $u/\sqrt{{g h_0}}$')
+            ax_ylabel_list.append(r'Wave velocity'+'\n'+r'profile $u/\sqrt{{g h_0}}$')
 
             # Save u maximums
             u_max_coords = velocity_array.idxmax(dim='x/h')
@@ -3744,7 +3744,7 @@ def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
                     velocity_array.attrs['L_beach/h_0'] = 1/velocity_array.attrs['velocity']
 
                 # Append y-label
-                ax_ylabel_list.append(r'Water'+'\n'+r'velocity $u/\sqrt{{g h_0}}$')
+                ax_ylabel_list.append(r'Wave velocity'+'\n'+r'profile $u/\sqrt{{g h_0}}$')
 
                 # Add phase speed
                 # Did we calculate maximum?

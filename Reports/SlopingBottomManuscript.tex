@@ -446,8 +446,8 @@ should stop.
 We chose to use a convective ``pre-breaking'' condition similar to
 \citet{brun2018convective}.
 \Citet{brun2018convective} derived a convective breaking criteria for
-solitary waves on a flat-bottom depending on the water velocity $u(x,t)$
-at the surface and the phase speed $c$.
+solitary waves on a flat-bottom depending on the wave velocity profile
+$u(x,t)$ at the surface and the phase speed $c$.
 They utilized the local Froude number $\Fr \coloneqq \epsilon_0
 u(x,t)/c$, with the $\epsilon_0$ coming from non-dimensionalization,
 and defined convective breaking to occur wherever $\max_x(\Fr) = 1$,
@@ -482,9 +482,9 @@ our results will show that $\cadi$ has only a very weak
 dependence on the pressure forcing (\cf{} \cref{sec:press_mag}), so we
 expect $c_{\text{peak}}$ to still be a valid approximation.
 
-We now derive the water velocity $u(x,z,t) = \grad \phi$ by modifying
-the example of \citet{brun2018convective} to include sloping bathymetry
-and pressure forcing.
+We now derive the wave velocity profile $u(x,z,t) = \grad \phi$ by
+modifying the example of \citet{brun2018convective} to include sloping
+bathymetry and pressure forcing.
 We begin by combining the vKdV--Burgers equation
 \cref{eq:vckdvb_lab_frame} and kinematic boundary condition
 \cref{eq:kinematic_bc_varphi} to eliminate $\partial_t \eta$, we have
@@ -812,7 +812,7 @@ rear protrusion.
     slope $\partial \eta/\partial x$
     (\labelcref{sub@fig:snapshots_solitary_slope_velocity:e,%
     sub@fig:snapshots_solitary_slope_velocity:f})
-    and non-dimensional water velocity $u/\sqrt{g h_0}$
+    and non-dimensional wave velocity profile $u/\sqrt{g h_0}$
     under
     (\labelcref{sub@fig:snapshots_solitary_slope_velocity:a,%
     sub@fig:snapshots_solitary_slope_velocity:c,%
@@ -840,7 +840,7 @@ rear protrusion.
     locations $\xpb$.
     The squares are the locations of the maximum slope magnitude
     $\abs{\partial \eta/\partial x}$, and the upside-down triangles
-    represent the locations of the maximum water velocity.
+    represent the locations of the maximum wave velocity profile.
     We only display a subset of the full spatial domain.
   }\label{fig:snapshots_solitary_slope_velocity}
 \end{figure}
@@ -854,8 +854,8 @@ and offshore
 (\pcref{fig:snapshots_solitary_slope_velocity:b,%
 fig:snapshots_solitary_slope_velocity:d,%
 fig:snapshots_solitary_slope_velocity:f})
-wind on shoaling waves' slopes $\partial_x \eta$ and water velocities
-$u/\sqrt{g h_0}$.
+wind on shoaling waves' slopes $\partial_x \eta$ and wave velocities
+profiles $u/\sqrt{g h_0}$.
 The wave slope
 (\pcref{fig:snapshots_solitary_slope_velocity:c,%
 fig:snapshots_solitary_slope_velocity:d})
@@ -874,7 +874,7 @@ smaller slopes (\pcref{fig:snapshots_solitary_slope_velocity:d});
 and the trailing protrusion's slope extends further behind the
 offshore-forced wave ($\approx 8 h_0$) than the onshore-forced wave
 ($\approx 5 h_0$).
-Additionally, the water velocity
+Additionally, the wave velocity profile $u/\sqrt{g h_0}$
 (\pcref{fig:snapshots_solitary_slope_velocity:e,%
 fig:snapshots_solitary_slope_velocity:f})
 nearly mirrors the wave profile
@@ -889,8 +889,8 @@ In
 \cref{fig:snapshots_solitary_slope_velocity:e,%
 fig:snapshots_solitary_slope_velocity:f},
 the phase speed is multiplied by $\Frpb$ so that the
-intersection of the red curve with the water velocity occurs where the
-wave is pre-breaking.
+intersection of the red curve with the wave velocity profile occurs
+where the wave is pre-breaking.
 
 \subsection{Shape statistics with shoaling and variations of surfzone
 width with wind}
@@ -936,8 +936,8 @@ width with wind}
 \end{figure}
 
 In addition to the previous qualitative descriptions of the wave
-profile, slope, and water velocity, we can also quantify the change of
-the shoaling wave's shape parameters.
+profile, slope, and wave velocity profile, we can also quantify the
+change of the shoaling wave's shape parameters.
 Specifically, we include a variety of onshore ($P>0$) and offshore
 ($P<0$) wind speeds of various strengths.
 First, we consider the maximum Froude number $\max_t(\Fr)$ as a function
