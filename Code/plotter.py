@@ -3296,12 +3296,34 @@ def fit_sech(profile):
     H = np.empty(t.size)
     x_center = np.empty(t.size)
     for elem,_ in enumerate(t):
-        def assumed_sech(x,H,x_center):
-            return eps*H/np.cosh(np.sqrt(3/4*eps*H)*(x-x_center))**2
+        x_peak = profile[{'t*sqrt(g/h)':elem}].idxmax('x/h')
+        h_on_h_0 = depth(
+                x_peak*np.sqrt(profile.attrs['mu']),
+                profile.attrs['slope'],
+                **{'mu' : profile.attrs['mu'],
+                    'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
+                    **({'shelf_break' :
+                        profile.attrs.get('shelf_break',
+                            None)} if
+                        profile.attrs.get('shelf_break',
+                            None) is not None else {}),
+                    **({'slope_break_param' :
+                        profile.attrs.get('slope_break_param',
+                            None)} if
+                        profile.attrs.get('slope_break_param',
+                            None) is not None else {}),
+                    **({'min_depth' :
+                        profile.attrs.get('min_depth', None)}
+                        if profile.attrs.get('min_depth',
+                            None) is not None else {})
+                    })
 
-        def cost(params, x, result):
+        def assumed_sech(x,H,x_center,h_on_h_0=1):
+            return eps*h_on_h_0*H/np.cosh(np.sqrt(3/4*eps*H)*(x-x_center)/h_on_h_0)**2
+
+        def cost(params, x, result, h_on_h_0=1):
             H,x_center = params
-            model = assumed_sech(x,H,x_center)
+            model = assumed_sech(x,H,x_center,h_on_h_0=h_on_h_0)
             cost = np.sum(np.abs(result - model))
             return cost
 
@@ -3311,9 +3333,9 @@ def fit_sech(profile):
         # Require that H be positive
         bounds = ((0,None),(None,None))
 
-        result = minimize(cost, x0=(max_height/eps,max_loc),
+        result = minimize(cost, x0=(max_height/eps/h_on_h_0, max_loc),
                 args=(x.values,
-                    profile[{'t*sqrt(g/h)':elem}].values),
+                    profile[{'t*sqrt(g/h)':elem}].values, h_on_h_0),
                 bounds=bounds)
 
         H[elem] = result.x[0] # store height
@@ -3341,9 +3363,32 @@ def symmetric_approximation(profile):
     # Get profile height
     H,_ = fit_sech(profile)
 
+    x_peak = profile.idxmax('x/h')
+    h_on_h_0 = xr.apply_ufunc(depth,
+        x_peak*np.sqrt(profile.attrs['mu']),
+        kwargs={'slope' : profile.attrs['slope'],
+        'mu' : profile.attrs['mu'],
+        'mirror_domain_boundary' :
+            profile.attrs.get('mirror_domain_boundary', None),
+        **({'shelf_break' :
+            profile.attrs.get('shelf_break',
+                None)} if
+            profile.attrs.get('shelf_break',
+                None) is not None else {}),
+        **({'slope_break_param' :
+            profile.attrs.get('slope_break_param',
+                None)} if
+            profile.attrs.get('slope_break_param',
+                None) is not None else {}),
+        **({'min_depth' :
+            profile.attrs.get('min_depth', None)}
+            if profile.attrs.get('min_depth',
+                None) is not None else {})
+        })
+
     # Create symmetric, sech^2 profile
-    symmetric_approx = eps*H/np.cosh(np.sqrt(3/4*eps*H)*\
-            (profile.coords['(x-x_center)/h']))**2
+    symmetric_approx = eps*h_on_h_0*H/np.cosh(np.sqrt(3/4*eps*H)*\
+            (profile.coords['(x-x_center)/h'])/h_on_h_0)**2
 
     return symmetric_approx
 
