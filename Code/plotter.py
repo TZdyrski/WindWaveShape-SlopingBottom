@@ -3396,11 +3396,11 @@ def plot_pos_neg_solitary_tail(load_prefix, save_prefix, *args, **kwargs):
             sharey=True,
             plot_bathymetry=False)
 
-#    # Zoom in on wave
-#    for ax in fig.axes:
-#        leftLim = ax.get_xlim()[0]
-#        leftLim = max(leftLim,-55)
-#        ax.set_xlim(left=leftLim,right=15)
+    # Zoom in on wave
+    for ax in fig.axes:
+        leftLim = ax.get_xlim()[0]
+        leftLim = max(leftLim,-55)
+        ax.set_xlim(left=leftLim,right=15)
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Tail')
 
@@ -3497,9 +3497,9 @@ def plot_pos_neg_solitary_and_sech(load_prefix, save_prefix, *args, **kwargs):
             ax_title=ax_title,
             plot_bathymetry=False)
 
-#    # Zoom in on crest
-#    for ax in fig.axes:
-#        ax.set_xlim([-3,3])
+    # Zoom in on crest
+    for ax in fig.axes:
+        ax.set_xlim([-20,10])
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-and-Sech')
 
