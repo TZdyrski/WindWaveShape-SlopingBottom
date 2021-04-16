@@ -25,6 +25,8 @@
 \newcommand{\xpb}{x_{\text{pb}}}
 \newcommand{\Frpb}{\Fr_{\text{pb}}}
 
+\newcommand{\xb}{x_{\text{break}}}
+
 \newcommand{\xpeak}{x_{\text{peak}}}
 \newcommand{\xsz}{x_{\text{sz}}}
 \newcommand{\cadi}{c_{\text{adi}}}
@@ -1334,6 +1336,35 @@ Indeed, for a given slope $\beta$ and location $x/h$, the phase speed
 varies less than \SI{4}{\percent} across pressure magnitudes $P/(\rho_w
 g L_0 \epsilon_0)$ for our simulations, so this assumption was
 justified.
+
+\subsection{Relationship to previous work}
+\noindent
+Laboratory experiments investigating wind's effect on the breaking of
+shoaling, periodic waves often measure the wave height and water depth
+at breaking~\citep[\eg][]{douglass1990influence,king1996changes}.
+Those studies found that the (absolute) height $H(\xb)$ at the break
+location $\xb$ is relatively insensitive to wind speed, but the waves
+break in deeper water $h(\xb)$ for onshore winds than for offshore
+winds.
+This implies that the relative breaking height, normalized by the
+breaking depth, $H(\xb)/h(\xb)$ is smaller for onshore winds than for
+offshore winds.
+Our simulations found that onshore wind increases both the (absolute)
+wave height $H(\xb)$ and water depth $h(\xb)$ at breaking
+(\pcref{fig:snapshots_solitary_slope_velocity:a,%
+fig:snapshots_solitary_slope_velocity:b}).
+Furthermore, the relative breaking height $H(\xb)/h(\xb)$ is
+approximately constant for different wind speeds
+(\pcref{fig:statistics_solitary:b}), though it is smaller for onshore
+winds $P>0$ consistent with the laboratory experiments.
+While our finding that $H(\xb)$ increases with onshore wind differs from
+the experimental findings, we highlight that our results occur at
+pre-breaking $\max_x(\Fr) = \Frpb = 1/3$, significantly before actual
+breaking $\max_x(\Fr) \approx 1$.
+We expect that, as the waves proceed further to breaking, the stronger
+nonlinearities could enhance the small differences we see in
+$H(\xb)/h(\xb)$ (\pcref{fig:statistics_solitary:b}) to the level
+observed experimentally.
 
 \section{Conclusion}
 \noindent
