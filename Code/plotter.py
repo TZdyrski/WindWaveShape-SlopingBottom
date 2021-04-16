@@ -4838,6 +4838,122 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Break-Depths')
 
+def plot_break_height_to_depths(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Water-Velocities'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove slope parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    P_val_list = []
+    slope_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(data_array.attrs['slope'], 0.005):
+            continue
+
+        P_val_list.append(data_array.attrs['P'])
+        slope_val_list.append(data_array.attrs['slope'])
+
+        # We already trimmed the results to pre-breaking, so take the
+        # final time
+        data_array = data_array[{'t*sqrt(g/h)':-1}]
+        data_array = data_array.drop('t*sqrt(g/h)')
+
+        data_array_list.append(data_array)
+
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along P
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        P_val_matching_slope_list = [P_val_list[index] for index in
+                indices]
+
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(P_val_matching_slope_list,
+                name='P', dims='P'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
+
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+    data_arrays[0,0].attrs.pop('slope', None)
+
+    # Determine where on the wave the pre-breaking condition is met;
+    # note that these final snapshots were chosen so that max(Froude) on
+    # the wave was the pre-breaking criterion, so we only need to find
+    # the location of the Froude maximum. And since Froude(x) is
+    # proportional to u(x), we can just find the maximum of the water
+    # velocity
+    break_locations = data_arrays[0,0].idxmax(dim='x/h')
+    # If a given condition never reaches breaking_slope, it will return
+    # the first index; so replace these occurrences with np.nan
+    break_locations = break_locations.where(break_locations !=
+            data_arrays[0,0]['x/h'][0], np.nan)
+
+    break_depths = -xr.apply_ufunc(depth,
+            break_locations*np.sqrt(data_arrays[0,0].attrs['mu']),
+            break_locations['slope'],
+            kwargs={'mu' : data_arrays[0,0].attrs['mu'],
+                'mirror_domain_boundary' : data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                **({'shelf_break' :
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None)} if
+                    data_arrays[0,0].attrs.get('shelf_break',
+                        None) is not None else {}),
+                **({'slope_break_param' :
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None)} if
+                    data_arrays[0,0].attrs.get('slope_break_param',
+                        None) is not None else {}),
+                **({'min_depth' :
+                    data_arrays[0,0].attrs.get('min_depth', None)}
+                    if data_arrays[0,0].attrs.get('min_depth',
+                        None) is not None else {})
+                },
+            vectorize=True)
+
+    break_heights = data_arrays[0,0].sel({'x/h':break_locations})
+
+    data_arrays[0,0] = break_heights/break_depths
+
+    ax_ylabel = r'Pre-breaking height on'+'\n'+'pre-breaking depth'+'\n'+\
+            r'$H(x_{{\text{{pb}}}})/h(x_{{\text{{pb}}}})$'
+
+    color_class = 'sequential'
+
+    fig = plot_break_locations_template(data_arrays,
+            ax_ylabel=ax_ylabel,
+            color_class=color_class,
+            )
+
+    texplot.savefig(fig,save_prefix+'Break-Height-to-Depths')
+
 def print_phase_speed_differences(load_prefix, save_prefix, *args, **kwargs):
 
     filename_base = 'Shape-Statistics'
@@ -6330,6 +6446,7 @@ def main():
             'break_locations_U' : plot_break_locations_U,
             'break_locations_falk' : plot_break_locations_falk,
             'break_depths' : plot_break_depths,
+            'break_height_to_depths' : plot_break_height_to_depths,
             'print_phase_speed_differences' : print_phase_speed_differences,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
