@@ -3327,6 +3327,23 @@ def fit_sech(profile):
             cost = np.sum(np.abs(result - model))
             return cost
 
+        def jacobian(params, x, result, h_on_h_0=1):
+            H,x_center = params
+            model = assumed_sech(x,H,x_center,h_on_h_0=h_on_h_0)
+            jac = np.array([
+                np.sum((
+                    eps*h_on_h_0/np.cosh(np.sqrt(3/4*eps*H)*(x-x_center)/h_on_h_0)**2\
+                            -np.sqrt(3/4*eps/H)*eps*H/np.cosh(np.sqrt(3/4*eps*H)*(x-x_center)/h_on_h_0)**2\
+                            *np.tanh(np.sqrt(3/4*eps*H)*(x-x_center)/h_on_h_0)
+                )*np.sign(result-model)),
+                np.sum((
+                    2*np.sqrt(3/4*eps*H)*eps*H\
+                            /np.cosh(np.sqrt(3/4*eps*H)*(x-x_center)/h_on_h_0)**2\
+                            *np.tanh(np.sqrt(3/4*eps*H)*(x-x_center)/h_on_h_0)
+                )*np.sign(result-model))
+                ])
+            return jac
+
         max_loc = profile[{'t*sqrt(g/h)':elem}].idxmax()
         max_height = profile[{'t*sqrt(g/h)':elem}].max()
 
@@ -3336,7 +3353,7 @@ def fit_sech(profile):
         result = minimize(cost, x0=(max_height/eps/h_on_h_0, max_loc),
                 args=(x.values,
                     profile[{'t*sqrt(g/h)':elem}].values, h_on_h_0),
-                bounds=bounds)
+                bounds=bounds, jac=jacobian)
 
         H[elem] = result.x[0] # store height
         x_center[elem] = result.x[1] # store center location
