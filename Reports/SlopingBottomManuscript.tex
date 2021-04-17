@@ -55,6 +55,89 @@ Sloping Bottom}
 
 \section{Introduction}
 \noindent
+Wind couples to surface gravity waves and induces changes that are not
+yet fully understood.
+Since the sheltering theory of wind-wave coupling by
+\citet{jeffreys1925formation}, researchers have put forward a variety of
+mechanisms for wind-wave interactions, often with a focus on calculating
+growth rates~\citep[\eg][]{miles1957generation,phillips1957generation}.
+Furthermore, many studies have attempted to validate these theories in
+the laboratory~\citep[\eg][]{wu1968laboratory,plant1977growth,%
+leykin1995asymmetry} and the
+field~\citep[\eg][]{hasselmann1973measurements,donelan2006wave}.
+Similarly, numerical studies have modeled the airflow above waves using
+methods such as large eddy
+simulations~\citep[\eg][]{hara2015wave,buckley2019turbulent,husain2019boundary}
+or modeled the combined air and water domain using direct numerical
+simulations~\citep[\eg][]{zonta2015growth,yang2018direct}.
+
+While growth rates and airflow structure have received much attention,
+wave shape has been less studied.
+Wave shape impacts sediment transport and beach
+morphodynamics~\citep[\eg][]{drake2001discrete,hsu2004effects,%
+hoefel2003wave}.
+Third-order shape statistics~\citep[\eg][]{elgar1985observations} have
+been utilized to investigate the influence of wind on wave shape.
+Laboratory experiments of wind blowing over shallow-water waves
+have demonstrated that waves' horizontal asymmetry increases with
+onshore wind speed~\citep[\eg][]{leykin1995asymmetry,feddersen2005wind}.
+Theoretical studies have shown that wind-induced surface pressure can
+induce asymmetry in both deep~\citep{zdyrski2020wind} and
+shallow~\citep{zdyrski2021wind} water.
+However, the influence of wind on wave shape has not yet been
+investigated for waves on a sloping bottom.
+
+The shoaling of waves up a beach is a relatively well-studied
+phenomenon.
+Field observations have revealed the importance of nonlinearity in wave
+shoaling and its relation to wave
+shape~\citep[\eg][]{elgar1985observations,freilich1984nonlinear}.
+Additionally, laboratory of waves shoaling on planar beach slopes yield
+how the wave height and wave shape evolve with distance up the
+beach~\citep[\eg]{douglass1990influence,king1996changes,feddersen2005wind}.
+Furthermore, numerical studies have investigated wave shoaling all the
+way to wave breaking.
+A variety of methods have been utilized, including pseudo-spectral
+models~\citep[\eg][]{knowles2018shoaling}, two-phase Reynolds-averaged
+Navier-Stokes solvers~\citep[\eg][]{xie2014numerical},
+fully nonlinear potential flow boundary element method
+solvers~\citep[\eg][]{grilli1997breaking,derakhti2020unified},
+and large eddy simulation volume of fluid
+methods~\citep[\eg][]{derakhti2020unified}.
+
+There have been extremely few studies looking at the combined effects of
+wind and
+shoaling~\citep[\eg][]{douglass1990influence,king1996changes,feddersen2005wind},
+and fewer still that investigated their combined influence on wave
+shape~\citep[\eg][]{feddersen2005wind}.
+Therefore, this study will derive a simplified, theoretical
+model for wind-forced shoaling waves that takes the form of a
+variable-coefficient Korteweg--de Vries (KdV) Burgers equation.
+The standard KdV equation describes systems with both dispersion and
+nonlinearity and describes one-direction wave propagation in shallow,
+flat-bottomed domains~\citep[\eg][]{hammack1974korteweg}.
+The KdV equation supports localized disturbances which propagate without
+changing shape by balancing nonlinearity and dispersion known as
+solitary waves~\citep[\eg][]{mei2005nonlinear}.
+When the bottom bathymetry is allowed to vary, the coefficients of the
+KdV equation are no longer constant and the system is described by a
+variable-coefficient KdV (vKdV)
+equation~\citep[\eg][]{johnson1973development,svendsen1978deformation}.
+The deformation of solitary waves propagating on a sloping-bottom vKdV
+system have been studied both
+analytically~\citep[\eg][]{miles1979korteweg} and
+numerically~\citep[\eg][]{knowles2018shoaling}.
+Alternatively, if the flat-bottomed KdV equation is augmented with a
+wind-induced surface pressure forcing, the KdV--Burgers equation
+results~\citep{zdyrski2020wind}.
+In this work, we will applying a wind-induced pressure forcing over a
+sloping bathymetry to derive a vKdV--Burgers equation in
+\cref{sec:derivation}.
+We will then solve the resulting vKdV--Burgers equation numerically
+using a fourth-order Runge-Kutta solver in \cref{sec:results}.
+Finally, we discuss the relationship between pressure and wind speed as
+well as the relationship of our findings to previous studies in
+\cref{sec:discussion}.
 
 \section{\label{sec:derivation} vKdV--Burgers equation derivation and
 model setup}
@@ -1085,7 +1168,7 @@ However, this difference is much smaller for the steeper (green) slopes,
 implying that stronger shoaling partially suppresses the wind-induced
 shape change.
 
-\section{Discussion}
+\section{\label{sec:discussion} Discussion}
 \subsection{\label{sec:press_mag} Wind Speed}
 \noindent
 Our derivation in \cref{sec:derivation} coupled wind to the wave's
