@@ -3149,6 +3149,15 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
         # Set alignment in case provided legend_title is multilined
         legend.get_title().set_multialignment('center')
 
+    print('Percent change from offshore to onshore: height: '+\
+            str(((data_arrays[0,1][{'t*sqrt(g/h)':-1}].max()-
+                data_arrays[0,0][{'t*sqrt(g/h)':-1}].max())/
+                data_arrays[0,0][{'t*sqrt(g/h)':-1}].max()).values))
+    print('Percent change from offshore to onshore: slope: '+\
+            str(((data_arrays[1,1][{'t*sqrt(g/h)':-1}].max()-
+                data_arrays[1,0][{'t*sqrt(g/h)':-1}].max())/
+                data_arrays[1,0][{'t*sqrt(g/h)':-1}].max()).values))
+
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Slope-Velocity')
 
 def plot_locations_solitary_production(load_prefix, save_prefix, *args, **kwargs):
