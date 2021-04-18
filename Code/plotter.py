@@ -5582,16 +5582,16 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         ax[0,ix].set_xlim(left=-3)
 
     print('Initial Froude numbers: '+\
-            str(data_arrays[0]['froude'].bfill('x/h')[{'x/h':0}].values))
+            str(data_arrays[0]['froude'].bfill('x/h')[{'x/h':0}].sortby('P').values))
     relative_heights = data_arrays[0]['max(eta)/h(x)'].max('x/h')
     print('Prebreaking relative heights: '+\
-            str(relative_heights.values))
+            str(relative_heights.sortby('P').values))
     relative_height_changes = relative_heights - relative_heights.sel({'P':0})
     relative_height_fractional_changes = relative_height_changes/relative_heights.sel({'P':0})
     print('Prebreaking relative heights fractional changes: '+\
             str(relative_height_fractional_changes.sortby('P')))
     print('Prebreaking max slopes: '+\
-            str(data_arrays[0]['d(eta)/dx'].max('x/h').values))
+            str(data_arrays[0]['d(eta)/dx'].max('x/h').sortby('P').values))
 
     for var in ['max(eta)/h(x)','d(eta)/dx', 'x_fwhm/h(x)']:
         # Get first value
