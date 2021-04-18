@@ -4494,7 +4494,7 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
 
     data_arrays[0,0].attrs = attrs
 
-    ax_xlabel = r'Wind speed $U/\sqrt{{g h(x)}}$'
+    ax_xlabel = r'Wind speed $U/\sqrt{{g h(x_{{\text{{pb}}}})}}$'
     ax_ylabel = r'Change in surfzone width'+'\n'+\
             r'$\Delta x_{{\text{{sz}}}}/'+\
             r'(\eval{{x_{{\text{{sz}}}}}}_{{U=0}})$'
@@ -4929,7 +4929,7 @@ def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = data_arrays[0,0].rename({'U/c':'P'})
 
     ax_ylabel = r'Depth at breaking'+'\n'+r'$h(x_{{\text{{pb}}}})/h_0$'
-    ax_xlabel = r'Wind speed $U/\sqrt{{g h(x)}}$'
+    ax_xlabel = r'Wind speed $U/\sqrt{{g h(x_{{\text{{pb}}}})}}$'
 
     color_class = 'sequential'
 
@@ -5176,7 +5176,7 @@ def plot_break_height_to_depths_U(load_prefix, save_prefix, *args, **kwargs):
 
     ax_ylabel = r'Pre-breaking height on'+'\n'+'pre-breaking depth'+'\n'+\
             r'$H(x_{{\text{{pb}}}})/h(x_{{\text{{pb}}}})$'
-    ax_xlabel = r'Wind speed $U/\sqrt{{g h(x)}}$'
+    ax_xlabel = r'Wind speed $U/\sqrt{{g h(x_{{\text{{pb}}}})}}$'
 
     color_class = 'sequential'
 
