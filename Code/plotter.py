@@ -4410,7 +4410,7 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
         mu = mu_0*eps_on_eps_0
 
         U_on_c = (1+np.sqrt(1/5*np.abs(data_array.attrs['P'])\
-                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
+                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu_0)/eps_on_eps_0/h_peak_on_h_0)\
                         *np.sign(data_array.attrs['P']))/np.sqrt(h_peak_on_h_0)
 
         P_val_list.append(U_on_c)
@@ -4909,7 +4909,7 @@ def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
         mu = mu_0*eps_on_eps_0
 
         U_on_c = (1+np.sqrt(1/5*np.abs(data_array.attrs['P'])\
-                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
+                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu_0)/eps_on_eps_0/h_peak_on_h_0)\
                         *np.sign(data_array.attrs['P']))/np.sqrt(h_peak_on_h_0)
 
         P_val_list.append(U_on_c)
@@ -5180,7 +5180,7 @@ def plot_break_height_to_depths_U(load_prefix, save_prefix, *args, **kwargs):
         mu = mu_0*eps_on_eps_0
 
         U_on_c = (1+np.sqrt(1/5*np.abs(data_array.attrs['P'])\
-                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
+                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu_0)/eps_on_eps_0/h_peak_on_h_0)\
                         *np.sign(data_array.attrs['P']))/np.sqrt(h_peak_on_h_0)
 
         P_val_list.append(U_on_c)
