@@ -28,6 +28,7 @@
 \newcommand{\xb}{x_{\text{break}}}
 
 \newcommand{\xpeak}{x_{\text{peak}}}
+\newcommand{\xpz}{x_{\text{pz}}}
 \newcommand{\xsz}{x_{\text{sz}}}
 \newcommand{\cadi}{c_{\text{adi}}}
 
@@ -748,14 +749,14 @@ the waves are when they pre-break.
 To quantify this, we first calculate the shoreline $x_{\text{shore}}$ as
 the location where the bathymetry would intersect $z=0$ if it had a
 constant slope $\beta$ without our shallow plateau.
-Then, we calculate the surfzone width as $\xsz \coloneqq
+Then, we calculate the pre-breaking zone width as $\xpz \coloneqq
 \xpb - x_{\text{shore}}$.
 For a given beach slope $\beta$, we will analyze the change in
-surfzone width relative to the unforced case $\Delta \xsz
-\coloneqq \xsz - \eval{\xsz}_{P=0}$ normalized by the
-unforced surfzone width $\eval{\xsz}_{P=0}$.
+pre-breaking zone width relative to the unforced case $\Delta \xpz
+\coloneqq \xpz - \eval{\xpz}_{P=0}$ normalized by the
+unforced pre-breaking zone width $\eval{\xpz}_{P=0}$.
 This global statistic determines the variance in break locations as a
-fractional change of the surfzone width.
+fractional change of the pre-breaking zone width.
 
 Additionally, we will investigate four more shape statistics that vary
 as the wave propagates.
@@ -989,7 +990,7 @@ $\cadi$ is multiplied by $\Frpb=1/3$ so that the intersection of the red
 curve with the wave velocity profile occurs where the wave is
 pre-breaking.
 
-\subsection{Shape statistics with shoaling and variations of surfzone
+\subsection{Shape statistics with shoaling and variations of pre-breaking zone
 width with wind}
 \begin{figure}
   \centering
@@ -1097,8 +1098,8 @@ affected by the wind speed indicating wind effects on shoaling shape.
   \centering
   \includegraphics{Break-Locations.eps}
   \caption{
-    The fractional change in surfzone width $\Delta \xsz$
-    compared to the unforced case $\eval{\xsz}_{P=0}$ (\cf{}
+    The fractional change in pre-breaking zone width $\Delta \xpz$
+    compared to the unforced case $\eval{\xpz}_{P=0}$ (\cf{}
     \cref{sec:shape_params}) versus the non-dimensional pressure
     magnitude $P/(\rho_w g L_0 \epsilon_0)$.
     The results are shown for beach slopes $\beta =
@@ -1107,17 +1108,17 @@ affected by the wind speed indicating wind effects on shoaling shape.
   }\label{fig:break_locations}
 \end{figure}
 
-We can also investigate the change in the surfzone
-width $\Delta \xsz$ (\cref{sec:shape_params}) as a function of
+We can also investigate the change in the pre-breaking zone
+width $\Delta \xpz$ (\cref{sec:shape_params}) as a function of
 pressure $P/(\rho_w g L_0 \epsilon_0)$ for four different values of the
 beach slope $\beta$.
-\Cref{fig:break_locations} show that the fractional change in the surfzone
+\Cref{fig:break_locations} show that the fractional change in the pre-breaking zone
 width depends linearly on the pressure magnitude (with residuals less
 than \num{4e-4} for all slopes), and smaller beach slopes $\beta$ cause
-the wind to have a greater effect on the surfzone width.
+the wind to have a greater effect on the pre-breaking zone width.
 Furthermore, this change is relatively large for the weakest beach
 slopes (purple), where the strongest offshore pressure ($P/(\rho_w g L_0
-\epsilon_0) = -0.05$) changes the surfzone width by nearly
+\epsilon_0) = -0.05$) changes the pre-breaking zone width by nearly
 \SI{10}{\percent}.
 This wind-induced change in pre-breaking location is also visible in
 \cref{fig:snapshots_solitary}, where the breakpoint $\xpb$
@@ -1374,8 +1375,8 @@ height at which the wind speed is measured $z = h/\sqrt{3
   \centering
   \includegraphics{Break-Locations-U.eps}
   \caption{
-    The fractional change in surfzone width $\Delta \xsz$
-    compared to the unforced case $\eval{\xsz}_{U=0}$ (\cf{}
+    The fractional change in pre-breaking zone width $\Delta \xpz$
+    compared to the unforced case $\eval{\xpz}_{U=0}$ (\cf{}
     \cref{sec:shape_params}) versus the non-dimensional wind speed
     $U/\sqrt{g h(\xpb)}$ normalized by the local, shallow-water phase
     speed $\sqrt{g h(\xpb)}$ and evaluated at a height of half the
@@ -1397,20 +1398,20 @@ inverse wavelength $h_0/\lambda = 0.3$ wind speeds of up to
 on a beach with slope $1:20$.
 \Citet{douglass1990influence} measured how wind speed changed the width
 of the surfzone.
-We can re-examine our results regarding the surfzone width
+We can re-examine our results regarding the pre-breaking zone width
 (\cref{fig:break_locations}) in terms of the wind speed $U/\sqrt{g
 h(x)}$ using \cref{eq:wind_speed} to enable direct comparison with
 \citet{douglass1990influence}.
 In addition to changing the abscissa of the plot
 (\cref{fig:break_locations_U}), we also modify the definition of the
-change in surfzone width $\Delta \xsz \coloneqq \xsz -
-\eval{\xsz}_{U=0}$ by comparing and normalizing each surfzone width to
+change in pre-breaking zone width $\Delta \xpz \coloneqq \xpz -
+\eval{\xpz}_{U=0}$ by comparing and normalizing each pre-breaking zone width to
 the $U = 0$ case rather than the $P=0$ case.
 This transformation changes the initially straight lines of
 \cref{fig:break_locations} into approximate pairs of upward- and
-downward-facing $\sqrt{\Delta \xsz}$ curves shifted to the right by one
+downward-facing $\sqrt{\Delta \xpz}$ curves shifted to the right by one
 unit.
-Furthermore, we see that $\Delta \xsz$ is now much flatter for onshore
+Furthermore, we see that $\Delta \xpz$ is now much flatter for onshore
 winds $U>0$ than for equal magnitude offshore winds $U<0$.
 This is due to the inflection point of the unforced case ($P=0$) being
 shifted to the right at $U/\sqrt{gh} = 1$.
