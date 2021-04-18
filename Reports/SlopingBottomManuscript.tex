@@ -1466,6 +1466,43 @@ compared to offshore winds, again consistent with our findings.
 
 \section{Conclusion}
 \noindent
+While shoaling-induced changes to wave shape are well-understood,
+the interaction of wind-induced and shoaling-induced shape changes has
+not been extensively studied.
+Utilizing a Jeffreys-type wind-induced surface pressure, we defined four
+non-dimensional parameters that controlled our system: the initial wave
+height $\epsilon_0$, the inverse wavelength $\mu_0$, the pressure
+strength $P_0$, and the wave-to-beach-width ratio $\gamma_0$.
+We leveraged these small parameters to reduce the forced,
+variable-bathymetry Boussinesq equations to a variable-coefficient
+Korteweg--de Vries--Burgers equation for the wave profile $\eta$.
+We also extended the convective breaking criterion of
+\citet{brun2018convective} to include pressure and shoaling.
+A fourth-order Runge-Kutta solver determined the time evolution of a
+solitary wave initial condition up a planar beach under the influence of
+onshore and offshore winds.
+Stopping the simulations at a pre-breaking Froude number of $1/3$
+revealed that the pre-breaking relative height and maximum slope are
+largely independent of wind speed, but onshore winds cause a narrowing
+of the waves.
+The width of the pre-breaking zone is strongly modulated by wind speed,
+with offshore wind decreasing the pre-breaking zone width by up to
+\SI{10}{\percent} for the mildest beach slopes.
+Investigating the wave shape at pre-breaking revealed that the front of
+the wave is relatively unchanged and matches an unforced solitary wave,
+while the rear protrusion is strongly affected by wind speed and bottom
+slope.
+By leveraging the relationship between surface pressure $P$ and wind
+speed $U$, we directly compared our results to existing experimental and
+numerical results.
+We found qualitative agreement in surf width changes and wave height
+changes, and expect better quantitative agreement as the waves propagate
+closer to breaking.
+These results suggest that wind can significantly impact wave breaking,
+and our simplified model highlights the relevant physics.
+Future avenues of research could include deriving coupled equations for
+both the water and air motions to more accurately predict the surface
+pressure distribution.
 
 \appendix
 
