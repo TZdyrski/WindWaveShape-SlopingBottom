@@ -4330,6 +4330,11 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     residuals = data_arrays[0,0].polyfit('P', 1, full=True)['polyfit_residuals']
     print('Residuals for linear fit of pre-breaking distance from '+\
             'shore vs P: '+str(residuals.values))
+    smallest_slope = data_arrays[0,0].sel({'slope':0.01},method='nearest')
+    change = np.abs(smallest_slope.sel({'P':-0.05})) - np.abs(smallest_slope.sel({'P':0.05}))
+    fractional_change = change/np.abs(smallest_slope.sel({'P':0.05}))
+    print('Percent difference between P=0.05 and P=-0.05 for slope=0.1: '+\
+            str(fractional_change.values))
 
     color_class = 'sequential'
 
