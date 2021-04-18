@@ -4381,34 +4381,8 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
         # Change x-coordinate from P to U
         rho_a_on_rho_w = 1.225e-3
         mu = data_array.attrs['mu']
-        eps_on_eps_0 = data_array.max(dim='x/h')/\
-                (data_array.attrs['eps']*data_array.attrs.get('height',1))
-        peak_location = data_array.idxmax(dim='x/h')
-        h_peak_on_h_0 = xr.apply_ufunc(depth,
-                            data_array.sel({'x/h':peak_location})['x/h']*np.sqrt(data_array.attrs['mu']),
-                            kwargs={
-                            'slope' : data_array.attrs['slope'],
-                            'mu' : data_array.attrs['mu'],
-                            'mirror_domain_boundary' :
-                                data_array.attrs.get('mirror_domain_boundary', None),
-                            **({'shelf_break' :
-                                data_array.attrs.get('shelf_break',
-                                    None)} if
-                                data_array.attrs.get('shelf_break',
-                                    None) is not None else {}),
-                            **({'slope_break_param' :
-                                data_array.attrs.get('slope_break_param',
-                                    None)} if
-                                data_array.attrs.get('slope_break_param',
-                                    None) is not None else {}),
-                            **({'min_depth' :
-                                data_array.attrs.get('min_depth', None)}
-                                if data_array.attrs.get('min_depth',
-                                    None) is not None else {})
-                            },
-                            vectorize=True)
         U_on_c = 1+np.sqrt(1/5*np.abs(data_array.attrs['P'])\
-                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu)/eps_on_eps_0/h_peak_on_h_0)\
+                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
                         *np.sign(data_array.attrs['P'])
 
         P_val_list.append(U_on_c)
@@ -4501,7 +4475,9 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
 
     # Calculate surfzone width
     # Interpolate the nan's otherwise the sel will return nan
+    shoreline = shoreline.sortby('U/c')
     surfzone_width = break_locations-shoreline.interpolate_na('U/c', method='linear').sel({'U/c':0}, method='nearest')
+    surfzone_width = surfzone_width.sortby('U/c')
     fractional_surfzone_width_change = (surfzone_width -
             surfzone_width.interpolate_na('U/c', method='linear').sel({'U/c':0},
                 method='nearest'))/surfzone_width.interpolate_na('U/c', method='linear').sel({'U/c':0},
@@ -4876,34 +4852,8 @@ def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
         # Change x-coordinate from P to U
         rho_a_on_rho_w = 1.225e-3
         mu = data_array.attrs['mu']
-        eps_on_eps_0 = data_array.max(dim='x/h')/\
-                (data_array.attrs['eps']*data_array.attrs.get('height',1))
-        peak_location = data_array.idxmax(dim='x/h')
-        h_peak_on_h_0 = xr.apply_ufunc(depth,
-                            data_array.sel({'x/h':peak_location})['x/h']*np.sqrt(data_array.attrs['mu']),
-                            kwargs={
-                            'slope' : data_array.attrs['slope'],
-                            'mu' : data_array.attrs['mu'],
-                            'mirror_domain_boundary' :
-                                data_array.attrs.get('mirror_domain_boundary', None),
-                            **({'shelf_break' :
-                                data_array.attrs.get('shelf_break',
-                                    None)} if
-                                data_array.attrs.get('shelf_break',
-                                    None) is not None else {}),
-                            **({'slope_break_param' :
-                                data_array.attrs.get('slope_break_param',
-                                    None)} if
-                                data_array.attrs.get('slope_break_param',
-                                    None) is not None else {}),
-                            **({'min_depth' :
-                                data_array.attrs.get('min_depth', None)}
-                                if data_array.attrs.get('min_depth',
-                                    None) is not None else {})
-                            },
-                            vectorize=True)
         U_on_c = 1+np.sqrt(1/5*np.abs(data_array.attrs['P'])\
-                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu)/eps_on_eps_0/h_peak_on_h_0)\
+                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
                         *np.sign(data_array.attrs['P'])
 
         P_val_list.append(U_on_c)
@@ -5145,34 +5095,8 @@ def plot_break_height_to_depths_U(load_prefix, save_prefix, *args, **kwargs):
         # Change x-coordinate from P to U
         rho_a_on_rho_w = 1.225e-3
         mu = data_array.attrs['mu']
-        eps_on_eps_0 = data_array.max(dim='x/h')/\
-                (data_array.attrs['eps']*data_array.attrs.get('height',1))
-        peak_location = data_array.idxmax(dim='x/h')
-        h_peak_on_h_0 = xr.apply_ufunc(depth,
-                            data_array.sel({'x/h':peak_location})['x/h']*np.sqrt(data_array.attrs['mu']),
-                            kwargs={
-                            'slope' : data_array.attrs['slope'],
-                            'mu' : data_array.attrs['mu'],
-                            'mirror_domain_boundary' :
-                                data_array.attrs.get('mirror_domain_boundary', None),
-                            **({'shelf_break' :
-                                data_array.attrs.get('shelf_break',
-                                    None)} if
-                                data_array.attrs.get('shelf_break',
-                                    None) is not None else {}),
-                            **({'slope_break_param' :
-                                data_array.attrs.get('slope_break_param',
-                                    None)} if
-                                data_array.attrs.get('slope_break_param',
-                                    None) is not None else {}),
-                            **({'min_depth' :
-                                data_array.attrs.get('min_depth', None)}
-                                if data_array.attrs.get('min_depth',
-                                    None) is not None else {})
-                            },
-                            vectorize=True)
         U_on_c = 1+np.sqrt(1/5*np.abs(data_array.attrs['P'])\
-                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu)/eps_on_eps_0/h_peak_on_h_0)\
+                        /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
                         *np.sign(data_array.attrs['P'])
 
         P_val_list.append(U_on_c)
