@@ -561,9 +561,9 @@ near breaking.
 Therefore, we will use \cref{eq:c_adiabatic} owing to its simplicity and
 theoretical foundation.
 Finally, though these studies all considered unforced solitary waves,
-our results will show that $\cadi$ has only a very weak
-dependence on the pressure forcing (\cf{} \cref{sec:press_mag}), so we
-expect $c_{\text{peak}}$ to still be a valid approximation.
+our results will show that $\cadi$ varies less than \SI{4}{\percent}
+across pressure magnitudes $P_0$ for our simulations, so this is a valid
+approximation.
 
 We now derive the wave velocity profile $u(x,z,t) = \grad \phi$ by
 modifying the example of \citet{brun2018convective} to include sloping
@@ -726,6 +726,12 @@ Therefore, solutions for waves with different heights $\epsilon_0$ can
 be generated from our solutions to the vKdV--Burgers equation in the lab
 frame \cref{eq:vckdvb_lab_frame} by scaling the height, boosting, and
 adjusting $\gamma_0$.
+We also note that the asymptotic expansion assumed $P_0 \sim
+\epsilon_0$, or $P/(\rho_w g L_0 \epsilon_0) \sim 1$, but the values we
+are using (\cref{tab:parameters}) are smaller than unity.
+Nevertheless, multiple-scale expansions are sometimes accurate outside
+their parameters' validity ranges, and these restraints would be
+satisfied asymptotically for smaller values of $\epsilon_0$.
 
 \subsection{\label{sec:shape_params} Shape statistics}
 When stopping the simulations at $\tpb$
@@ -1354,23 +1360,6 @@ the $\epsilon$ and $L$ dependence of the radicand.
 Finally, note that as the wave shoals and $\epsilon$ increases, the
 height at which the wind speed is measured $z = 1/\sqrt{3 \epsilon}$
 decreases.
-
-We now briefly note a few caveats.
-First, the asymptotic expansion assumed that $P_0 \sim
-\epsilon_0$, or $P/(\rho_w g L_0 \epsilon_0) \sim 1$, but we used values
-of $P/(\rho_w g L_0 \epsilon_0)$ that were smaller than unity for our
-simulations.
-Nevertheless, multiple-scale expansions are sometimes accurate outside
-their parameters' validity ranges, and these restraints would be
-satisfied asymptotically for smaller values of $\epsilon_0$.
-Additionally, in \cref{sec:breaking_criteria}, we claimed that $\cadi$
-was largely independent of the wind forcing and this gave us confidence
-in applying the Froude number pre-breaking criterion originally derived
-for unforced waves.
-Indeed, for a given slope $\beta$ and location $x/h$, the phase speed
-varies less than \SI{4}{\percent} across pressure magnitudes $P/(\rho_w
-g L_0 \epsilon_0)$ for our simulations, so this assumption was
-justified.
 
 \subsection{Relationship to previous laboratory experiments and models}
 \begin{figure}
