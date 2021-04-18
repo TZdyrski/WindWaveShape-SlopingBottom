@@ -2890,10 +2890,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
         data_arrays.shape[1]))
     for iy,ix in np.ndindex(ax.shape):
-        if ix == 0:
-            ax[0,ix].set_xlim(left=-10, right=35)
-        else:
-            ax[0,ix].set_xlim(left=-10, right=47.5)
+        ax[0,ix].set_xlim(left=-10, right=35)
 
         if iy != ax.shape[0]-1:
             # Mark y_pb
