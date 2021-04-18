@@ -1172,7 +1172,7 @@ def plot_break_locations_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Pressure magnitude $P /(\rho_w g L_0 \epsilon_0)$'
 
-    ax_ylabel = r'Change in surfzone width'+'\n'+\
+    ax_ylabel = r'Change in pre-breaking'+'\n'+'zone width'+'\n'+\
             r'$\Delta x_{{\text{{sz}}}}/'+\
             r'(\eval{{x_{{\text{{sz}}}}}}_{{P=0}})$'
 
@@ -4537,7 +4537,7 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0].attrs = attrs
 
     ax_xlabel = r'Wind speed $U/\sqrt{{g h(x_{{\text{{pb}}}})}}$'
-    ax_ylabel = r'Change in surfzone width'+'\n'+\
+    ax_ylabel = r'Change in pre-breaking'+'\n'+'zone width'+'\n'+\
             r'$\Delta x_{{\text{{sz}}}}/'+\
             r'(\eval{{x_{{\text{{sz}}}}}}_{{U=0}})$'
 
