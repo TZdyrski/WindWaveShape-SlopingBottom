@@ -5493,8 +5493,13 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
 
     print('Initial Froude numbers: '+\
             str(data_arrays[0]['froude'].bfill('x/h')[{'x/h':0}].values))
+    relative_heights = data_arrays[0]['max(eta)/h(x)'].max('x/h')
     print('Prebreaking relative heights: '+\
-            str(data_arrays[0]['max(eta)/h(x)'].max('x/h').values))
+            str(relative_heights.values))
+    relative_height_changes = relative_heights - relative_heights.sel({'P':0})
+    relative_height_fractional_changes = relative_height_changes/relative_heights.sel({'P':0})
+    print('Prebreaking relative heights fractional changes: '+\
+            str(relative_height_fractional_changes.sortby('P')))
     print('Prebreaking max slopes: '+\
             str(data_arrays[0]['d(eta)/dx'].max('x/h').values))
 
