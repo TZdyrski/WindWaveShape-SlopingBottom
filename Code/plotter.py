@@ -2831,7 +2831,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     for iy, P_val in enumerate([P/2,0,-P/2]):
         filename = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type' : 'solitary', **kwargs,
-                'P' : P_val, 'slope' : 0.01})
+                'P' : P_val, 'slope' : 0.025})
 
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
