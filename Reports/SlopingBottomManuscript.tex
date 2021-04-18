@@ -1355,6 +1355,24 @@ Finally, note that as the wave shoals and $\epsilon$ increases, the
 height at which the wind speed is measured $z = 1/\sqrt{3 \epsilon}$
 decreases.
 
+We now briefly note a few caveats.
+First, the asymptotic expansion assumed that $P_0 \sim
+\epsilon_0$, or $P/(\rho_w g L_0 \epsilon_0) \sim 1$, but we used values
+of $P/(\rho_w g L_0 \epsilon_0)$ that were smaller than unity for our
+simulations.
+Neverthless, multiple-scale expansions are accurate outside their
+parameters' validity ranges, and these restraints would be satisfied
+asymptotically for smaller values of $\epsilon_0$.
+Additionally, in \cref{sec:breaking_criteria}, we claimed that $\cadi$
+was largely independent of the wind forcing and this gave us confidence
+in applying the Froude number pre-breaking criterion originally derived
+for unforced waves.
+Indeed, for a given slope $\beta$ and location $x/h$, the phase speed
+varies less than \SI{4}{\percent} across pressure magnitudes $P/(\rho_w
+g L_0 \epsilon_0)$ for our simulations, so this assumption was
+justified.
+
+\subsection{Relationship to previous laboratory experiments and models}
 \begin{figure}
   \centering
   \includegraphics{Break-Locations-U.eps}
@@ -1370,6 +1388,10 @@ decreases.
   }\label{fig:break_locations_U}
 \end{figure}
 
+Previous laboratory experiments investigating wind's effect on the
+breaking of shoaling, periodic waves measure the wave height and water
+depth at
+breaking~\citep[\eg][]{douglass1990influence,king1996changes}.
 We can now re-examine the change in surfzone width
 \cref{fig:break_locations} in terms of the wind speed $U/\sqrt{g
 h(x)}$ using \cref{eq:wind_speed}.
@@ -1401,29 +1423,6 @@ breaking, while we stopped our simulations far short of breaking at
 $\max_t(\Fr) = \Frpb = 1/3$, so we expect smaller changes to the
 surfzone width.
 
-We now briefly note a few caveats.
-First, the asymptotic expansion assumed that $P_0 \sim
-\epsilon_0$, or $P/(\rho_w g L_0 \epsilon_0) \sim 1$, but we used values
-of $P/(\rho_w g L_0 \epsilon_0)$ that were smaller than unity for our
-simulations.
-Neverthless, multiple-scale expansions are accurate outside their
-parameters' validity ranges, and these restraints would be satisfied
-asymptotically for smaller values of $\epsilon_0$.
-Additionally, in \cref{sec:breaking_criteria}, we claimed that $\cadi$
-was largely independent of the wind forcing and this gave us confidence
-in applying the Froude number pre-breaking criterion originally derived
-for unforced waves.
-Indeed, for a given slope $\beta$ and location $x/h$, the phase speed
-varies less than \SI{4}{\percent} across pressure magnitudes $P/(\rho_w
-g L_0 \epsilon_0)$ for our simulations, so this assumption was
-justified.
-
-\subsection{Relationship to previous laboratory experiments and models}
-\noindent
-Previous laboratory experiments investigating wind's effect on the
-breaking of shoaling, periodic waves measure the wave height and water
-depth at
-breaking~\citep[\eg][]{douglass1990influence,king1996changes}.
 Those studies found that the (absolute) height $H(\xb)$ at the break
 location $\xb$ is relatively insensitive to wind speed, but the waves
 break in deeper water $h(\xb)$ for onshore winds than for offshore
