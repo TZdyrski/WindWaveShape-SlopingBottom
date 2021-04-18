@@ -4115,6 +4115,9 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         # Zoom in on wave
         ax[iy,ix].set_xlim(-15,5)
 
+        # Add horizontal line
+        ax[iy,ix].axhline(0.5, color='0.75', zorder=-1)
+
         # Add legend
         lines = ax[iy,ix].get_lines()
         var = data_arrays[iy,ix].dims[-1]
