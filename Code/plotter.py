@@ -4381,9 +4381,6 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
         # Change x-coordinate from P to U
         rho_a_on_rho_w = 1.225e-3
         mu_0 = data_array.attrs['mu']
-        eps_on_eps_0 = data_array.max(dim='x/h')/\
-                (data_array.attrs['eps']*data_array.attrs.get('height',1))
-        mu = mu_0*eps_on_eps_0
         peak_location = data_array.idxmax(dim='x/h')
         h_peak_on_h_0 = xr.apply_ufunc(depth,
                             data_array.sel({'x/h':peak_location})['x/h']*np.sqrt(data_array.attrs['mu']),
@@ -4408,6 +4405,10 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
                                     None) is not None else {})
                             },
                             vectorize=True)
+        eps_on_eps_0 = data_array.max(dim='x/h')/h_peak_on_h_0/\
+                (data_array.attrs['eps']*data_array.attrs.get('height',1))
+        mu = mu_0*eps_on_eps_0
+
         U_on_c = (1+np.sqrt(1/5*np.abs(data_array.attrs['P'])\
                         /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
                         *np.sign(data_array.attrs['P']))/np.sqrt(h_peak_on_h_0)
@@ -4542,7 +4543,7 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
         # Enable grid lines
         ax[iy,ix].grid()
         ax[iy,ix].set_axisbelow(True)
-        ax[iy,ix].set_aspect(30)
+        ax[iy,ix].set_aspect(24)
 
     # Adjust figure height
     figsize = fig.get_size_inches()
@@ -4879,9 +4880,6 @@ def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
         # Change x-coordinate from P to U
         rho_a_on_rho_w = 1.225e-3
         mu_0 = data_array.attrs['mu']
-        eps_on_eps_0 = data_array.max(dim='x/h')/\
-                (data_array.attrs['eps']*data_array.attrs.get('height',1))
-        mu = mu_0*eps_on_eps_0
         peak_location = data_array.idxmax(dim='x/h')
         h_peak_on_h_0 = xr.apply_ufunc(depth,
                             data_array.sel({'x/h':peak_location})['x/h']*np.sqrt(data_array.attrs['mu']),
@@ -4906,6 +4904,10 @@ def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
                                     None) is not None else {})
                             },
                             vectorize=True)
+        eps_on_eps_0 = data_array.max(dim='x/h')/h_peak_on_h_0/\
+                (data_array.attrs['eps']*data_array.attrs.get('height',1))
+        mu = mu_0*eps_on_eps_0
+
         U_on_c = (1+np.sqrt(1/5*np.abs(data_array.attrs['P'])\
                         /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
                         *np.sign(data_array.attrs['P']))/np.sqrt(h_peak_on_h_0)
@@ -5149,9 +5151,6 @@ def plot_break_height_to_depths_U(load_prefix, save_prefix, *args, **kwargs):
         # Change x-coordinate from P to U
         rho_a_on_rho_w = 1.225e-3
         mu_0 = data_array.attrs['mu']
-        eps_on_eps_0 = data_array.max(dim='x/h')/\
-                (data_array.attrs['eps']*data_array.attrs.get('height',1))
-        mu = mu_0*eps_on_eps_0
         peak_location = data_array.idxmax(dim='x/h')
         h_peak_on_h_0 = xr.apply_ufunc(depth,
                             data_array.sel({'x/h':peak_location})['x/h']*np.sqrt(data_array.attrs['mu']),
@@ -5176,6 +5175,10 @@ def plot_break_height_to_depths_U(load_prefix, save_prefix, *args, **kwargs):
                                     None) is not None else {})
                             },
                             vectorize=True)
+        eps_on_eps_0 = data_array.max(dim='x/h')/h_peak_on_h_0/\
+                (data_array.attrs['eps']*data_array.attrs.get('height',1))
+        mu = mu_0*eps_on_eps_0
+
         U_on_c = (1+np.sqrt(1/5*np.abs(data_array.attrs['P'])\
                         /rho_a_on_rho_w*2/4.91/np.sqrt(mu))\
                         *np.sign(data_array.attrs['P']))/np.sqrt(h_peak_on_h_0)
