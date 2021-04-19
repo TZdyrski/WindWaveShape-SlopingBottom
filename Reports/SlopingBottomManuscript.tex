@@ -67,7 +67,7 @@ Jeffreys-type wind-induced surface pressure.
 We derive a variable-coefficient Korteweg--de Vries--Burgers equation
 governing the surface profile's evolution and solve it numerically using
 a Runge-Kutta fourth-order finite difference solver.
-The simulations are run until convective pre-breaking, and we find that
+The simulations run until convective pre-breaking, and we find that
 offshore winds weakly enhance the ratio of pre-breaking height to depth
 as well as pre-breaking slope.
 Onshore winds have a strong impact on narrowing the wave crests, and
@@ -438,8 +438,7 @@ dependent on the stretched coordinate $x_1$:
   \qquad
   \xi_- = t + \int^{x_0} \frac{\dd{x'_0}}{\ctil(\gamma_0 x'_0)} \,.
 \end{equation}
-Then, the $\partial_t$ and $\partial_{x_0}$ derivatives are replaced
-with
+Then, we replace the derivatives $\partial_t$ and $\partial_{x_0}$ with
 \begin{equation}
   \pdv{t} = \pdv{\xi_-} - \pdv{\xi_+} \,, \qquad
   \pdv{x_0} = \frac{1}{\ctil} \pqty{ \pdv{\xi_-} + \pdv{\xi_+} } \,.
@@ -716,9 +715,8 @@ controlled by a second-order Runge-Kutta method as implemented in
 SciPy~\citep{virtanen2020scipy}.
 We discretize the spatial domain using a fourth-order finite difference
 method on a periodic domain with grid spacing $\dd{x} = 0.05$.
-We employ adaptive time stepping such that the relative error is kept
-below \num{e-6} and the absolute error is kept below \num{e-3} at each
-step.
+We employ adaptive time stepping to keep the relative error below
+\num{e-6} and the absolute error below \num{e-3} at each step.
 For all cases, the average time-step is $\Delta t \approx \num{1.5e-3}$.
 The pressure is initially turned off until the solitary wave is one unit
 (\ie{} a half-width $L_0$) away from the start of the beach slope.
@@ -1456,12 +1454,11 @@ that were actually breaking, while we stopped our simulations far short
 of breaking at $\max_t(\Fr) = \Frpb = 1/3$, so we expect smaller changes
 to the surfzone width.
 
-The laboratory studies also found that the
-relative breaking height $H(\xb)/h(\xb)$, normalized by the breaking
-depth, was decreased by as much as \SI{40}{\percent} for offshore wind
-speeds of $U/\sqrt{gh(\xb)} = 4$ and increased by up to
-\SI{10}{\percent} for onshore wind speeds of $U/\sqrt{gh(\xb)} =
--2$ compared to the unforced
+The laboratory studies also found that the relative breaking height
+$H(\xb)/h(\xb)$, normalized by the breaking depth, decreased by as much
+as \SI{40}{\percent} for offshore wind speeds of $U/\sqrt{gh(\xb)} = 4$
+and increased by up to \SI{10}{\percent} for onshore wind speeds of
+$U/\sqrt{gh(\xb)} = -2$ compared to the unforced
 case~\citep[\eg][]{douglass1990influence,king1996changes}.
 Likewise, over those same wind speed ranges of $U/\sqrt(g h(\xpb)) = 1
 \pm 3$, our simulations found that the relative breaking height
