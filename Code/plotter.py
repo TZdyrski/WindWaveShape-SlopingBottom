@@ -3154,9 +3154,9 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
                 data_arrays[0,0][{'t*sqrt(g/h)':-1}].max())/
                 data_arrays[0,0][{'t*sqrt(g/h)':-1}].max()).values))
     print('Percent change from offshore to onshore: slope: '+\
-            str(((data_arrays[1,1][{'t*sqrt(g/h)':-1}].max()-
-                data_arrays[1,0][{'t*sqrt(g/h)':-1}].max())/
-                data_arrays[1,0][{'t*sqrt(g/h)':-1}].max()).values))
+            str(((xr.ufuncs.fabs(data_arrays[1,1][{'t*sqrt(g/h)':-1}]).max()-
+                xr.ufuncs.fabs(data_arrays[1,0][{'t*sqrt(g/h)':-1}]).max())/
+                xr.ufuncs.fabs(data_arrays[1,0][{'t*sqrt(g/h)':-1}]).max()).values))
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Slope-Velocity')
 
