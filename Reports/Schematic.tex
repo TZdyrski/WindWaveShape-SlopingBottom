@@ -8,13 +8,14 @@
   \newcommand*{\slopeDeg}{20}
   \newcommand*{\minDepth}{0.1}
   \newcommand*{\waterDepth}{1}
-  \newcommand*{\flatHalfWidth}{1.5}
+  \newcommand*{\flatHalfWidthBot}{1.5}
+  \newcommand*{\flatHalfWidthTop}{0.75}
 
   \coordinate (lBottom);
-  \coordinate (lSlopeBreak) at ($(lBottom)+(\flatHalfWidth,0)$);
-  \coordinate (lSlopeTop) at ($(\flatHalfWidth,0)+
+  \coordinate (lSlopeBreak) at ($(lBottom)+(\flatHalfWidthBot,0)$);
+  \coordinate (lSlopeTop) at ($(\flatHalfWidthBot,0)+
     (\slopeDeg:{(\waterDepth-\minDepth)/sin(\slopeDeg)})$);
-  \coordinate (SlopeMid) at ($(lSlopeTop)+(\flatHalfWidth,0)$);
+  \coordinate (SlopeMid) at ($(lSlopeTop)+(\flatHalfWidthTop,0)$);
 
   \coordinate (mirror) at (SlopeMid|-lBottom);
 
