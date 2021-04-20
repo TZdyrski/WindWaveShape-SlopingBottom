@@ -71,7 +71,7 @@ a Runge-Kutta fourth-order finite difference solver.
 The simulations run until convective pre-breaking, and we find that
 offshore winds weakly enhance the ratio of pre-breaking height to depth
 as well as pre-breaking slope.
-Onshore winds have a strong impact on narrowing the wave crests, and
+Onshore winds have a strong impact on narrowing the wave peak, and
 wind also modulates the rear protrusion formed behind the wave.
 Furthermore, wind strongly affects the width of the pre-breaking zone,
 with larger effects for smaller beach slopes.
@@ -607,7 +607,7 @@ the first time this condition is met:
   \label{eq:prebreaking_condition}
 \end{equation}
 Likewise, we define $\xpb$ as the location on the wave where
-$\Fr = \Frpb$, which will be very near the wave crest.
+$\Fr = \Frpb$, which will be very near the wave peak.
 To calculate $\Fr$, we need to estimate $u(x,t)$ and $c$.
 
 As the solitary wave propagates on a slope, the wave evolves
@@ -920,10 +920,10 @@ At the time of pre-breaking ($t=\tpb$, green) the solitary wave has
 increased in height, steepened, and gained a substantial rear protrusion
 for all $P$ and $\beta$.
 Onshore wind ($P>0$) reinforces the shoaling-based wave
-growth and yields relatively narrow crest widths for both $\beta$
+growth and yields relatively narrow peak widths for both $\beta$
 (\pcref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
 In contrast, offshore wind ($P<0$) reduces the wave shoaling but results
-in wider crest widths
+in wider peak widths
 (\pcref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
 These differences in wave-shoaling result in the offshore-forced ($P<0$)
 solitary wave reaching pre-breaking ($\xpb$, x's in
@@ -1018,7 +1018,7 @@ the front-rear asymmetry.
 At $t=0$ (purple
 \pcref{fig:snapshots_solitary_slope_velocity:a,%
 fig:snapshots_solitary_slope_velocity:b}),
-the wave slope has odd-parity about the crest.
+the wave slope has odd-parity about the peak.
 However, as the wave propagates onshore, both the front and rear face
 steepen, though the front face steepens more dramatically.
 The influence of the wind is most noticeable in two aspects:
