@@ -8,13 +8,14 @@
   \newcommand*{\slopeDeg}{20}
   \newcommand*{\minDepth}{0.1}
   \newcommand*{\waterDepth}{1}
-  \newcommand*{\flatHalfWidth}{1.5}
+  \newcommand*{\flatHalfWidthBot}{1.5}
+  \newcommand*{\flatHalfWidthTop}{0.75}
 
   \coordinate (lBottom);
-  \coordinate (lSlopeBreak) at ($(lBottom)+(\flatHalfWidth,0)$);
-  \coordinate (lSlopeTop) at ($(\flatHalfWidth,0)+
+  \coordinate (lSlopeBreak) at ($(lBottom)+(\flatHalfWidthBot,0)$);
+  \coordinate (lSlopeTop) at ($(\flatHalfWidthBot,0)+
     (\slopeDeg:{(\waterDepth-\minDepth)/sin(\slopeDeg)})$);
-  \coordinate (SlopeMid) at ($(lSlopeTop)+(\flatHalfWidth,0)$);
+  \coordinate (SlopeMid) at ($(lSlopeTop)+(\flatHalfWidthTop,0)$);
 
   \coordinate (mirror) at (SlopeMid|-lBottom);
 
@@ -50,7 +51,7 @@
       \draw [length,shorten <=0pt,shorten >=0pt] (0,0) -- ++(1,0) node[midway,below] {$L_0$};
 
       % Label height
-      \draw [length] (5,0) -- ++(0,\eps) node[midway,right] {$H_0$};
+      \draw [length] (3,0) -- ++(0,\eps) node[midway,right] {$H_0$};
 
     \end{scope}
   \end{scope}
@@ -66,6 +67,16 @@
   % Label beach width
   \draw [length] (lSlopeBreak) ++(0,-0.2) --
     ++($(0:{(\waterDepth)/tan(\slopeDeg)})$) node[midway,below] {$L_b$};
+
+  % Draw phase speed arrows
+    \draw[->] (initialPeak)++(0,\waterDepth+\eps)++(0,0.2) +(-0.2,0) --
+      +(0.2,0) node[midway, above] {$c$};
+
+  % Draw wind speed arrows
+    \draw[->] (initialPeak)++(2,\waterDepth+\eps)++(0,0.3) +(-0.4,0) --
+      +(0.4,0) node[midway, above] {$U$};
+    \draw[<-] (initialPeak)++(2,\waterDepth+\eps)++(0,0.2) +(-0.4,0) --
+      +(0.4,0);
 
 \end{tikzpicture}
 \end{document}
