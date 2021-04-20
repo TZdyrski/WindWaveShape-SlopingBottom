@@ -2158,7 +2158,7 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.2, P=0,
         Default is 1e-5.
     """
 
-    tLen = 30
+    tLen = 39
     xLen = 25
     mirror_domain = True
     deriv_type = 'periodic_fd'
