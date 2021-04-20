@@ -715,9 +715,15 @@ gives the fluid velocity at the surface $u(x,t, z=\epsilon_0 \eta) =
   \end{split}
   \label{eq:water_velocity}
 \end{equation}
-Therefore,
-\cref{eq:prebreaking_condition,eq:water_velocity,eq:c_adiabatic} define
-our pre-breaking condition.
+Therefore, the Froude number is calculated as
+\begin{equation}
+  \Fr \coloneqq \frac{\epsilon u(x,t)}{\sqrt{h(\xpeak)}}
+  \pqty{1 + \frac{\epsilon_0}{2} \frac{\eta(\xpeak)}{h(\xpeak)}}^{-1}
+  \,,
+  \label{eq:froude_num}
+\end{equation}
+with $u(x,t)$ given by \cref{eq:water_velocity} and
+\cref{eq:prebreaking_condition} defining our pre-breaking condition.
 
 \subsection{Numerics}
 \begin{table}
