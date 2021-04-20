@@ -2890,7 +2890,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
         data_arrays.shape[1]))
     for iy,ix in np.ndindex(ax.shape):
-        ax[0,ix].set_xlim(left=-10, right=35)
+        ax[0,ix].set_xlim(left=-10, right=30)
 
         if iy != ax.shape[0]-1:
             # Mark y_pb
@@ -3122,7 +3122,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
         data_arrays.shape[1]))
     for iy,ix in np.ndindex(ax.shape):
-        ax[0,ix].set_xlim(left=-10, right=35)
+        ax[0,ix].set_xlim(left=-10, right=30)
 
     for ix in range(ax.shape[1]):
         breaking_froude = data_arrays[0,ix].attrs['breaking_froude']
@@ -4353,7 +4353,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
         # Enable grid lines
         ax[iy,ix].grid()
         ax[iy,ix].set_axisbelow(True)
-        ax[iy,ix].set_aspect(2/5)
+        ax[iy,ix].set_aspect(0.6)
 
     # Adjust figure height
     figsize = fig.get_size_inches()
@@ -4561,7 +4561,7 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
         # Enable grid lines
         ax[iy,ix].grid()
         ax[iy,ix].set_axisbelow(True)
-        ax[iy,ix].set_aspect(24)
+        ax[iy,ix].set_aspect(35)
 
     # Adjust figure height
     figsize = fig.get_size_inches()

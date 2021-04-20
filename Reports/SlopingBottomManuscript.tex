@@ -749,19 +749,19 @@ We discretize the spatial domain using a fourth-order finite difference
 method on a periodic domain with grid spacing $\dd{x} = 0.05$.
 We employ adaptive time stepping to keep the relative error below
 \num{e-6} and the absolute error below \num{e-3} at each step.
-For all cases, the average time-step is $\Delta t \approx \num{1.5e-3}$.
+For all cases, the average time-step is $\Delta t \approx \num{2e-3}$.
 The pressure is initially turned off until the solitary wave is one unit
 (\ie{} a half-width $L_0$) away from the start of the beach slope.
 The pressure is linearly ramped up to its full value over the time it
 takes the wave to cross a full-width $2 L_0$.
 For numerical stability, we included a biviscosity $\nu_{\text{bi}}
-\partial_x^4 \eta_0$ with $\nu_{\text{bi}} = \num{2e-3}$.
+\partial_x^4 \eta_0$ with $\nu_{\text{bi}} = \num{1e-5}$.
 
 We validated the solver against the unforced, flat-bottom analytical
-solution and had a normalized root-mean-square error of \num{4.8e-2}
+solution and had a normalized root-mean-square error of \num{2.6e-4}
 after $t = 77$ as well as a normalized wave height change of
 $1-\bqty{\max(\eta_0) - \min(\eta_0)}/\allowbreak
-\bqty{\max(\eta^{(0)}_0) - \min(\eta^{(0)}_0)} = \num{3.5e-2}$.
+\bqty{\max(\eta^{(0)}_0) - \min(\eta^{(0)}_0)} = \num{1.8e-4}$.
 Furthermore, the results were qualitatively consistent with the
 simulations of \citet{knowles2018shoaling} of an unforced solitary wave
 shoaling on a slope.
@@ -1026,11 +1026,11 @@ However, as the wave propagates onshore, both the front and rear face
 steepen, though the front face steepens more dramatically.
 The influence of the wind is most noticeable in three aspects: the
 offshore-forced wave ($P=-0.05$,
-\pcref{fig:snapshots_solitary_slope_velocity:b}) is \SI{13}{\percent}
+\pcref{fig:snapshots_solitary_slope_velocity:b}) is \SI{10}{\percent}
 smaller than the onshore forced wave ($P=0.05$,
 \pcref{fig:snapshots_solitary_slope_velocity:a}); the
 offshore-forced rear-face wave slope
-(\pcref{fig:snapshots_solitary_slope_velocity:d}) is \SI{24}{\percent}
+(\pcref{fig:snapshots_solitary_slope_velocity:d}) is \SI{15}{\percent}
 smaller than the onshore-forced wave slope
 (\pcref{fig:snapshots_solitary_slope_velocity:c}), though the front-face
 slope is only \SI{2}{\percent} smaller;
@@ -1134,9 +1134,9 @@ $\eta(\xpeak)/h_0$ in \cref{fig:snapshots_solitary}, which are
 closely approximated by the x's (since $\xpeak \approx
 \xpb$).
 Since $\Fr \propto \eta$ to leading order, the relative height
-at pre-breaking is approximately \num{0.42} for all $P$
+at pre-breaking is approximately \num{0.41} for all $P$
 (\pcref{fig:statistics_solitary:b}) with offshore-forced wave
-slightly larger (\SI{2}{\percent}) than onshore-forced waves.
+slightly larger (\SI{1.3}{\percent}) than onshore-forced waves.
 
 \Cref{fig:statistics_solitary:c} shows the evolution of the maximum wave
 slope magnitude $\max_t \abs{\partial_x \eta}$, corresponding to the
@@ -1145,7 +1145,7 @@ fig:snapshots_solitary_slope_velocity:d}).
 Like the relative height (\pcref{fig:statistics_solitary:b}), the
 steepness is enhanced by onshore wind $P>0$, suppressed for offshore
 wind $P<0$, and approaches nearly the same pre-breaking value of
-\num{0.15} for all wind speeds, being only \SI{1}{\percent} larger for
+\num{0.14} for all wind speeds, being only \SI{2}{\percent} larger for
 offshore
 winds than onshore winds.
 Finally, we examine the FWHM $L_W$, normalized by the local water depth
@@ -1153,7 +1153,7 @@ $h(x)$ (\pcref{fig:statistics_solitary:d}).
 While $L_W/h(x)$ decreases from its initial value of \num{4.55} for all
 pressure magnitudes, there is significant variation in the pre-breaking
 value.
-For our parameters, $L_W/h(x)$ changes nearly \SI{60}{\percent} more for
+For our parameters, $L_W/h(x)$ changes nearly \SI{84}{\percent} more for
 onshore wind ($P=0.05$) than offshore wind ($P=-0.05$) from start to
 pre-breaking.
 \Cref{fig:snapshots_solitary_slope_velocity:a,fig:snapshots_solitary_slope_velocity:b}
@@ -1186,7 +1186,7 @@ $\beta$~(\pcref{fig:break_locations}).
 First, $\Delta \xpz$ is linearly related to the pressure magnitude, and
 the wind has a larger effect on $\Delta \xpz$ for smaller beach slopes,
 with $P/(\rho_w g L_0 \epsilon_0) = -0.05$ changing the pre-breaking
-zone width by nearly \SI{10}{\percent} for the smallest slope
+zone width by approximately \SI{5}{\percent} for the smallest slope
 $\beta=0.01$. This is because the wind has more time to affect the wave
 before it reaches pre-breaking.
 This wind-induced change in pre-breaking location is visible in
@@ -1196,7 +1196,7 @@ winds $P<0$.
 Additionally, we note that for the smallest slope $\beta=0.01$, the
 change in pre-breaking zone width appears asymmetric with respect to
 pressure, with offshore $P/(\rho_w g L_0 \epsilon_0) = -0.05$ yielding a
-\SI{48}{\percent} larger change than onshore $P/(\rho_w g L_0
+\SI{23}{\percent} larger change than onshore $P/(\rho_w g L_0
 \epsilon_0) = 0.05$.
 
 \subsection{Normalized pre-breaking wave shape changes induced by wind
@@ -1502,7 +1502,7 @@ $U/\sqrt{gh(\xb)} = -2$ compared to the unforced
 case~\citep[\eg][]{douglass1990influence,king1996changes}.
 Likewise, over those same wind speed ranges of $U/\sqrt{g h(\xpb)} = 1
 \pm 3$, our simulations found that the relative pre-breaking height
-$H(\xpb)/h(\xpb)$ varied by approximately \SI{2}{\percent}
+$H(\xpb)/h(\xpb)$ varied by approximately \SI{1.3}{\percent}
 between onshore and offshore winds (\pcref{fig:statistics_solitary:b}),
 qualitatively consistent with the laboratory experiments.
 Numerical studies have also investigated the effect of wind on the
@@ -1568,8 +1568,8 @@ revealed that the pre-breaking relative height and maximum slope are
 largely independent of wind speed, but onshore winds cause a narrowing
 of the waves.
 The width of the pre-breaking zone is strongly modulated by wind speed,
-with offshore wind decreasing the pre-breaking zone width by up to
-\SI{10}{\percent} for the mildest beach slopes.
+with offshore wind decreasing the pre-breaking zone width by
+approximately \SI{5}{\percent} for the mildest beach slopes.
 Investigating the wave shape at pre-breaking revealed that the front of
 the wave is relatively unchanged and matches an unforced solitary wave,
 while the rear shelf is strongly affected by wind speed and bottom
