@@ -67,7 +67,7 @@ propagating up a gentle, planar bathymetry forced by a weak,
 Jeffreys-type wind-induced surface pressure.
 We derive a variable-coefficient Korteweg--de Vries--Burgers equation
 governing the surface profile's evolution and solve it numerically using
-a Runge-Kutta fourth-order finite difference solver.
+a Runge-Kutta third-order finite difference solver.
 The simulations run until convective pre-breaking, and we find that
 offshore winds weakly enhance the ratio of pre-breaking height to depth
 as well as pre-breaking slope.
@@ -202,7 +202,7 @@ In this work, we begin by applying a wind-induced pressure forcing over a
 sloping bathymetry to derive a vKdV--Burgers equation and determining a
 convective pre-breaking condition in \cref{sec:derivation}.
 We will then solve the resulting vKdV--Burgers equation numerically
-using a fourth-order Runge-Kutta solver and investigate the changes to
+using a third-order Runge-Kutta solver and investigate the changes to
 wave shape and pre-breaking location in \cref{sec:results}.
 Finally, we discuss the relationship between pressure and wind speed as
 well as the connection of our findings to previous laboratory and
@@ -1562,7 +1562,7 @@ variable-bathymetry Boussinesq equations to a variable-coefficient
 Korteweg--de Vries--Burgers equation for the wave profile $\eta$.
 We also extended the convective breaking criterion of
 \citet{brun2018convective} to include pressure and shoaling.
-A fourth-order Runge-Kutta solver determined the time evolution of a
+A third-order Runge-Kutta solver determined the time evolution of a
 solitary wave initial condition up a planar beach under the influence of
 onshore and offshore winds.
 Stopping the simulations at a pre-breaking Froude number of $1/3$
