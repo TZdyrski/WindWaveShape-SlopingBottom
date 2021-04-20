@@ -594,8 +594,23 @@ They utilized the local Froude number $\Fr \coloneqq \epsilon_0
 u(x,t)/c$, with the $\epsilon_0$ coming from non-dimensionalization,
 and defined convective breaking to occur wherever $\max_x(\Fr) = 1$,
 where $\max_x$ represents the maximum over $x$.
-However, when the solitary wave propagates on a slope, the wave evolves
-over time and the phase speed can be ambiguous.
+However, when the Froude number approaches the breaking value of unity,
+our weakly-nonlinear asymptotic assumption used to derive the
+vKdV--Burgers equation are violated.
+Thus, we instead stop our simulations at the smaller pre-breaking Froude
+number $\Frpb \coloneqq 1/3$ and define the pre-breaking time $\tpb$ as
+the first time this condition is met:
+\begin{equation}
+  \max_x (\Fr)_ =
+  \max_x \pqty{ \epsilon_0 \frac{u(x)}{\cadi} } = \Frpb = \frac{1}{3} \,.
+  \label{eq:prebreaking_condition}
+\end{equation}
+Likewise, we define $\xpb$ as the location on the wave where
+$\Fr = \Frpb$, which will be very near the wave crest.
+To calculate $\Fr$, we need to estimate $u(x,t)$ and $c$.
+
+As the solitary wave propagates on a slope, the wave evolves
+over time and the phase speed $c$ can be ambiguous.
 One option is to use the adiabatic approximation derived by
 \citep{miles1979korteweg} for unforced solitary waves on very gentle
 slopes:
@@ -699,25 +714,9 @@ gives the fluid velocity at the surface $u(x,t, z=\epsilon_0 \eta) =
   \end{split}
   \label{eq:water_velocity}
 \end{equation}
-Though \citet{brun2018convective} defined convective breaking to occur
-whenever the Froude number reaches unity, our asymptotic assumptions
-used for deriving the vKdV--Burgers equation break down if $\eta$
-becomes too large.
-Therefore, we stop our simulations at the ``pre-breaking'' time
-$\tpb$ defined as the first time when
-\begin{equation}
-  \max_x (\Fr)_ =
-  \max_x \pqty{ \epsilon_0 \frac{u(x)}{\cadi} } = \Frpb \,.
-  \label{eq:prebreaking_condition}
-\end{equation}
-We choose $\Frpb = 1/3$ so that $\eta$ does not grow large enough to
-violate the asymptotic assumptions in \cref{sec:boussinesq}.
-Furthermore, we define $\xpb$ as the location on the wave where
-$\Fr = \Frpb$, which is very near the peak since $\Fr \propto
-u \propto \eta$.
-Therefore, \cref{eq:prebreaking_condition} together with
-\cref{eq:water_velocity} and \cref{eq:c_adiabatic} define our
-pre-breaking condition.
+Therefore,
+\cref{eq:prebreaking_condition,eq:water_velocity,eq:c_adiabatic} define
+our pre-breaking condition.
 
 \subsection{Numerics}
 \begin{table}
