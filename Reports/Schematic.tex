@@ -68,5 +68,15 @@
   \draw [length] (lSlopeBreak) ++(0,-0.2) --
     ++($(0:{(\waterDepth)/tan(\slopeDeg)})$) node[midway,below] {$L_b$};
 
+  % Draw phase speed arrows
+    \draw[->] (initialPeak)++(0,\waterDepth+\eps)++(0,0.2) +(-0.2,0) --
+      +(0.2,0) node[midway, above] {$c$};
+
+  % Draw wind speed arrows
+    \draw[->] (initialPeak)++(2,\waterDepth+\eps)++(0,0.3) +(-0.4,0) --
+      +(0.4,0) node[midway, above] {$U$};
+    \draw[<-] (initialPeak)++(2,\waterDepth+\eps)++(0,0.2) +(-0.4,0) --
+      +(0.4,0);
+
 \end{tikzpicture}
 \end{document}
