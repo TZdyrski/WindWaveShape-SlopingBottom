@@ -126,8 +126,7 @@
 
 % Don't abbreviate figure
 \crefname{figure}{figure}{figures}
-
-\crefname{figures}{figs.}{figs.} % define plural figures
+\crefname{figures}{figures}{figures} % define plural figures
 \Crefname{Figures}{Figures}{Figures}
 
 % Define macro giving cref's representation of figure
@@ -145,11 +144,11 @@
 % For subfigures, make alphabetic part italic and change "fig 2(a) and
 % 2(b)" to "fig 2(a,b)"
 \crefformat{subfigure}%
-  {fig.~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}\parenR#3}%
+  {figure~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}\parenR#3}%
 \Crefformat{subfigure}%
   {Figure~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}\parenR#3}%
 
-\crefrangeformat{subfigure}{figs.~#3%
+\crefrangeformat{subfigure}{figures~#3%
   \StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#4%
   --#5\textit{\crefstripprefix{#1}{#2}}\parenR#6}
 \Crefrangeformat{subfigure}{Figures~#3%
@@ -159,7 +158,7 @@
 \crefmultiformat{subfigure}%
   % For the first element, italicize the final character (assumed to be
   % the single-letter subfigure label)
-  {\edef\crefstripprefixinfo{#1}figs.~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#3}%
+  {\edef\crefstripprefixinfo{#1}figures~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#3}%
   % For all the others, subtract off the common prefix with the first
   % element
   {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}\parenR#3}%
@@ -207,7 +206,7 @@
   \endgroup\@esphack}%
 }
 \makeatother
-\crefname{subsfigure}{fig.}{figs.}
+\crefname{subsfigure}{figure}{figures}
 \labelcrefformat{subsfigure}{#2\textit{#1}#3}
 \labelcrefrangeformat{subsfigure}%
   {#3\textit{\crefstripprefix{#2}{#1}}#4--#5\textit{\crefstripprefix{#1}{#2}}#6}

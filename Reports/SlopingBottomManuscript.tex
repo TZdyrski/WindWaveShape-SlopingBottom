@@ -56,8 +56,8 @@
 \maketitle
 
 \begin{abstract}
-Shoaling waves experience growth and changes to wave shape, while
-wind-forced waves on a flat-bottom also experience growth/decay and
+Unforced shoaling waves experience growth and changes to wave shape, and
+wind-forced waves on a flat-bottom likewise experience growth/decay and
 changes to wave shape.
 However, the combination of shoaling and wind-forcing, particularly
 relevant in the near shore environment, has rarely been investigated.
@@ -65,19 +65,22 @@ Here, we consider small-amplitude, shallow-water solitary waves
 propagating up a gentle, planar bathymetry forced by a weak,
 Jeffreys-type wind-induced surface pressure.
 We derive a variable-coefficient Korteweg--de Vries--Burgers equation
-governing the evolution of the surface profile and solve it numerically
-using a Runge-Kutta fourth-order finite difference solver.
+governing the surface profile's evolution and solve it numerically using
+a Runge-Kutta fourth-order finite difference solver.
 The simulations are run until convective pre-breaking, and we find that
 offshore winds weakly enhance the ratio of pre-breaking height to depth
 as well as pre-breaking slope.
 Onshore winds have a strong impact on narrowing the wave crests, and
 wind also modulates the rear protrusion formed behind the wave.
-Wind also strongly modulates changes to the width of the pre-breaking
-zone, with larger effects for smaller beach slopes.
+Furthermore, wind strongly affects the width of the pre-breaking zone,
+with larger effects for smaller beach slopes.
 After converting our pressure magnitudes to physically realistic wind
 speeds, we observe qualitative agreement with prior laboratory and
 numerical experiments.
 \end{abstract}
+
+\keywords{surface gravity waves, wind--wave interactions, air/sea
+interactions}
 
 \section{Introduction}
 \noindent
@@ -119,23 +122,24 @@ well-studied phenomenon that causes wave growth and shape change.
 Field observations have revealed the importance of nonlinearity in wave
 shoaling and its relation to skewness and
 asymmetry~\citep[\eg][]{elgar1985observations,freilich1984nonlinear}.
-Additionally, laboratory of waves shoaling on planar beach slopes yield
-how the wave height and wave shape evolve with distance up the
+Additionally, laboratory experiments of waves shoaling on planar beach
+slopes yield how the wave height and wave shape evolve with distance up
+the
 beach~\citep[\eg][]{zelt1991run,beji1993experimental,grilli1994shoaling}.
 Furthermore, numerical studies have investigated wave shoaling all the
 way to wave breaking.
 A variety of methods have been utilized, including pseudo-spectral
 models~\citep[\eg][]{knowles2018shoaling}, fully nonlinear potential
 flow boundary element method
-solvers~\citep[\eg][]{grilli1997breaking,derakhti2020unified}, and large
+solvers~\citep[\eg][]{grilli1997breaking,derakhti2020unified}, large
 eddy simulation volume of fluid
-methods~\citep[\eg][]{derakhti2020unified}, and two-phase direct
+methods~\citep[\eg][]{derakhti2020unified} and two-phase direct
 numerical simulations of both the air and
 water~\citep[\eg][]{mostert2020inertial}.
 
 There have been extremely few studies looking at the combined effects of
 wind and shoaling.
-These studies have found that wind changes the surfzone
+Experimental studies have found that wind changes the surfzone
 width~\citep[\eg][]{douglass1990influence} and affects the wave
 height-to-water depth ratio at breaking~\citep[\eg][]{king1996changes},
 Additionally, numerical studies using two-phase Reynolds-averaged
@@ -148,27 +152,27 @@ Even fewer experiments have investigated the combined influence of wind
 and shoaling on wave shape, with \citet{feddersen2005wind} demonstrating
 that onshore winds enhanced the shoaling-induced asymmetry while
 offshore winds reduced it.
-Nevertheless, the theoretical connection between shape and combined wind
-and shoaling has not yet been developed.
+Nevertheless, the theoretical connection between shape and the combined
+impact of wind and shoaling has not yet been developed.
 
 Therefore, this study will derive a simplified, theoretical
 model for wind-forced shoaling waves that takes the form of a
-variable-coefficient Korteweg--de Vries (KdV) Burgers equation.
+variable-coefficient Korteweg--de Vries (KdV)--Burgers equation.
 The standard KdV equation describes systems with both dispersion and
-nonlinearity and describes one-direction wave propagation in shallow,
+nonlinearity and models one-direction wave propagation in shallow,
 flat-bottomed domains~\citep[\eg][]{hammack1974korteweg}.
 The KdV equation supports localized disturbances which propagate without
 changing shape by balancing nonlinearity and dispersion known as
 solitary waves~\citep[\eg][]{mei2005nonlinear}.
 Furthermore, arbitrary disturbances will decay into a number of discrete
-solitons as well as an oscillatory, dispersive
+solitary waves as well as an oscillatory, dispersive
 tail~\citep[\eg][]{hammack1974korteweg}.
 When the bottom bathymetry is allowed to vary, the coefficients of the
 KdV equation are no longer constant and the system is described by a
 variable-coefficient KdV (vKdV)
 equation~\citep[\eg][]{johnson1973development,svendsen1978deformation}.
 The deformation of solitary waves propagating on a sloping-bottom vKdV
-system have been studied both
+system has been studied both
 analytically~\citep[\eg][]{miles1979korteweg} and
 numerically~\citep[\eg][]{knowles2018shoaling} with solitary wave
 initial conditions becoming deformed and gaining a rear ``shelf'' for
@@ -215,7 +219,7 @@ and dynamic boundary conditions are
 \end{alignat}
 We have introduced the wave profile $\eta(x,t)$, the
 velocity potential $\phi(x,z,t)$ derived from the water velocity $\vec{u} =
-\grad{\phi}$, the surface pressure $p(x,t)$, the gravitation
+\grad{\phi}$, the surface pressure $p(x,t)$, the gravitational
 acceleration $g$ and the water density $\rho_w$ which is much larger
 than the air density $\rho_a \approx \num{1.225e-3} \rho_w$.
 Additionally, we removed the Bernoulli constant from the dynamic
@@ -228,12 +232,11 @@ analytically-simple Jeffreys-type surface pressure $p(x,t)$ forcing
   \label{eq:press_def}
 \end{equation}
 The pressure constant $P \propto \rho_a (U-c)^2$ depends on the wind
-speed $U$ and full, nonlinear wave phase speed $c$ (\cf{}
-\cref{sec:press_mag}).
+speed $U$ and wave phase speed $c$ (\cf{} \cref{sec:press_mag}).
 For a wave propagating towards the shore, onshore winds yield $P>0$
 while offshore winds give $P<0$.
 The applicability of Jeffreys-type forcing to flat-bottom, shallow-water
-solitary waves is discussed in \eg{} \citet{zdyrski2021wind}.
+solitary waves was discussed in \eg{} \citet{zdyrski2021wind}.
 
 \begin{figure}
   \centering
@@ -253,7 +256,7 @@ solitary waves is discussed in \eg{} \citet{zdyrski2021wind}.
 \end{figure}
 
 \subsection{\label{sec:domain} Model domain and model parameters}
-The problem domain, shown in \cref{fig:schematic}, consists of an
+The model domain, shown in \cref{fig:schematic}, consists of an
 initial flat section \num{20} units long at a depth of $h_0 = 1$.
 This transitions smoothly into a section with constant beach slope
 $\beta$ up to a minimum depth of $h = 0.1$.
@@ -270,7 +273,7 @@ The meaning of ``width'' will be that of \citet{knowles2018shoaling} and
 will be specified later.
 The solitary wave begins centered on the left boundary, in between the
 two flat, deep, \num{20} unit-long sections.
-From these, quantities we have already defined, we can define four
+From these quantities we have already defined, we can define four
 non-dimensional parameters,
 \begin{equation}
   \epsilon_0 \coloneqq \frac{H_0}{h_0}, \qquad
@@ -322,10 +325,10 @@ The perturbation analysis is simplest when all variables are order-one.
 Therefore, we leverage the two, horizontal length scales $L_0$ and $L_b$
 (\cf{} \cref{sec:domain}) to define a non-dimensional, stretched
 bathymetry $\htil'$ that depends on $x/L_b = \gamma_0 x'$ as
-$\htil'(\gamma x') = h'(x')$.
-Then, denoting derivatives with respect to $\gamma x'$ using an overdot,
-the derivative of $\htil$ is $\dhtil' \coloneqq \partial_{\gamma x'}
-\htil'(\gamma x') = \order{1}$, and the small slope becomes explicit as
+$\htil'(\gamma_0 x') = h'(x')$.
+Then, denoting derivatives with respect to $\gamma_0 x'$ using an overdot,
+the derivative of $\htil$ is $\dhtil' \coloneqq \partial_{\gamma_0 x'}
+\htil'(\gamma_0 x') = \order{1}$, and the small slope becomes explicit as
 $\partial_{x'} h' = \gamma_0 \dhtil'$.
 
 Now, the non-dimensional equations take the form
@@ -351,8 +354,9 @@ expansion and vKdV--Burgers equation}
 We follow the conventional Boussinesq equation derivation presented in,
 \eg{}, \citet{mei2005nonlinear} or \citet{ablowitz2011nonlinear}.
 The two modifications we include are the weakly sloping bottom, similar
-to the treatment in \citet{johnson1973development}, and the inclusion of
-a pressure forcing like that of \citet{zdyrski2021wind}.
+to the treatment in \citet{johnson1973development} and
+\citet{mei2005nonlinear}, and the inclusion of a pressure forcing like
+that of \citet{zdyrski2021wind}.
 For the sake of brevity, we only detail the relevant differences here.
 First, we expand the velocity potential in a Taylor series about the
 bottom $z=-h(x)$ as
@@ -383,7 +387,7 @@ theoretical derivations using larger or smaller slopes.
 
 Substituting this $\phi$ expansion \cref{eq:phi_expansion} into the
 kinematic and dynamic boundary conditions
-\cref{eq:kinematic_bc_nondim,eq:dynamic_bc_nondim} yields the
+\cref{eq:kinematic_bc_nondim,eq:dynamic_bc_nondim} yields
 Boussinesq-type equations with a pressure forcing term,
 \begin{gather}
   \partial_t \eta + \pqty{\htil + \epsilon_0 \eta} \partial^2_x \varphi \
@@ -558,11 +562,10 @@ The asymptotic assumptions used to derive the vKdV--Burgers equation
 \cref{eq:vckdvb_lab_frame} fail when the wave gets too large.
 Therefore, we require a condition to determine when the simulations
 should stop.
-We chose to use a convective ``pre-breaking'' condition similar to
-\citet{brun2018convective}.
-\Citet{brun2018convective} derived a convective breaking criteria for
-solitary waves on a flat-bottom depending on the wave velocity profile
-$u(x,t)$ at the surface and the phase speed $c$.
+We use a convective ``pre-breaking'' condition similar to that derived
+by \citet{brun2018convective} for solitary waves on a flat-bottom
+depending on the wave velocity profile $u(x,t)$ at the surface and the
+phase speed $c$.
 They utilized the local Froude number $\Fr \coloneqq \epsilon_0
 u(x,t)/c$, with the $\epsilon_0$ coming from non-dimensionalization,
 and defined convective breaking to occur wherever $\max_x(\Fr) = 1$,
@@ -602,7 +605,7 @@ modifying the example of \citet{brun2018convective} to include sloping
 bathymetry and pressure forcing.
 We begin by combining the vKdV--Burgers equation
 \cref{eq:vckdvb_lab_frame} and kinematic boundary condition
-\cref{eq:kinematic_bc_varphi} to eliminate $\partial_t \eta$, we have
+\cref{eq:kinematic_bc_varphi} to eliminate $\partial_t \eta$ and yield
 \begin{equation}
   \begin{split}
   & \ctil^2 \pdv[2]{\varphi}{x}
@@ -641,8 +644,8 @@ Assuming an ansatz
 \end{align}
 we can insert \cref{eq:varphi_expr_dx1,eq:varphi_expr_dx2} into
 \cref{eq:vckdvb_and_kinematic}, drop terms of $\order{\epsilon^2}$ and
-solve for $A$, $B$ and $C$ by using the independence of $\epsilon_0$,
-$\mu_0$, $\gamma_0$ and $P_0$:
+solve for $A$, $B$, $C$, and $D$ by using the independence of
+$\epsilon_0$, $\gamma_0$, $\mu_0$ and $P_0$:
 \begin{equation}
   A = -\frac{1}{4 \ctil^3} \eta^2
   \,, \qquad
@@ -742,7 +745,7 @@ slopes ($\gamma_0 \lll 1$) give Miles' adiabatic law $H(x) \propto
 h(x)^{-1}$~\citep{miles1983solitary}.
 
 The vKdV--Burgers equation \cref{eq:vckdv_burgers} is determined
-by two non-dimensional parameter groups: the pressure term
+by two non-dimensional parameter combinations: the pressure term
 $P_0/\epsilon_0$ and the shoaling term $\gamma_0/\epsilon_0$.
 Recall that the dispersive term $\mu_0/\epsilon_0$ is a redundancy which
 we fixed by specifying $L_0$ (\cf{} \cref{sec:ICs}).
@@ -753,7 +756,7 @@ $\epsilon_0 = 0.2$ and $\mu_0 = 0.15$ and varying the beach slope $\beta
 This yields a total of \num{20} simulations (\cref{tab:parameters}).
 Note that \cref{eq:vckdv_burgers} demonstrates changing $\epsilon_0 \to
 \lambda \epsilon_0$ is equivalent to $\gamma_0 \to \gamma_0/\lambda$ in
-the wave's comoving reference frame.
+the wave's co-moving reference frame.
 Therefore, solutions for waves with different heights $\epsilon_0$ can
 be generated from our solutions to the vKdV--Burgers equation in the lab
 frame \cref{eq:vckdvb_lab_frame} by scaling the height, boosting, and
@@ -762,7 +765,7 @@ We also note that the asymptotic expansion assumed $P_0 \sim
 \epsilon_0$, or $P/(\rho_w g L_0 \epsilon_0) \sim 1$, but the values we
 are using (\cref{tab:parameters}) are smaller than unity.
 Nevertheless, multiple-scale expansions are sometimes accurate outside
-their parameters' validity ranges, and these restraints would be
+their parameters' validity ranges, and this constraint would be
 satisfied asymptotically for smaller values of $\epsilon_0$.
 
 \subsection{\label{sec:shape_params} Shape statistics}
@@ -778,8 +781,8 @@ For a given beach slope $\beta$, we will analyze the change in
 pre-breaking zone width relative to the unforced case $\Delta \xpz
 \coloneqq \xpz - \eval{\xpz}_{P=0}$ normalized by the
 unforced pre-breaking zone width $\eval{\xpz}_{P=0}$.
-This global statistic determines the variance in break locations as a
-fractional change of the pre-breaking zone width.
+This global statistic determines the variance in pre-breaking locations
+as a fractional change of the pre-breaking zone width.
 
 Additionally, we will investigate four more shape statistics that vary
 as the wave propagates.
@@ -837,9 +840,10 @@ for easier comparison to experiments and observations.
     (\labelcref{sub@fig:snapshots_solitary:c,%
     sub@fig:snapshots_solitary:d})
     unforced $P = 0$
+    and
     (\labelcref{sub@fig:snapshots_solitary:e,%
     sub@fig:snapshots_solitary:f})
-    and offshore $P<0$ wind-induced surface pressure
+    offshore $P<0$ wind-induced surface pressure
     versus non-dimensional distance $x/h_0$
     as the wave propagates up the
     (\labelcref{sub@fig:snapshots_solitary:g,%
@@ -848,8 +852,8 @@ for easier comparison to experiments and observations.
     The profile times shown depend on the Froude number (\cf{}
     \cref{sec:breaking_criteria}) and therefore vary between the panels.
     The first profile (purple) occurs when the peak is located at
-    $x=-L_0$ where the pressure begins turning on and time is redefined
-    so $t=0$ here.
+    $x=-L_0$ where the pressure begins turning on and the time is
+    redefined so $t=0$ here.
     The last profile (green) occurs when the convective pre-breaking
     condition $\max_x(\Fr) = \Frpb = 1/3$ is met (\cf{}
     \cref{sec:breaking_criteria}), and the middle profile (blue) occurs
@@ -870,10 +874,10 @@ for easier comparison to experiments and observations.
 
 First, we qualitatively investigate the effect of varying pressures $P$
 and bathymetric slopes $\beta$ on solitary-wave shoaling by examining
-the wave profile $\eta/h_0$, normalized by initial depth $h_0$, at three
-different times $t$ (\cref{fig:snapshots_solitary}) corresponding to
-when the solitary wave first feels the slope $t=0$, the time of
-pre-breaking $\tpb$, and half-way between $\tpb/2$.
+the wave profile $\eta/h_0$, normalized by the initial depth $h_0$ at
+three different times $t$ (\cref{fig:snapshots_solitary}) corresponding
+to when the solitary wave first feels the slope ($t=0$), the time of
+pre-breaking ($t=\tpb$) and half-way between ($t=\tpb/2$).
 At $t\sqrt{g/h_0}=0$ (purple in \cref{fig:snapshots_solitary}), the wave
 profiles $\eta/h_0$ on the flat bottom are nearly identical to the
 $\sech^2(x/L_0)$ initial condition \cref{eq:initial_condition} since the
@@ -887,15 +891,15 @@ At the time of pre-breaking ($t=\tpb$, green) the solitary wave has
 increased in height, steepened, and gained a substantial rear protrusion
 for all $P$ and $\beta$.
 Onshore wind ($P>0$) reinforces the shoaling-based wave
-growth, with relatively narrow widths for both $\beta$
+growth and yields relatively narrow crest widths for both $\beta$
 (\pcref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
 In contrast, offshore wind ($P<0$) reduces the wave shoaling but results
-in wider widths
+in wider crest widths
 (\pcref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
-These differences in wave-shoaling result in the offshore wind ($P<0$)
+These differences in wave-shoaling result in the offshore-forced ($P<0$)
 solitary wave reaching pre-breaking ($\xpb$, x's in
 \pcref{fig:snapshots_solitary}) farther onshore (shallower water) than
-the onshore wind ($P>0$) solitary wave.
+the onshore-forced ($P>0$) solitary wave.
 At $t=\tpb$, the rear protrusion is wider and extends higher up the rear
 face for offshore winds ($\approx 0.1 h_0$) than for onshore winds
 ($\approx 0.05 h_0$), and very small-amplitude oscillatory tails with
@@ -985,7 +989,7 @@ the front-rear asymmetry.
 At $t=0$ (purple
 \pcref{fig:snapshots_solitary_slope_velocity:a,%
 fig:snapshots_solitary_slope_velocity:b}),
-the wave slope is asymmetric about the crest.
+the wave slope has odd-parity about the crest.
 However, as the wave propagates onshore, both the front and rear face
 steepen, though the front face steepens more dramatically.
 The influence of the wind is most noticeable in two aspects:
@@ -1059,14 +1063,14 @@ width with wind}
 
 In addition to the previous qualitative descriptions of the wave
 profile, slope, and wave velocity profile, we also quantify the change
-of the shoaling wave's shape parameters with variable $P$ spanning
-strong to weak onshore and offshore
-wind~(\cref{fig:statistics_solitary}).
+of the shoaling wave's shape parameters across a range of onshore and
+offshore pressure magnitudes $P$~(\cref{fig:statistics_solitary}).
 First, we consider the maximum Froude number $\max_t(\Fr)$ as a function
 of non-dimensional position $x/h_0$ (\pcref{fig:statistics_solitary:a}).
-In the flat region ($x<0$), $\max_t(\Fr) = \num{0.1818}$, and it
-increases as the waves shoal to the pre-breaking value $\max_t(\Fr) =
-\Frpb = 1/3$ (light gray line) where the simulations end.
+In the flat region ($x<0$), the maximum Froude number is $\max_t(\Fr) =
+\num{0.1818}$, and it increases as the waves shoal to the pre-breaking
+value $\max_t(\Fr) = \Frpb = 1/3$ (light gray line) where the
+simulations end.
 The wind has a significant impact on the location of pre-breaking
 $\xpb$, with onshore wind (red) causing the Froude number to increase
 faster and $\xpb$ to occur farther offshore than offshore wind (blue)
@@ -1081,18 +1085,17 @@ the offshore wind (\pcref{fig:snapshots_solitary_slope_velocity:f}).
 In addition, we can consider the maximum height at a fixed location
 $\max_t(\eta)$ normalized by the local water depth $h(x)$
 (\pcref{fig:statistics_solitary:b}).
-For all pressures $P$, the solitary wave increases in height and narrows
-as it shoals.
-The onshore wind causes the waves to grow faster while the offshore wind
-partially suppresses the growth.
+For all pressures $P$, the solitary wave increases in height, but the
+onshore wind enhances this growth while the offshore wind partially
+suppresses it.
 Again, this is apparent in the evolution of the maximums
 $\eta(\xpeak)/h_0$ in \cref{fig:snapshots_solitary}, which are
 closely approximated by the x's (since $\xpeak \approx
 \xpb$).
 Since $\Fr \propto \eta$ to leading order, the relative height
 at pre-breaking is approximately \num{0.42} for all pressures
-(\pcref{fig:statistics_solitary:b}) with offshore-forced wave up to
-\SI{2}{\percent} larger than onshore-forced waves.
+(\pcref{fig:statistics_solitary:b}) with offshore-forced wave
+approximately \SI{2}{\percent} larger than onshore-forced waves.
 
 \Cref{fig:statistics_solitary:c} shows the evolution of the maximum wave
 slope magnitude $\max_t \abs{\partial_x \eta}$, corresponding to the
@@ -1136,13 +1139,13 @@ affected by the wind speed indicating wind effects on shoaling shape.
 We can also investigate the change in the pre-breaking zone
 width $\Delta \xpz$ (\cref{sec:shape_params}) as a function of
 pressure $P/(\rho_w g L_0 \epsilon_0)$ for four different values of the
-beach slope $\beta$~\cref{fig:break_locations}.
+beach slope $\beta$~(\pcref{fig:break_locations}).
 First, $\Delta \xpz$ depends linearly on the pressure magnitude, and the
 wind has a larger effect on $\Delta \xpz$ for smaller beach slopes, with
 $P/(\rho_w g L_0 \epsilon_0) = -0.05$ changing the pre-breaking zone
-width by nearly \SI{10}{\percent} for the smallest slope $\beta=0.01$,
-because the wind has more time to affect the wave before it reaches
-pre-breaking.
+width by nearly \SI{10}{\percent} for the smallest slope $\beta=0.01$.
+This is because the wind has more time to affect the wave before it
+reaches pre-breaking.
 Additionally, this wind-induced change in pre-breaking location is
 visible in \cref{fig:snapshots_solitary}, where the breakpoint $\xpb$
 (x's on green profiles) occurs closer to the shoreline ($+x$ direction)
@@ -1204,7 +1207,7 @@ higher up the rear wave face than the offshore wind (reds) do, though
 the slope of the protrusion is similar for all pressures.
 
 We can also consider the wave shape at breaking for different values of
-the beach slope $\beta$ for a fixed onshore
+the beach slope $\beta$ with a fixed onshore
 (\pcref{fig:statistics_solitary:b}) or offshore
 (\pcref{fig:statistics_solitary:c}) wind.
 Furthermore, the rear face shows that bottom slope $\beta$ impacts the
@@ -1254,7 +1257,7 @@ with nondimensional height $\epsilon = H/h$ and width $L = 2 h/\sqrt{3
 \epsilon}$ in water of depth $h$.
 They used energy growth rate considerations and a non-separated
 parameterization by \citet{donelan2006wave} for periodic, shallow-water
-waves to approximate the wind speed
+waves to approximate the wind speed as
 \begin{equation}
   \frac{U}{\sqrt{g h}} = 1 \pm
     \sqrt{\frac{1}{5} \abs{\frac{P}{\rho_w g h \epsilon}}
@@ -1380,7 +1383,7 @@ the initial pressure to the local pressure $P/(\rho_w g L \epsilon) =
 speeds corresponding to the pressures used in our simulations for two
 representative depths $h$.
 Notice that unforced waves with $P=0$ correspond to a wind speed of
-$U_{L/2} = \sqrt{g h}$, or a wind that is moving with the wave at its
+$U = \sqrt{g h}$, or a wind that is moving with the wave at its
 linear phase speed $c = \sqrt{g h}$.
 In particular, this means that onshore $P>0$ and offshore $P<0$ winds
 with the same pressure magnitude $\abs{P}$ will have different wind
@@ -1404,7 +1407,7 @@ height at which the wind speed is measured $z = h/\sqrt{3
     \cref{sec:shape_params}) versus the non-dimensional wind speed
     $U/\sqrt{g h(\xpb)}$ normalized by the local, shallow-water phase
     speed $\sqrt{g h(\xpb)}$ and evaluated at a height of half the
-    solitary wave width $L_0$.
+    solitary wave width $L$.
     The results are shown for beach slopes $\beta =
     \numrange[range-phrase={\text{--}}]{0.01}{0.025}$.
   }\label{fig:break_locations_U}
@@ -1414,13 +1417,12 @@ Previous laboratory experiments investigated wind's effect on the
 breaking characteristics of shoaling, periodic
 waves~\citep[\eg][]{douglass1990influence,king1996changes}.
 \Citet{douglass1990influence} considered waves with height $H_0/h_0 =
-0.3$ and inverse wavelength $h_0/\lambda = 0.1$ wind speeds of up to
-$U/\sqrt{g h_0} = \pm 2.3$ on a beach with slope $1:25$ while
+0.3$ and inverse wavelength $h_0/\lambda = 0.1$ under wind speeds of up
+to $U/\sqrt{g h_0} = \pm 2.3$ on a beach with slope $1:25$ while
 \citet{king1996changes} considered waves with height $H_0/h_0 = 0.2$ and
-inverse wavelength $h_0/\lambda = 0.3$ wind speeds of up to
-\SI{2}{\meter\per\second} wind speeds up to $U/\sqrt{g h_0} = \pm 1.1$
-on a beach with slope $1:20$.
-\Citet{douglass1990influence} measured how wind speed changed the width
+inverse wavelength $h_0/\lambda = 0.3$ with wind speeds of up to
+to $U/\sqrt{g h_0} = \pm 1.1$ on a beach with slope $1:20$.
+\Citet{douglass1990influence} measured how wind speed changes the width
 of the surfzone.
 We can re-examine our results regarding the pre-breaking zone width
 (\cref{fig:break_locations}) in terms of the wind speed $U/\sqrt{g
@@ -1443,7 +1445,7 @@ shifted to the right at $U/\sqrt{gh} = 1$.
 We can now directly compare our \cref{fig:break_locations_U} to
 \figname{} 2 of \citet{douglass1990influence} on the change in surf
 width of wind-forced, periodic laboratory waves.
-We see many qualitatively similarities, including the flatter response
+We see many qualitative similarities, including the flatter response
 near $U=0$ and a stronger response for offshore winds $U<0$ than the
 corresponding onshore winds $U>0$.
 Quantitatively, we note that the surfzone width change
@@ -1455,25 +1457,26 @@ of breaking at $\max_t(\Fr) = \Frpb = 1/3$, so we expect smaller changes
 to the surfzone width.
 
 The laboratory studies also found that the
-relative breaking height, normalized by the breaking depth,
-$H(\xb)/h(\xb)$ we decreased by as much as \SI{40}{\percent} for
-offshore wind speeds of $U/\sqrt{gh(\xb)} = 4$ and increased by up to
+relative breaking height $H(\xb)/h(\xb)$, normalized by the breaking
+depth, was decreased by as much as \SI{40}{\percent} for offshore wind
+speeds of $U/\sqrt{gh(\xb)} = 4$ and increased by up to
 \SI{10}{\percent} for onshore wind speeds of $U/\sqrt{gh(\xb)} =
--2$~\citep[\eg][]{douglass1990influence,king1996changes}.
+-2$ compared to the unforced
+case~\citep[\eg][]{douglass1990influence,king1996changes}.
 Likewise, over those same wind speed ranges of $U/\sqrt(g h(\xpb)) = 1
 \pm 3$, our simulations found that the relative breaking height
-$H(\xb)/h(\xb)$ decreased/increased by approximately\SI{1}{\percent} for
-onshore/offshore winds (\pcref{fig:statistics_solitary:b}),
+$H(\xb)/h(\xb)$ decreased/increased by approximately \SI{1}{\percent}
+for onshore/offshore winds (\pcref{fig:statistics_solitary:b}),
 qualitatively consistent with the laboratory experiments.
 We highlight that our results occur at pre-breaking $\max_x(\Fr) = \Frpb
 = 1/3$, significantly before actual breaking $\max_x(\Fr) \approx 1$.
-Furthermore, we expect that, as the waves proceed closer to breaking,
-the difference between onshore- and onshore-forced waves will increase.
+Thus, we expect that, as the waves proceed closer to breaking, the
+difference between onshore- and onshore-forced waves will increase.
 
 Numerical studies have also investigated the effect of wind on the
 breaking of shoaling solitary~\citep[\eg][]{xie2014numerical} and
-periodic~\citep[\eg][]{xie2017numerical} using a Reynolds-averaged
-Navier--Stokes $k$--$\epsilon$ model to both the air and water.
+periodic~\citep[\eg][]{xie2017numerical} waves using a Reynolds-averaged
+Navier--Stokes $k$--$\epsilon$ model to simulate both the air and water.
 \Citet{xie2014numerical} considered solitary waves with height $H_0/h_0
 = 0.28$ on a beach slope of $1:19.85$ with onshore winds of up to
 $U/\sqrt{g h_0} = 3$, while \citet{xie2017numerical} investigated
