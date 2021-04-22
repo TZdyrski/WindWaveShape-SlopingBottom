@@ -5598,12 +5598,19 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     relative_heights = data_arrays[0]['max(eta)/h(x)'].max('x/h')
     print('Prebreaking relative heights: '+\
             str(relative_heights.sortby('P').values))
+    print('Onshore prebreaking relative height percentage change from offshore: '+\
+            str((relative_heights.max('P')-relative_heights.min('P'))/\
+            relative_heights.min('P')))
     relative_height_changes = relative_heights - relative_heights.sel({'P':0})
     relative_height_fractional_changes = relative_height_changes/relative_heights.sel({'P':0})
     print('Prebreaking relative heights percentage changes from unforced: '+\
             str(relative_height_fractional_changes.sortby('P')))
+    max_slopes = data_arrays[0]['d(eta)/dx'].max('x/h')
     print('Prebreaking max slopes: '+\
-            str(data_arrays[0]['d(eta)/dx'].max('x/h').sortby('P').values))
+            str(max_slopes.sortby('P').values))
+    print('Onshore prebreaking max slope percentage change from offshore: '+\
+            str((max_slopes.max('P')-max_slopes.min('P'))/\
+            max_slopes.min('P')))
 
     for var in ['max(eta)/h(x)','d(eta)/dx', 'x_fwhm/h(x)']:
         # Get first value
