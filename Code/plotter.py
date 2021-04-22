@@ -4337,7 +4337,7 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     smallest_slope = data_arrays[0,0].sel({'slope':0.01},method='nearest')
     change = np.abs(smallest_slope.sel({'P':-0.05})) - np.abs(smallest_slope.sel({'P':0.05}))
     fractional_change = change/np.abs(smallest_slope.sel({'P':0.05}))
-    print('Percent difference between P=0.05 and P=-0.05 for slope=0.1: '+\
+    print('Percent change in sz-width from P=0.05 and P=-0.05 for beta=0.1: '+\
             str(fractional_change.values))
 
     color_class = 'sequential'
@@ -5385,7 +5385,7 @@ def print_phase_speed_differences(load_prefix, save_prefix, *args, **kwargs):
     change_in_P = interpolated_data.max('P') - interpolated_data.min('P')
     change_in_P_ratio = change_in_P/interpolated_data.min('P')
     max_change_in_P_ratio = change_in_P_ratio.max('x/h')
-    print(r'Largest fractional change in $c_{\text{adi}}$ between min_P and max_P: '+\
+    print(r'Largest percentage change in $c_{\text{adi}}$ between min_P and max_P: '+\
             str(max_change_in_P_ratio))
 
 def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
@@ -5600,7 +5600,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             str(relative_heights.sortby('P').values))
     relative_height_changes = relative_heights - relative_heights.sel({'P':0})
     relative_height_fractional_changes = relative_height_changes/relative_heights.sel({'P':0})
-    print('Prebreaking relative heights fractional changes: '+\
+    print('Prebreaking relative heights percentage changes from unforced: '+\
             str(relative_height_fractional_changes.sortby('P')))
     print('Prebreaking max slopes: '+\
             str(data_arrays[0]['d(eta)/dx'].max('x/h').sortby('P').values))
