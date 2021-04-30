@@ -2683,7 +2683,8 @@ def plot_shoaling_rate_validation(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_array['max(eta)/h']
 
         # Normalize by height at depth = 1
-        data_array = data_array/data_array[{'depth/h':0}]
+        data_array = data_array/data_array.sel({'depth/h':1},
+            method='nearest')
 
         data_array_list.append(data_array)
 
