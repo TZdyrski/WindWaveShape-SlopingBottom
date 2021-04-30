@@ -1244,7 +1244,7 @@ def plot_shoaling_rate_template(data_arrays, **kwargs):
 
     ax_xlabel = r'Depth $h(x)/h_0$'
 
-    ax_ylabel = r'Wave height $\max_t(\eta)/h_0$'
+    ax_ylabel = r'Wave height $\max_t(\eta)/\eta_0$'
 
     x_coordinate = 'depth/h'
 
