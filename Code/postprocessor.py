@@ -845,7 +845,7 @@ def generate_statistics(filename=None, data_array=None,
     return statistics
 
 def process_shape_statistics(load_prefix, save_prefix, *args, **kwargs):
-    filename_base = 'Snapshots'
+    filename_base = 'Flat-Bottom-Comoving-Validation'
 
     # Find filenames
     filenames = data_csv.find_filenames(load_prefix, filename_base,

@@ -765,3 +765,158 @@ def calculate_water_velocity(profile, x, disable_eps=False,
 #            - mu/6*c0**3*etaxx \
 
     return water_velocity
+
+def t_linear(x_on_L_0, *args, x0_on_L_0=0, t0_on_L_0=0, p=-1, **kwargs):
+
+    speed = lambda x : np.sqrt(depth(x, *args, **kwargs))
+    integrand = lambda x : speed(x)**p
+
+    time = lambda x : sp.integrate.quad(lambda u : integrand(u),
+            0, x)[0]
+
+    times =  t0_on_L_0 + np.vectorize(time)(x_on_L_0) \
+        - np.vectorize(time)(x0_on_L_0)
+
+    return times
+
+def t_linear_approx(x_on_L_0, *args, x0_on_L_0=0, t0_on_L_0=0, p=-1, **kwargs):
+    # From approximating the integral in t_soliton analytically for a
+    # planar sloping bottom h = 1 - gamma*x
+
+    if p != -1:
+        raise(ValueError('t_linear_approx only implemented for p=-1, '\
+                +'but p='+str(p)+' was passed'))
+
+    speed = lambda x : np.sqrt(depth(x, *args, **kwargs))
+
+    slope = args[0]
+    from inspect import signature
+    mu = kwargs.get('mu', signature(depth).parameters['mu'].default)
+    gamma = slope/np.sqrt(mu)
+
+    time = lambda x : -2/gamma*(speed(x))
+    times = t0_on_L_0 + time(x_on_L_0) - time(x0_on_L_0)
+
+    return times
+
+def height(x_on_L_0, *args, initial_eta_0_on_h_0=1, x0_on_L_0=0, **kwargs):
+
+    fudge_factor = 1
+
+    height = initial_eta_0_on_h_0*\
+            (depth(x_on_L_0, *args, **kwargs)/
+                    depth(x0_on_L_0, *args, **kwargs))**(-1*fudge_factor)
+
+    return height
+
+def t_soliton(x_on_L_0, *args, x0_on_L_0=0, t0_on_L_0=0, p=-1,
+        height=height, **kwargs):
+
+    fudge_exponent = 1
+
+    speed = lambda x : np.sqrt(depth(x, *args, **kwargs))/(
+            1-1/2*height(x, *args, **kwargs)/
+            depth(x, *args, **kwargs)**fudge_exponent)
+
+    integrand = lambda x : speed(x)**p
+    time = lambda x : sp.integrate.quad(lambda u : integrand(u),
+            0, x)[0]
+
+    times =  t0_on_L_0 + np.vectorize(time)(x_on_L_0) \
+        - np.vectorize(time)(x0_on_L_0)
+
+    return times
+
+def t_soliton_approx(x_on_L_0, *args, x0_on_L_0=0, t0_on_L_0=0, p=-1, **kwargs):
+    # From approximating the integral in t_soliton analytically for a
+    # planar sloping bottom h = 1 - gamma*x (using Wolfram Alpha)
+
+    speed_0 = lambda x : np.sqrt(depth(x, *args, **kwargs))
+
+    slope = args[0]
+    from inspect import signature
+    mu = kwargs.get('mu', signature(depth).parameters['mu'].default)
+    gamma = slope/np.sqrt(mu)
+    eps = kwargs.get('initial_eta_0_on_h_0',
+            signature(height).parameters['initial_eta_0_on_h_0'].default)
+
+    time = lambda x : - (8*speed_0(x)
+            +2*2**(1/4)*eps**(1/4)*np.arctan(1-(2**(3/4)*speed_0(x))/eps**(1/4))
+            -2*2**(1/4)*eps**(1/4)*np.arctan(1+(2**(3/4)*speed_0(x))/eps**(1/4))
+            +2**(1/4)*eps**(1/4)*np.log(np.sqrt(2)*speed_0(x)**2
+                -2**(3/4)*speed_0(x)*eps**(1/4) + np.sqrt(eps))
+            -2**(1/4)*eps**(1/4)*np.log(np.sqrt(2)*speed_0(x)**2
+                +2**(3/4)*speed_0(x)*eps**(1/4) +
+                np.sqrt(eps)))/(4*gamma)
+
+    times = t0_on_L_0 + time(x_on_L_0) - time(x0_on_L_0)
+
+    return times
+
+#def scaled_X_to_x(X, *args, p=-5/3, **kwargs):
+#
+#    if np.all(X == -np.inf):
+#        return X
+#
+#    speed = lambda x : np.sqrt(depth(x, *args, **kwargs))
+#    integrand = lambda x : speed(x)**p
+#    integral = lambda x : sp.integrate.quad(lambda u : integrand(u),
+#            0, x)[0]
+#
+#    # This equals zero
+#    X_definition = lambda x,X : integral(x)-X
+#
+#    integral = lambda x : sp.integrate.quad(lambda u : integrand(u),
+#            0, x)[0]
+#
+#    # This equals zero
+#    X_definition = lambda x,X : integral(x)-X
+#
+#    def x_linear_approximation(X):
+#        from inspect import signature
+#        slope = kwargs.get('slope', None)
+#        if slope is None:
+#            slope = args[0]
+#        mu = kwargs.get('mu',
+#            signature(depth).parameters['mu'].default)
+#        gamma = slope/np.sqrt(mu)
+#        shelf_break = kwargs.get('shelf_break',
+#            signature(depth).parameters['shelf_break'].default)
+#        min_depth = kwargs.get('min_depth',
+#            signature(depth).parameters['min_depth'].default)
+#        top_of_slope = (1-min_depth)/gamma
+#        # Left of shelf_break, depth=1, so X = int_0^x depth**(p/2)(u) du = x
+#        # implies x = X
+#        if X <= shelf_break:
+#            x_left_shelf_break = X
+#            return x_left_shelf_break
+#        # On the shelf, X = int_0^shelf_break 1*du +
+#        # int_(shelf_break)^x (1-gamma*u)**(p/2) du
+#        # = shelf_break + 1/gamma/(p/2+1)*(1-(1-gamma*(x-shelf_break))**(p/2+1))
+#        # implies x = (1-(1-(X-shelf_break)*gamma*(p/2+1))**(2/(p+2)))/gamma+shelf_break
+#        if X > shelf_break and X <= top_of_slope:
+#            if slope != 0:
+#                x_on_slope = (1-(1-(X-shelf_break)*gamma*(p/2+1))**(2/(p+2)))/gamma+shelf_break
+#            else:
+#                x_on_slope = X
+#            return x_on_slope
+#
+#        # After the top of slope, X = int_0^shelf_break 1*du +
+#        # int_(shelf_break)^(top_of_slope) (1-gamma*u)**(p/2) du +
+#        # int_(top_of_slope)^x min_depth**(p/2) du
+#        # = shelf_break + INT_SLOPE + min_depth**(p/2)*(x-top_of_slope)
+#        # implies x = (X-shelf_break-INT_SLOPE)/min_depth**(p/2)+top_of_slope
+#        if X > top_of_slope:
+#            INT_SLOPE = 1/gamma/(p/2+1)*(1-(1-gamma*(top_of_slope-shelf_break))**(p/2+1))
+#            x_after_top = (X-shelf_break-INT_SLOPE)/min_depth**(p/2)+top_of_slope
+#            return x_after_top
+#
+#    # Solve for x
+#    scalar_result = lambda X : sp.optimize.fsolve(lambda
+#        x:X_definition(x,X), x0=x_linear_approximation(X),
+#        fprime=integrand)
+#
+#    result = np.vectorize(scalar_result)(X)
+#
+#    return result
+#
