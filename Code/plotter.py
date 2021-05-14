@@ -3297,202 +3297,11 @@ def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs
     print('One minus ratio of final height (max-min) to initial height:'+\
             str(1-heightRatio.values))
 
-def fit_sech(profile, peak_times, heights):
+def fit_sech(profile):
 
     x = profile['x/h']
     t = profile['t*sqrt(g/h)']
     eps = profile.attrs['eps']
-    mu = profile.attrs['mu']
-    L_0_on_h_0 = 1/np.sqrt(mu)
-
-    x0_on_L_0 = profile.attrs.get('initial_peak',0)
-    x0_on_h_0 = x0_on_L_0*L_0_on_h_0
-
-    import useful_functions as uf
-
-#    profile.attrs['slope_break_param'] = np.inf
-#
-#    t_linear = uf.t_linear(x*np.sqrt(mu),
-#                profile.attrs['slope'],
-#                x0_on_L_0 = profile.attrs.get('initial_peak',0),
-#                initial_eta_0_on_h_0 = eps,
-#                **{'mu' : profile.attrs['mu'],
-#                    'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
-#                    **({'shelf_break' :
-#                        profile.attrs.get('shelf_break',
-#                            None)} if
-#                        profile.attrs.get('shelf_break',
-#                            None) is not None else {}),
-#                    **({'slope_break_param' :
-#                        profile.attrs.get('slope_break_param',
-#                            None)} if
-#                        profile.attrs.get('slope_break_param',
-#                            None) is not None else {}),
-#                    **({'min_depth' :
-#                        profile.attrs.get('min_depth', None)}
-#                        if profile.attrs.get('min_depth',
-#                            None) is not None else {})
-#                    })/np.sqrt(mu)
-#
-#    t_linear = xr.DataArray(t_linear, dims=('x/h'),
-#            coords={'x/h':profile['x/h']})
-#
-#    t_linear_approx = uf.t_linear_approx(x*np.sqrt(mu),
-#                profile.attrs['slope'],
-#                x0_on_L_0 = t_linear['x/h'].sel({'x/h':10},method='nearest').data*np.sqrt(mu),
-#                t0_on_L_0 = t_linear.sel({'x/h':10},method='nearest').data*np.sqrt(mu),
-#                initial_eta_0_on_h_0 = eps,
-#                **{'mu' : profile.attrs['mu'],
-#                    'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
-#                    **({'shelf_break' :
-#                        profile.attrs.get('shelf_break',
-#                            None)} if
-#                        profile.attrs.get('shelf_break',
-#                            None) is not None else {}),
-#                    **({'slope_break_param' :
-#                        profile.attrs.get('slope_break_param',
-#                            None)} if
-#                        profile.attrs.get('slope_break_param',
-#                            None) is not None else {}),
-#                    **({'min_depth' :
-#                        profile.attrs.get('min_depth', None)}
-#                        if profile.attrs.get('min_depth',
-#                            None) is not None else {})
-#                    })/np.sqrt(mu)
-#
-#    plt.switch_backend('GTK3Agg')
-#    plt.plot(x, t_linear, ':')
-#    plt.plot(profile['x/h'], peak_times.reindex_like(profile['x/h'],
-#        method='nearest', tolerance=1))
-#    plt.plot(x, t_linear_approx, '-.')
-#    plt.show()
-#
-#    quit()
-
-    from scipy import interpolate
-    tck = interpolate.UnivariateSpline(heights['x/h']*np.sqrt(mu),
-            heights, s=0, ext='const')
-
-    def measured_height(x_on_L_0, *args, **kwargs):
-        height = tck(x_on_L_0)
-        return height
-
-    t_soliton = uf.t_soliton(x*np.sqrt(mu),
-                profile.attrs['slope'],
-#                x0_on_L_0 = profile.attrs.get('initial_peak',0),
-# Note: don't use the initial_peak location for t=0; it appears the
-# peak speed changes somewhat erratically near the boundary. However,
-# checking the results with flat_bottom_comoving_validation (and
-# removing the background current) with initial_peak=0 does not have
-# this problem, implying it is a result of starting near the boundary
-# So, instead set the initial x and initial t slightly after the
-# boundary
-                x0_on_L_0 = peak_times['x/h'].sel({'x/h':-40},method='nearest').data*np.sqrt(mu),
-                t0_on_L_0 = peak_times.sel({'x/h':-40},method='nearest').data*np.sqrt(mu),
-                initial_eta_0_on_h_0 = eps,
-                height=measured_height,
-                **{'mu' : profile.attrs['mu'],
-                    'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
-                    **({'shelf_break' :
-                        profile.attrs.get('shelf_break',
-                            None)} if
-                        profile.attrs.get('shelf_break',
-                            None) is not None else {}),
-                    **({'slope_break_param' :
-                        profile.attrs.get('slope_break_param',
-                            None)} if
-                        profile.attrs.get('slope_break_param',
-                            None) is not None else {}),
-                    **({'min_depth' :
-                        profile.attrs.get('min_depth', None)}
-                        if profile.attrs.get('min_depth',
-                            None) is not None else {})
-                    })/np.sqrt(mu)
-
-    t_soliton = xr.DataArray(t_soliton, dims=('x/h'),
-            coords={'x/h':profile['x/h']})
-
-    t_soliton_approx = uf.t_soliton_approx(x*np.sqrt(mu),
-                profile.attrs['slope'],
-                x0_on_L_0 = t_soliton['x/h'].sel({'x/h':10},method='nearest').data*np.sqrt(mu),
-                t0_on_L_0 = t_soliton.sel({'x/h':10},method='nearest').data*np.sqrt(mu),
-                initial_eta_0_on_h_0 = eps,
-                height=measured_height,
-                **{'mu' : profile.attrs['mu'],
-                    'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
-                    **({'shelf_break' :
-                        profile.attrs.get('shelf_break',
-                            None)} if
-                        profile.attrs.get('shelf_break',
-                            None) is not None else {}),
-                    **({'slope_break_param' :
-                        profile.attrs.get('slope_break_param',
-                            None)} if
-                        profile.attrs.get('slope_break_param',
-                            None) is not None else {}),
-                    **({'min_depth' :
-                        profile.attrs.get('min_depth', None)}
-                        if profile.attrs.get('min_depth',
-                            None) is not None else {})
-                    })/np.sqrt(mu)
-
-#    plt.switch_backend('GTK3Agg')
-#    plt.plot(profile['x/h'], t_soliton, ':')
-#    plt.plot(profile['x/h'], peak_times.reindex_like(profile['x/h'],
-#        method='nearest', tolerance=1))
-#    plt.plot(profile['x/h'], t_soliton_approx, '-.')
-#    plt.show()
-#
-#    quit()
-
-
-
-    peak_locations = interpolated_peak_coords(-np.abs(t_soliton\
-            -profile['t*sqrt(g/h)']), num_peaks=1, dim_to_search='x/h')
-
-#    height_soliton = uf.height(peak_locations*np.sqrt(mu),
-    height_soliton = measured_height(peak_locations*np.sqrt(mu),
-            profile.attrs['slope'],
-#            x0_on_L_0 = profile.attrs.get('initial_peak',0),
-            x0_on_L_0 = t_soliton['x/h'].sel({'x/h':-40},method='nearest').data*np.sqrt(mu),
-            t0_on_L_0 = t_soliton.sel({'x/h':-40},method='nearest').data*np.sqrt(mu),
-            initial_eta_0_on_h_0 = eps,
-            **{'mu' : profile.attrs['mu'],
-                'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
-                **({'shelf_break' :
-                    profile.attrs.get('shelf_break',
-                        None)} if
-                    profile.attrs.get('shelf_break',
-                        None) is not None else {}),
-                **({'slope_break_param' :
-                    profile.attrs.get('slope_break_param',
-                        None)} if
-                    profile.attrs.get('slope_break_param',
-                        None) is not None else {}),
-                **({'min_depth' :
-                    profile.attrs.get('min_depth', None)}
-                    if profile.attrs.get('min_depth',
-                        None) is not None else {})
-                })
-    height_soliton = xr.DataArray(height_soliton, dims=('t*sqrt(g/h)'),
-            coords={'t*sqrt(g/h)':profile['t*sqrt(g/h)']})
-
-    solitons = (height_soliton/np.cosh(np.sqrt(height_soliton/eps)*\
-            (x - peak_locations)*np.sqrt(mu))**2).T
-
-    solitons_new = (height_soliton/np.cosh(np.sqrt(height_soliton**3/eps**3)*\
-            (t-t_soliton)*np.sqrt(mu))**2).T
-
-
-    plt.switch_backend('GTK3Agg')
-    plt.plot(profile['x/h'], solitons, ':')
-    plt.plot(profile['x/h'], profile)
-    plt.plot(profile['x/h'], solitons_new, '-.')
-    plt.show()
-
-    quit()
-
-
 
     # Fit with sech^2
     H = np.empty(t.size)
@@ -3570,14 +3379,14 @@ def fit_sech(profile, peak_times, heights):
 
     return H, x_center
 
-def symmetric_approximation(profile, peak_times, heights):
+def symmetric_approximation(profile):
     ## Calculate approximate symmetric, sech^2 profile
 
     # Calculate maximum
     eps = profile.attrs['eps']
 
     # Generate sech-centered coordinate
-    profile = sech_centered_coord(profile, peak_times, heights)
+    profile = sech_centered_coord(profile)
 
     # Get profile height
     H,_ = fit_sech(profile)
@@ -3611,9 +3420,9 @@ def symmetric_approximation(profile, peak_times, heights):
 
     return symmetric_approx
 
-def sech_centered_coord(profile, peak_times, heights):
+def sech_centered_coord(profile):
     # Get center of sech^2
-    _,x_center = fit_sech(profile, peak_times, heights)
+    _,x_center = fit_sech(profile)
 
     # Boost into sech-centered frame
     profile = profile.assign_coords({'(x-x_center)/h':
@@ -3733,28 +3542,13 @@ def plot_pos_neg_solitary_and_sech(load_prefix, save_prefix, *args, **kwargs):
     for indx_num, P_val in enumerate([P,-P]):
         parameters={'wave_type' : 'solitary', **kwargs, 'P' : P_val}
         filename = data_csv.find_filenames(load_prefix, filename_base,
-                parameters=parameters)
+            parameters=parameters)
 
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=True)
 
-        try:
-            statistics_filename = data_csv.find_filenames(load_prefix,
-                    'Shape-Statistics', parameters=data_array.attrs)
-        except:
-            # There were no statistics filenames
-            pass
-        else:
-            # Extract data
-            statistics = data_csv.load_data(statistics_filename, stack_coords=False)
-
-            # There was a statistics filenames
-            peak_times = statistics['t_peak*sqrt(g/h)']
-            heights = statistics['max(eta)/h']
-
         # Create symmetric approximation
-        symmetric_approx = symmetric_approximation(data_array,
-                peak_times, heights)
+        symmetric_approx = symmetric_approximation(data_array)
         data_array.attrs['wave_type'] = 'tail'
 
         # Generate sech-centered coordinate

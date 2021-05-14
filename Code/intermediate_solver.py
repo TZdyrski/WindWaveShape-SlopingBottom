@@ -2172,7 +2172,7 @@ def gen_flat_bottom_comoving_validation(save_prefix, eps=0.2, P=0,
     parameters = {
             'eps' : eps,
             'P' : P,
-#            'F' : F,
+            'F' : F,
             'nu_bi' : nu_bi,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
