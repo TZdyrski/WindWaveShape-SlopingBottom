@@ -3576,6 +3576,228 @@ def plot_pos_neg_solitary_and_sech(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-and-Sech')
 
+def initial_shelf(profile, heights):
+    # Source: Knickerbocker and Newell, J Stat Phys, 1985
+    depths = xr.apply_ufunc(depth,
+        profile['x/h']*np.sqrt(profile.attrs['mu']),
+        profile.attrs['slope'],
+        kwargs={'mu' : profile.attrs['mu'],
+            'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
+            **({'shelf_break' :
+                profile.attrs.get('shelf_break',
+                    None)} if
+                profile.attrs.get('shelf_break',
+                    None) is not None else {}),
+            **({'slope_break_param' :
+                profile.attrs.get('slope_break_param',
+                    None)} if
+                profile.attrs.get('slope_break_param',
+                    None) is not None else {}),
+            **({'min_depth' :
+                profile.attrs.get('min_depth', None)}
+                if profile.attrs.get('min_depth',
+                    None) is not None else {})
+            },
+        vectorize=True)
+    depths_deriv = xr.apply_ufunc(depth_deriv,
+        profile['x/h']*np.sqrt(profile.attrs['mu']),
+        profile.attrs['slope'],
+        kwargs={'mu' : profile.attrs['mu'],
+            'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
+            **({'shelf_break' :
+                profile.attrs.get('shelf_break',
+                    None)} if
+                profile.attrs.get('shelf_break',
+                    None) is not None else {}),
+            **({'slope_break_param' :
+                profile.attrs.get('slope_break_param',
+                    None)} if
+                profile.attrs.get('slope_break_param',
+                    None) is not None else {}),
+            **({'min_depth' :
+                profile.attrs.get('min_depth', None)}
+                if profile.attrs.get('min_depth',
+                    None) is not None else {})
+            },
+        vectorize=True)
+
+    init_shelf = -3/np.sqrt(heights)*depths_deriv*depths**2*profile.attrs['eps']
+
+    return init_shelf
+
+def calculate_shelf(profile, peak_times, heights):
+    # Calculate height of shelf when it is initially shed off the main
+    # solitary wave due to momentum conservation
+    initial_shelf_height = initial_shelf(profile, heights)
+
+    from useful_functions import x_greens_law
+
+    # Using the x location of the peak at each time point as the x0 and
+    # t0, calculate where the peak (x0) would propagate to by the final
+    # time t
+    final_location = xr.apply_ufunc(x_greens_law,
+                profile['t*sqrt(g/h)']*np.sqrt(profile.attrs['mu']),
+                peak_times*np.sqrt(profile.attrs['mu']),
+                peak_times['x/h']*np.sqrt(profile.attrs['mu']),
+                profile.attrs['slope'],
+                kwargs={'mu' : profile.attrs['mu'],
+                    'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
+                    **({'shelf_break' :
+                        profile.attrs.get('shelf_break',
+                            None)} if
+                        profile.attrs.get('shelf_break',
+                            None) is not None else {}),
+                    **({'slope_break_param' :
+                        profile.attrs.get('slope_break_param',
+                            None)} if
+                        profile.attrs.get('slope_break_param',
+                            None) is not None else {}),
+                    **({'min_depth' :
+                        profile.attrs.get('min_depth', None)}
+                        if profile.attrs.get('min_depth',
+                            None) is not None else {})
+                    },
+                input_core_dims=[[],[],[],[]],
+                vectorize=True)/np.sqrt(profile.attrs['mu'])
+
+    final_shelf_height = initial_shelf_height*(
+            xr.apply_ufunc(depth,
+                final_location*np.sqrt(profile.attrs['mu']),
+                profile.attrs['slope'],
+                kwargs={'mu' : profile.attrs['mu'],
+                    'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
+                    **({'shelf_break' :
+                        profile.attrs.get('shelf_break',
+                            None)} if
+                        profile.attrs.get('shelf_break',
+                            None) is not None else {}),
+                    **({'slope_break_param' :
+                        profile.attrs.get('slope_break_param',
+                            None)} if
+                        profile.attrs.get('slope_break_param',
+                            None) is not None else {}),
+                    **({'min_depth' :
+                        profile.attrs.get('min_depth', None)}
+                        if profile.attrs.get('min_depth',
+                            None) is not None else {})
+                    },
+                vectorize=True)
+            /xr.apply_ufunc(depth,
+                profile['x/h']*np.sqrt(profile.attrs['mu']),
+                profile.attrs['slope'],
+                kwargs={'mu' : profile.attrs['mu'],
+                    'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
+                    **({'shelf_break' :
+                        profile.attrs.get('shelf_break',
+                            None)} if
+                        profile.attrs.get('shelf_break',
+                            None) is not None else {}),
+                    **({'slope_break_param' :
+                        profile.attrs.get('slope_break_param',
+                            None)} if
+                        profile.attrs.get('slope_break_param',
+                            None) is not None else {}),
+                    **({'min_depth' :
+                        profile.attrs.get('min_depth', None)}
+                        if profile.attrs.get('min_depth',
+                            None) is not None else {})
+                    },
+                vectorize=True)
+            )**(-1/4)
+
+    shelf = None
+    shelf_list = []
+    for tNum, _ in enumerate(profile['t*sqrt(g/h)']):
+        shelf_temp = final_shelf_height[{'t*sqrt(g/h)':tNum}].\
+                assign_coords({'x_final/h':final_location[{'t*sqrt(g/h)':tNum}]})
+        shelf_temp = shelf_temp.swap_dims({'x/h':'x_final/h'})
+        shelf_temp.name = tNum
+        shelf_list.append(shelf_temp)
+    shelf = xr.concat(shelf_list, dim=profile['t*sqrt(g/h)'])
+
+    # final_location includes contributions from the peak propagating
+    # forward (in time and in space, since speed>0) and propagating
+    # backwards (in time and in space); the latter is unphysical, so
+    # remove any points where final_location<x0
+    shelf = shelf.where(shelf['x_final/h']>shelf['x/h'])
+    shelf = shelf.drop('x/h')
+    shelf = shelf.rename({'x_final/h':'x/h'})
+
+    # Note: an interpolation would be more accurate here
+    shelf = shelf.reindex_like(profile, method='nearest')
+
+    return shelf
+
+def plot_pos_neg_solitary_and_shelf(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshots'
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((3,1),dtype=object)
+
+    P = float(kwargs.get('P'))
+
+    for indx_num, P_val in enumerate([0*P,0,-0*P]):
+        parameters={'wave_type' : 'solitary', **kwargs, 'P' : P_val}
+        filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters=parameters)
+
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Extract heights and peak times
+        try:
+            statistics_filename = data_csv.find_filenames(load_prefix,
+                    'Shape-Statistics', parameters=data_array.attrs)
+        except:
+            # There were no statistics filenames
+            pass
+        else:
+            # Extract data
+            statistics = data_csv.load_data(statistics_filename, stack_coords=False)
+
+            # There was a statistics filenames
+            peak_times = statistics['t_peak*sqrt(g/h)']
+            heights = statistics['max(eta)/h']
+
+        # Calculate shelf
+        shelf = calculate_shelf(data_array, peak_times, heights)
+
+        # Create symmetric approximation
+        symmetric_approx = symmetric_approximation(data_array)
+        data_array.attrs['wave_type'] = 'tail'
+
+        # Generate sech-centered coordinate
+        data_array = sech_centered_coord(data_array)
+        _,x_center = fit_sech(data_array)
+        shelf = shelf.assign_coords({'(x-x_center)/h':
+            shelf.coords['x/h']-x_center})
+
+        indx = np.unravel_index(indx_num,data_arrays.shape)
+        data_arrays[indx] = xr.concat([
+            data_array, symmetric_approx+shelf.fillna(0)], dim='t*sqrt(g/h)')
+        data_arrays[indx].attrs = data_array.attrs
+
+    ax_title=np.array([[r'$P /(\rho_w g L_0 \epsilon_0) = {P}$'],
+        [r'$P /(\rho_w g L_0 \epsilon_0) = {P}$']])
+    ax_xlabel=r'Reference wave-centered distance $\tilde{{x}}/h_0$'
+
+    def plotter(data_array, x_name, axis):
+        axis.plot(data_array[x_name], data_array, '-')
+
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            line_coord='t*sqrt(g/h)',
+            x_coordinate='(x-x_center)/h',
+            ax_xlabel=ax_xlabel,
+            ax_title=ax_title,
+            plot_bathymetry=False,
+            plotter=plotter)
+
+    # Zoom in on crest
+    for ax in fig.axes:
+        ax.set_xlim([-20,10])
+
+    texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-and-Shelf')
+
 def plot_pos_cnoidal(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
@@ -3747,9 +3969,7 @@ def plot_pos_neg_slope_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
     texplot.savefig(fig,save_prefix+'Slopes-Positive-Negative-Cnoidal-GM')
 
 def plot_quality_control(load_prefix, save_prefix, *args, **kwargs):
-    for filename_base in ['Snapshots', 'Knowles-Validation', \
-            'Flat-Bottom-Comoving-Validation',
-            'Flat-Bottom-Knowles-Validation']:
+    for filename_base in ['Snapshots']:
 
         filenames = data_csv.find_filenames(load_prefix,
                 filename_base, allow_multiple_files=True)
@@ -6779,6 +6999,7 @@ def main():
             'pos_neg_solitary_tail' : plot_pos_neg_solitary_tail,
             'pos_neg_solitary_tail_thumbnail' : plot_pos_neg_solitary_tail_thumbnail,
             'pos_neg_solitary_and_sech' : plot_pos_neg_solitary_and_sech,
+            'pos_neg_solitary_and_shelf' : plot_pos_neg_solitary_and_shelf,
 #            'pos_cnoidal' : plot_pos_cnoidal,
 #            'neg_cnoidal' : plot_neg_cnoidal,
 #            'pos_neg_cnoidal' : plot_pos_neg_cnoidal,

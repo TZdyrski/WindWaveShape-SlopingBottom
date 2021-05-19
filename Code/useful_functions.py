@@ -765,3 +765,62 @@ def calculate_water_velocity(profile, x, disable_eps=False,
 #            - mu/6*c0**3*etaxx \
 
     return water_velocity
+
+def t_greens_law(x_on_L_0, *args, x0_on_L_0=0, t0_on_L_0=0, p=-1, **kwargs):
+
+    speed = lambda x : np.sqrt(depth(x, *args, **kwargs))
+    integrand = lambda x : speed(x)**p
+
+    time = lambda x : sp.integrate.quad(lambda u : integrand(u),
+            0, x)[0]
+
+    times =  t0_on_L_0 + np.vectorize(time)(x_on_L_0) \
+        - np.vectorize(time)(x0_on_L_0)
+
+    return times
+
+def x_greens_law(t_on_L_0, t0_on_L_0, x0_on_L_0, *args, **kwargs):
+
+    from scipy.optimize import root_scalar
+
+    kwargs['x0_on_L_0'] = x0_on_L_0
+    kwargs['t0_on_L_0'] = t0_on_L_0
+
+    time_root = lambda x : t_greens_law(x, *args, **kwargs) - t_on_L_0
+
+    # Only necessary for calculating fprime and fprime2 to make root
+    # finder converge better
+    speed = lambda x : np.sqrt(depth(x, *args, **kwargs))
+    from inspect import signature
+    p = kwargs.get('p', signature(t_greens_law).parameters['p'].default)
+    integrand = lambda x : speed(x)**p
+    time_root_deriv = integrand
+
+    speed_deriv = lambda x : 1/2/np.sqrt(depth(x, *args, **kwargs))*\
+            depth_deriv(x, *args, **kwargs)
+    integrand_deriv = lambda x : p*speed(x)**(p-1)*speed_deriv(x)
+
+    positions = root_scalar(time_root, fprime=integrand,
+            fprime2=integrand_deriv, x0=x0_on_L_0).root
+
+    return positions
+
+def t_greens_law_approx(x_on_L_0, *args, x0_on_L_0=0, t0_on_L_0=0, p=-1, **kwargs):
+    # From approximating the integral in t_greens_law analytically for a
+    # planar sloping bottom h = 1 - gamma*x
+
+    if p != -1:
+        raise(ValueError('t_linear_approx only implemented for p=-1, '\
+                +'but p='+str(p)+' was passed'))
+
+    speed = lambda x : np.sqrt(depth(x, *args, **kwargs))
+
+    slope = args[0]
+    from inspect import signature
+    mu = kwargs.get('mu', signature(depth).parameters['mu'].default)
+    gamma = slope/np.sqrt(mu)
+
+    time = lambda x : -2/gamma*(speed(x))
+    times = t0_on_L_0 + time(x_on_L_0) - time(x0_on_L_0)
+
+    return times
