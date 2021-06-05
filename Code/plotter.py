@@ -3630,12 +3630,15 @@ def calculate_shelf(profile, peak_times, heights):
     # solitary wave due to momentum conservation
     initial_shelf_height = initial_shelf(profile, heights)
 
-    from useful_functions import x_greens_law
+    from useful_functions import x_greens_law, x_greens_law_approx
 
+    # Approximate depth as linear?
+    approx_linear_depth = True
+    greens_law = x_greens_law_approx if approx_linear_depth else x_greens_law
     # Using the x location of the peak at each time point as the x0 and
     # t0, calculate where the peak (x0) would propagate to by the final
     # time t
-    final_location = xr.apply_ufunc(x_greens_law,
+    final_location = xr.apply_ufunc(greens_law,
                 profile['t*sqrt(g/h)']*np.sqrt(profile.attrs['mu']),
                 peak_times*np.sqrt(profile.attrs['mu']),
                 peak_times['x/h']*np.sqrt(profile.attrs['mu']),

@@ -820,7 +820,30 @@ def t_greens_law_approx(x_on_L_0, *args, x0_on_L_0=0, t0_on_L_0=0, p=-1, **kwarg
     mu = kwargs.get('mu', signature(depth).parameters['mu'].default)
     gamma = slope/np.sqrt(mu)
 
-    time = lambda x : -2/gamma*(speed(x))
+    time = lambda x : -2/gamma*(speed(x)) if x > 0 else x
     times = t0_on_L_0 + time(x_on_L_0) - time(x0_on_L_0)
 
     return times
+
+def x_greens_law_approx(t_on_L_0, t0_on_L_0, x0_on_L_0, *args, **kwargs):
+
+    from scipy.optimize import root_scalar
+
+    kwargs['x0_on_L_0'] = x0_on_L_0
+    kwargs['t0_on_L_0'] = t0_on_L_0
+
+    speed = lambda x : np.sqrt(depth(x, *args, **kwargs))
+
+    slope = args[0]
+    from inspect import signature
+    mu = kwargs.get('mu', signature(depth).parameters['mu'].default)
+    gamma = slope/np.sqrt(mu)
+
+    U = t_on_L_0 - t0_on_L_0 + x0_on_L_0 + \
+            (2/gamma-2/gamma*np.sqrt(1-gamma*x0_on_L_0)-x0_on_L_0)*np.heaviside(x0_on_L_0,0)
+
+
+    positions = np.piecewise(U, [np.logical_and(U>=0,U<4/gamma), U<0],
+            [1/gamma*(1-(1-gamma/2*U)**2), U])
+
+    return positions
