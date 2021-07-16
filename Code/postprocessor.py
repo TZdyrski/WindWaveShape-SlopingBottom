@@ -825,7 +825,7 @@ def generate_statistics(filename=None, data_array=None,
             if initial_peak > midpoint:
                 initial_peak = initial_peak - xLen
 
-            # If final_peak is before inital_peak, it has likely wrapped
+            # If final_peak is before initial_peak, it has likely wrapped
             # around the domain
             if final_peak < initial_peak:
                 final_peak = final_peak + xLen
