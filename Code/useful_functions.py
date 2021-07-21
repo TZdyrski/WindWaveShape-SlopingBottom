@@ -836,8 +836,6 @@ def x_greens_law_approx(t_on_L_0, t0_on_L_0, x0_on_L_0, *args, **kwargs):
     kwargs['x0_on_L_0'] = x0_on_L_0
     kwargs['t0_on_L_0'] = t0_on_L_0
 
-    speed = lambda x : np.sqrt(depth(x, *args, **kwargs))
-
     slope = args[0]
     from inspect import signature
     mu = kwargs.get('mu', signature(depth).parameters['mu'].default)
