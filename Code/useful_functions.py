@@ -861,7 +861,7 @@ def x_greens_law_approx(t_on_L_0, t0_on_L_0, x0_on_L_0, *args, **kwargs):
         U = t_on_L_0 - t0_on_L_0 + x0_on_L_0 + \
                 (2/gamma-2/gamma*np.sqrt(1-gamma*x0_on_L_0)-x0_on_L_0)*np.heaviside(x0_on_L_0,0)
 
-    positions = np.piecewise(U, [np.logical_and(U>=0,U<4/gamma), U<0],
-            [1/gamma*(1-(1-gamma/2*U)**2), U])
+    positions = xr.where(np.logical_and(U>=0,U<4/gamma),
+        1/gamma*(1-(1-gamma/2*U)**2), U)
 
     return positions
