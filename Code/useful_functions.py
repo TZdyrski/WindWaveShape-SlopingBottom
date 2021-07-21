@@ -820,6 +820,10 @@ def t_greens_law_approx(x_on_L_0, *args, x0_on_L_0=0, t0_on_L_0=0, p=-1, **kwarg
     mu = kwargs.get('mu', signature(depth).parameters['mu'].default)
     gamma = slope/np.sqrt(mu)
 
+    # Assuming c(x) = \sqrt{1-\gamma x} for x>0, 1 for x<0:
+    # t - t_0 = \int_x0^x dx/c(x) = \int_0^x dx/c(x) - \int_0^(x_0) dx/c(x)
+    # = -2/gamma*((c(x)-1)*Heaviside(x) - (c(x_0)-1)*Heaviside(x_0)) +
+    #   x*(1-Heaviside(x)) - x_0*(1-Heaviside(x_0))
     time = lambda x : -2/gamma*(speed(x)) if x > 0 else x
     times = t0_on_L_0 + time(x_on_L_0) - time(x0_on_L_0)
 
@@ -839,6 +843,14 @@ def x_greens_law_approx(t_on_L_0, t0_on_L_0, x0_on_L_0, *args, **kwargs):
     mu = kwargs.get('mu', signature(depth).parameters['mu'].default)
     gamma = slope/np.sqrt(mu)
 
+    # Assuming c(x) = \sqrt{1-\gamma x}:
+    # t - t_0 = -2/gamma*((c(x)-1)*Heaviside(x) - (c(x_0)-1)*Heaviside(x_0)) +
+    #   x*(1-Heaviside(x)) - x_0*(1-Heaviside(x_0))
+    # \implies -2/gamma*(c(x)-1))*Heaviside(x) + x*(1-Heaviside(x)) = U
+    # with U \coloneqq t - t_0 + x_0 + (2/gamma-2/gamma*c(x_0)-x_0)*Heaviside(x_0)
+    # Then, if x>0, x = 1/gamma*(1-(1-gamma/2*U)^2), if x<0 x = U
+    # Finally, note that x=0 \implies U = 0 or U = 4/gamma, and x>0 is
+    # 0<U<4/gamma
     U = t_on_L_0 - t0_on_L_0 + x0_on_L_0 + \
             (2/gamma-2/gamma*np.sqrt(1-gamma*x0_on_L_0)-x0_on_L_0)*np.heaviside(x0_on_L_0,0)
 
