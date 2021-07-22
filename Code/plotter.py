@@ -956,8 +956,8 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             # L_FWHM'/c0 = t_fwhm'
             # (Primes denote the nondim variables used throughout this solver)
             eps = data_arrays[ix].attrs['eps']
-            Height = data_arrays[ix].attrs.get('Height',1)
-            mu = data_arrays[ix].attrs.get('mu',(3/4)*Height*eps)
+            height = data_arrays[ix].attrs.get('height',1)
+            mu = data_arrays[ix].attrs.get('mu',(3/4)*height*eps)
             A = data_arrays[ix].attrs.get('A', 1)
             B = data_arrays[ix].attrs.get('B', 3/2*eps)
             F = data_arrays[ix].attrs.get('F', 1)
@@ -967,7 +967,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
             K = np.inf
             E = 1
 
-            c0_on_L_0_sqrt_g_h = F/A+2/3*(B/eps)/A*Height*eps/m*(1-1/2*m-3/2*E/K)
+            c0_on_L_0_sqrt_g_h = F/A+2/3*(B/eps)/A*height*eps/m*(1-1/2*m-3/2*E/K)
 
             if c0_on_L_0_sqrt_g_h != 0:
                 unforced_t_fwhm_on_L_0_sqrt_g_h = unforced_x_fwhm_on_L_0/c0_on_L_0_sqrt_g_h
@@ -6912,7 +6912,7 @@ def plot_forcing_types(load_prefix, save_prefix, *args, **kwargs):
 
     import scipy.special as spec
     from scipy.fftpack import diff as psdiff
-    Height = 2
+    height = 2
     P = 1
 
     WaveLength = 2*np.pi
@@ -6928,8 +6928,8 @@ def plot_forcing_types(load_prefix, save_prefix, *args, **kwargs):
     E = spec.ellipe(m)
 
     cn = spec.ellipj(x/WaveLength*2*K,m)[1]
-    trough = Height/m*(1-m-E/K)
-    y0 = trough + Height*cn**2
+    trough = height/m*(1-m-E/K)
+    y0 = trough + height*cn**2
 
     # Convert eta' = eta/a = eta/h*eps to eta'/2 = eta/(2*a) = eta/H
     Profile = 1/2*y0
