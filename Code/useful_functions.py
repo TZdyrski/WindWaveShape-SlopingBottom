@@ -825,7 +825,7 @@ def t_greens_law_approx(x_on_L_0, *args, x0_on_L_0=0, t0_on_L_0=0, p=-1, **kwarg
     # t - t_0 = \int_x0^x dx/c(x) = \int_0^x dx/c(x) - \int_0^(x_0) dx/c(x)
     # = -2/gamma*((c(x)-1)*Heaviside(x) - (c(x_0)-1)*Heaviside(x_0)) +
     #   x*(1-Heaviside(x)) - x_0*(1-Heaviside(x_0))
-    time = lambda x : -2/gamma*(speed(x)) if x > 0 else x
+    time = lambda x : -2/gamma*(speed(x)-1) if x > 0 else x
     times = t0_on_L_0 + time(x_on_L_0) - time(x0_on_L_0)
 
     return times
