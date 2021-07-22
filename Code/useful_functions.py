@@ -813,7 +813,8 @@ def t_greens_law_approx(x_on_L_0, *args, x0_on_L_0=0, t0_on_L_0=0, p=-1, **kwarg
         raise(ValueError('t_linear_approx only implemented for p=-1, '\
                 +'but p='+str(p)+' was passed'))
 
-    speed = lambda x : np.sqrt(depth(x, *args, **kwargs))
+    speed = lambda x : np.sqrt(depth(x, *args, **{**kwargs,
+        'slope_break_param':np.inf}))
 
     slope = args[0]
     from inspect import signature
