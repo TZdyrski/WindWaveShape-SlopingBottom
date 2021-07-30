@@ -4363,6 +4363,177 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Breaking-Wave-Shape')
 
+
+def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshots'
+
+    import copy
+    kwargs_orig = copy.deepcopy(kwargs)
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove 'slope' parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((4,1),dtype=object)
+
+    data_array_list = []
+    P_val_list = []
+    slope_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(data_array.attrs['slope'], 0.005):
+            continue
+        # The plot is crowded enough, so drop P=+/- 0.003125
+        if np.isclose(np.abs(data_array.attrs['P']), 0.003125):
+            continue
+
+        P_val_list.append(data_array.attrs['P'])
+        slope_val_list.append(data_array.attrs['slope'])
+
+        # We only care about the final time
+        data_array = data_array[{'t*sqrt(g/h)':-1}]
+        data_array = data_array.drop('t*sqrt(g/h)')
+
+        # Normalize height
+        normed_data_array = data_array/data_array.max(dim='x/h')
+        normed_data_array.attrs = data_array.attrs
+        data_array = normed_data_array
+
+        # Did we calculate water velocities?
+        try:
+            velocity_filename = data_csv.find_filenames(load_prefix,
+                    'Water-Velocities', parameters=data_array.attrs)
+        except:
+            # There were no velocity filenames
+            continue
+        else:
+            # There was a velocity filenames
+
+            # Extract data
+            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+
+            # Determine where on the wave the pre-breaking condition is met;
+            # note that these final snapshots were chosen so that max(Froude) on
+            # the wave was the pre-breaking criterion, so we only need to find
+            # the location of the Froude maximum. And since Froude(x) is
+            # proportional to u(x), we can just find the maximum of the water
+            # velocity
+            break_locations = velocity_array.idxmax(dim='x/h')
+            # If a given condition never reaches breaking_slope, it will return
+            # the first index; so replace these occurrences with np.nan
+            break_locations = break_locations.where(break_locations !=
+                    velocity_array['x/h'][0], np.nan)
+
+            # We only care about the final time
+            break_locations = break_locations[{'t*sqrt(g/h)':-1}]
+
+            # Shift so that maximum is at x=0
+            data_array = data_array.assign_coords({
+                'x_break/h':data_array['x/h']-break_locations})
+            data_array = data_array.swap_dims({'x/h':'x_break/h'})
+            data_array = data_array.drop('x/h')
+
+            data_array_list.append(data_array)
+
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along P
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        P_val_matching_slope_list = [P_val_list[index] for index in
+                indices]
+
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(P_val_matching_slope_list,
+                name='P', dims='P'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
+
+    # Concat along slope
+    all_data_arrays = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
+    all_data_arrays = all_data_arrays.transpose()
+    # Remove P parameter attribute
+    all_data_arrays.attrs.pop('P', None)
+    all_data_arrays.attrs.pop('slope', None)
+
+    # Interpolate
+    all_data_arrays = all_data_arrays.interpolate_na('x_break/h',
+            method='linear')
+
+    x_coordinate = 'x_break/h'
+
+    # Select by slope and subtract unforced value
+    for indx, slope in enumerate(all_data_arrays['slope']):
+        data_arrays[indx,0] = all_data_arrays.sel({'slope':slope})
+        data_arrays[indx,0] = data_arrays[indx,0].drop('slope')
+        data_arrays[indx,0] = data_arrays[indx,0].sortby('P')
+
+        # Subtract P=0
+        data_arrays[indx,0] = data_arrays[indx,0] - data_arrays[indx,0].sel({'P':0})
+
+        data_arrays[indx,0].attrs = all_data_arrays.attrs
+        data_arrays[indx,0].attrs['slope'] = round_sig_figs(slope.values,3)
+
+    subplot_adjust_params={'left':0.17, 'right':0.59}
+
+    ax_xlabel = r'Distance $(x-x_{{\text{{pb}}}})/h_0$'
+    ax_ylabel = 'Normalized'+'\n'+r'profile diff.'+'\n'+r'$\eta / \max_x(\eta)$'
+
+    color_class = 'cyclic'
+
+    ax_title = atleast_2d(np.array([r'Slope $\beta = {slope}$',
+        r'Onshore Wind $P>0$', r'Offshore Wind $P<0$']))
+    ax_title = r'Slope $\beta = {slope}$'
+
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            show_inflection_points=False, x_coordinate=x_coordinate,
+            wind_arrows=False, ax_xlabel=ax_xlabel, ax_ylabel=ax_ylabel,
+            ax_title=ax_title, show_title=True,
+            plot_bathymetry=False, sort_lines=False, show_legend=False,
+            adjust_ax_lims=False,
+            color_class=color_class,
+            subplot_adjust_params=subplot_adjust_params)
+
+    ax = atleast_2d(fig.axes)
+    for iy, ix in np.ndindex(ax.shape):
+        # Zoom in on wave
+        ax[iy,ix].set_xlim(-15,5)
+
+        # Add legend
+        lines = ax[iy,ix].get_lines()
+        var = data_arrays[iy,ix].dims[-1]
+        title = {'P' : r'Pressure magnitude'+' '+ \
+                r'$P /(\rho_w g L_0 \epsilon_0)$',
+                'slope' : r'Slope $\beta$'}[var]
+        bbox_to_anchor = {'P' : (0.796,0.65), 'slope' : (0.796,0.45)}[var]
+        legend = fig.legend(lines,
+                round_sig_figs(data_arrays[iy,ix].coords[var]),
+                title=title, ncol=2, loc='upper center',
+                bbox_to_anchor=bbox_to_anchor)
+
+        # Set alignment in case provided legend_title is multilined
+        legend.get_title().set_multialignment('center')
+
+    texplot.savefig(fig,save_prefix+'Breaking-Wave-Shape-Difference')
+
 def plot_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Slope-Maximums'
 
@@ -7014,6 +7185,7 @@ def main():
             'slope_statistics_solitary' : plot_slope_statistics_solitary,
 #            'slope_statistics_cnoidal' : plot_slope_statistics_cnoidal,
             'breaking_wave_shape' : plot_breaking_wave_shape,
+            'breaking_wave_shape_difference' : plot_breaking_wave_shape_difference,
             'slope_max' : plot_slope_maximums,
             'froude_dependence' : plot_froude_dependence,
             'break_locations' : plot_break_locations,
