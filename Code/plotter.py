@@ -3307,7 +3307,9 @@ def fit_sech(profile):
     H = np.empty(t.size)
     x_center = np.empty(t.size)
     for elem,_ in enumerate(t):
-        x_peak = profile[{'t*sqrt(g/h)':elem}].idxmax('x/h')
+        x_peak = interpolated_peak_coords(profile[{'t*sqrt(g/h)':elem}],
+            num_peaks=1, dim_to_search='x/h',
+            periodic=profile[{'t*sqrt(g/h)':elem}].attrs.get('periodic', True))
         h_on_h_0 = depth(
                 x_peak*np.sqrt(profile.attrs['mu']),
                 profile.attrs['slope'],
@@ -3355,7 +3357,9 @@ def fit_sech(profile):
                 ])
             return jac
 
-        max_loc = profile[{'t*sqrt(g/h)':elem}].idxmax()
+        max_loc = interpolated_peak_coords(profile[{'t*sqrt(g/h)':elem}],
+            num_peaks=1, dim_to_search='x/h',
+            periodic=profile[{'t*sqrt(g/h)':elem}].attrs.get('periodic', True))
         max_height = profile[{'t*sqrt(g/h)':elem}].max()
 
         # Require that H be positive
@@ -3391,7 +3395,9 @@ def symmetric_approximation(profile):
     # Get profile height
     H,_ = fit_sech(profile)
 
-    x_peak = profile.idxmax('x/h')
+    x_peak = interpolated_peak_coords(profile,
+        num_peaks=1, dim_to_search='x/h',
+        periodic=profile.attrs.get('periodic', True))
     h_on_h_0 = xr.apply_ufunc(depth,
         x_peak*np.sqrt(profile.attrs['mu']),
         kwargs={'slope' : profile.attrs['slope'],
@@ -4255,7 +4261,9 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
             # the location of the Froude maximum. And since Froude(x) is
             # proportional to u(x), we can just find the maximum of the water
             # velocity
-            break_locations = velocity_array.idxmax(dim='x/h')
+            break_locations = interpolated_peak_coords(velocity_array,
+                    num_peaks=1, dim_to_search='x/h',
+                    periodic=velocity_array.attrs.get('periodic', True))
             # If a given condition never reaches breaking_slope, it will return
             # the first index; so replace these occurrences with np.nan
             break_locations = break_locations.where(break_locations !=
@@ -4431,7 +4439,9 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
             # the location of the Froude maximum. And since Froude(x) is
             # proportional to u(x), we can just find the maximum of the water
             # velocity
-            break_locations = velocity_array.idxmax(dim='x/h')
+            break_locations = interpolated_peak_coords(velocity_array,
+                    num_peaks=1, dim_to_search='x/h',
+                    periodic=velocity_array.attrs.get('periodic', True))
             # If a given condition never reaches breaking_slope, it will return
             # the first index; so replace these occurrences with np.nan
             break_locations = break_locations.where(break_locations !=
@@ -4651,6 +4661,8 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
             dim=xr.DataArray(slope_val_unique_list, name='slope',
                 dims='slope'))
+    # Interpolate since the different slopes have different x-coordinates
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na('x/h', method='linear')
 
     # Transpose to put P coordinate at end; this makes plotting easier
     data_arrays[0,0] = data_arrays[0,0].transpose()
@@ -4664,7 +4676,9 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
     # the location of the Froude maximum. And since Froude(x) is
     # proportional to u(x), we can just find the maximum of the water
     # velocity
-    break_locations = data_arrays[0,0].idxmax(dim='x/h')
+    break_locations = interpolated_peak_coords(data_arrays[0,0],
+            num_peaks=1, dim_to_search='x/h',
+            periodic=data_arrays[0,0].attrs.get('periodic', True))
     # If a given condition never reaches breaking_slope, it will return
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
@@ -4850,6 +4864,8 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
             dim=xr.DataArray(slope_val_unique_list, name='slope',
                 dims='slope'))
+    # Interpolate since the different slopes have different x-coordinates
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na('x/h', method='linear')
 
     # Transpose to put P coordinate at end; this makes plotting easier
     data_arrays[0,0] = data_arrays[0,0].transpose()
@@ -4863,7 +4879,9 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
     # the location of the Froude maximum. And since Froude(x) is
     # proportional to u(x), we can just find the maximum of the water
     # velocity
-    break_locations = data_arrays[0,0].idxmax(dim='x/h')
+    break_locations = interpolated_peak_coords(data_arrays[0,0],
+            num_peaks=1, dim_to_search='x/h',
+            periodic=data_arrays[0,0].attrs.get('periodic', True))
     # If a given condition never reaches breaking_slope, it will return
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
@@ -5023,6 +5041,8 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
             dim=xr.DataArray(slope_val_unique_list, name='slope',
                 dims='slope'))
+    # Interpolate since the different slopes have different x-coordinates
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na('x/h', method='linear')
 
     # Transpose to put P coordinate at end; this makes plotting easier
     data_arrays[0,0] = data_arrays[0,0].transpose()
@@ -5036,7 +5056,9 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
     # the location of the Froude maximum. And since Froude(x) is
     # proportional to u(x), we can just find the maximum of the water
     # velocity
-    break_locations = data_arrays[0,0].idxmax(dim='x/h')
+    break_locations = interpolated_peak_coords(data_arrays[0,0],
+            num_peaks=1, dim_to_search='x/h',
+            periodic=data_arrays[0,0].attrs.get('periodic', True))
     # If a given condition never reaches breaking_slope, it will return
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
@@ -5201,6 +5223,8 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
             dim=xr.DataArray(slope_val_unique_list, name='slope',
                 dims='slope'))
+    # Interpolate since the different slopes have different x-coordinates
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na('x/h', method='linear')
 
     # Transpose to put P coordinate at end; this makes plotting easier
     data_arrays[0,0] = data_arrays[0,0].transpose()
@@ -5214,7 +5238,9 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
     # the location of the Froude maximum. And since Froude(x) is
     # proportional to u(x), we can just find the maximum of the water
     # velocity
-    break_locations = data_arrays[0,0].idxmax(dim='x/h')
+    break_locations = interpolated_peak_coords(data_arrays[0,0],
+            num_peaks=1, dim_to_search='x/h',
+            periodic=data_arrays[0,0].attrs.get('periodic', True))
     # If a given condition never reaches breaking_slope, it will return
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
@@ -5349,6 +5375,8 @@ def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
             dim=xr.DataArray(slope_val_unique_list, name='slope',
                 dims='slope'))
+    # Interpolate since the different slopes have different x-coordinates
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na('x/h', method='linear')
 
     # Transpose to put P coordinate at end; this makes plotting easier
     data_arrays[0,0] = data_arrays[0,0].transpose()
@@ -5362,7 +5390,9 @@ def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
     # the location of the Froude maximum. And since Froude(x) is
     # proportional to u(x), we can just find the maximum of the water
     # velocity
-    break_locations = data_arrays[0,0].idxmax(dim='x/h')
+    break_locations = interpolated_peak_coords(data_arrays[0,0],
+            num_peaks=1, dim_to_search='x/h',
+            periodic=data_arrays[0,0].attrs.get('periodic', True))
     # If a given condition never reaches breaking_slope, it will return
     # the first index; so replace these occurrences with np.nan
     break_locations = break_locations.where(break_locations !=
