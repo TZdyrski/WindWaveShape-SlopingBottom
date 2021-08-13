@@ -4502,7 +4502,7 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
         data_arrays[indx,0].attrs = all_data_arrays.attrs
         data_arrays[indx,0].attrs['slope'] = round_sig_figs(slope.values,3)
 
-    subplot_adjust_params={'left':0.17, 'right':0.59}
+    subplot_adjust_params={'left':0.17, 'right':0.745}
 
     ax_xlabel = r'Distance $(x-x_{{\text{{pb}}}})/h_0$'
     ax_ylabel = 'Normalized'+'\n'+r'profile diff.'+'\n'+r'$\eta / \max_x(\eta)$'
@@ -4525,18 +4525,18 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
     ax = atleast_2d(fig.axes)
     for iy, ix in np.ndindex(ax.shape):
         # Zoom in on wave
-        ax[iy,ix].set_xlim(-15,5)
+        ax[iy,ix].set_xlim(-25,5)
 
         # Add legend
         lines = ax[iy,ix].get_lines()
         var = data_arrays[iy,ix].dims[-1]
-        title = {'P' : r'Pressure magnitude'+' '+ \
+        title = {'P' : r'Pressure magnitude'+'\n'+' '+ \
                 r'$P /(\rho_w g L_0 \epsilon_0)$',
                 'slope' : r'Slope $\beta$'}[var]
-        bbox_to_anchor = {'P' : (0.796,0.65), 'slope' : (0.796,0.45)}[var]
+        bbox_to_anchor = {'P' : (0.875,0.7), 'slope' : (0.796,0.45)}[var]
         legend = fig.legend(lines,
                 round_sig_figs(data_arrays[iy,ix].coords[var]),
-                title=title, ncol=2, loc='upper center',
+                title=title, ncol=1, loc='upper center',
                 bbox_to_anchor=bbox_to_anchor)
 
         # Set alignment in case provided legend_title is multilined
