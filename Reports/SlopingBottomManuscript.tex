@@ -28,6 +28,9 @@
 \newcommand{\xb}{x_{\text{break}}}
 
 \newcommand{\xpeak}{x_{\text{peak}}}
+\newcommand{\tpeak}{t_{\text{peak}}}
+\newcommand{\cpeak}{c_{\text{peak}}}
+
 \newcommand{\xpz}{x_{\text{pz}}}
 \newcommand{\cadi}{c_{\text{adi}}}
 
@@ -627,11 +630,11 @@ to numerically investigate unforced solitary wave breaking on slopes
 ranging from $\beta = \numrange{0.2}{0.005}$ for two different forms of
 $c$.
 They found wave breaking at $\max_x(\Fr) = 0.85$ when using the speed of
-the numerically-tracked wave peak $c_{\text{peak}}$.
+the numerically-tracked wave peak $\cpeak$.
 However, they also found that the shallow-water approximation
 $c_{\text{shallow}} = \sqrt{h(\xpeak) + \epsilon_0
 \eta(\xpeak)}$ (equivalent to $\cadi$ to
-$\order{\epsilon_0^2}$) was within \SI{15}{\percent} of $c_{\text{peak}}$
+$\order{\epsilon_0^2}$) was within \SI{15}{\percent} of $\cpeak$
 near breaking.
 Therefore, we will use \cref{eq:c_adiabatic} owing to its simplicity and
 theoretical foundation.
@@ -834,8 +837,8 @@ For our unforced KdV solitary wave initial condition
 $L_W/h_0 = 2 \cosh^{-1}(\sqrt{2})/\sqrt{\mu_0}$.
 We seek to compare this global shape parameter defined at each point in
 time $t$ with the local parameters defined at each point in space.
-Therefore, we define $L_W(x) = L_W(t_{\text{peak}}(x))$ at the
-time $t_{\text{peak}}(x)$ when the wave peak passed location $x$.
+Therefore, we define $L_W(x) = L_W(\tpeak(x))$ at the
+time $t_{\tpeak}(x)$ when the wave peak passed location $x$.
 
 \section{\label{sec:results}Results}
 \noindent
