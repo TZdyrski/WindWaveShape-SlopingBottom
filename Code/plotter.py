@@ -1173,8 +1173,8 @@ def plot_break_locations_template(data_arrays, **kwargs):
     ax_xlabel = r'Pressure magnitude $P /(\rho_w g L_0 \epsilon_0)$'
 
     ax_ylabel = r'Change in pre-breaking'+'\n'+'zone width'+'\n'+\
-            r'$\Delta x_{{\text{{sz}}}}/'+\
-            r'(\eval{{x_{{\text{{sz}}}}}}_{{P=0}})$'
+            r'$\Delta \xpz/'+\
+            r'(\eval{{\xpz}}_{{P=0}})$'
 
     ax_title = r'Pre-breaking location'
 
@@ -4955,8 +4955,8 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
 
     ax_xlabel = r'Wind speed $U/\sqrt{{g h(x_{{\text{{pb}}}})}}$'
     ax_ylabel = r'Change in pre-breaking'+'\n'+'zone width'+'\n'+\
-            r'$\Delta x_{{\text{{sz}}}}/'+\
-            r'(\eval{{x_{{\text{{sz}}}}}}_{{U=0}})$'
+            r'$\Delta \xpz/'+\
+            r'(\eval{{\xpz}}_{{U=0}})$'
 
     color_class = 'sequential'
 
