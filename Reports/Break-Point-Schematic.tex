@@ -1,0 +1,96 @@
+\documentclass[tikz,margin=5mm]{standalone}
+\usepackage{preamble}
+
+\newcommand{\xpb}{x_{\text{pb}}}
+\newcommand{\xpz}{x_{\text{pz}}}
+
+\begin{document}
+\begin{tikzpicture}
+  \newcommand*{\eps}{0.5}
+  \newcommand*{\width}{0.3}
+  \newcommand*{\growthFactor}{2}
+
+  \newcommand*{\slopeDeg}{20}
+  \newcommand*{\minDepth}{0.25}
+  \newcommand*{\waterDepth}{2}
+  \newcommand*{\flatHalfWidthBot}{1.5}
+  \newcommand*{\flatHalfWidthTop}{1.0}
+
+  \coordinate (lBottom);
+  \coordinate (lSlopeBreak) at ($(lBottom)+(\flatHalfWidthBot,0)$);
+
+  \coordinate (lSlopeTop) at ($(\flatHalfWidthBot,0)+
+    (\slopeDeg:{(\waterDepth-\minDepth)/sin(\slopeDeg)})$);
+  \coordinate (lShore) at ($(\flatHalfWidthBot,0)+
+    (\slopeDeg:{(\waterDepth)/sin(\slopeDeg)})$);
+
+  \coordinate (SlopeMid) at ($(lSlopeTop)+(\flatHalfWidthTop,0)$);
+
+  \coordinate (waterDepth) at (0,\waterDepth);
+
+  \coordinate (wavePeak) at ($(lSlopeBreak)!0.5!(lSlopeBreak-|lSlopeTop)$);
+
+  % Style for lengths
+  \tikzstyle{length}=[|-|,shorten <=1pt,shorten >=1pt]
+
+  % Add cross
+  \tikzset{cross/.pic = {
+      \draw[red,thick,rotate=45] (-#1,0) -- (#1,0);
+      \draw[red,thick,rotate=45] (0,-#1) -- (0,#1);
+    }
+  }
+
+  \begin{scope}
+    % Clip profile to bathymetry
+    \clip (lBottom) rectangle ($(lBottom-|SlopeMid)+(waterDepth)
+    +(0,\growthFactor*\eps)$);
+
+    % Shift profile
+    \begin{scope}[shift={($(0,\waterDepth)+(wavePeak)$)},xscale=\width]
+      % Draw profile
+      \draw [blue, domain=-5:5, samples=500]
+      plot (\x, {\growthFactor*\eps*(1/cosh(sqrt(\growthFactor)*\x))^2});
+
+      % Outside of a few widths, it is basically zero
+      % However, tikz can't calculate out that far due to float overflow
+      \draw[blue] (5,0) -- ++(10/\width,0);
+      \draw[blue] (-5,0) -- ++(-10/\width,0);
+
+      % Place coordinate for peak to don't label it yet (so it doesn't
+      % get clipped)
+      \coordinate (peak) at (0, \growthFactor*\eps);
+
+    \end{scope}
+  \end{scope}
+
+  % Draw line showing where beach slope intersects water
+  \draw[dashed] ($(lSlopeBreak)!0.5!(lSlopeTop)$) -- (lShore);
+
+  % Draw bathymetry
+  \draw[rounded corners] (lBottom) -- (lSlopeBreak) -- (lSlopeTop)
+     -- (SlopeMid);
+
+  % Draw Coordinate axes
+  \draw[|->] (lSlopeBreak|-waterDepth) ++(0,0.2) --  +(0.5,0)
+      node[midway,above] {$x$};
+
+  % Label water depth
+  \draw [length] ($(lBottom)!0.5!(lSlopeBreak)$) --
+    ++ (waterDepth) node[midway,left] {$h_0$};
+
+  % Label beach width
+  \draw [|-|] (lSlopeBreak) ++(0,-0.2) --
+    ++($(0:{(\waterDepth)/tan(\slopeDeg)})$) node[midway,below] {$L_b$};
+
+  % Label shore location
+  \draw[fill] (lShore) circle[radius=2pt] node[above] {$x_{\text{shore}}$};
+
+  % Label peak as a proxy for $x_{\text{pb}}$
+  \draw (peak) pic {cross=0.1} node[left] {$\xpb$};
+
+  % Label pre-breaking zone width
+  \draw[|-|] (peak) ++(0,0.25) coordinate (abovePeak) --
+    (abovePeak-|lShore) node[midway,below] {$\xpz$};
+
+\end{tikzpicture}
+\end{document}

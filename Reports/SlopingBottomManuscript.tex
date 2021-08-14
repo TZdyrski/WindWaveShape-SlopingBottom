@@ -802,12 +802,36 @@ parameters' validity ranges, and this constraint would be satisfied
 asymptotically for smaller values of $\epsilon_0$.
 
 \subsection{\label{sec:shape_params}Shape statistics}
+\begin{figure}
+  \centering
+  \includestandalone[mode=image|tex]{Break-Point-Schematic}
+  \caption{
+    A schematic showing the definition of the pre-breaking zone and
+    shore locations.
+    The blue line represents the water surface and wave profile $\eta$
+    at pre-breaking, and the solid black line is the bottom bathymetry
+    $h(x)$.
+    The bathymetry consists of a flat region of depth $h_0$, a sloping
+    region, and a shallow plateau.
+    The shoreline $x_{\text{shore}}$ is the location where the
+    bathymetry would intersect the still water level if it had a
+    constant slope (dashed line).
+    The beach width $L$ is the distance from the beginning of the beach
+    slope to $x_{\text{shore}}$, and the pre-breaking point $\xpb$ is
+    the location on the wave where $\Fr = \Frpb$, which will be very
+    near the wave peak.
+    The pre-breaking zone width $\xpz$ is the distance from $\xpb$ to
+    $x_{\text{shore}}$.
+  }\label{fig:break-point-schematic}
+\end{figure}
+
 When stopping the simulations at $\tpb$ (\cref{sec:breaking_criteria}),
 we are interested in determining the wave location $\xpb$ at
 pre-breaking.
 To estimate how $\xpb$ changes, we first calculate the shoreline
 $x_{\text{shore}}$ as the location where the bathymetry would intersect
-$z=0$ if it had a constant slope $\beta$ without our shallow plateau.
+$z=0$ if it had a constant slope $\beta$ without our shallow plateau
+(\cref{fig:break-point-schematic}).
 Then, we calculate the pre-breaking zone width as $\xpz \coloneqq
 \xpb - x_{\text{shore}}$.
 For a given beach slope $\beta$, we will analyze the change in
