@@ -4416,7 +4416,32 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
         data_array = data_array.drop('t*sqrt(g/h)')
 
         # Normalize height
-        normed_data_array = data_array/data_array.max(dim='x/h')
+        height = data_array.max(dim='x/h')
+        peak_location = interpolated_peak_coords(data_array,
+                num_peaks=1, dim_to_search='x/h',
+                periodic=data_array.attrs.get('periodic', True))
+        h_on_h_0 = depth(peak_location*np.sqrt(data_array.attrs['mu']) ,
+                    **{'slope' : data_array.attrs['slope'],
+                    'mu' : data_array.attrs['mu'],
+                    'mirror_domain_boundary' :
+                        data_array.attrs.get('mirror_domain_boundary', None),
+                    **({'shelf_break' :
+                        data_array.attrs.get('shelf_break',
+                            None)} if
+                        data_array.attrs.get('shelf_break',
+                            None) is not None else {}),
+                    **({'slope_break_param' :
+                        data_array.attrs.get('slope_break_param',
+                            None)} if
+                        data_array.attrs.get('slope_break_param',
+                            None) is not None else {}),
+                    **({'min_depth' :
+                        data_array.attrs.get('min_depth', None)}
+                        if data_array.attrs.get('min_depth',
+                            None) is not None else {})
+                    })
+        width = h_on_h_0/np.sqrt(3/4*height/h_on_h_0)
+        normed_data_array = data_array/height
         normed_data_array.attrs = data_array.attrs
         data_array = normed_data_array
 
@@ -4456,6 +4481,12 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
             data_array = data_array.swap_dims({'x/h':'x_break/h'})
             data_array = data_array.drop('x/h')
 
+            # Scale x coordinate by width
+            data_array = data_array.assign_coords({
+                'x_break/L':data_array['x_break/h']/width})
+            data_array = data_array.swap_dims({'x_break/h':'x_break/L'})
+            data_array = data_array.drop('x_break/h')
+
             data_array_list.append(data_array)
 
     slope_val_unique_list = np.unique(slope_val_list)
@@ -4484,7 +4515,7 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
     all_data_arrays.attrs.pop('P', None)
     all_data_arrays.attrs.pop('slope', None)
 
-    x_coordinate = 'x_break/h'
+    x_coordinate = 'x_break/L'
 
     # Select by slope and subtract unforced value
     for indx, slope in enumerate(all_data_arrays['slope']):
@@ -4493,8 +4524,8 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
         data_arrays[indx,0] = data_arrays[indx,0].sortby('P')
 
         # Interpolate
-        data_arrays[indx,0] = data_arrays[indx,0].interpolate_na('x_break/h'
-                ).reindex_like(data_arrays[indx,0].sel({'P':0}).dropna('x_break/h'))
+        data_arrays[indx,0] = data_arrays[indx,0].interpolate_na('x_break/L'
+                ).reindex_like(data_arrays[indx,0].sel({'P':0}).dropna('x_break/L'))
 
         # Subtract P=0
         data_arrays[indx,0] = data_arrays[indx,0] - data_arrays[indx,0].sel({'P':0})
@@ -4504,7 +4535,7 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
 
     subplot_adjust_params={'left':0.17, 'right':0.745}
 
-    ax_xlabel = r'Distance $(x-x_{{\text{{pb}}}})/h_0$'
+    ax_xlabel = r'Distance $(x-x_{{\text{{pb}}}})/L$'
     ax_ylabel = 'Normalized'+'\n'+r'profile diff.'+'\n'+r'$\eta / \max_x(\eta)$'
 
     color_class = 'cyclic'
