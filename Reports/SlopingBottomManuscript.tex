@@ -20,7 +20,6 @@
 \newcommand{\htil}{\tilde{h}}
 \newcommand{\dhtil}{\dot{\tilde{h}}}
 \newcommand{\ctil}{\tilde{c}}
-\newcommand{\dctil}{\dot{\tilde{c}}}
 
 \newcommand{\tpb}{t_{\text{pb}}}
 \newcommand{\xpb}{x_{\text{pb}}}
@@ -444,14 +443,14 @@ This is expected since the only sloping-bottom term $\mu_0 \gamma_0 \dhtil
 was dropped when we neglected terms of $\order{\mu_0^2, \gamma_0^2, \gamma_0
 \mu_0}$.
 
-Since the nonlinearities act on a slow scale $x/\epsilon_0$, we expand
-our system in multiple spatial scales $x_n = \epsilon_0^n x$ for $n=
+Since the bathymetry varies on the slow scale $x/\gamma_0$, we expand
+our system in multiple spatial scales $x_n = \gamma_0^n x$ for $n=
 0,1,2,\ldots$, so the derivatives become
 \begin{equation}
-  \pdv{x} \to \pdv{x_0} + \epsilon_0 \pdv{x_1} + \ldots \,.
+  \pdv{x} \to \pdv{x_0} + \gamma_0 \pdv{x_1} + \ldots \,,
 \end{equation}
-Similarly, the bathymetry is a function of the long spatial scale $\htil =
-\htil(\gamma_0 x) = \htil(\gamma_0 x_1/\epsilon_0)$.
+and the bathymetry is a function of the long spatial scale $\htil =
+\htil(x_1)$.
 Then, we expand $\eta$ and $\varphi$ in asymptotic series of $\epsilon_0$
 \begin{equation}
   \eta(x,t) \to \sum_{k=0}^{\infty} \epsilon_0^k
@@ -491,7 +490,7 @@ with right-moving solutions
   \eta_0 = \partial_{\xi_+} f_0(\xi_+,x_1) \,,
 \end{equation}
 propagating with the slowly varying, linear shallow-water phase speed
-$\ctil = \sqrt{\htil(\gamma_0 x_1/\epsilon_0)}$.
+$\ctil(x_1) = \sqrt{\htil(x_1)}$.
 Continuing to $\order{\epsilon_0}$ of the asymptotic expansion gives
 \begin{gather}
   \begin{split}
@@ -500,8 +499,8 @@ Continuing to $\order{\epsilon_0}$ of the asymptotic expansion gives
       + 2 \pdv{\varphi_1}{\xi_+}{\xi_-}
       +  \pdv[2]{\varphi_1}{\xi_-}
     =
-      - 2 \ctil \pdv{\varphi_0}{\xi_+}{x_1}
-      + \frac{\gamma_0}{\epsilon_0} \dctil \pdv{\varphi_0}{\xi_+}
+      - 2 \frac{\gamma_0}{\epsilon_0} \ctil \pdv{\varphi_0}{\xi_+}{x_1}
+      + \frac{\gamma_0}{\epsilon_0} \pdv{\ctil}{x_1} \pdv{\varphi_0}{\xi_+}
     \\ &\qquad
       - \frac{1}{\ctil^2} \eta_0 \pdv[2]{\varphi_0}{\xi_+}
       - \frac{\gamma_0}{\epsilon_0} \frac{\dhtil}{\ctil} \pdv{\varphi_0}{\xi_+}
@@ -515,16 +514,14 @@ Continuing to $\order{\epsilon_0}$ of the asymptotic expansion gives
     - \frac{P_0}{\epsilon_0} \frac{1}{\ctil} \pdv{\eta_0}{\xi_+}
     - \frac{1}{2} \frac{\mu_0}{\epsilon_0} \htil \frac{\partial^3 \varphi_0}{\partial^3 \xi_+}
     - \frac{1}{2 \ctil^2} \pqty{\pdv{\varphi_0}{\xi_+}}^2
-    \,,
+    \,.
   \end{split}
 \end{gather}
-with $\dctil \coloneqq \partial_{\gamma_0 x_1/epsilon_0}
-\ctil(\gamma_0 x_1/\epsilon_0)$.
 Eliminating $\eta_1$ from these equations gives
 \begin{equation}
   4 \pdv{\phi_1}{\xi_+}{\xi_-} =
-  - 2 \ctil \pdv{\eta_0}{x_1}
-  - \frac{\gamma_0}{\epsilon_0} \dctil \eta_0
+  - 2\frac{\gamma_0}{\epsilon_0} \ctil \pdv{\eta_0}{x_1}
+  - \frac{\gamma_0}{\epsilon_0} \pdv{\ctil}{x_1} \eta_0
   - 3 \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
   - \frac{1}{3} \frac{\mu_0}{\epsilon_0} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
   - \frac{1}{\ctil} \frac{P_0}{\epsilon_0} \pdv[2]{\eta_0}{\xi_+}
@@ -538,7 +535,7 @@ Thus, the right-hand side becomes the variable-coefficient Korteweg--de
 Vries--Burgers (vKdV--Burgers) equation
 \begin{equation}
   \frac{\gamma_0}{\epsilon_0} \ctil \pdv{\eta_0}{x_1}
-  + \frac{1}{2} \frac{\gamma_0}{\epsilon_0} \dctil \eta_0
+  + \frac{1}{2} \frac{\gamma_0}{\epsilon_0} \pdv{\ctil}{x_1} \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu_0}{\epsilon_0} \ctil^2 \pdv[3]{\eta_0}{\xi_+}
   + \frac{1}{2 \ctil} \frac{P_0}{\epsilon_0} \pdv[2]{\eta_0}{\xi_+}
@@ -1583,14 +1580,14 @@ It is useful to note that we can transform our non-dimensional,
 vKdV--Burgers equation \cref{eq:vckdv_burgers} into a
 (constant-coefficient) perturbed KdV equation with small forcing and
 (variable-coefficient) Burgers terms by defining $H \coloneqq (3/2)
-\eta_0/\ctil^4$, and $\tau \coloneqq \int \ctil \dd{x_1}/6$:
+\eta_0/\ctil^4$, and $\tau \coloneqq \int \ctil \dd{x_1}
+\epsilon_0/(6\gamma_0)$:
 \begin{equation}
   \pdv{\eta_0}{\tau}
   + 6 \eta_0 \pdv{\eta_0}{\xi_+}
   + \pdv[3]{\eta_0}{\xi_+}
   =
-  - \frac{9}{2} \frac{\gamma_0}{\epsilon_0}
-    \frac{1}{\ctil} \pdv{\ctil}{\tau} \eta_0
+  - \frac{9}{2} \frac{1}{\ctil} \pdv{\ctil}{\tau} \eta_0
   - 3 \frac{1}{\ctil^3} \frac{P_0}{\sqrt{\epsilon_0 \mu_0}}
     \pdv[2]{\eta_0}{\xi_+}
   \,.
