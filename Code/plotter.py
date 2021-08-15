@@ -4484,10 +4484,6 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
     all_data_arrays.attrs.pop('P', None)
     all_data_arrays.attrs.pop('slope', None)
 
-    # Interpolate
-    all_data_arrays = all_data_arrays.interpolate_na('x_break/h',
-            method='linear')
-
     x_coordinate = 'x_break/h'
 
     # Select by slope and subtract unforced value
@@ -4495,6 +4491,10 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
         data_arrays[indx,0] = all_data_arrays.sel({'slope':slope})
         data_arrays[indx,0] = data_arrays[indx,0].drop('slope')
         data_arrays[indx,0] = data_arrays[indx,0].sortby('P')
+
+        # Interpolate
+        data_arrays[indx,0] = data_arrays[indx,0].interpolate_na('x_break/h'
+                ).reindex_like(data_arrays[indx,0].sel({'P':0}).dropna('x_break/h'))
 
         # Subtract P=0
         data_arrays[indx,0] = data_arrays[indx,0] - data_arrays[indx,0].sel({'P':0})
