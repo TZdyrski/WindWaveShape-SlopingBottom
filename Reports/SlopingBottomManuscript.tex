@@ -1532,43 +1532,6 @@ This is due to the inflection point of the unforced case ($P=0$) being
 shifted to the right at $U/\sqrt{gh} = 1$.
 
 \subsection{Wind's Effect on the Bound, Dispersive Tail}
-\begin{figure}
-  \centering
-  { % Put \phantomsubcaption in their own group to prevent it from
-    % affecting the main figure's numbering
-    \phantomsubcaption{}\label{fig:wave_shape_differences:a}
-    \phantomsubcaption{}\label{fig:wave_shape_differences:b}
-    \phantomsubcaption{}\label{fig:wave_shape_differences:c}
-    \phantomsubcaption{}\label{fig:wave_shape_differences:d}
-  }
-  \includegraphics{Breaking-Wave-Shape-Difference.eps}
-  \caption{
-    Deviation of normalized pre-breaking wave profiles
-    (\cref{fig:wave_shapes}) from the unforced $P=0$ case $\Delta
-    \eta/\max_x(\eta)$ versus non-dimensional position
-    $(x-\xpb)/L$ relative to the pre-breaking location $\xpb$.
-    The wave profile is normalized by the maximum height $\max_x(\eta)$,
-    and the spatial coordinate $(x-\xpb)$ is normalized by the wave
-    width $L$ (\cref{eq:wave_width}).
-    All profiles occur at
-    pre-breaking $\max_x(\Fr) = \Frpb = 1/3$ (\cf{}
-    \cref{sec:breaking_criteria}) and are displayed for bottom slopes
-    $\beta$ of
-    (\labelcref{sub@fig:wave_shape_differences:a})
-    $0.01$,
-    (\labelcref{sub@fig:wave_shape_differences:b})
-    $0.015$,
-    (\labelcref{sub@fig:wave_shape_differences:c})
-    $0.02$,
-    (\labelcref{sub@fig:wave_shape_differences:d})
-    and $0.025$.
-    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$ and
-    pressure magnitude $\abs{P /(\rho_w g L_0 \epsilon_0)}$ up to
-    $0.05$, as indicated in the legend.
-    The solid black line is the unforced case, $P = 0$.
-  }\label{fig:wave_shape_differences}
-\end{figure}
-
 Previously, \citet{zdyrski2021wind} demonstrated that wind-forced
 solitary waves on a flat, shallow bottom generate a bound, decaying,
 dispersive tail.
@@ -1611,6 +1574,43 @@ This is related to the well-known result from inverse scattering
 transform that an initial condition that does not exactly match a
 solitary wave solution of the KdV equation evolves into a train of
 solitary waves and a dispersive tail~\citep[\eg{}][]{mei2005nonlinear}.
+
+\begin{figure}
+  \centering
+  { % Put \phantomsubcaption in their own group to prevent it from
+    % affecting the main figure's numbering
+    \phantomsubcaption{}\label{fig:wave_shape_differences:a}
+    \phantomsubcaption{}\label{fig:wave_shape_differences:b}
+    \phantomsubcaption{}\label{fig:wave_shape_differences:c}
+    \phantomsubcaption{}\label{fig:wave_shape_differences:d}
+  }
+  \includegraphics{Breaking-Wave-Shape-Difference.eps}
+  \caption{
+    Deviation of normalized pre-breaking wave profiles
+    (\cref{fig:wave_shapes}) from the unforced $P=0$ case $\Delta
+    \eta/\max_x(\eta)$ versus non-dimensional position
+    $(x-\xpb)/L$ relative to the pre-breaking location $\xpb$.
+    The wave profile is normalized by the maximum height $\max_x(\eta)$,
+    and the spatial coordinate $(x-\xpb)$ is normalized by the wave
+    width $L$ (\cref{eq:wave_width}).
+    All profiles occur at
+    pre-breaking $\max_x(\Fr) = \Frpb = 1/3$ (\cf{}
+    \cref{sec:breaking_criteria}) and are displayed for bottom slopes
+    $\beta$ of
+    (\labelcref{sub@fig:wave_shape_differences:a})
+    $0.01$,
+    (\labelcref{sub@fig:wave_shape_differences:b})
+    $0.015$,
+    (\labelcref{sub@fig:wave_shape_differences:c})
+    $0.02$,
+    (\labelcref{sub@fig:wave_shape_differences:d})
+    and $0.025$.
+    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$ and
+    pressure magnitude $\abs{P /(\rho_w g L_0 \epsilon_0)}$ up to
+    $0.05$, as indicated in the legend.
+    The solid black line is the unforced case, $P = 0$.
+  }\label{fig:wave_shape_differences}
+\end{figure}
 
 The wind's largest effect is on the rear part of the wave
 corresponding to the Miles-like shelf and dispersive tail-like parts.
