@@ -1625,7 +1625,7 @@ case:
   \zeta \coloneqq \frac{\eta}{\max_x(\eta)} -
     \eval{\pqty{\frac{\eta}{\max_x(\eta)}}}_{P=0} \,.
 \end{equation}
-For a given water depth, the height $H$ and width $L$ of unforced,
+For constant depth, the height $H$ and width $L$ of unforced,
 $\sech^2$ solitary waves always satisfy $H L^2 = \text{const}$.
 Since our numerical results (\eg{} \cref{fig:wave_shapes}) are dominated
 by the $\sech^2$ solitary wave profile, scaling the wave profile by $H$
@@ -1634,8 +1634,8 @@ to respect this symmetry and enable comparison of waves with different
 heights.
 The wave length $L$ of a solitary wave on a flat bottom was given in
 \cref{eq:initial_condition_dim}.
-Replacing $h \to h(x)$, we normalize the spatial coordinate using the
-variable-depth wave width $L$ in \cref{fig:wave_shape_differences} with
+Replacing $h \to h(\xpeak)$, we normalize the spatial coordinate using
+in \cref{fig:wave_shape_differences} using the variable-depth wave width
 \begin{equation}
   L = h(\xpeak) \sqrt{\frac{4 h(\xpeak)}{3 H}} \,.
   \label{eq:wave_width}
