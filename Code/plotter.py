@@ -4536,7 +4536,7 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
     subplot_adjust_params={'left':0.17, 'right':0.745}
 
     ax_xlabel = r'Distance $(x-x_{{\text{{pb}}}})/L$'
-    ax_ylabel = 'Normalized'+'\n'+r'profile diff.'+'\n'+r'$\eta / \max_x(\eta)$'
+    ax_ylabel = 'Tail of'+'\n'+'normalized'+'\n'+r'profile $\zeta$'
 
     color_class = 'cyclic'
 
