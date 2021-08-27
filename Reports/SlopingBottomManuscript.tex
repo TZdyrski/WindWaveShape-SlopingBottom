@@ -1586,10 +1586,8 @@ Our aim is to isolate the effect of wind on this dispersive tail.
   }
   \includegraphics{Breaking-Wave-Shape-Difference.eps}
   \caption{
-    Deviation of normalized pre-breaking wave profiles
-    (\cref{fig:wave_shapes}) from the unforced $P=0$ case $\Delta
-    \eta/\max_x(\eta)$ versus non-dimensional position
-    $(x-\xpb)/L$ relative to the pre-breaking location $\xpb$.
+    Normalized tail $\zeta$ \cref{eq:tail_def} versus non-dimensional
+    position $(x-\xpb)/L$ relative to the pre-breaking location $\xpb$.
     The wave profile is normalized by the maximum height $\max_x(\eta)$,
     and the spatial coordinate $(x-\xpb)$ is normalized by the wave
     width $L$ (\cref{eq:wave_width}).
@@ -1615,12 +1613,13 @@ Our aim is to isolate the effect of wind on this dispersive tail.
 The wind's largest effect is on the rear part of the wave
 corresponding to the Miles-like shelf and dispersive tail-like parts.
 Thus, we need to isolate the wind-induced changes from the $\sech^2$
-solitary wave and rear shelf by defining a tail $\zeta$ of the
-normalized profiles (\pcref{fig:wave_shapes}) as their difference from
-the unforced $P=0$ case:
+solitary wave and rear shelf by defining a normalized tail $\zeta$ as
+the difference between forced and unforced $P=0$ normalized profiles
+of \cref{fig:wave_shapes}:
 \begin{equation}
   \zeta \coloneqq \frac{\eta}{\max_x(\eta)} -
     \eval{\pqty{\frac{\eta}{\max_x(\eta)}}}_{P=0} \,.
+  \label{eq:tail_def}
 \end{equation}
 For constant depth, the height $H$ and width $L$ of unforced,
 $\sech^2$ solitary waves always satisfy $H L^2 = \text{const}$.
