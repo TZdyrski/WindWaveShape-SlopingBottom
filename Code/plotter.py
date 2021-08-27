@@ -6054,9 +6054,10 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     relative_heights = data_arrays[0]['max(eta)/h(x)'].max('x/h')
     print('Prebreaking relative heights: '+\
             str(relative_heights.sortby('P').values))
-    print('Onshore prebreaking relative height percentage change from offshore: '+\
-            str((relative_heights.max('P')-relative_heights.min('P'))/\
-            relative_heights.min('P')))
+    print('Offshore prebreaking relative height percentage change from onshore: '+\
+            str((relative_heights.sel({'P':relative_heights['P'].min()})-\
+            relative_heights.sel({'P':relative_heights['P'].max()}))/\
+            relative_heights.sel({'P':relative_heights['P'].max()})))
     relative_height_changes = relative_heights - relative_heights.sel({'P':0})
     relative_height_fractional_changes = relative_height_changes/relative_heights.sel({'P':0})
     print('Prebreaking relative heights percentage changes from unforced: '+\
@@ -6064,23 +6065,27 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     max_slopes = data_arrays[0]['d(eta)/dx'].max('x/h')
     print('Prebreaking max slopes: '+\
             str(max_slopes.sortby('P').values))
-    print('Onshore prebreaking max slope percentage change from offshore: '+\
-            str((max_slopes.max('P')-max_slopes.min('P'))/\
-            max_slopes.min('P')))
+    print('Offshore prebreaking max slope percentage change from onshore: '+\
+            str((max_slopes.sel({'P':max_slopes['P'].min()})-\
+            max_slopes.sel({'P':max_slopes['P'].max()}))/\
+            max_slopes.sel({'P':max_slopes['P'].max()})))
 
     for var in ['max(eta)/h(x)','d(eta)/dx', 'x_fwhm/h(x)']:
         # Get first value
         initial_var = data_arrays[0][var].bfill('x/h')[{'x/h':0}]
         # Get change in last value
         change_var = (data_arrays[0][var] - initial_var).ffill('x/h')[{'x/h':-1}]
-        change_var_ratio = (change_var.max('P')-change_var.min('P'))/change_var.min('P')
+        change_var_ratio = \
+                (change_var.sel({'P':change_var['P'].max()})-\
+                change_var.sel({'P':change_var['P'].min()}))/\
+                change_var.sel({'P':change_var['P'].min()})
         pretty_text = {
                 'max(eta)/h(x)' : 'max relative height',
                 'd(eta)/dx' : 'slope',
                 'x_fwhm/h(x)' : 'L_W/h(x)'
                 }[var]
-        print('Percentage change of largest change (from initial time)'+\
-                ' to smallest change (from initial time): '+pretty_text+': '+\
+        print('Percentage change of onshore change (from initial time)'+\
+                ' to offshore change (from initial time): '+pretty_text+': '+\
                 str(change_var_ratio.data))
 
     texplot.savefig(fig,save_prefix+'Skew-Asymm-Production')
