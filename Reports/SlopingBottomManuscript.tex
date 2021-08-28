@@ -1541,9 +1541,17 @@ It is well-known that the constant-coefficient (\ie{} flat-bottom) KdV
 equation has a discrete spectrum composed of $\sech^2$ solitary waves as
 well and continuous spectrum corresponding to dispersive
 waves~\citep[\eg{}][]{newell1985solitons,knickerbocker1985propagation}.
-In fact, we can transform our non-dimensional, vKdV--Burgers equation
-\cref{eq:vckdv_burgers} into a (constant-coefficient) KdV equation with
-small perturbations by defining $\nu \coloneqq (3/2) \eta_0/\htil^2$, and
+Indeed, the inverse scattering transform demonstrates that an initial
+condition that does not exactly match a solitary wave solution of the
+KdV equation evolves into a train of solitary waves and a dispersive
+tail~\citep[\eg{}][]{mei2005nonlinear}.
+
+Motivated by the similarity between the dispersive tails of
+\cref{fig:wave_shapes} and the dispersive tails of the
+constant-coefficient KdV equation, we can transform our non-dimensional,
+vKdV--Burgers equation \cref{eq:vckdv_burgers} into a
+(constant-coefficient) KdV equation with small perturbations.
+We do so by defining $\nu \coloneqq (3/2) \eta_0/\htil^2$, and
 $\tau \coloneqq \int \ctil \dd{x_1} \epsilon_0/(6\gamma_0)$:
 \begin{equation}
   \pdv{\nu}{\tau}
@@ -1565,14 +1573,15 @@ order, our numerical values for $\abs{P_0}/\epsilon_0 =
 \beta \sqrt{4/(3\epsilon^3)} = \numrange{0.1}{0.3}$ were still smaller
 than unity, so the right-hand terms are weak perturbations to the KdV
 equation.
-
+Here, there are two mechanisms that affect the $\sech^2$ solitary wave
+solution in \cref{eq:pkdvb}.
+The first is the shoaling term which generates a rear shelf, as
+calculated by \citet{miles1979korteweg}.
+The second is the wind-induced Burgers term, which
+\citet{zdyrski2021wind} showed generates a bound dispersive tail.
 Since the wind forcing is weak compared to the nonlinear and dispersive
 terms in \cref{eq:pkdvb}, it perturbs the $\sech^2$ solitary wave and
 puts energy into the dispersive tail portion of the spectrum.
-This is related to the well-known result from inverse scattering
-transform that an initial condition that does not exactly match a
-solitary wave solution of the KdV equation evolves into a train of
-solitary waves and a dispersive tail~\citep[\eg{}][]{mei2005nonlinear}.
 Our aim is to isolate the effect of wind on this dispersive tail.
 
 \begin{figure}
