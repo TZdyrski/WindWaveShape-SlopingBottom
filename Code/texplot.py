@@ -137,7 +137,7 @@ pgf_with_latex = {                      # Setup matplotlib to use latex
         +r'\DeclareMathOperator{\Sk}{Sk}' # Define skewness
         +r'\DeclareMathOperator{\As}{As}' # Define asymmetry
         +r'\DeclareMathOperator{\Fr}{Fr}' # Define Froude number
-        +r'\newcommand{\xpz}{x_{\text{pz}}}' # Define pre-breaking zone
+        +r'\newcommand{\Lpz}{L_{\text{pz}}}' # Define pre-breaking zone
     ,
     }
 

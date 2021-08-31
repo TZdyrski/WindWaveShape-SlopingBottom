@@ -31,7 +31,7 @@
 \newcommand{\tpeak}{t_{\text{peak}}}
 \newcommand{\cpeak}{c_{\text{peak}}}
 
-\newcommand{\xpz}{x_{\text{pz}}}
+\newcommand{\Lpz}{L_{\text{pz}}}
 \newcommand{\cadi}{c_{\text{adi}}}
 
 \newcommand{\fourier}{\mathcal{F}}
@@ -833,7 +833,7 @@ asymptotically for smaller values of $\epsilon_0$.
     slope to $x_{\text{shore}}$, and the pre-breaking point $\xpb$ is
     the location on the wave where $\Fr = \Frpb$, which will be very
     near the wave peak.
-    The pre-breaking zone width $\xpz$ is the distance from $\xpb$ to
+    The pre-breaking zone width $\Lpz$ is the distance from $\xpb$ to
     $x_{\text{shore}}$.
   }\label{fig:break-point-schematic}
 \end{figure}
@@ -845,13 +845,13 @@ To estimate how $\xpb$ changes, we first calculate the shoreline
 $x_{\text{shore}}$ as the location where the bathymetry would intersect
 $z=0$ if it had a constant slope $\beta$ without our shallow plateau
 (\cref{fig:break-point-schematic}).
-Then, we calculate the pre-breaking zone width as $\xpz \coloneqq
+Then, we calculate the pre-breaking zone width as $\Lpz \coloneqq
 \xpb - x_{\text{shore}}$.
 For a given beach slope $\beta$, we will analyze the change in
-pre-breaking zone width relative to the unforced case $\Delta \xpz
-\coloneqq \xpz - \eval{\xpz}_{P=0}$ normalized by the
-unforced pre-breaking zone width $\eval{\xpz}_{P=0}$.
-This global statistic $\Delta \xpz/(\eval{\xpz}_{P=0})$ determines the
+pre-breaking zone width relative to the unforced case $\Delta \Lpz
+\coloneqq \Lpz - \eval{\Lpz}_{P=0}$ normalized by the
+unforced pre-breaking zone width $\eval{\Lpz}_{P=0}$.
+This global statistic $\Delta \Lpz/(\eval{\Lpz}_{P=0})$ determines the
 variance in pre-breaking locations as a fractional change of the
 pre-breaking zone width.
 
@@ -1214,8 +1214,8 @@ affected by the wind speed indicating wind effects on shoaling shape.
   \centering
   \includegraphics{Break-Locations.eps}
   \caption{
-    The fractional change in pre-breaking zone width $\Delta \xpz$
-    compared to the unforced case $\eval{\xpz}_{P=0}$ (\cf{}
+    The fractional change in pre-breaking zone width $\Delta \Lpz$
+    compared to the unforced case $\eval{\Lpz}_{P=0}$ (\cf{}
     \cref{sec:shape_params}) versus the non-dimensional pressure
     magnitude $P/(\rho_w g L_0 \epsilon_0)$.
     The results are shown for beach slopes $\beta =
@@ -1225,11 +1225,11 @@ affected by the wind speed indicating wind effects on shoaling shape.
 \end{figure}
 
 We also investigate the change in the pre-breaking zone width $\Delta
-\xpz$ (\cref{sec:shape_params}) as a function of pressure $P/(\rho_w g
+\Lpz$ (\cref{sec:shape_params}) as a function of pressure $P/(\rho_w g
 L_0 \epsilon_0)$ for four different values of the beach slope
 $\beta$~(\pcref{fig:break_locations}).
-First, $\Delta \xpz$ is linearly related to the pressure magnitude, and
-the wind has a larger effect on $\Delta \xpz$ for smaller beach slopes,
+First, $\Delta \Lpz$ is linearly related to the pressure magnitude, and
+the wind has a larger effect on $\Delta \Lpz$ for smaller beach slopes,
 with $P/(\rho_w g L_0 \epsilon_0) = -0.05$ changing the pre-breaking
 zone width by approximately \SI{5}{\percent} for the smallest slope
 $\beta=0.01$.
@@ -1243,7 +1243,7 @@ fig:snapshots_solitary:f}) than for onshore winds $P>0$
 (\pcref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
 Additionally, we note that for the smallest slope $\beta=0.01$, the
 fractional change in pre-breaking zone width $\Delta
-\xpz/(\eval{\xpz}_{P=0})$ is asymmetric with respect to pressure, with
+\Lpz/(\eval{\Lpz}_{P=0})$ is asymmetric with respect to pressure, with
 offshore $P/(\rho_w g L_0 \epsilon_0) = -0.05$ yielding a
 \SI{23}{\percent} larger change than onshore $P/(\rho_w g L_0
 \epsilon_0) = 0.05$~(\pcref{fig:break_locations}).
@@ -1516,8 +1516,8 @@ height at which the wind speed is measured $z = L/2 = h/\sqrt{3
   \centering
   \includegraphics{Break-Locations-U.eps}
   \caption{
-    The fractional change in pre-breaking zone width $\Delta \xpz$
-    compared to the unforced case $\eval{\xpz}_{U=0}$ (\cf{}
+    The fractional change in pre-breaking zone width $\Delta \Lpz$
+    compared to the unforced case $\eval{\Lpz}_{U=0}$ (\cf{}
     \cref{sec:shape_params}) versus the non-dimensional wind speed
     $U/\sqrt{g h(\xpb)}$ normalized by the local, shallow-water phase
     speed $\sqrt{g h(\xpb)}$ and evaluated at a height of half the
@@ -1531,14 +1531,14 @@ We now re-examine our results regarding the pre-breaking zone width
 h(x)}$ using \cref{eq:wind_speed}.
 In addition to changing the abscissa of the plot
 (\cref{fig:break_locations_U}), we also modify the definition of the
-change in pre-breaking zone width $\Delta \xpz \coloneqq \xpz -
-\eval{\xpz}_{U=0}$ by comparing and normalizing each pre-breaking zone width to
+change in pre-breaking zone width $\Delta \Lpz \coloneqq \Lpz -
+\eval{\Lpz}_{U=0}$ by comparing and normalizing each pre-breaking zone width to
 the $U = 0$ case rather than the $P=0$ case.
 This transformation changes the initially straight lines of
 \cref{fig:break_locations} into approximate pairs of upward- and
-downward-facing $\sqrt{\Delta \xpz}$ curves shifted to the right by one
+downward-facing $\sqrt{\Delta \Lpz}$ curves shifted to the right by one
 unit~(\cref{fig:break_locations_U}).
-Furthermore, we see that $\Delta \xpz$ is now much flatter for onshore
+Furthermore, we see that $\Delta \Lpz$ is now much flatter for onshore
 winds ($U>0$) than for equal magnitude offshore winds ($U<0$).
 This is due to the inflection point of the unforced case ($P=0$) being
 shifted to the right at $U/\sqrt{gh} = 1$.
