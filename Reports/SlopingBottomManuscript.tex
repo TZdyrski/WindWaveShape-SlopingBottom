@@ -68,9 +68,9 @@ relevant in the near shore environment, has rarely been investigated.
 Here, we consider small-amplitude, shallow-water solitary waves
 propagating up a gentle, planar bathymetry forced by a weak,
 Jeffreys-type wind-induced surface pressure.
-We derive a variable-coefficient Korteweg--de Vries--Burgers equation
-governing the surface profile's evolution and solve it numerically using
-a Runge-Kutta third-order finite difference solver.
+We derive a variable-coefficient Korteweg--de Vries--Burgers (vKdV--B)
+equation governing the surface profile's evolution and solve it
+numerically using a Runge-Kutta third-order finite difference solver.
 The simulations run until convective pre-breaking, and we find that
 offshore winds weakly enhance the ratio of pre-breaking height to depth
 as well as pre-breaking slope.
@@ -203,15 +203,16 @@ numerically~\citep[\eg][]{knowles2018shoaling} with solitary wave
 initial conditions becoming deformed and gaining a rear ``shelf'' for
 small enough slopes~\citep[\eg][]{miles1979korteweg}.
 Alternatively, if the flat-bottomed KdV equation is augmented with a
-wind-induced surface pressure forcing, the KdV--Burgers equation
-results~\citep{zdyrski2020wind}.
+wind-induced surface pressure forcing, the KdV--Burgers (KdV--B)
+equation results~\citep{zdyrski2020wind}.
 These waves gain a dispersive tail similar to KdV non-solitary waves,
 but these tails grow continually and change polarity depending on the
 wind direction~\citep{zdyrski2020wind}.
 
 In this work, we begin by applying a wind-induced pressure forcing over a
-sloping bathymetry to derive a vKdV--Burgers equation and determining a
-convective pre-breaking condition in \cref{sec:derivation}.
+sloping bathymetry to derive a vKdV--Burgers equation (KdV--B) and
+determining a convective pre-breaking condition in
+\cref{sec:derivation}.
 We will then solve the resulting vKdV--Burgers equation numerically
 using a third-order Runge-Kutta solver and investigate the changes to
 wave shape and pre-breaking location in \cref{sec:results}.
