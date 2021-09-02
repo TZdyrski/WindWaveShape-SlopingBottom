@@ -1544,27 +1544,20 @@ This is due to the inflection point of the unforced case ($P=0$) being
 shifted to the right at $U/\sqrt{gh} = 1$.
 
 \subsection{Isolating the Effect of Wind}
-Previously, \citet{zdyrski2021wind} demonstrated that wind-forced
-solitary waves on a flat, shallow bottom generate a bound, dispersive,
-and decaying tail.
-The normalized profiles in \cref{fig:wave_shapes} suggest the existence
-of a dispersive tail behind the solitary wave, which we now investigate.
-It is well-known that the constant-coefficient (\ie{} flat-bottom) KdV
-equation has a discrete spectrum composed of $\sech^2$ solitary waves as
-well and continuous spectrum corresponding to dispersive
-waves~\citep[\eg{}][]{newell1985solitons,knickerbocker1985propagation}.
-Indeed, the inverse scattering transform demonstrates that an initial
-condition that does not exactly match a solitary wave solution of the
-KdV equation evolves into a train of solitary waves and a dispersive
-tail~\citep[\eg{}][]{mei2005nonlinear}.
-
-Motivated by the similarity between the dispersive tails of
-\cref{fig:wave_shapes} and the dispersive tails of the
-constant-coefficient KdV equation, we can transform our non-dimensional,
-vKdV--Burgers equation \cref{eq:vckdv_burgers} into a
-constant-coefficient perturbed KdV equation.
-We do so by defining $\nu \coloneqq (3/2) \eta_0/\htil^2$, and
-$\tau \coloneqq \int \ctil \dd{x_1} \epsilon_0/(6\gamma_0)$:
+For no wind ($P=0$), solitary wave shoaling is well-understood to
+generate a rear shelf~\citep{miles1979korteweg}.
+The variation in rear shelf thickness is related to $P$
+(\cref{fig:wave_shapes}) in a manner similar to the wind-generated
+bound, dispersive, and decaying tail for flat-bottom solitary
+waves~\citep{zdyrski2021wind}.
+Recall that the wind-generated tail is analogous to the dispersive tail
+of KdV solutions with non-solitary-wave initial
+conditions~\citep[\eg{}][]{mei2005nonlinear}.
+Both the rear shelf and wind-generated tail can be viewed as weak
+perturbations to the KdV equation by transforming the vKdV--Burgers
+equation \cref{eq:vckdv_burgers} into a constant-coefficient, perturbed
+KdV equation by defining $\nu \coloneqq (3/2) \eta_0/\htil^2$, and $\tau
+\coloneqq \int \ctil \dd{x_1} \epsilon_0/(6\gamma_0)$:
 \begin{equation}
   \pdv{\nu}{\tau}
   + 6 \eta_0 \pdv{\nu}{\xi_+}
@@ -1577,25 +1570,17 @@ $\tau \coloneqq \int \ctil \dd{x_1} \epsilon_0/(6\gamma_0)$:
   \,.
   \label{eq:pkdvb}
 \end{equation}
-Though our derivation assumed all terms in \cref{eq:pkdvb} were the same
-order, our numerical values for $\abs{P_0}/\epsilon_0 =
-\numrange{0}{0.05}$ and $\gamma_0/\epsilon_0 =
-\beta \sqrt{4/(3\epsilon^3)} = \numrange{0.1}{0.3}$ were still smaller
-than unity, so the right-hand terms are weak perturbations to the KdV
-equation.
-When $P_0 = 0$, \cref{eq:pkdvb} reduces to the perturbed KdV equation
+The first term on the right-hand-side (RHS) is the shoaling term which
+leads to the rear shelf~\citep{miles1979korteweg}, and the 2nd term is
+the wind-induced Burgers term~\citep{zdyrski2021wind}.
+With $P_0 = 0$, \cref{eq:pkdvb} reduces to the perturbed KdV equation
 for a gently sloping bottom~\citep[\eg{}][]{newell1985solitons}.
-
-There are two mechanisms that affect the $\sech^2$ solitary wave
-solution in \cref{eq:pkdvb}.
-The first is the shoaling term which generates a rear shelf, as
-calculated by \citet{miles1979korteweg}.
-The second is the wind-induced Burgers term, which
-\citet{zdyrski2021wind} demonstrated generates a bound, dispersive and
-decaying tail.
-Since the wind forcing is weak compared to the nonlinear and dispersive
-terms in \cref{eq:pkdvb}, it perturbs the $\sech^2$ solitary wave and
-continuously generates the tail.
+Although our derivation assumed all terms in \cref{eq:pkdvb} were the
+same order, $\abs{P_0}/\epsilon_0 = \numrange{0}{0.05}$ and
+$\gamma_0/\epsilon_0 = \beta \sqrt{4/(3\epsilon^3)} =
+\numrange{0.1}{0.3}$ were smaller than unity, so the RHS terms are weak
+perturbations to the KdV equation and its $\sech^2$ solitary wave
+solution.
 
 \begin{figure}
   \centering
@@ -1633,9 +1618,9 @@ continuously generates the tail.
   }\label{fig:wave_shape_differences}
 \end{figure}
 
-Our aim is to isolate the effect of wind on this bound, dispersive and
-decaying tail by separating out the $\sech^2$ solitary wave and the
-Miles rear shelf.
+We isolate the effect of wind by separating out the $\sech^2$ solitary
+wave and the Miles rear shelf using the unforced $P=0$ normalized
+profiles to represent shoaling and rear-shelf generation.
 We define a normalized tail $\zeta$ as the difference between forced and
 unforced $P=0$ normalized profiles of \cref{fig:wave_shapes}:
 \begin{equation}
@@ -1717,13 +1702,10 @@ results required an even smaller slope $\gamma_0 =
 The realistic beach slopes $\gamma_0 = \numrange{3e-2}{6e-2}$ we utilized
 are somewhat larger than this adiabatic regime, and the
 $\gamma_0/\epsilon_0$ term in \cref{eq:pkdvb} is not as small as the
-pressure-forcing term.
-So it is possible the shoaling-induced shelf and the $\sech^2$ solitary
-wave have some nonlinear interactions.
-It is for this reason that we chose to subtract off the unforced
-solitary wave and shelf rather than approximate them analytically,
-since we are interested in the wind-induced changes to wave shape
-rather than the previously-studied shoaling-induced changes.
+pressure-forcing term, implying some nonlinear interactions between the
+shoaling-induced shelf and the $\sech^2$ solitary are possible.
+For this reason, we subtracted off the unforced solitary wave and shelf
+rather than approximate them analytically.
 Nevertheless, the pressure forcing $\abs{P_0}/\epsilon_0 =
 \numrange{0}{0.05}$ we used was sufficiently small that
 the weak wind-forcing can be considered to interact linearly,
