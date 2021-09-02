@@ -577,7 +577,7 @@ The backward, constant-coefficient KdV--Burgers equation is ill posed in
 the sense of Hadamard~\citep{hadamard1902problemes}.
 Though it is possible the backward vKdV--Burgers equation is
 also ill posed for certain bathymetries $\htil$, this is irrelevant here
-owing to the finite time it takes the wave to reach the beach.
+owing to the finite time the wave takes takes to reach the beach.
 
 \subsection{\label{sec:ICs}Initial conditions}
 Our initial condition will be the solitary-wave solutions of the
@@ -768,8 +768,8 @@ We employ adaptive time stepping to keep the relative error below
 For all cases, the average time-step is $\Delta t \approx \num{2e-3}$.
 The pressure is initially turned off until the solitary wave is one unit
 (\ie{} a half-width $L_0$) away from the start of the beach slope.
-The pressure is linearly ramped up to its full value over the time it
-takes the wave to cross a full-width $2 L_0$.
+The pressure is linearly ramped up to its full value over the time the
+wave takes to cross a full-width $2 L_0$.
 For numerical stability, we included a biviscosity $\nu_{\text{bi}}
 \partial_x^4 \eta_0$ with $\nu_{\text{bi}} = \num{1e-5}$.
 
@@ -1094,7 +1094,7 @@ as is expected given that $u \propto \eta$ to leading order
 \cref{eq:water_velocity}.
 Finally, the phase speed $\cadi$ (red, \cref{eq:c_adiabatic})
 decreases as the wave shoals which enhances convective pre-breaking,
-though it only varies \SI{3}{\percent} between onshore and offshore
+though $\cadi$ only varies \SI{3}{\percent} between onshore and offshore
 wind.
 Note, in
 \cref{fig:snapshots_solitary_slope_velocity:e,%
@@ -1173,7 +1173,7 @@ location and normalized by the local water depth $h(x)$
 (\pcref{fig:statistics_solitary:b}).
 For all pressures $P$, the solitary wave increases in height, but the
 onshore wind enhances this growth while the offshore wind partially
-suppresses it.
+suppresses the growth.
 Again, this is apparent in the evolution of the maximums
 $\eta(\xpeak)/h_0$ in \cref{fig:snapshots_solitary}, with the peak
 locations $\xpeak$ closely approximated by the $\times$'s marking the
@@ -1289,9 +1289,9 @@ pressure $P$ and shoaling $\beta$ on pre-breaking wave shape by
 normalizing each pre-breaking wave profile $\eta$ by its maximum height
 $\max_x(\eta)$ and aligning the pre-breaking locations
 $\xpb/h_0$~(\pcref{fig:wave_shapes}).
-Each solution is dominated by the $\sech^2$ centered near $x-\xpb=0$,
-which becomes taller and narrower as it shoals as required by energy
-conservation~\citep{miles1979korteweg}.
+Each solution is dominated by the $\sech^2$ wave centered near
+$x-\xpb=0$, which becomes taller and narrower as the wave shoals as
+required by energy conservation~\citep{miles1979korteweg}.
 Furthermore, while the $\sech^2$ component is symmetric in time at a
 fixed location, it becomes slightly deformed when viewed at a fixed time
 as the front face moves slower than the rear face~\citep[\cf
