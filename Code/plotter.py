@@ -4575,6 +4575,39 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
 
     texplot.savefig(fig,save_prefix+'Breaking-Wave-Shape-Difference')
 
+    # Plot thumbnail of beta=0.01
+    data_array = np.empty((1,1),dtype=object)
+    data_array[0] = data_arrays[0]
+    fig = plot_snapshots_template(data_array, norm_by_wavelength=False,
+            show_inflection_points=False,
+            x_coordinate=x_coordinate,
+            wind_arrows=False,
+            ax_title='',
+            ax_xlabel='',
+            ax_ylabel='',
+            plot_bathymetry=False,
+            show_legend=False,
+            sort_lines=False,
+            adjust_ax_lims=False,
+            color_class=color_class,
+            subplot_adjust_params=subplot_adjust_params)
+
+    fig_size_cm = np.array([2.4,2])
+    fig_size_in = fig_size_cm/2.54
+    fig.set_size_inches(fig_size_in)
+
+    # Zoom in on wave
+    for ax in fig.axes:
+        ax.set_xlim([-25,3])
+        ax.axis('off')
+        lines = ax.get_lines()
+        for line in lines:
+            line.set_linestyle('-')
+
+    fig.set_tight_layout({'pad':0.1})
+
+    texplot.savefig(fig,save_prefix+'Breaking-Wave-Shape-Difference-Thumbnail')
+
 def plot_slope_maximums(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Slope-Maximums'
 
