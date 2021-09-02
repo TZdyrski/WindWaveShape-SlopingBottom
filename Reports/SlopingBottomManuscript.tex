@@ -73,8 +73,8 @@ equation governing the surface profile's evolution and solve it
 numerically using a Runge-Kutta third-order finite difference solver.
 The simulations run until convective pre-breaking---a Froude number
 limit appropriate to the order of the vKdV--B.
-We find that offshore winds weakly enhance the ratio of pre-breaking
-height to depth as well as pre-breaking slope.
+Offshore winds weakly enhance the ratio of pre-breaking height to depth
+as well as pre-breaking slope.
 Onshore winds have a strong impact on narrowing the wave peak, and
 wind also modulates the rear shelf formed behind the wave.
 Furthermore, wind strongly affects the width of the pre-breaking zone,
@@ -174,10 +174,11 @@ Furthermore, only \citet{feddersen2005wind} and \citet{odea2021field}
 have investigated the combined influence of wind and shoaling on wave
 shape.
 \Citet{feddersen2005wind} demonstrated that onshore winds enhance the
-shoaling-induced asymmetry while offshore winds reduce it.
-Cross-shore wind stress was weakly correlated to the void aspect ratio
-of strongly-nonlinear, plunging waves with offshore (onshore) wind
-reducing (increasing) the aspect ratio~\citet{odea2021field}.
+shoaling-induced time-asymmetry.
+Cross-shore wind was weakly correlated to the void aspect ratio of
+strongly-nonlinear, plunging waves with offshore (onshore) wind reducing
+(increasing) the aspect ratio~\citep{odea2021field}, although the
+wind-variation was relatively weak.
 Nevertheless, a theoretical description of wind-induced changes to wave
 shoaling (\eg{} wave shape, breaking location, {\etc.}) has not yet been
 developed.
@@ -216,9 +217,9 @@ analogous to a KdV non-solitary-wave initial condition
 Here, we apply a wind-induced pressure forcing over a sloping bathymetry
 to derive a vKdV--Burgers equation and determine a convective
 pre-breaking condition in \cref{sec:derivation}.
-We will then solve the resulting vKdV--Burgers equation numerically
-using a third-order Runge-Kutta solver and investigate the changes to
-wave shape and pre-breaking location in \cref{sec:results}.
+We then solve the resulting vKdV--Burgers equation numerically using a
+third-order Runge-Kutta solver and investigate the changes to wave shape
+and pre-breaking location in \cref{sec:results}.
 Finally, we examine the relationship between pressure and wind speed,
 isolate the effect of wind from the effect of shoaling, and discuss how
 our findings relate to previous laboratory and numerical studies in
@@ -352,9 +353,8 @@ Using primes for non-dimensional variables, we normalize as
   \end{aligned}
   \label{eq:nondim_expressions}
 \end{equation}
-We will later assuming the non-dimensional parameters $\epsilon_0$,
-$\mu_0$, $\gamma_0$ and $P_0$ are small to leverage a perturbative
-analysis.
+We later assume the non-dimensional parameters $\epsilon_0$, $\mu_0$,
+$\gamma_0$ and $P_0$ are small to leverage a perturbative analysis.
 For the constant slope $\beta$ beach profile, the spatial derivative of
 the bathymetry is also small $\partial_{x'} h' = \beta/\sqrt{\mu_0} =
 \gamma_0 \ll 1$ (the factor of $\sqrt{\mu_0}$ comes from the different
@@ -577,7 +577,7 @@ The backward, constant-coefficient KdV--Burgers equation is ill posed in
 the sense of Hadamard~\citep{hadamard1902problemes}.
 Though it is possible the backward vKdV--Burgers equation is
 also ill posed for certain bathymetries $\htil$, this is irrelevant here
-owing to the finite time it takes the wave to reach the beach.
+owing to the finite time the wave takes takes to reach the beach.
 
 \subsection{\label{sec:ICs}Initial conditions}
 Our initial condition will be the solitary-wave solutions of the
@@ -659,9 +659,9 @@ approximation.
 We now derive the wave velocity profile $u(x,z,t) = \grad \phi$ by
 modifying the example of \citet{brun2018convective} to include sloping
 bathymetry and pressure forcing.
-We begin by combining the vKdV--Burgers equation
-\cref{eq:vckdvb_lab_frame} and kinematic boundary condition
-\cref{eq:kinematic_bc_varphi} to eliminate $\partial_t \eta$ and yield
+Combining the vKdV--Burgers equation \cref{eq:vckdvb_lab_frame} and
+kinematic boundary condition \cref{eq:kinematic_bc_varphi} eliminates
+$\partial_t \eta$ yielding
 \begin{equation}
   \begin{split}
   & \ctil^2 \pdv[2]{\varphi}{x}
@@ -768,8 +768,8 @@ We employ adaptive time stepping to keep the relative error below
 For all cases, the average time-step is $\Delta t \approx \num{2e-3}$.
 The pressure is initially turned off until the solitary wave is one unit
 (\ie{} a half-width $L_0$) away from the start of the beach slope.
-The pressure is linearly ramped up to its full value over the time it
-takes the wave to cross a full-width $2 L_0$.
+The pressure is linearly ramped up to its full value over the time the
+wave takes to cross a full-width $2 L_0$.
 For numerical stability, we included a biviscosity $\nu_{\text{bi}}
 \partial_x^4 \eta_0$ with $\nu_{\text{bi}} = \num{1e-5}$.
 
@@ -807,9 +807,9 @@ Therefore, solutions for waves with different initial heights
 $\epsilon_0$ can be generated from our solutions to the vKdV--Burgers
 equation in the lab frame \cref{eq:vckdvb_lab_frame} by scaling the
 height, boosting and adjusting $\gamma_0$.
-We also note that the asymptotic expansion assumed $P_0 \sim
-\epsilon_0$, or $P/(\rho_w g L_0 \epsilon_0) \sim 1$, but the pressure
-values we are using (\cref{tab:parameters}) are smaller than unity.
+Note, the asymptotic expansion assumed $P_0 \sim \epsilon_0$, or
+$P/(\rho_w g L_0 \epsilon_0) \sim 1$, but the pressure values we are
+using (\cref{tab:parameters}) are smaller than unity.
 Nevertheless, multiple-scale expansions are often accurate outside their
 parameters' validity ranges, and this constraint would be satisfied
 asymptotically for smaller values of $\epsilon_0$.
@@ -948,7 +948,7 @@ the wave profile $\eta/h_0$, normalized by the initial depth $h_0$, at
 three different times $t$ (\cref{fig:snapshots_solitary}) corresponding
 to when the solitary wave first feels the slope ($t=0$), the time of
 pre-breaking ($t=\tpb$) and half-way between ($t=\tpb/2$).
-We note that these $t=0$ wave profiles (purple in
+Note that these $t=0$ wave profiles (purple in
 \cref{fig:snapshots_solitary}) are nearly identical to the
 $\sech^2(x/L_0)$ initial condition \cref{eq:initial_condition} since the
 waves have only propagated over a flat bottom
@@ -1094,7 +1094,7 @@ as is expected given that $u \propto \eta$ to leading order
 \cref{eq:water_velocity}.
 Finally, the phase speed $\cadi$ (red, \cref{eq:c_adiabatic})
 decreases as the wave shoals which enhances convective pre-breaking,
-though it only varies \SI{3}{\percent} between onshore and offshore
+though $\cadi$ only varies \SI{3}{\percent} between onshore and offshore
 wind.
 Note, in
 \cref{fig:snapshots_solitary_slope_velocity:e,%
@@ -1173,7 +1173,7 @@ location and normalized by the local water depth $h(x)$
 (\pcref{fig:statistics_solitary:b}).
 For all pressures $P$, the solitary wave increases in height, but the
 onshore wind enhances this growth while the offshore wind partially
-suppresses it.
+suppresses the growth.
 Again, this is apparent in the evolution of the maximums
 $\eta(\xpeak)/h_0$ in \cref{fig:snapshots_solitary}, with the peak
 locations $\xpeak$ closely approximated by the $\times$'s marking the
@@ -1289,9 +1289,9 @@ pressure $P$ and shoaling $\beta$ on pre-breaking wave shape by
 normalizing each pre-breaking wave profile $\eta$ by its maximum height
 $\max_x(\eta)$ and aligning the pre-breaking locations
 $\xpb/h_0$~(\pcref{fig:wave_shapes}).
-Each solution is dominated by the $\sech^2$ centered near $x-\xpb=0$,
-which becomes taller and narrower as it shoals as required by energy
-conservation~\citep{miles1979korteweg}.
+Each solution is dominated by the $\sech^2$ wave centered near
+$x-\xpb=0$, which becomes taller and narrower as the wave shoals as
+required by energy conservation~\citep{miles1979korteweg}.
 Furthermore, while the $\sech^2$ component is symmetric in time at a
 fixed location, it becomes slightly deformed when viewed at a fixed time
 as the front face moves slower than the rear face~\citep[\cf
@@ -1543,28 +1543,22 @@ winds ($U>0$) than for equal magnitude offshore winds ($U<0$).
 This is due to the inflection point of the unforced case ($P=0$) being
 shifted to the right at $U/\sqrt{gh} = 1$.
 
-\subsection{Wind's Effect on the Bound, Dispersive and Decaying Tail}
-Previously, \citet{zdyrski2021wind} demonstrated that wind-forced
-solitary waves on a flat, shallow bottom generate a bound, dispersive,
-and decaying tail.
-The normalized profiles in \cref{fig:wave_shapes} suggest the existence
-of a dispersive tail behind the solitary wave, which we now investigate.
-It is well-known that the constant-coefficient (\ie{} flat-bottom) KdV
-equation has a discrete spectrum composed of $\sech^2$ solitary waves as
-well and continuous spectrum corresponding to dispersive
-waves~\citep[\eg{}][]{newell1985solitons,knickerbocker1985propagation}.
-Indeed, the inverse scattering transform demonstrates that an initial
-condition that does not exactly match a solitary wave solution of the
-KdV equation evolves into a train of solitary waves and a dispersive
-tail~\citep[\eg{}][]{mei2005nonlinear}.
-
-Motivated by the similarity between the dispersive tails of
-\cref{fig:wave_shapes} and the dispersive tails of the
-constant-coefficient KdV equation, we can transform our non-dimensional,
-vKdV--Burgers equation \cref{eq:vckdv_burgers} into a
-constant-coefficient perturbed KdV equation.
-We do so by defining $\nu \coloneqq (3/2) \eta_0/\htil^2$, and
-$\tau \coloneqq \int \ctil \dd{x_1} \epsilon_0/(6\gamma_0)$:
+\subsection{Isolating the Effect of Wind}
+For no wind ($P=0$), solitary wave shoaling is well-understood to
+generate a rear shelf~\citep{miles1979korteweg}.
+The variation in the rear shelf's thickness with
+$P$~(\cref{fig:wave_shapes}) is reminiscent of the variability in the
+wind-generated bound, dispersive, and decaying tails of flat-bottom
+solitary waves~\citep{zdyrski2021wind}.
+Additionally, \citet{zdyrski2021wind} showed that flat-bottom,
+wind-generated tails are analogous to the dispersive tails of KdV
+solutions with non-solitary-wave initial
+conditions~\citep[\eg{}][]{mei2005nonlinear}.
+Both the rear shelf and wind-generated tail can be viewed as weak
+perturbations to the KdV equation by transforming the vKdV--Burgers
+equation \cref{eq:vckdv_burgers} into a constant-coefficient, perturbed
+KdV equation by defining $\nu \coloneqq (3/2) \eta_0/\htil^2$, and $\tau
+\coloneqq \int \ctil \dd{x_1} \epsilon_0/(6\gamma_0)$:
 \begin{equation}
   \pdv{\nu}{\tau}
   + 6 \eta_0 \pdv{\nu}{\xi_+}
@@ -1577,25 +1571,17 @@ $\tau \coloneqq \int \ctil \dd{x_1} \epsilon_0/(6\gamma_0)$:
   \,.
   \label{eq:pkdvb}
 \end{equation}
-Though our derivation assumed all terms in \cref{eq:pkdvb} were the same
-order, our numerical values for $\abs{P_0}/\epsilon_0 =
-\numrange{0}{0.05}$ and $\gamma_0/\epsilon_0 =
-\beta \sqrt{4/(3\epsilon^3)} = \numrange{0.1}{0.3}$ were still smaller
-than unity, so the right-hand terms are weak perturbations to the KdV
-equation.
-When $P_0 = 0$, \cref{eq:pkdvb} reduces to the perturbed KdV equation
+The first term on the right-hand-side (RHS) is the shoaling term which
+leads to the rear shelf~\citep{miles1979korteweg}, and the second term is
+the wind-induced Burgers term~\citep{zdyrski2021wind}.
+With $P_0 = 0$, \cref{eq:pkdvb} reduces to the perturbed KdV equation
 for a gently sloping bottom~\citep[\eg{}][]{newell1985solitons}.
-
-There are two mechanisms that affect the $\sech^2$ solitary wave
-solution in \cref{eq:pkdvb}.
-The first is the shoaling term which generates a rear shelf, as
-calculated by \citet{miles1979korteweg}.
-The second is the wind-induced Burgers term, which
-\citet{zdyrski2021wind} demonstrated generates a bound, dispersive and
-decaying tail.
-Since the wind forcing is weak compared to the nonlinear and dispersive
-terms in \cref{eq:pkdvb}, it perturbs the $\sech^2$ solitary wave and
-continuously generates the tail.
+Although our derivation assumed all terms in \cref{eq:pkdvb} were the
+same order, $\abs{P_0}/\epsilon_0 = \numrange{0}{0.05}$ and
+$\gamma_0/\epsilon_0 = \beta \sqrt{4/(3\epsilon^3)} =
+\numrange{0.1}{0.3}$ were smaller than unity, so the RHS terms are weak
+perturbations to the KdV equation and its $\sech^2$ solitary-wave
+solution.
 
 \begin{figure}
   \centering
@@ -1633,11 +1619,11 @@ continuously generates the tail.
   }\label{fig:wave_shape_differences}
 \end{figure}
 
-Our aim is to isolate the effect of wind on this bound, dispersive and
-decaying tail by separating out the $\sech^2$ solitary wave and the
-Miles rear shelf.
-We define a normalized tail $\zeta$ as the difference between forced and
-unforced $P=0$ normalized profiles of \cref{fig:wave_shapes}:
+We isolate the effect of wind by separating out the $\sech^2$ solitary
+wave and the Miles rear shelf using the unforced $P=0$ normalized
+profiles to represent shoaling and rear-shelf generation.
+We define a normalized tail $\zeta$ as the difference between the forced
+and unforced $P=0$ normalized profiles of \cref{fig:wave_shapes}:
 \begin{equation}
   \zeta \coloneqq \frac{\eta}{\max_x(\eta)} -
     \eval{\pqty{\frac{\eta}{\max_x(\eta)}}}_{P=0} \,.
@@ -1663,13 +1649,13 @@ tails $\zeta$ in \cref{fig:wave_shape_differences}.
 We show the normalized tail $\zeta$ versus $(x-\xpb)/L$ for different
 pressure $P$ and bottom slope $\beta$ in
 \cref{fig:wave_shape_differences}.
-First we observe that increasing the pressure magnitude $\abs{P}$
-increases the tail's amplitude and wavelength.
+First, increasing the pressure magnitude $\abs{P}$ increases the tail's
+amplitude and wavelength.
 For example, the wavelength with $\beta=0.01$ is approximately $5 L$ for
 $P/(\rho_w g L_0 \epsilon_0) = -0.025$ and $7.5 L$ for
-$P/(\rho_w g L_0 \epsilon_0) -0.05$.
+$P/(\rho_w g L_0 \epsilon_0) = -0.05$.
 This amplitude increase is expected, as higher pressures put more energy
-into the tail, causing it to grow.
+into the tail, causing growth.
 Additionally, increasing the bottom slope $\beta$ decreases the shelf's
 width and the tail's amplitude without noticeably changing its wavelength.
 We can explain the narrower shelf and smaller amplitude by recognizing
@@ -1687,10 +1673,10 @@ $(x-\xpb)/L \approx 2$ of the same polarity as the rear shelf
 (\cref{fig:wave_shape_differences}), similar to the flat-bottom results
 of \citet{zdyrski2021wind}.
 
-Hence, the full, numerically-calculated wave profiles
-(\cref{fig:wave_shapes}) are a superposition of the $\sech^2$ solitary
-wave, Miles' shelf~\citep{miles1979korteweg} and a wind-induced bound,
-dispersive and decaying tail~\citep{zdyrski2021wind}.
+Hence, the numerically-calculated wave profiles (\cref{fig:wave_shapes})
+are a superposition of the $\sech^2$ solitary wave, Miles'
+shelf~\citep{miles1979korteweg} and a wind-induced bound, dispersive and
+decaying tail~\citep{zdyrski2021wind}.
 Furthermore, this decomposition of the full wave enables us to
 understand the effects of wind and shoaling from previously studies.
 The $\sech^2$ solitary wave grows and narrows due to wave
@@ -1708,7 +1694,7 @@ wave~\citep{zdyrski2021wind}.
 This decomposition relies on the assumption that the tail and shelf are
 both small compared to the solitary wave and do not influence each other
 or the solitary wave.
-This is only possible when the wind-forcing $P$ is weak and the
+This is only possible when the wind-forcing $P_0$ is weak and the
 bathymetric slope $\beta$ is small.
 \Citet{miles1979korteweg} analyzed a vKdV equation requiring the same
 weak-slope assumption $\gamma_0 \sim \epsilon_0$, though his adiabatic
@@ -1717,13 +1703,10 @@ results required an even smaller slope $\gamma_0 =
 The realistic beach slopes $\gamma_0 = \numrange{3e-2}{6e-2}$ we utilized
 are somewhat larger than this adiabatic regime, and the
 $\gamma_0/\epsilon_0$ term in \cref{eq:pkdvb} is not as small as the
-pressure-forcing term.
-So it is possible the shoaling-induced shelf and the $\sech^2$ solitary
-wave have some nonlinear interactions.
-It is for this reason that we chose to subtract off the unforced
-solitary wave and shelf rather than approximate them analytically,
-since we are interested in the wind-induced changes to wave shape
-rather than the previously-studied shoaling-induced changes.
+pressure-forcing term, implying some nonlinear interactions between the
+shoaling-induced shelf and the $\sech^2$ solitary are possible.
+For this reason, we subtracted off the unforced solitary wave and shelf
+rather than approximate them analytically.
 Nevertheless, the pressure forcing $\abs{P_0}/\epsilon_0 =
 \numrange{0}{0.05}$ we used was sufficiently small that
 the weak wind-forcing can be considered to interact linearly,
