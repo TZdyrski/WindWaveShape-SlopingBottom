@@ -86,7 +86,7 @@ Finally, we isolate the wind's effect by comparing the wave profiles to
 the unforced case.
 This reveals that the numerical results are approximately a
 superposition of a solitary wave, a shoaling-induced shelf and a
-wind-induced, bound, dispersive and decaying tail.
+wind-induced, bound, dispersive, and decaying tail.
 \end{abstract}
 
 \keywords{surface gravity waves, wind-wave interactions, solitary waves}
@@ -210,7 +210,7 @@ Alternatively, if the flat-bottomed KdV equation is augmented with a
 wind-induced surface pressure forcing, the KdV--Burgers (KdV--B)
 equation results~\citep{zdyrski2020wind}.
 Wind in the KdV--B equation induces a solitary-wave initial condition to
-continuously generate a bound, dispersive and decaying tail with
+continuously generate a bound, dispersive, and decaying tail with
 polarity depending on the wind direction~\citep{zdyrski2020wind},
 analogous to a KdV non-solitary-wave initial condition
 \citep[\eg][]{newell1985solitons}.
@@ -231,14 +231,14 @@ model setup}
 \subsection{Governing equations}
 \noindent
 We derive a vKdV--Burgers equation for wind-forced shoaling waves by
-considering incompressible, irrotational, inviscid flows and neglecting
+considering incompressible, irrotational, inviscid flows, and neglecting
 surface tension.
 We restrict our attention to planar, two-dimensional waves propagating
 in the $+x$-direction.
 Additionally, we choose the $+z$-direction to be vertically upwards with
 the $z = 0$ datum at the mean water level and impose a bottom bathymetry
 at $z = -h(x)$.
-The standard incompressibility, bottom boundary, kinematic boundary
+The standard incompressibility, bottom boundary, kinematic boundary,
 and dynamic boundary conditions are
 \begin{alignat}{2}
   0 &= \pdv[2]{\phi}{x} + \pdv[2]{\phi}{z} &&\qq{on}
@@ -255,7 +255,7 @@ and dynamic boundary conditions are
 We have introduced the wave profile $\eta(x,t)$, the
 velocity potential $\phi(x,z,t)$ derived from the water velocity $\vec{u} =
 \grad{\phi}$, the surface pressure $p(x,t)$, the gravitational
-acceleration $g$ and the water density $\rho_w$ which is much larger
+acceleration $g$, and the water density $\rho_w$ which is much larger
 than the air density $\rho_a \approx \num{1.225e-3} \rho_w$.
 Additionally, we removed the Bernoulli constant from the dynamic
 boundary condition  by using the $\phi$ gauge freedom.
@@ -355,7 +355,7 @@ Using primes for non-dimensional variables, we normalize as
   \label{eq:nondim_expressions}
 \end{equation}
 We later assume the non-dimensional parameters $\epsilon_0$, $\mu_0$,
-$\gamma_0$ and $P_0$ are small to leverage a perturbative analysis.
+$\gamma_0$, and $P_0$ are small to leverage a perturbative analysis.
 For the constant slope $\beta$ beach profile, the spatial derivative of
 the bathymetry is also small $\partial_{x'} h' = \beta/\sqrt{\mu_0} =
 \gamma_0 \ll 1$ (the factor of $\sqrt{\mu_0}$ comes from the different
@@ -701,8 +701,8 @@ Assuming an ansatz
 \end{align}
 we insert \cref{eq:varphi_expr_dx1,eq:varphi_expr_dx2} into
 \cref{eq:vckdvb_and_kinematic}, drop terms of $\order{\epsilon^2}$ and
-solve for $A$, $B$, $C$ and $D$ by using the independence of
-$\epsilon_0$, $\gamma_0$, $\mu_0$ and $P_0$:
+solve for $A$, $B$, $C$, and $D$ by using the independence of
+$\epsilon_0$, $\gamma_0$, $\mu_0$, and $P_0$:
 \begin{equation}
   A = -\frac{1}{4 \ctil^3} \eta^2
   \,, \qquad
@@ -715,7 +715,7 @@ $\epsilon_0$, $\gamma_0$, $\mu_0$ and $P_0$:
   \tag{\theequation\textit{a--d}}
 \end{equation}
 Note that $A$ represents the nonlinear contribution, $B$ the effect of
-shoaling, $C$ the dispersive effect and $D$ the pressure forcing.
+shoaling, $C$ the dispersive effect, and $D$ the pressure forcing.
 Finally, the Taylor expansion of $\phi(x,z)$ \cref{eq:phi_expansion}
 gives the fluid velocity at the surface $u(x,t, z=\epsilon_0 \eta) =
 \partial_x \phi$ as
@@ -910,7 +910,7 @@ for easier comparison to experiments and observations.
     onshore $P>0$,
     (\labelcref{sub@fig:snapshots_solitary:c,%
     sub@fig:snapshots_solitary:d})
-    unforced $P = 0$
+    unforced $P = 0$,
     and
     (\labelcref{sub@fig:snapshots_solitary:e,%
     sub@fig:snapshots_solitary:f})
@@ -959,7 +959,7 @@ Halfway to pre-breaking ($t=\tpb/2$, blue), the solitary wave has grown
 through shoaling with a steeper front face ($+x$ side) and increased
 asymmetry for all $P$ and $\beta$.
 At the time of pre-breaking ($t=\tpb$, green) the solitary wave has
-increased in height, steepened and gained a substantial rear shelf
+increased in height, steepened, and gained a substantial rear shelf
 for all $P$ and $\beta$.
 The generation of rear shelves by shoaling solitary waves like those in
 \cref{fig:snapshots_solitary} was first calculated by
@@ -1014,7 +1014,7 @@ more gently sloping rear shelf.
     sub@fig:snapshots_solitary_slope_velocity:d})
     slope $\partial \eta/\partial x$
     (\labelcref{sub@fig:snapshots_solitary_slope_velocity:e,%
-    sub@fig:snapshots_solitary_slope_velocity:f})
+    sub@fig:snapshots_solitary_slope_velocity:f}),
     and non-dimensional wave velocity profile $u/\sqrt{g h_0}$
     under
     (\labelcref{sub@fig:snapshots_solitary_slope_velocity:a,%
@@ -1031,7 +1031,7 @@ more gently sloping rear shelf.
     planar bathymetry.
     Values are shown versus non-dimensional distance $x/h_0$ for
     $\epsilon_0=0.2$, $\mu_0 = 0.15$, $\abs{P /(\rho_w g L_0 \epsilon_0)} =
-    0.05$, $\beta=0.015$ and non-dimensional times $t \sqrt{gh}/L_0$
+    0.05$, $\beta=0.015$, and non-dimensional times $t \sqrt{gh}/L_0$
     indicated in the legends.
     The red lines in (\labelcref{sub@fig:snapshots_solitary_slope_velocity:e,%
     sub@fig:snapshots_solitary_slope_velocity:f})
@@ -1129,7 +1129,7 @@ width with wind}
     maximum height normalized by the local water depth
     $\max_t(\eta)/h(x)$,
     (\labelcref{sub@fig:statistics_solitary:c})
-    maximum slope $\max_t(\abs{\partial \eta/\partial x})$
+    maximum slope $\max_t(\abs{\partial \eta/\partial x})$,
     and
     (\labelcref{sub@fig:statistics_solitary:d})
     full width at half maximum normalized by the local water depth
@@ -1137,9 +1137,9 @@ width with wind}
     are displayed at each location along the
     (\labelcref{sub@fig:statistics_solitary:g})
     planar bathymetry.
-    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$, $\beta=0.015$
-    and pressure magnitude $\abs{P /(\rho_w g L_0 \epsilon_0)}$ up to
-    $0.05$, as indicated in the legend.
+    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$,
+    $\beta=0.015$, and pressure magnitude $\abs{P /(\rho_w g L_0
+    \epsilon_0)}$ up to $0.05$, as indicated in the legend.
     The solid black line is the unforced case, $P = 0$.
     The light gray line on (\labelcref{sub@fig:statistics_solitary:a})
     represents the convective pre-breaking Froude number
@@ -1148,7 +1148,7 @@ width with wind}
 \end{figure}
 
 Building on the previous qualitative descriptions of the wave
-profile, slope and wave velocity profile, we also quantify the change
+profile, slope, and wave velocity profile, we also quantify the change
 in the shoaling wave's shape parameters for onshore and offshore
 $P$~(\cref{fig:statistics_solitary}).
 First, we consider the maximum Froude number $\max_t(\Fr)$ as a function
@@ -1190,7 +1190,7 @@ front face's slope (\pcref{fig:snapshots_solitary_slope_velocity:c,%
 fig:snapshots_solitary_slope_velocity:d}).
 Like the relative height (\pcref{fig:statistics_solitary:b}), the
 steepness is enhanced by onshore wind $P>0$, suppressed for offshore
-wind $P<0$ and approaches nearly the same pre-breaking value of
+wind $P<0$, and approaches nearly the same pre-breaking value of
 \num{0.14} for all wind speeds, being only \SI{1}{\percent} larger for
 offshore
 winds than onshore winds.
@@ -1271,11 +1271,11 @@ and shoaling}
     and the
     (\labelcref{sub@fig:wave_shapes:b,sub@fig:wave_shapes:c})
     bottom slope $\beta$, as indicated in the legend.
-    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$ and
+    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$, and
     (\labelcref{sub@fig:wave_shapes:a})
     slope $\beta = 0.015$,
     (\labelcref{sub@fig:wave_shapes:b})
-    onshore $P / (\rho_w g L_0 \epsilon_0) = 0.05$
+    onshore $P / (\rho_w g L_0 \epsilon_0) = 0.05$,
     or
     (\labelcref{sub@fig:wave_shapes:c})
     offshore $P / (\rho_w g L_0 \epsilon_0) = -0.05$
@@ -1603,7 +1603,7 @@ solution.
     $0.02$,
     (\labelcref{sub@fig:wave_shape_differences:d})
     and $0.025$.
-    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$ and
+    Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$, and
     pressure magnitude $\abs{P /(\rho_w g L_0 \epsilon_0)}$ up to
     $0.05$, as indicated in the legend.
     The solid black line is the unforced case, $P = 0$, and is zero by
@@ -1668,8 +1668,8 @@ of \citet{zdyrski2021wind}.
 
 Hence, the numerically-calculated wave profiles (\cref{fig:wave_shapes})
 are a superposition of the $\sech^2$ solitary wave, Miles'
-shelf~\citep{miles1979korteweg} and a wind-induced bound, dispersive and
-decaying tail~\citep{zdyrski2021wind}.
+shelf~\citep{miles1979korteweg}, and a wind-induced bound, dispersive,
+and decaying tail~\citep{zdyrski2021wind}.
 Furthermore, this decomposition of the full wave enables us to
 understand the effects of wind and shoaling from previously studies.
 The $\sech^2$ solitary wave grows and narrows due to wave
@@ -1680,7 +1680,7 @@ The shelf's absence from the normalized tails in
 \cref{fig:wave_shape_differences} implies its shape is largely unchanged
 by the wind, and its amplitude for a given bottom slope $\beta$ is
 approximately proportional to the $\sech^2$ solitary wave.
-And finally, the amplitude and wavelength of the bound, dispersive and
+And finally, the amplitude and wavelength of the bound, dispersive, and
 decaying tail grow with the $\sech^2$ solitary
 wave~\citep{zdyrski2021wind}.
 
@@ -1759,7 +1759,7 @@ numerical
 results~\citep{douglass1990influence,king1996changes,xie2014numerical},
 and the quantitative mismatch can be partly explained by the different
 non-dimensional parameters.
-\Citet{douglass1990influence}, \citet{xie2014numerical} and
+\Citet{douglass1990influence}, \citet{xie2014numerical}, and
 \citet{xie2017numerical} all used larger initial waves ($\epsilon_0
 \approx 0.3$), so nonlinear effects were likely more important.
 All of the laboratory and numerical experiments discussed also used
@@ -1781,7 +1781,7 @@ not been extensively studied.
 Utilizing a Jeffreys-type wind-induced surface pressure, we defined four
 non-dimensional parameters that controlled our system: the initial wave
 height $\epsilon_0$, the inverse wavelength squared $\mu_0$, the
-pressure strength $P_0$ and the wave width-to-beach width ratio $\gamma_0$.
+pressure strength $P_0$, and the wave width-to-beach width ratio $\gamma_0$.
 We leveraged these small parameters to reduce the forced,
 variable-bathymetry Boussinesq equations to a variable-coefficient
 Korteweg--de Vries--Burgers equation for the wave profile $\eta$.
@@ -1802,7 +1802,7 @@ the wave is relatively unchanged and matches an unforced solitary wave,
 while the rear shelf is strongly affected by wind speed and bottom
 slope.
 We isolated the effect of wind from the effect of shoaling and revealed
-a bound, dispersive and decaying tail similar to wind-induced tails on
+a bound, dispersive, and decaying tail similar to wind-induced tails on
 flat bottoms.
 By leveraging the relationship between surface pressure $P$ and wind
 speed $U$, we directly compared our results to existing experimental and
