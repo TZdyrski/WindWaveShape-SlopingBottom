@@ -1,4 +1,4 @@
-\documentclass{jfm}
+\documentclass{revtex4-2}
 
 % Compilation
 \usepackage{silence} % Silence latex compiler warnings
@@ -71,15 +71,18 @@
 % Replace epsilon with varepsilon
 \renewcommand*{\epsilon}{\varepsilon}
 
-%% Use \thalf and \squart commands from JFM class
-%\newcommand\squart{\ensuremath{{\textstyle\frac{1}{4}}}}
-%\newcommand\thalf{\ensuremath{{\textstyle\frac{1}{2}}}}
-
-\title{Wind-Induced Changes to Surface Gravity Wave Shape in Shallow Water}
-
-\author{Thomas J. Zdyrski \and Falk Feddersen}
+% Use \thalf and \squart commands from JFM class
+\newcommand\squart{\ensuremath{{\textstyle\frac{1}{4}}}}
+\newcommand\thalf{\ensuremath{{\textstyle\frac{1}{2}}}}
 
 \begin{document}
+
+\title{Wind-induced changes to shoaling surface gravity wave shape}
+
+\author{Thomas \href{https://orcid.org/0000-0003-3039-172X}{Zdyrski}}
+\author{Falk \href{https://orcid.org/0000-0002-5488-9074}{Feddersen}}
+
+\affiliation{Scripps Institution of Oceanography, UCSD, La Jolla, CA 92092-0209, USA}
 
 \maketitle
 
@@ -1631,7 +1634,6 @@ integrate from $x=-\infty$ to $x=1/\gamma \approx \infty$, we find
 \end{equation}
 
 % Bibliography
-\bibliographystyle{jfm}
 \bibliography{references}
 
 \end{document}

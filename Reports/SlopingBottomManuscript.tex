@@ -1,4 +1,4 @@
-\documentclass{jfm}
+\documentclass[prfluids]{revtex4-2}
 
 % Compilation
 \usepackage{silence} % Silence latex compiler warnings
@@ -48,20 +48,16 @@
 % Turn on line numbers
 %\linenumbers
 
-\shorttitle{Wind-induced shoaling wave shape changes}
-\shortauthor{T.\ Zdyrski  and F.\ Feddersen}
+\begin{document}
 
 \title{Wind-induced changes to shoaling surface gravity wave shape}
 
-\author{Thomas \href{https://orcid.org/0000-0003-3039-172X}{Zdyrski}\aff{1}
-  \corresp{\email{tzdyrski@uscd.edu}},
-  \and Falk \href{https://orcid.org/0000-0002-5488-9074}{Feddersen}\aff{1}}
+\author{Thomas \href{https://orcid.org/0000-0003-3039-172X}{Zdyrski}}
+\author{Falk \href{https://orcid.org/0000-0002-5488-9074}{Feddersen}}
 
-\affiliation{\aff{1}Scripps Institution of Oceanography, UCSD, La Jolla, CA 92092-0209, USA}
+\affiliation{Scripps Institution of Oceanography, UCSD, La Jolla, CA 92092-0209, USA}
 
-\begin{document}
-
-\maketitle
+\date{01 Jan. 2022}
 
 \begin{abstract}
 Unforced shoaling waves experience growth and changes to wave shape.
@@ -94,6 +90,8 @@ wind-induced, bound, dispersive and decaying tail.
 \end{abstract}
 
 \keywords{surface gravity waves, wind-wave interactions, solitary waves}
+
+\maketitle
 
 \section{Introduction}
 \noindent
@@ -278,7 +276,7 @@ equation was discussed in \citet{zdyrski2021wind}.
 \begin{figure}
   \centering
   \includestandalone[mode=image|tex]{TikzFigures/Schematic}
-  \caption{
+  \caption{(Color online)
     Schematic showing the (periodic) simulation domain and relevant
     length scales.
     The blue line represents the water surface and wave profile $\eta$,
@@ -755,7 +753,7 @@ with $u(x,t)$ given by \cref{eq:water_velocity}, and
     $\abs{P / (\rho_w g L_0 \epsilon_0)}$ & 0.00625, 0.0125, 0.025, 0.05 \\
     $\beta$ & 0.01, 0.015, 0.02, 0.025
   \end{tabular}
-  \caption{
+  \caption{(Color online)
     Range of non-dimensional parameters simulated.
   }\label{tab:parameters}
 \end{table}
@@ -821,7 +819,7 @@ asymptotically for smaller values of $\epsilon_0$.
 \begin{figure}
   \centering
   \includestandalone[mode=image|tex]{TikzFigures/Break-Point-Schematic}
-  \caption{
+  \caption{(Color online)
     Schematic showing the definition of the pre-breaking zone and shore
     locations.
     The blue line represents the water surface and wave profile $\eta$
@@ -905,7 +903,7 @@ for easier comparison to experiments and observations.
     \phantomsubcaption{}\label{fig:snapshots_solitary:h}
   }
   \includegraphics{Snapshots-Positive-Negative-Production.eps}
-  \caption{
+  \caption{(Color online)
     Shoaling solitary-wave $\eta$ evolution under
     (\labelcref{sub@fig:snapshots_solitary:a,%
     sub@fig:snapshots_solitary:b})
@@ -1007,7 +1005,7 @@ more gently sloping rear shelf.
     \phantomsubcaption{}\label{fig:snapshots_solitary_slope_velocity:h}
   }
   \includegraphics{Snapshots-Positive-Negative-Slope-Velocity.eps}
-  \caption{
+  \caption{(Color online)
     Shoaling solitary-wave
     (\labelcref{sub@fig:snapshots_solitary_slope_velocity:a,%
     sub@fig:snapshots_solitary_slope_velocity:b})
@@ -1121,7 +1119,7 @@ width with wind}
     \phantomsubcaption{}\label{fig:statistics_solitary:g}
   }
   \includegraphics{Skew-Asymm-Production.eps}
-  \caption{
+  \caption{(Color online)
     Shoaling solitary-wave shape statistics under onshore and offshore
     pressure forcing versus non-dimensional distance $x/h_0$.
     The
@@ -1216,7 +1214,7 @@ affected by the wind speed indicating wind effects on shoaling shape.
 \begin{figure}
   \centering
   \includegraphics{Break-Locations.eps}
-  \caption{
+  \caption{(Color online)
     The fractional change in pre-breaking zone width $\Delta \Lpz$
     compared to the unforced case $\eval{\Lpz}_{P=0}$ (\cf{}
     \cref{sec:shape_params}) versus the non-dimensional pressure
@@ -1262,7 +1260,7 @@ and shoaling}
     \phantomsubcaption{}\label{fig:wave_shapes:c}
   }
   \includegraphics{Breaking-Wave-Shape.eps}
-  \caption{
+  \caption{(Color online)
     Pre-breaking wave profile $\eta/\max_x(\eta)$
     normalized by the maximum height versus non-dimensional position
     $(x-\xpb)/h_0$ relative to the pre-breaking location $\xpb$.
@@ -1507,7 +1505,7 @@ height at which the wind speed is measured $z = L/2 = h/\sqrt{3
 \begin{figure}
   \centering
   \includegraphics{Break-Locations-U.eps}
-  \caption{
+  \caption{(Color online)
     The fractional change in pre-breaking zone width $\Delta \Lpz$
     compared to the unforced case $\eval{\Lpz}_{U=0}$ (\cf{}
     \cref{sec:shape_params}) versus the non-dimensional wind speed
@@ -1587,7 +1585,7 @@ solution.
     \phantomsubcaption{}\label{fig:wave_shape_differences:d}
   }
   \includegraphics{Breaking-Wave-Shape-Difference.eps}
-  \caption{
+  \caption{(Color online)
     Normalized tail $\zeta$ \cref{eq:tail_def} versus non-dimensional
     position $(x-\xpb)/L$ relative to the pre-breaking location $\xpb$.
     The wave profile is normalized by the maximum height $\max_x(\eta)$,
@@ -1842,7 +1840,15 @@ The authors report no conflict of interest.
 \appendix
 
 % Bibliography
-\bibliographystyle{jfm}
+
+% Note: to submit to journals or arXiv, generate bbl file (pdflatex ->
+% bibtex -> pdflatex -> bibtex -> pdflatex -> pdflatex)
+% Then, comment out \bibliography{references.bib} and uncomment
+% \input{GrapheneSolitons.bbl} . Submit GrapheneSolitons.bbl with the
+% other source files. To compile in this manner (as the journals will
+% do), just run pdflatex twice (ie, don't run bibtex).
+
 \bibliography{references}
+%\input{GrapheneSolitons.bbl}
 
 \end{document}

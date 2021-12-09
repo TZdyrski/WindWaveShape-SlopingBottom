@@ -54,7 +54,7 @@
 %\usepackage{listings} % add display of source code
 
 %% Lorem Ipsum
-%\usepackage[latin, english]{babel} % add latin for lorem ipsum
+\usepackage[latin, english]{babel} % add latin for lorem ipsum
 %\usepackage{blindtext} % add lorem ipsum
 
 %% Languanges
@@ -84,7 +84,7 @@
 %% Citations and References
 %\usepackage{authblk} % allow author/affiliation-style in author block
 %\usepackage{csquotes} % smart quotes, recommended for use with biblatex
-\usepackage{natbib} % allow use of bibliography
+%\usepackage{natbib} % allow use of bibliography
 %\usepackage[backend=biber,
 %%% PHYS
 %%            style=phys,
@@ -101,7 +101,7 @@
 %            bibencoding=utf8]{biblatex} % improved bibliography
 \usepackage{hyperref} % hyperlink references. Make sure to load last
 \hypersetup{colorlinks, % remove borders, but color links
-            linkcolor=black,
+            linkcolor=blue,
 %            citecolor=red, % PHYS
             citecolor=blue, % SIO
             urlcolor=black,
@@ -117,16 +117,12 @@
 \crefname{equations}{}{} % define plural equations
 \Crefname{equations}{Equations}{Equations}
 
-% Use \S symbol for section and subsection names (\S\S for plural), but
-% not at beginning of sentence
-\crefname{section}{\S}{\S\S}
+% Capitalize abbreviations
+\crefname{section}{Sec.}{Secs.}
 \Crefname{section}{Section}{Sections}
-\crefname{subsection}{\S}{\S\S}
-\Crefname{subsection}{Subsection}{Subsection}
 
 % Don't abbreviate figure
-\crefname{figure}{figure}{figures}
-\crefname{figures}{figures}{figures} % define plural figures
+\crefname{figure}{Fig.}{Figs.}
 \Crefname{Figures}{Figures}{Figures}
 
 % Define macro giving cref's representation of figure
@@ -140,6 +136,9 @@
 \newcommand{\Eqname}{\Cref@equation@name}
 \newcommand{\eqsname}{\cref@equations@name}
 \newcommand{\Eqsname}{\Cref@equations@name}
+
+% Change "Figure" to "FIG"
+\renewcommand{\figurename}{FIG.}
 
 % For subfigures, make alphabetic part italic and change "fig 2(a) and
 % 2(b)" to "fig 2(a,b)"
