@@ -893,32 +893,32 @@ for easier comparison to experiments and observations.
   \centering
   { % Put \phantomsubcaption in their own group to prevent it from
     % affecting the main figure's numbering
-    \phantomsubcaption{}\label{fig:snapshots_solitary:a}
-    \phantomsubcaption{}\label{fig:snapshots_solitary:b}
-    \phantomsubcaption{}\label{fig:snapshots_solitary:c}
-    \phantomsubcaption{}\label{fig:snapshots_solitary:d}
-    \phantomsubcaption{}\label{fig:snapshots_solitary:e}
-    \phantomsubcaption{}\label{fig:snapshots_solitary:f}
-    \phantomsubcaption{}\label{fig:snapshots_solitary:g}
-    \phantomsubcaption{}\label{fig:snapshots_solitary:h}
+    \phantomsubfloat{\label{fig:snapshots_solitary:a}}
+    \phantomsubfloat{\label{fig:snapshots_solitary:b}}
+    \phantomsubfloat{\label{fig:snapshots_solitary:c}}
+    \phantomsubfloat{\label{fig:snapshots_solitary:d}}
+    \phantomsubfloat{\label{fig:snapshots_solitary:e}}
+    \phantomsubfloat{\label{fig:snapshots_solitary:f}}
+    \phantomsubfloat{\label{fig:snapshots_solitary:g}}
+    \phantomsubfloat{\label{fig:snapshots_solitary:h}}
   }
   \includegraphics{Snapshots-Positive-Negative-Production.eps}
   \caption{(Color online)
     Shoaling solitary-wave $\eta$ evolution under
-    (\labelcref{sub@fig:snapshots_solitary:a,%
-    sub@fig:snapshots_solitary:b})
+    \protect\subref{fig:snapshots_solitary:a},%
+    \protect\subref{fig:snapshots_solitary:b}
     onshore $P>0$,
-    (\labelcref{sub@fig:snapshots_solitary:c,%
-    sub@fig:snapshots_solitary:d})
+    \protect\subref{fig:snapshots_solitary:c},%
+    \protect\subref{fig:snapshots_solitary:d})
     unforced $P = 0$,
     and
-    (\labelcref{sub@fig:snapshots_solitary:e,%
-    sub@fig:snapshots_solitary:f})
+    \protect\subref{fig:snapshots_solitary:e},%
+    \protect\subref{fig:snapshots_solitary:f}
     offshore $P<0$ wind-induced surface pressure
     versus non-dimensional distance $x/h_0$
     as the wave propagates up the
-    (\labelcref{sub@fig:snapshots_solitary:g,%
-    sub@fig:snapshots_solitary:h})
+    \protect\subref{fig:snapshots_solitary:g},%
+    \protect\subref{fig:snapshots_solitary:h}
     planar bathymetry.
     The profile times shown depend on the Froude number
     \cref{eq:froude_num} and therefore vary between the panels.
@@ -931,10 +931,10 @@ for easier comparison to experiments and observations.
     at a time halfway between the first and last profiles.
     Both columns have $\epsilon_0=0.2$ and $\mu_0 = 0.15$, and the
     left-column forced cases
-    (\labelcref{sub@fig:snapshots_solitary:a,sub@fig:snapshots_solitary:e})
+    (\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:e})
     have $\abs{P /(\rho_w g L_0 \epsilon_0)} =
     0.05$ and $\beta = 0.015$ while the right-column forced cases
-    (\labelcref{sub@fig:snapshots_solitary:b,sub@fig:snapshots_solitary:f})
+    (\cref{fig:snapshots_solitary:b,fig:snapshots_solitary:f})
     use $\abs{P /(\rho_w g L_0 \epsilon_0)} = 0.025$ and $\beta = 0.025$.
     The $\times$'s denote the locations with the highest Froude number
     \cref{eq:froude_num}, and the $\times$'s on the last
@@ -953,7 +953,7 @@ Note that these $t=0$ wave profiles (purple in
 \cref{fig:snapshots_solitary}) are nearly identical to the
 $\sech^2(x/L_0)$ initial condition \cref{eq:initial_condition} since the
 waves have only propagated over a flat bottom
-(\pcref{fig:snapshots_solitary:g,fig:snapshots_solitary:h}) and the
+(\cref{fig:snapshots_solitary:g,fig:snapshots_solitary:h}) and the
 pressure has not yet been turned on.
 Halfway to pre-breaking ($t=\tpb/2$, blue), the solitary wave has grown
 through shoaling with a steeper front face ($+x$ side) and increased
@@ -967,23 +967,23 @@ The generation of rear shelves by shoaling solitary waves like those in
 $\sech^2$ wave as it narrows.
 Onshore wind ($P>0$) reinforces the shoaling-based wave
 growth and yields relatively narrow peak widths for both $\beta$
-(\pcref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
+(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
 In contrast, offshore wind ($P<0$) reduces the wave shoaling but results
 in wider peak widths
-(\pcref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
+(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
 These differences in wave-shoaling result in the offshore-forced ($P<0$)
 solitary wave reaching pre-breaking ($\xpb$, $\times$'s in
-\pcref{fig:snapshots_solitary}) farther onshore (shallower water) than
+\cref{fig:snapshots_solitary}) farther onshore (shallower water) than
 the onshore-forced ($P>0$) solitary wave.
 Similarly, the larger beach slope ($\beta = 0.025$,
-\pcref{fig:snapshots_solitary:b,%
+\cref{fig:snapshots_solitary:b,%
 fig:snapshots_solitary:d,fig:snapshots_solitary:f}) causes waves to
 reach $\xpb$ in less horizontal distance, though they pre-break in
 shallow water than the milder beach slope ($\beta = 0.015$) waves.
 At $t=\tpb$, the rear shelf is wider and extends higher up the rear
 face for offshore winds ($\approx 0.1 h_0$ in
-\pcref{fig:snapshots_solitary:e}) than for onshore winds
-($\approx 0.07 h_0$ in \pcref{fig:snapshots_solitary:a}).
+\cref{fig:snapshots_solitary:e}) than for onshore winds
+($\approx 0.07 h_0$ in \cref{fig:snapshots_solitary:a}).
 As the control case, the unforced ($P=0$) solitary wave has $\xpb$
 located between the onshore and offshore wind cases with an intermediate
 rear shelf.
@@ -995,46 +995,47 @@ more gently sloping rear shelf.
   \centering
   { % Put \phantomsubcaption in their own group to prevent it from
     % affecting the main figure's numbering
-    \phantomsubcaption{}\label{fig:snapshots_solitary_slope_velocity:a}
-    \phantomsubcaption{}\label{fig:snapshots_solitary_slope_velocity:b}
-    \phantomsubcaption{}\label{fig:snapshots_solitary_slope_velocity:c}
-    \phantomsubcaption{}\label{fig:snapshots_solitary_slope_velocity:d}
-    \phantomsubcaption{}\label{fig:snapshots_solitary_slope_velocity:e}
-    \phantomsubcaption{}\label{fig:snapshots_solitary_slope_velocity:f}
-    \phantomsubcaption{}\label{fig:snapshots_solitary_slope_velocity:g}
-    \phantomsubcaption{}\label{fig:snapshots_solitary_slope_velocity:h}
+    \phantomsubfloat{\label{fig:snapshots_solitary_slope_velocity:a}}
+    \phantomsubfloat{\label{fig:snapshots_solitary_slope_velocity:b}}
+    \phantomsubfloat{\label{fig:snapshots_solitary_slope_velocity:c}}
+    \phantomsubfloat{\label{fig:snapshots_solitary_slope_velocity:d}}
+    \phantomsubfloat{\label{fig:snapshots_solitary_slope_velocity:e}}
+    \phantomsubfloat{\label{fig:snapshots_solitary_slope_velocity:f}}
+    \phantomsubfloat{\label{fig:snapshots_solitary_slope_velocity:g}}
+    \phantomsubfloat{\label{fig:snapshots_solitary_slope_velocity:h}}
   }
   \includegraphics{Snapshots-Positive-Negative-Slope-Velocity.eps}
   \caption{(Color online)
     Shoaling solitary-wave
-    (\labelcref{sub@fig:snapshots_solitary_slope_velocity:a,%
-    sub@fig:snapshots_solitary_slope_velocity:b})
+    \protect\subref{fig:snapshots_solitary_slope_velocity:a},%
+    \protect\subref{fig:snapshots_solitary_slope_velocity:b}
     non-dimensional profile $\eta/h_0$,
-    (\labelcref{sub@fig:snapshots_solitary_slope_velocity:c,%
-    sub@fig:snapshots_solitary_slope_velocity:d})
+    \protect\subref{fig:snapshots_solitary_slope_velocity:c},%
+    \protect\subref{fig:snapshots_solitary_slope_velocity:d}
     slope $\partial \eta/\partial x$
-    (\labelcref{sub@fig:snapshots_solitary_slope_velocity:e,%
-    sub@fig:snapshots_solitary_slope_velocity:f}),
+    \protect\subref{fig:snapshots_solitary_slope_velocity:e},%
+    \protect\subref{fig:snapshots_solitary_slope_velocity:f}),
     and non-dimensional wave velocity profile $u/\sqrt{g h_0}$
     under
-    (\labelcref{sub@fig:snapshots_solitary_slope_velocity:a,%
-    sub@fig:snapshots_solitary_slope_velocity:c,%
-    sub@fig:snapshots_solitary_slope_velocity:e})
+    \protect\subref{fig:snapshots_solitary_slope_velocity:a},%
+    \protect\subref{fig:snapshots_solitary_slope_velocity:c},%
+    \protect\subref{fig:snapshots_solitary_slope_velocity:e}
     onshore and
-    (\labelcref{sub@fig:snapshots_solitary_slope_velocity:b,%
-    sub@fig:snapshots_solitary_slope_velocity:d,%
-    sub@fig:snapshots_solitary_slope_velocity:f})
+    \protect\subref{fig:snapshots_solitary_slope_velocity:b},%
+    \protect\subref{fig:snapshots_solitary_slope_velocity:d},%
+    \protect\subref{fig:snapshots_solitary_slope_velocity:f}
     offshore wind-induced surface pressure
     as the wave propagates up the
-    (\labelcref{sub@fig:snapshots_solitary_slope_velocity:g,%
-    sub@fig:snapshots_solitary_slope_velocity:h})
+    \protect\subreffig:snapshots_solitary_slope_velocity:g},%
+    \protect\subref{fig:snapshots_solitary_slope_velocity:h}
     planar bathymetry.
     Values are shown versus non-dimensional distance $x/h_0$ for
     $\epsilon_0=0.2$, $\mu_0 = 0.15$, $\abs{P /(\rho_w g L_0 \epsilon_0)} =
     0.05$, $\beta=0.015$, and non-dimensional times $t \sqrt{gh}/L_0$
     indicated in the legends.
-    The red lines in (\labelcref{sub@fig:snapshots_solitary_slope_velocity:e,%
-    sub@fig:snapshots_solitary_slope_velocity:f})
+    The red lines in
+    \protect\subref{fig:snapshots_solitary_slope_velocity:e},%
+    \protect\subref{fig:snapshots_solitary_slope_velocity:f}
     represent the phase speed $\cadi$ \cref{eq:c_adiabatic} at
     each location multiplied by the pre-breaking Froude number
     $\Frpb = 1/3$.
@@ -1050,46 +1051,46 @@ more gently sloping rear shelf.
 
 We next investigate the impact of
 onshore
-(\pcref{fig:snapshots_solitary_slope_velocity:a,%
+(\cref{fig:snapshots_solitary_slope_velocity:a,%
 fig:snapshots_solitary_slope_velocity:c,%
 fig:snapshots_solitary_slope_velocity:e})
 and offshore
-(\pcref{fig:snapshots_solitary_slope_velocity:b,%
+(\cref{fig:snapshots_solitary_slope_velocity:b,%
 fig:snapshots_solitary_slope_velocity:d,%
 fig:snapshots_solitary_slope_velocity:f})
 wind on shoaling waves' slopes $\partial_x \eta$ and wave velocity
 profiles $u/\sqrt{g h_0}$.
 The wave slope
-(\pcref{fig:snapshots_solitary_slope_velocity:c,%
+(\cref{fig:snapshots_solitary_slope_velocity:c,%
 fig:snapshots_solitary_slope_velocity:d})
 highlights the shoaling- and wind-induced shape changes by accentuating
 the front-rear asymmetry.
 At $t=0$ (purple
-\pcref{fig:snapshots_solitary_slope_velocity:a,%
+\cref{fig:snapshots_solitary_slope_velocity:a,%
 fig:snapshots_solitary_slope_velocity:b}),
 the wave slope has odd-parity about the peak.
 However, as the wave propagates onshore, both the front and rear face
 steepen, though the front face steepens more dramatically.
 The influence of the wind is most noticeable in three aspects: the
 offshore-forced wave ($P=-0.05$,
-\pcref{fig:snapshots_solitary_slope_velocity:b}) is \SI{10}{\percent}
+\cref{fig:snapshots_solitary_slope_velocity:b}) is \SI{10}{\percent}
 smaller than the onshore forced wave ($P=0.05$,
-\pcref{fig:snapshots_solitary_slope_velocity:a}); the
+\cref{fig:snapshots_solitary_slope_velocity:a}); the
 offshore-forced rear-face wave slope
-(\pcref{fig:snapshots_solitary_slope_velocity:d}) is \SI{15}{\percent}
+(\cref{fig:snapshots_solitary_slope_velocity:d}) is \SI{15}{\percent}
 smaller than the onshore-forced wave slope
-(\pcref{fig:snapshots_solitary_slope_velocity:c}), though the front-face
+(\cref{fig:snapshots_solitary_slope_velocity:c}), though the front-face
 slope is only \SI{2}{\percent} smaller;
 and the trailing shelf's slope extends further behind the
 offshore-forced wave ($\approx 8 h_0$,
-\pcref{fig:snapshots_solitary_slope_velocity:d}) than the onshore-forced
-wave ($\approx 5 h_0$, \pcref{fig:snapshots_solitary_slope_velocity:c}).
+\cref{fig:snapshots_solitary_slope_velocity:d}) than the onshore-forced
+wave ($\approx 5 h_0$, \cref{fig:snapshots_solitary_slope_velocity:c}).
 The wave velocity profile $u/\sqrt{g h_0}$
 (\cref{eq:water_velocity},
-\pcref{fig:snapshots_solitary_slope_velocity:e,%
+\cref{fig:snapshots_solitary_slope_velocity:e,%
 fig:snapshots_solitary_slope_velocity:f})
 nearly mirrors the wave profile
-(\pcref{fig:snapshots_solitary_slope_velocity:a,%
+(\cref{fig:snapshots_solitary_slope_velocity:a,%
 fig:snapshots_solitary_slope_velocity:b}),
 as is expected given that $u \propto \eta$ to leading order
 \cref{eq:water_velocity}.
@@ -1110,38 +1111,38 @@ width with wind}
   \centering
   { % Put \phantomsubcaption in their own group to prevent it from
     % affecting the main figure's numbering
-    \phantomsubcaption{}\label{fig:statistics_solitary:a}
-    \phantomsubcaption{}\label{fig:statistics_solitary:b}
-    \phantomsubcaption{}\label{fig:statistics_solitary:c}
-    \phantomsubcaption{}\label{fig:statistics_solitary:d}
-    \phantomsubcaption{}\label{fig:statistics_solitary:e}
-    \phantomsubcaption{}\label{fig:statistics_solitary:f}
-    \phantomsubcaption{}\label{fig:statistics_solitary:g}
+    \phantomsubfloat{\label{fig:statistics_solitary:a}}
+    \phantomsubfloat{\label{fig:statistics_solitary:b}}
+    \phantomsubfloat{\label{fig:statistics_solitary:c}}
+    \phantomsubfloat{\label{fig:statistics_solitary:d}}
+    \phantomsubfloat{\label{fig:statistics_solitary:e}}
+    \phantomsubfloat{\label{fig:statistics_solitary:f}}
+    \phantomsubfloat{\label{fig:statistics_solitary:g}}
   }
   \includegraphics{Skew-Asymm-Production.eps}
   \caption{(Color online)
     Shoaling solitary-wave shape statistics under onshore and offshore
     pressure forcing versus non-dimensional distance $x/h_0$.
     The
-    (\labelcref{sub@fig:statistics_solitary:a})
+    (\protect\subref{fig:statistics_solitary:a})
     Froude number $\max_t(\Fr)$ \cref{eq:froude_num},
-    (\labelcref{sub@fig:statistics_solitary:b})
+    (\protect\subref{fig:statistics_solitary:b})
     maximum height normalized by the local water depth
     $\max_t(\eta)/h(x)$,
-    (\labelcref{sub@fig:statistics_solitary:c})
+    (\protect\subref{fig:statistics_solitary:c})
     maximum slope $\max_t(\abs{\partial \eta/\partial x})$,
     and
-    (\labelcref{sub@fig:statistics_solitary:d})
+    (\protect\subref{fig:statistics_solitary:d})
     full width at half maximum normalized by the local water depth
     $L_W/h(x)$ (\cf{} \cref{sec:shape_params})
     are displayed at each location along the
-    (\labelcref{sub@fig:statistics_solitary:g})
+    (\protect\subref{fig:statistics_solitary:g})
     planar bathymetry.
     Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$,
     $\beta=0.015$, and pressure magnitude $\abs{P /(\rho_w g L_0
     \epsilon_0)}$ up to $0.05$, as indicated in the legend.
     The solid black line is the unforced case, $P = 0$.
-    The light gray line on (\labelcref{sub@fig:statistics_solitary:a})
+    The light gray line on (\protect\subref{fig:statistics_solitary:a})
     represents the convective pre-breaking Froude number
     $\Frpb = 1/3$ at which the simulations were stopped.
   }\label{fig:statistics_solitary}
@@ -1152,7 +1153,7 @@ profile, slope, and wave velocity profile, we also quantify the change
 in the shoaling wave's shape parameters for onshore and offshore
 $P$~(\cref{fig:statistics_solitary}).
 First, we consider the maximum Froude number $\max_t(\Fr)$ as a function
-of non-dimensional position $x/h_0$ (\pcref{fig:statistics_solitary:a}).
+of non-dimensional position $x/h_0$ (\cref{fig:statistics_solitary:a}).
 In the flat region ($x<0$), the maximum Froude number is $\max_t(\Fr) =
 \num{0.1818}$, and it increases as the waves shoal to the pre-breaking
 value $\max_t(\Fr) = \Frpb = 1/3$ (light gray line).
@@ -1165,13 +1166,13 @@ This can also be seen in
 fig:snapshots_solitary_slope_velocity:f},
 where the maximum velocities $u/\sqrt{g h_0}$ (upside-down triangles),
 which are proportional to $\max_t(\Fr)$, are growing faster for the
-onshore wind (\pcref{fig:snapshots_solitary_slope_velocity:e}) than
-the offshore wind (\pcref{fig:snapshots_solitary_slope_velocity:f}).
+onshore wind (\cref{fig:snapshots_solitary_slope_velocity:e}) than
+the offshore wind (\cref{fig:snapshots_solitary_slope_velocity:f}).
 Notably, at a fixed location $x/h_0$, the $\max_x(\Fr)$ varies
 substantially (\eg{} \numrange{0.25}{0.30} at $x/h_0 = 20$).
 In addition, we consider the maximum height $\max_t(\eta)$ at a fixed
 location and normalized by the local water depth $h(x)$
-(\pcref{fig:statistics_solitary:b}).
+(\cref{fig:statistics_solitary:b}).
 For all pressures $P$, the solitary wave increases in height, but the
 onshore wind enhances this growth while the offshore wind partially
 suppresses the growth.
@@ -1181,21 +1182,21 @@ locations $\xpeak$ closely approximated by the $\times$'s marking the
 location of maximum $\Fr$.
 Since $\Fr \propto \eta$ to leading order, the relative height
 at pre-breaking is approximately \num{0.41} for all $P$
-(\pcref{fig:statistics_solitary:b}) with offshore-forced wave
+(\cref{fig:statistics_solitary:b}) with offshore-forced wave
 slightly larger (\SI{1}{\percent}) than onshore-forced waves.
 
 \Cref{fig:statistics_solitary:c} shows the evolution of the maximum wave
 slope magnitude $\max_t \abs{\partial_x \eta}$, corresponding to the
-front face's slope (\pcref{fig:snapshots_solitary_slope_velocity:c,%
+front face's slope (\cref{fig:snapshots_solitary_slope_velocity:c,%
 fig:snapshots_solitary_slope_velocity:d}).
-Like the relative height (\pcref{fig:statistics_solitary:b}), the
+Like the relative height (\cref{fig:statistics_solitary:b}), the
 steepness is enhanced by onshore wind $P>0$, suppressed for offshore
 wind $P<0$, and approaches nearly the same pre-breaking value of
 \num{0.14} for all wind speeds, being only \SI{1}{\percent} larger for
 offshore
 winds than onshore winds.
 Finally, we examine the FWHM $L_W$, normalized by the local water depth
-$h(x)$ (\pcref{fig:statistics_solitary:d}).
+$h(x)$ (\cref{fig:statistics_solitary:d}).
 While $L_W/h(x)$ decreases from its initial value of \num{4.55} for all
 pressure magnitudes, there is significant variation in the pre-breaking
 value.
@@ -1228,7 +1229,7 @@ affected by the wind speed indicating wind effects on shoaling shape.
 We also investigate the change in the pre-breaking zone width $\Delta
 \Lpz$ (\cref{sec:shape_params}) as a function of pressure $P/(\rho_w g
 L_0 \epsilon_0)$ for four different values of the beach slope
-$\beta$~(\pcref{fig:break_locations}).
+$\beta$~(\cref{fig:break_locations}).
 First, $\Delta \Lpz$ is linearly related to the pressure magnitude, and
 the wind has a larger effect on $\Delta \Lpz$ for smaller beach slopes,
 with $P/(\rho_w g L_0 \epsilon_0) = -0.05$ changing the pre-breaking
@@ -1239,15 +1240,15 @@ reaches pre-breaking.
 This wind-induced change in pre-breaking location is visible in
 \cref{fig:snapshots_solitary}, where the breakpoint $\xpb$ ($\times$'s
 on green profiles) occurs closer to the shoreline ($+x$ direction) for
-offshore winds $P<0$ (\pcref{fig:snapshots_solitary:e,%
+offshore winds $P<0$ (\cref{fig:snapshots_solitary:e,%
 fig:snapshots_solitary:f}) than for onshore winds $P>0$
-(\pcref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
+(\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}).
 Additionally, we note that for the smallest slope $\beta=0.01$, the
 fractional change in pre-breaking zone width $\Delta
 \Lpz/(\eval{\Lpz}_{P=0})$ is asymmetric with respect to pressure, with
 offshore $P/(\rho_w g L_0 \epsilon_0) = -0.05$ yielding a
 \SI{23}{\percent} larger change than onshore $P/(\rho_w g L_0
-\epsilon_0) = 0.05$~(\pcref{fig:break_locations}).
+\epsilon_0) = 0.05$~(\cref{fig:break_locations}).
 
 \subsection{Normalized pre-breaking wave shape changes induced by wind
 and shoaling}
@@ -1255,9 +1256,9 @@ and shoaling}
   \centering
   { % Put \phantomsubcaption in their own group to prevent it from
     % affecting the main figure's numbering
-    \phantomsubcaption{}\label{fig:wave_shapes:a}
-    \phantomsubcaption{}\label{fig:wave_shapes:b}
-    \phantomsubcaption{}\label{fig:wave_shapes:c}
+    \phantomsubfloat{\label{fig:wave_shapes:a}}
+    \phantomsubfloat{\label{fig:wave_shapes:b}}
+    \phantomsubfloat{\label{fig:wave_shapes:c}}
   }
   \includegraphics{Breaking-Wave-Shape.eps}
   \caption{(Color online)
@@ -1266,18 +1267,18 @@ and shoaling}
     $(x-\xpb)/h_0$ relative to the pre-breaking location $\xpb$.
     All profiles occur at pre-breaking $\tpb$ when $\max_x(\Fr) = \Frpb
     = 1/3$ (\cf{} \cref{sec:breaking_criteria}) and display different
-    values of the (\labelcref{sub@fig:wave_shapes:a})
+    values of the (\protect\subref{fig:wave_shapes:a})
     pressure magnitude $P / (\rho_w g L_0 \epsilon_0)$
     and the
-    (\labelcref{sub@fig:wave_shapes:b,sub@fig:wave_shapes:c})
+    (\cref{fig:wave_shapes:b,fig:wave_shapes:c})
     bottom slope $\beta$, as indicated in the legend.
     Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$, and
-    (\labelcref{sub@fig:wave_shapes:a})
+    (\protect\subref{fig:wave_shapes:a})
     slope $\beta = 0.015$,
-    (\labelcref{sub@fig:wave_shapes:b})
+    (\protect\subref{fig:wave_shapes:b})
     onshore $P / (\rho_w g L_0 \epsilon_0) = 0.05$,
     or
-    (\labelcref{sub@fig:wave_shapes:c})
+    (\protect\subref{fig:wave_shapes:c})
     offshore $P / (\rho_w g L_0 \epsilon_0) = -0.05$
     pressure magnitude.
     The light gray line shows where the FWHM is measured.
@@ -1289,7 +1290,7 @@ pre-breaking for all $x$, we now directly investigate the effect of
 pressure $P$ and shoaling $\beta$ on pre-breaking wave shape by
 normalizing each pre-breaking wave profile $\eta$ by its maximum height
 $\max_x(\eta)$ and aligning the pre-breaking locations
-$\xpb/h_0$~(\pcref{fig:wave_shapes}).
+$\xpb/h_0$~(\cref{fig:wave_shapes}).
 Each solution is dominated by the $\sech^2$ wave centered near
 $x-\xpb=0$, which becomes taller and narrower as the wave shoals as
 required by energy conservation~\citep{miles1979korteweg}.
@@ -1307,9 +1308,9 @@ our shelf instead slopes gently downward, likely due to insufficient
 development time and distance.
 
 In \cref{fig:wave_shapes}, we plot the pre-breaking wave shape for fixed
-bottom slope $\beta$ (\pcref{fig:wave_shapes:a}) and fixed pressure
-magnitude $P$ (\pcref{fig:wave_shapes:b,fig:wave_shapes:c}).
-For a fixed slope (\pcref{fig:wave_shapes:a}), the front wave
+bottom slope $\beta$ (\cref{fig:wave_shapes:a}) and fixed pressure
+magnitude $P$ (\cref{fig:wave_shapes:b,fig:wave_shapes:c}).
+For a fixed slope (\cref{fig:wave_shapes:a}), the front wave
 faces at pre-breaking are qualitatively very similar and match an
 unforced solitary wave of the same height.
 However, wind strongly affects the rear shelves as observed in
@@ -1321,17 +1322,17 @@ speeds.
 
 We also consider the wave shape at breaking for different values of the
 beach slope $\beta$ with a fixed onshore
-(\pcref{fig:wave_shapes:b}) or offshore
-(\pcref{fig:wave_shapes:c}) wind.
+(\cref{fig:wave_shapes:b}) or offshore
+(\cref{fig:wave_shapes:c}) wind.
 The rear half of the wave shows that bottom slope $\beta$ affects the
 rear shelf differently than pressure $P/(\rho_w g L_0 \epsilon_0)$ does.
 While the shelf intersected $z=0$ at the same location for
-all wind speeds (\pcref{fig:wave_shapes:a}), increasing $\beta$ causes
+all wind speeds (\cref{fig:wave_shapes:a}), increasing $\beta$ causes
 the intersection point (\ie{} the base of the shelf) to move forward and
 closer to the peak.
-Finally, the offshore wind (\pcref{fig:wave_shapes:c}) causes a
+Finally, the offshore wind (\cref{fig:wave_shapes:c}) causes a
 noticeably larger shelf than the onshore wind
-(\pcref{fig:wave_shapes:b}) for the weakest slope $\beta = 0.01$
+(\cref{fig:wave_shapes:b}) for the weakest slope $\beta = 0.01$
 (purple), with a similar pattern observed in
 \cref{fig:snapshots_solitary_slope_velocity:a} ($\beta=0.015$) compared
 to \cref{fig:snapshots_solitary_slope_velocity:b} ($\beta=0.025$).
@@ -1579,10 +1580,10 @@ solution.
   \centering
   { % Put \phantomsubcaption in their own group to prevent it from
     % affecting the main figure's numbering
-    \phantomsubcaption{}\label{fig:wave_shape_differences:a}
-    \phantomsubcaption{}\label{fig:wave_shape_differences:b}
-    \phantomsubcaption{}\label{fig:wave_shape_differences:c}
-    \phantomsubcaption{}\label{fig:wave_shape_differences:d}
+    \phantomsubfloat{\label{fig:wave_shape_differences:a}}
+    \phantomsubfloat{\label{fig:wave_shape_differences:b}}
+    \phantomsubfloat{\label{fig:wave_shape_differences:c}}
+    \phantomsubfloat{\label{fig:wave_shape_differences:d}}
   }
   \includegraphics{Breaking-Wave-Shape-Difference.eps}
   \caption{(Color online)
@@ -1595,13 +1596,13 @@ solution.
     pre-breaking $\max_x(\Fr) = \Frpb = 1/3$ (\cf{}
     \cref{sec:breaking_criteria}) and are displayed for bottom slopes
     $\beta$ of
-    (\labelcref{sub@fig:wave_shape_differences:a})
+    (\protect\subref{fig:wave_shape_differences:a})
     $0.01$,
-    (\labelcref{sub@fig:wave_shape_differences:b})
+    (\protect\subref{fig:wave_shape_differences:b})
     $0.015$,
-    (\labelcref{sub@fig:wave_shape_differences:c})
+    (\protect\subref{fig:wave_shape_differences:c})
     $0.02$,
-    (\labelcref{sub@fig:wave_shape_differences:d})
+    (\protect\subref{fig:wave_shape_differences:d})
     and $0.025$.
     Results are shown for $\epsilon_0=0.2$, $\mu_0 = 0.15$, and
     pressure magnitude $\abs{P /(\rho_w g L_0 \epsilon_0)}$ up to
@@ -1734,7 +1735,7 @@ case~\citep[\eg][]{douglass1990influence,king1996changes}.
 By comparison, over those same wind speed ranges of $U/\sqrt{g h(\xpb)}
 = 1 \pm 3$, our simulations found that the relative pre-breaking height
 $H(\xpb)/h(\xpb)$ varied by approximately \SI{1}{\percent} between
-onshore and offshore winds (\pcref{fig:statistics_solitary:b}), with the
+onshore and offshore winds (\cref{fig:statistics_solitary:b}), with the
 same polarity as the laboratory experiments.
 Numerical studies have also investigated the effect of wind on the
 breaking of shoaling solitary~\citep[\eg][]{xie2014numerical} and

@@ -37,8 +37,11 @@
 %% Figures
 \usepackage{graphicx} % improve graphics inclusion
 %\usepackage{float} % allow for floating graphics
-\usepackage[labelsep=period,justification=justified]{caption} % allow changes to figure captions
-\usepackage[subrefformat=simple,labelformat=simple]{subcaption} % allow inclusion of subfigures
+%\usepackage[labelsep=period,justification=justified]{caption} % allow changes to figure captions
+%\usepackage[subrefformat=simple,labelformat=simple]{subcaption} % allow inclusion of subfigures
+\usepackage[caption=false]{subfig}
+\captionsetup[subfigure]{subrefformat=parens,labelformat=parens,listofformat=subsimple}
+\renewcommand\thesubfigure{(\alph{subfigure})}
 %\usepackage{svg} % allow for inclusion of svg vector images
 \usepackage{tikz} % allow programatically-created graphics
 \usetikzlibrary{positioning} % add positioning commands to tikz
@@ -140,80 +143,80 @@
 % Change "Figure" to "FIG"
 \renewcommand{\figurename}{FIG.}
 
-% For subfigures, make alphabetic part italic and change "fig 2(a) and
-% 2(b)" to "fig 2(a,b)"
-\crefformat{subfigure}%
-  {figure~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}\parenR#3}%
-\Crefformat{subfigure}%
-  {Figure~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}\parenR#3}%
-
-\crefrangeformat{subfigure}{figures~#3%
-  \StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#4%
-  --#5\textit{\crefstripprefix{#1}{#2}}\parenR#6}
-\Crefrangeformat{subfigure}{Figures~#3%
-  \StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#4%
-  --#5\textit{\crefstripprefix{#1}{#2}}\parenR#6}
-
-\crefmultiformat{subfigure}%
-  % For the first element, italicize the final character (assumed to be
-  % the single-letter subfigure label)
-  {\edef\crefstripprefixinfo{#1}figures~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#3}%
-  % For all the others, subtract off the common prefix with the first
-  % element
-  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}\parenR#3}%
-  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}#3}%
-  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}\parenR#3}
-\Crefmultiformat{subfigure}%
-  {\edef\crefstripprefixinfo{#1}Figures~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#3}%
-  % For all the others, subtract off the common prefix with the first
-  % element
-  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}\parenR#3}%
-  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}#3}%
-  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}\parenR#3}
-
-% Define new commands \pcref and \pCref corresponding to \cref and \Cref
-% but without the parentheses around the subfigures
-\newcommand{\parenL}{(}
-\newcommand{\parenR}{)}
-\DeclareRobustCommand{\pcref}[1]{%
-  \begingroup
-  \renewcommand{\parenL}{}\renewcommand{\parenR}{}%
-  \cref{#1}%
-  \endgroup
-}
-\DeclareRobustCommand{\pCref}[1]{%
-  \begingroup
-  \renewcommand{\parenL}{}\renewcommand{\parenR}{}%
-  \Cref{#1}%
-  \endgroup
-}
-
-% Allow \cref{sub@label} to just give the subcaption label "fig a" instead of
-% the usual "fig 1a"
-% Source: https://tex.stackexchange.com/questions/333223/combining-cleveref-and-subref
-\makeatletter
-\@ifpackageloaded{subcaption}{%
-\renewcommand*\subcaption@@label[2]{%
-  \@bsphack\begingroup
-    \subcaption@ORI@label#1{#2}%
-    \let\SK@\@gobbletwo
-    \protected@edef\@currentlabel{\csname thesub\@captype\endcsname}%
-    \protected@edef\cref@currentlabel{%
-      [subs\@captype][\arabic{sub\@captype}][\cref@result]%
-      \csname thesub\@captype\endcsname}%
-    \subcaption@ORI@label#1{sub@#2}%
-  \endgroup\@esphack}%
-}
-\makeatother
-\crefname{subsfigure}{figure}{figures}
-\labelcrefformat{subsfigure}{#2\textit{#1}#3}
-\labelcrefrangeformat{subsfigure}%
-  {#3\textit{\crefstripprefix{#2}{#1}}#4--#5\textit{\crefstripprefix{#1}{#2}}#6}
-\labelcrefmultiformat{subsfigure}%
-  {#2\textit{#1}#3}%
-  {,#2\textit{#1}#3}%
-  {,#2\textit{#1}#3}%
-  {,#2\textit{#1}#3}
+%% For subfigures, make alphabetic part italic and change "fig 2(a) and
+%% 2(b)" to "fig 2(a,b)"
+%\crefformat{subfigure}%
+%  {figure~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}\parenR#3}%
+%\Crefformat{subfigure}%
+%  {Figure~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}\parenR#3}%
+%
+%\crefrangeformat{subfigure}{figures~#3%
+%  \StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#4%
+%  --#5\textit{\crefstripprefix{#1}{#2}}\parenR#6}
+%\Crefrangeformat{subfigure}{Figures~#3%
+%  \StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#4%
+%  --#5\textit{\crefstripprefix{#1}{#2}}\parenR#6}
+%
+%\crefmultiformat{subfigure}%
+%  % For the first element, italicize the final character (assumed to be
+%  % the single-letter subfigure label)
+%  {\edef\crefstripprefixinfo{#1}figures~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#3}%
+%  % For all the others, subtract off the common prefix with the first
+%  % element
+%  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}\parenR#3}%
+%  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}#3}%
+%  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}\parenR#3}
+%\Crefmultiformat{subfigure}%
+%  {\edef\crefstripprefixinfo{#1}Figures~#2\StrGobbleRight{#1}{1}\parenL\textit{\StrRight{#1}{1}}#3}%
+%  % For all the others, subtract off the common prefix with the first
+%  % element
+%  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}\parenR#3}%
+%  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}#3}%
+%  {,#2\textit{\crefstripprefix{\crefstripprefixinfo}{#1}}\parenR#3}
+%
+%% Define new commands \pcref and \pCref corresponding to \cref and \Cref
+%% but without the parentheses around the subfigures
+%\newcommand{\parenL}{(}
+%\newcommand{\parenR}{)}
+%\DeclareRobustCommand{\pcref}[1]{%
+%  \begingroup
+%  \renewcommand{\parenL}{}\renewcommand{\parenR}{}%
+%  \cref{#1}%
+%  \endgroup
+%}
+%\DeclareRobustCommand{\pCref}[1]{%
+%  \begingroup
+%  \renewcommand{\parenL}{}\renewcommand{\parenR}{}%
+%  \Cref{#1}%
+%  \endgroup
+%}
+%
+%% Allow \cref{sub@label} to just give the subcaption label "fig a" instead of
+%% the usual "fig 1a"
+%% Source: https://tex.stackexchange.com/questions/333223/combining-cleveref-and-subref
+%\makeatletter
+%\@ifpackageloaded{subcaption}{%
+%\renewcommand*\subcaption@@label[2]{%
+%  \@bsphack\begingroup
+%    \subcaption@ORI@label#1{#2}%
+%    \let\SK@\@gobbletwo
+%    \protected@edef\@currentlabel{\csname thesub\@captype\endcsname}%
+%    \protected@edef\cref@currentlabel{%
+%      [subs\@captype][\arabic{sub\@captype}][\cref@result]%
+%      \csname thesub\@captype\endcsname}%
+%    \subcaption@ORI@label#1{sub@#2}%
+%  \endgroup\@esphack}%
+%}
+%\makeatother
+%\crefname{subsfigure}{figure}{figures}
+%\labelcrefformat{subsfigure}{#2\textit{#1}#3}
+%\labelcrefrangeformat{subsfigure}%
+%  {#3\textit{\crefstripprefix{#2}{#1}}#4--#5\textit{\crefstripprefix{#1}{#2}}#6}
+%\labelcrefmultiformat{subsfigure}%
+%  {#2\textit{#1}#3}%
+%  {,#2\textit{#1}#3}%
+%  {,#2\textit{#1}#3}%
+%  {,#2\textit{#1}#3}
 
 % Don't put period after etc
 \renewcommand*{\etc}{\foreignabbrfont{etc}}
@@ -298,3 +301,13 @@
 \linenomathpatchAMS{align}
 \linenomathpatchAMS{alignat}
 \linenomathpatchAMS{flalign}
+
+% Allows referencing phantom subfigures, i.e. when (a), (b) are part of an
+% image itself. Must be followed by \vspace{-2\baselineskip}
+% Source: https://tex.stackexchange.com/a/557032
+\newcommand{\phantomsubfloat}[1]{
+    {% apply caption setup only temporarily
+        \captionsetup[subfigure]{labelformat=empty}
+        \subfloat[][]{#1}
+    }%
+}
