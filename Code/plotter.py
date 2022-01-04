@@ -5909,6 +5909,90 @@ def print_phase_speed_differences(load_prefix, save_prefix, *args, **kwargs):
     print(r'Largest percentage change in $c_{\text{adi}}$ between min_P and max_P: '+\
             str(max_change_in_P_ratio))
 
+def print_time_steps(load_prefix, save_prefix, *args, **kwargs):
+
+    filename_base = 'Snapshots'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove 'slope' parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    P_val_list = []
+    slope_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(data_array.attrs['slope'], 0.005):
+            continue
+        # The plot is crowded enough, so drop P=+/- 0.003125
+        if np.isclose(np.abs(data_array.attrs['P']), 0.003125):
+            continue
+
+        P_val_list.append(data_array.attrs['P'])
+        slope_val_list.append(data_array.attrs['slope'])
+
+        coords_names = ['slope', 'P']
+        coords_dict = {k: np.atleast_1d(data_array.attrs[k]) for k in coords_names}
+
+        times = xr.Dataset(data_vars = {
+           'min_dt' : data_array.attrs['tStep_min'],
+           'max_dt' : data_array.attrs['tStep_max'],
+           'mean_dt' : data_array.attrs['tStep_mean'],
+           'num_dt' : len(data_array['t*sqrt(g/h)']),
+           'total_t' : data_array['t*sqrt(g/h)'].max()-data_array['t*sqrt(g/h)'].min(),
+           },
+           attrs=data_array.attrs)
+        times = times.expand_dims(coords_names).assign_coords(coords_dict)
+
+        data_array_list.append(times)
+
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along P
+    for slope_val in slope_val_unique_list:
+        indices = np.where(slope_val_list == slope_val)[0]
+        data_arrays_matching_slope_list = [data_array_list[index] for
+                index in indices]
+        P_val_matching_slope_list = [P_val_list[index] for index in
+                indices]
+
+        data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                dim=xr.DataArray(P_val_matching_slope_list,
+                name='P', dims='P'))
+        data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
+
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_arrays_grouped_by_slope_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+    data_arrays[0,0].attrs.pop('slope', None)
+
+    print(r'Minimum time-step (t*sqrt(gh0)/L0): '
+            +str(data_arrays[0,0]['min_dt'].min().data))
+    print(r'Maximum time-step (t*sqrt(gh0)/L0): '
+            +str(data_arrays[0,0]['max_dt'].max().data))
+    print(r'Mean time-step (t*sqrt(gh0)/L0): '
+            +str(data_arrays[0,0]['mean_dt'].mean().data))
+
 def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
@@ -7327,6 +7411,7 @@ def main():
             'break_height_to_depths' : plot_break_height_to_depths,
             'break_height_to_depths_U' : plot_break_height_to_depths_U,
             'print_phase_speed_differences' : print_phase_speed_differences,
+            'print_time_steps': print_time_steps,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
             'shape_statistics_solitary_bulk' : plot_shape_statistics_solitary_bulk,

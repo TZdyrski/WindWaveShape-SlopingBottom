@@ -995,7 +995,7 @@ class kdvSystem():
 
         return jacSparcity
 
-    def solve_system_builtin(self, *args, **kwargs):
+    def solve_system_builtin(self, tStep_stats=False, *args, **kwargs):
         """Use builtin methods to solve the differential
         equation on a periodic domain. If self.diffeq == 'KdVB', solve
         the KdV-Burgers equation; if self.diffeq == 'KdVNL', solve the
@@ -1016,7 +1016,8 @@ class kdvSystem():
                 method='RK23',
                 **({'events' :
                     self.breaking.breaking_condition_builtin} if
-                    self.breaking is not None else {})
+                    self.breaking is not None else {}),
+                dense_output=tStep_stats
                 )
 
         if sol['t'].size < self.t.size:
@@ -1027,6 +1028,13 @@ class kdvSystem():
             self.t = self.t[self.t <= self.tLen]
             self.tNum = self.t.size
 
+        if tStep_stats:
+            # Calculate time steps used
+            tStep = np.diff(sol.sol.ts)
+            self.tStep_min = np.min(tStep)
+            self.tStep_max = np.max(tStep)
+            self.tStep_mean = np.mean(tStep)
+
         self.sol = sol['y']
         # Save the contributions of the individual terms
         self.PDEterms = eqn(self.snapshot_ts, self.sol,
@@ -1034,7 +1042,8 @@ class kdvSystem():
         for key in self.PDEterms:
             self.PDEterms[key] = self.PDEterms[key].T
 
-    def solve_system_ab3(self, max_height=np.inf, max_slope=np.inf, *args, **kwargs):
+    def solve_system_ab3(self, max_height=np.inf, max_slope=np.inf,
+            tStep_stats=False, *args, **kwargs):
         """Use 3rd-order Adams-Bashforth method to solve the
         differential equation. If self.diffeq ==
         'KdVB', solve the KdV-Burgers equation; if self.diffeq ==
@@ -1158,7 +1167,13 @@ class kdvSystem():
         self.sol = y.transpose()
         self.PDEterms = PDEterms
 
-    def solve_system_rk3(self, max_height=np.inf, max_slope=np.inf, *args, **kwargs):
+        if tStep_stats:
+            self.tStep_min = dt
+            self.tStep_max = dt
+            self.tStep_mean = dt
+
+    def solve_system_rk3(self, max_height=np.inf, max_slope=np.inf,
+            tStep_stats=False, *args, **kwargs):
         """Use 3rd-order Runge-Kutta method to solve the
         differential equation. If self.diffeq ==
         'KdVB', solve the KdV-Burgers equation; if self.diffeq ==
@@ -1317,8 +1332,13 @@ class kdvSystem():
         self.sol = y.transpose()
         self.PDEterms = PDEterms
 
+        if tStep_stats:
+            self.tStep_min = dt
+            self.tStep_max = dt
+            self.tStep_mean = dt
+
     def solve_system_spectral(self, max_height=np.inf, max_slope=np.inf,
-            full_comoving_frame=False, *args, **kwargs):
+            full_comoving_frame=False, tStep_stats=False, *args, **kwargs):
         """Use a spectral method to solve the differential equation.
         This is currently only implemented for the KdV-Burgers equation
         so we must have self.diffeq == 'KdVB'."""
@@ -1555,8 +1575,12 @@ class kdvSystem():
         # Main loop
         mindt = np.inf
         maxdt = 0
+        num_steps = 0
+        total_time = 0
         while solver.ok:
             solver.step(dt)
+            num_steps += 1
+            total_time += dt
             if dt>maxdt:
                 maxdt=dt
             if dt<mindt:
@@ -1605,6 +1629,11 @@ class kdvSystem():
         self.snapshot_ts = analyzer['t'][:,0]
         self.tNum = self.snapshot_ts.size
         self.tLen = self.snapshot_ts[-1]
+
+        if tStep_stats:
+            self.tStep_min = mindt
+            self.tStep_max = maxdt
+            self.tStep_mean = total_time/num_steps
 
         if full_comoving_frame:
             # The frame for calculating PDEterms is only comoving with
@@ -1859,7 +1888,7 @@ def gen_trig_verf(save_prefix, nu_bi=1e-5):
                 }
 
         for solver in ['Builtin','RK3']:
-            data, _ = default_solver(**parameters,
+            data, dataClass = default_solver(**parameters,
                 wave_length=wave_length, xNum=xNum, y0_func = y0_func,
                 tLen=(xLen/NumWaves)**3/(2*np.pi)**2*parameters['A']\
                         /parameters['C'],
@@ -2005,6 +2034,7 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                     'mirror_domain' : True,
                                     'slope' : slope,
                                     'breaking_froude' : breaking_froude,
+                                    'tStep_stats' : True,
                                     }
 
                             # Jeffreys does not just psiP
@@ -2025,7 +2055,9 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                             # Save data
                             data_csv.save_data(data, save_prefix+'Snapshots',
                                     wave_length=dataClass.wave_length,
-                                    **parameters, stack_coords=True)
+                                    stack_coords=True,
+                                    **parameters, tStep_min = dataClass.tStep_min,
+                                    tStep_max = dataClass.tStep_max, tStep_mean = dataClass.tStep_mean)
 
                             # Extract xarray of data
                             terms = convert_array_to_xarray(dataClass,
@@ -2035,7 +2067,9 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                             data_csv.save_data(terms[{'t*sqrt(g/h)':-1}],
                                     save_prefix+'Terms',
                                     wave_length=dataClass.wave_length,
-                                    **parameters, stack_coords=False)
+                                    stack_coords=False,
+                                    **parameters, tStep_min = dataClass.tStep_min,
+                                    tStep_max = dataClass.tStep_max, tStep_mean = dataClass.tStep_mean)
 
 def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=1e-5):
     """ Compare to Knowles and Yeh 2018 (doi:10.1017/jfm.2018.395) for
