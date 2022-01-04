@@ -83,7 +83,7 @@ def load_data(filename, extension='.csv', stack_coords=True,
 
     # Convert to dict
     parameters = {pair[0] : pair[1] for pair
-            in re.findall("\s([\w\.\-\*\(\)]+)=([\w\.\-\*\(\)]+)", parameter_comment)}
+            in re.findall("\s([\w\.\-\*\(\)\/]+)=([\w\.\-\*\(\)\/]+)", parameter_comment)}
 
     # Convert all values to floats and replace all inf with np.inf
     def conv_to_float(string):
