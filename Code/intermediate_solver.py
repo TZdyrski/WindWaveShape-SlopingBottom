@@ -2297,6 +2297,152 @@ def gen_knowles_findiff_validation(save_prefix, eps=0.1, P=0, nu_bi=1e-5):
             wave_length=dataClass.wave_length,
             **parameters, stack_coords=True)
 
+def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
+        nu_bi=1e-5):
+    """ Halve the spatial step size to show the simulation has
+    converged.
+
+    Parameters
+    ----------
+    eps : float
+        Nondimensional height a/h. Default is 0.2
+    psiP : float
+        Wind phase, in radians, for (GM) KdVNL equation. Default is
+        3/4*pi.
+    P : float
+        Nondimensional pressure magnitude P/(rhoW*g*L_0). Default is
+        0.05. Note: P should be O(1) since we already pulled out the
+        epsilon-factor. However, the system is too numerically unstable
+        to actually use P~1, so decrease it for stability
+    nu_bi : float
+        Nondimensional biviscosity needed for numerical stability.
+        Default is 1e-5.
+    """
+
+    # Maximum height according to Brun, Mats K., and Henrik Kalisch. Anal. Math Phys. 8.1 (2018): 57-75.
+    max_height = 0.6879/eps
+
+    forcing_type = 'Jeffreys'
+    wave_type = 'solitary'
+
+    ramp_wind = True
+
+    initial_peak = -20
+
+    # Stop if wave breaks
+    breaking_froude = 1
+
+    refinement_filenames = ['Convergence-Validation-Extra-Coarse',
+            'Convergence-Validation-Coarse', 'Convergence-Validation-Medium']
+    for refinement_indx, grid_refinement_ratio in enumerate([8,4,2]):
+        for P_val in P*np.array([1,1/2,1/4,1/8,0,-1/8,-1/4,-1/2,-1]):
+
+            for eps_val in eps*np.array([1]):
+                base_slope = 0.015
+
+                for slope in base_slope*np.array([5/3,4/3,1,2/3]):
+
+                    # Generate default mu
+                    mu = kdvSystem(eps=eps).mu
+                    for counter, mu_val in enumerate(mu*np.array([1])):
+
+                        # Use default mu for solitary waves
+                        if wave_type == 'solitary':
+                            if counter == 0:
+                                mu_val = mu
+                            else:
+                                # Since solitary waves all use the same mu,
+                                # don't duplicate the calculation
+                                continue
+
+                        gamma = slope/np.sqrt(mu_val)
+                        min_depth = signature(kdvSystem.__init__).parameters['min_depth'].default
+
+                        # Set domain length
+                        x_flat_bottom = 20
+                        x_flat_top = 20
+                        xLen = x_flat_bottom + x_flat_top + \
+                                (1-min_depth)/gamma
+
+                        # Choose spatial step size to be exactly half the
+                        # nominal step size
+                        xLen_full = 2*xLen
+                        xStep_nominal = signature(kdvSystem.set_spatial_grid).parameters['xStep'].default
+                        xNum_nominal = int(round(xLen_full/xStep_nominal))
+                        dx_nominal = xLen_full / xNum_nominal
+                        xStep = dx_nominal*grid_refinement_ratio
+
+                        # Put slope_break at x=0
+                        xOffset = -xLen/2 + x_flat_bottom
+
+                        # Approximate c by
+                        # c'=c/sqrt(g*h_0)=sqrt(g*(h_0+H*eps))/sqrt(g*h_0)=1+H*eps/2
+                        # (Primes denote the nondim variables used throughout this solver)
+                        c0 = 1 + eps/2
+                        beach_slope_top = (1-min_depth)/gamma
+                        # Maximum tLen
+                        tLen = (beach_slope_top-initial_peak)/c0
+
+                        # Choose temporal step size to be exactly (1/2)**4
+                        # the nominal step size
+                        tNum_nominal = int(1/240*tLen/(xLen_full/xNum_nominal)**4)
+                        tNum = (tNum_nominal-1)*2**4+1
+
+                        # Save same snapshots as nominal
+                        t_nominal = np.linspace(0, tLen, tNum_nominal)
+
+                        snapshot_indxs_nominal = np.arange(start=0, stop=tNum_nominal,
+                                step=max(1,int(tNum_nominal/xNum_nominal)))
+                        if tNum_nominal-1 not in snapshot_indxs_nominal:
+                            snapshot_indxs_nominal = np.append(snapshot_indxs_nominal, tNum_nominal-1)
+                        snapshot_ts_nominal = np.array(t_nominal)[snapshot_indxs_nominal]
+
+                        parameters = {
+                                'eps' : eps_val,
+                                'mu' : mu_val,
+                                'P' : P_val,
+                                'nu_bi' : nu_bi,
+                                'wave_type' : wave_type,
+                                'forcing_type' : forcing_type,
+                                'ramp_wind' : ramp_wind,
+                                'psiP' : psiP,
+                                'max_xLen' : xLen,
+                                'xOffset' : xOffset,
+                                'xStep' : xStep,
+                                'tNum' : tNum,
+                                'snapshot_fracs' : None,
+                                'snapshot_ts' : snapshot_ts_nominal,
+                                'max_height' : max_height,
+                                'initial_peak' : initial_peak,
+                                'tLen' : tLen,
+                                'mirror_domain' : True,
+                                'slope' : slope,
+                                'breaking_froude' : breaking_froude,
+                                }
+
+                        # Jeffreys does not just psiP
+                        parameters.pop('psiP')
+
+                        # Run model
+                        data, dataClass = default_solver(**parameters)
+
+                        # Get default mu for solitary waves
+                        parameters['mu'] = dataClass.mu
+
+                        if dataClass.mirror_domain_boundary is not None:
+                            # Include mirror_domain_boundary
+                            parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
+
+                        # Remove snapshot_ts and snapshot_fracs from parameters
+                        parameters.pop('snapshot_ts')
+                        parameters.pop('snapshot_fracs')
+
+                        # Save data
+                        data_csv.save_data(data, save_prefix+refinement_filenames[refinement_indx],
+                                wave_length=dataClass.wave_length,
+                                stack_coords=True,
+                                **parameters)
+
 def gen_flat_bottom_comoving_validation(save_prefix, eps=0.2, P=0,
         nu_bi=1e-5):
     """ Generate an unforced solitary wave propagating over a flat
@@ -2975,6 +3121,7 @@ def main():
             'snapshots' : gen_snapshots,
             'knowles_validation' : gen_knowles_validation,
             'knowles_findiff_validation' : gen_knowles_findiff_validation,
+            'convergence_validation' : gen_convergence_validation,
             'flat_bottom_comoving_validation' : gen_flat_bottom_comoving_validation,
             'flat_bottom_knowles_validation' : gen_flat_bottom_knowles_validation,
             'flat_bottom_forced_validation' : gen_flat_bottom_forced_validation,

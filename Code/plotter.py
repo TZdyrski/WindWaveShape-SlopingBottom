@@ -3802,6 +3802,430 @@ def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs
     print('One minus ratio of height (max-min) between t*sqrt(g/h)='+str(round(nearest_time_after_longest_sim_time,1))+' and start:'+\
             str(1-heightRatio.values))
 
+def print_convergence_profile_difference(load_prefix, save_prefix, *args, **kwargs):
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove 'slope' parameter
+    kwargs.pop('slope', None)
+
+    # Must be ordered from finest to coarsest
+    filename_bases = [
+                'Snapshots',
+                'Convergence-Validation-Medium',
+                'Convergence-Validation-Coarse',
+                #'Convergence-Validation-ExtraCoarse',
+                ]
+    grid_names = ['nominal','medium','coarse','extra-coarse']
+    grid_names = ['nominal','medium','coarse']
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((len(filename_bases),1),dtype=object)
+
+    for refinement_indx, grid_refinement_name in enumerate(filename_bases):
+
+        filenames = data_csv.find_filenames(load_prefix, grid_refinement_name,
+                parameters={'wave_type' : 'solitary', **kwargs},
+                allow_multiple_files=True)
+
+        data_array_list = []
+        P_val_list = []
+        slope_val_list = []
+        for filename in filenames:
+            # Extract data
+            data_array = data_csv.load_data(filename, stack_coords=True)
+
+            if not data_array.attrs.get('prebreaking',False):
+                # Don't add to the array if it hasn't broken
+                continue
+
+            # TEMP
+            if np.isclose(data_array.attrs['slope'], 0.02):
+                continue
+
+            if data_array.size == 0:
+                import warnings
+                warnings.warn('data_array is empty: '+filename)
+                continue
+
+            P_val_list.append(data_array.attrs['P'])
+            slope_val_list.append(data_array.attrs['slope'])
+
+            # We already trimmed the results to pre-breaking, so take the
+            # final time
+            data_array = data_array[{'t*sqrt(g/h)':-1}]
+            data_array = data_array.drop('t*sqrt(g/h)')
+
+            data_array_list.append(data_array)
+
+        slope_val_unique_list = np.unique(slope_val_list)
+        data_arrays_grouped_by_slope_list = []
+        # Concat along P
+        for slope_val in slope_val_unique_list:
+            indices = np.where(slope_val_list == slope_val)[0]
+            data_arrays_matching_slope_list = [data_array_list[index] for
+                    index in indices]
+            P_val_matching_slope_list = [P_val_list[index] for index in
+                    indices]
+
+            data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                    dim=xr.DataArray(P_val_matching_slope_list,
+                    name='P', dims='P'))
+            data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
+
+        # Concat along slope
+        data_arrays[refinement_indx,0] = xr.concat(data_arrays_grouped_by_slope_list,
+                dim=xr.DataArray(slope_val_unique_list, name='slope',
+                    dims='slope'))
+
+        # Transpose to put P coordinate at end; this makes plotting easier
+        data_arrays[refinement_indx,0] = data_arrays[refinement_indx,0].transpose()
+        # Remove P parameter attribute
+        data_arrays[refinement_indx,0].attrs.pop('P', None)
+        data_arrays[refinement_indx,0].attrs.pop('slope', None)
+
+    # Calculate refinement ratios
+    refinement_ratios = np.empty([data_arrays.shape[0]-1,data_arrays.shape[1]])
+    for iy in range(data_arrays.shape[0]-1):
+        # dx = refinement_ratio*f(slope), so we can use any slope to
+        # calculate the refinement ratio as long as we are consistent
+        _,_,dx_coarse = get_var_stats(
+                data_arrays[iy+1,0][{'slope':0}].dropna('x/h'), var='x/h',
+                periodic=data_arrays[iy,0].attrs.get('periodic', True))
+        _,_,dx_fine = get_var_stats(
+                data_arrays[iy,0][{'slope':0}].dropna('x/h'), var='x/h',
+                periodic=data_arrays[iy+1,0].attrs.get('periodic', True))
+
+        refinement_ratios[iy,0] = dx_coarse/dx_fine
+
+    # Ensure all the refinement ratios are the same
+    refinement_ratio = refinement_ratios[0,0]
+    if not np.all(refinement_ratios == refinement_ratio):
+        raise ValueError('Different refinement ratios: '+str(refinement_ratios))
+
+    # Subsample so that consecutive pairs of refinement arrays share a
+    # grid, and then calculate differences
+    differences = np.empty([data_arrays.shape[0]-1,data_arrays.shape[1]],dtype=object)
+    for iy in range(data_arrays.shape[0]-1):
+        coarsen_step = round(refinement_ratios[iy,0])
+
+        # Group by slope (equivalently, dx) and coarsen
+        subsampled_finer = data_arrays[iy,0].groupby('slope').map(lambda x :
+                x.dropna('x/h','any')[{'x/h':slice(None,None,coarsen_step)}] \
+                        )
+        coarser = data_arrays[iy+1,0]
+
+        if not np.array_equal(subsampled_finer['x/h'], coarser['x/h']):
+            import warnings
+            warnings.warn('Subsampled convergence x-grid not aligned')
+
+        differences[iy,0] = coarser - subsampled_finer
+
+    # Calculate "exact" Romberg interpolated solution
+    sol_exact = data_arrays[0,0] + (differences[1,0]*(refinement_ratios[0,0]-1) \
+            -differences[0,0]* \
+                (refinement_ratios[0,0]*refinement_ratios[1,0]**2- \
+                refinement_ratios[0,0]-refinement_ratios[1,0]-1))/( \
+            (refinement_ratios[0,0]-1)*(refinement_ratios[1,0]-1) \
+                *(refinement_ratios[0,0]*refinement_ratios[1,0]-1))
+
+    errors = np.empty([data_arrays.shape[0],data_arrays.shape[1]],dtype=object)
+    for iy in range(data_arrays.shape[0]):
+
+        subsampled_finer = sol_exact
+        coarser = data_arrays[iy,0]
+
+        if not np.array_equal(subsampled_finer['x/h'], coarser['x/h']):
+            import warnings
+            warnings.warn('Subsampled convergence x-grid not aligned')
+
+        errors[iy,0] = coarser - subsampled_finer
+
+    # Calculate the L2 norm
+    L2ratios = np.empty([data_arrays.shape[0],data_arrays.shape[1]],dtype=object)
+    for iy in range(data_arrays.shape[0]):
+        L2ratios_list = []
+        for slope in errors[iy,0]['slope']:
+            errors_by_slope = errors[iy,0].sel({'slope':slope}).dropna('x/h')
+
+            xLen,_,dx = get_var_stats(errors_by_slope, var='x/h',
+                    periodic=data_arrays[iy,0].attrs.get('periodic', True))
+
+            # Take the L2 norm
+            L2diff = scipy.integrate.trapz(errors_by_slope**2, dx=dx, axis=0)/(xLen)
+
+            # Normalize by the true solution
+            exact = sol_exact.sel({'slope':slope}).dropna('x/h')
+            xLen_exact,_,dx_exact = get_var_stats(exact, var='x/h',
+                    periodic=data_arrays[iy,0].attrs.get('periodic', True))
+            L2exact = scipy.integrate.trapz(exact**2, dx=dx_exact,
+                    axis=0)/(xLen_exact)
+
+            L2ratio = xr.DataArray(np.sqrt(L2diff/L2exact),
+                    dims=('P'), coords={'P':errors_by_slope['P']})
+
+            L2ratios_list.append(L2ratio)
+
+        L2ratios[iy,0] = xr.concat(L2ratios_list, dim=errors[iy,0]['slope'])
+
+    # Calculate order of convergence
+    convergence_orders = np.empty([data_arrays.shape[0]-2,data_arrays.shape[1]],dtype=object)
+    for iy in range(data_arrays.shape[0]-2):
+        convergence_orders[iy,0] = np.log((L2ratios[iy+2,0]-L2ratios[iy+1,0])/ \
+                (L2ratios[iy+1,0]-L2ratios[iy,0]))/np.log(refinement_ratio)
+
+    # Find minimum convergence order
+    convergence_order = convergence_orders[0,0]
+
+    # Grid Convergence Index safety factor
+    safety_factor = 1.25
+
+    # Calculate Grid Convergence Index
+    grid_convergence_indices = np.empty([data_arrays.shape[0]-1,data_arrays.shape[1]],dtype=object)
+    for iy in range(data_arrays.shape[0]-1):
+        relative_error = L2ratios[iy,0]
+        grid_convergence_indices[iy,0] = safety_factor*np.abs(relative_error)/(refinement_ratio**convergence_order-1)
+
+    print('Using a safety factor='+str(safety_factor)+ \
+            ' and refinement ratio='+str(refinement_ratio)+ \
+            ' we find a convergence order='+str(convergence_order.values))
+    for iy in range(len(grid_names)-1):
+        print('Between the '+grid_names[iy]+' and '+grid_names[iy+1]+' grids,' \
+                +' the profile has' \
+                +' Grid Convergence Indices ' \
+                +str(grid_convergence_indices[iy,0]) \
+                +' with mean=' \
+                +str(grid_convergence_indices[iy,0].mean()) \
+                +', min='+str(grid_convergence_indices[iy,0].min()) \
+                +', and max='+str(grid_convergence_indices[iy,0].max()))
+        print('Between the '+grid_names[iy]+' and '+grid_names[iy+1]+' grids,' \
+                +' the L2 fractional error is ' \
+                +str(L2ratios[iy,0]) \
+                +' with mean='+str(L2ratios[iy,0].mean()) \
+                +', min='+str(L2ratios[iy,0].min()) \
+                +', and max='+str(L2ratios[iy,0].max()))
+
+def print_convergence_breakpoint_difference(load_prefix, save_prefix, *args, **kwargs):
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove 'slope' parameter
+    kwargs.pop('slope', None)
+
+    # Must be ordered from finest to coarsest
+    filename_bases = [
+                'Water-Velocities',
+                'Convergence-Water-Velocities-Medium',
+                'Convergence-Water-Velocities-Coarse',
+                #'Convergence-Water-Velocities-ExtraCoarse',
+                ]
+    grid_names = ['nominal','medium','coarse','extra-coarse']
+    grid_names = ['nominal','medium','coarse']
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((len(filename_bases),1),dtype=object)
+
+    for refinement_indx, grid_refinement_name in enumerate(filename_bases):
+
+        filenames = data_csv.find_filenames(load_prefix, grid_refinement_name,
+                parameters={'wave_type' : 'solitary', **kwargs},
+                allow_multiple_files=True)
+
+        data_array_list = []
+        P_val_list = []
+        slope_val_list = []
+        for filename in filenames:
+            # Extract data
+            data_array = data_csv.load_data(filename, stack_coords=True)
+
+            if not data_array.attrs.get('prebreaking',False):
+                # Don't add to the array if it hasn't broken
+                continue
+
+            # TEMP slope=0.01 and P = 0.05 is missing
+            if np.isclose(data_array.attrs['P'],0.05):
+                continue
+
+            if data_array.size == 0:
+                import warnings
+                warnings.warn('data_array is empty: '+filename)
+                continue
+
+            P_val_list.append(data_array.attrs['P'])
+            slope_val_list.append(data_array.attrs['slope'])
+
+            # We already trimmed the results to pre-breaking, so take the
+            # final time
+            data_array = data_array[{'t*sqrt(g/h)':-1}]
+            data_array = data_array.drop('t*sqrt(g/h)')
+
+            data_array_list.append(data_array)
+
+        slope_val_unique_list = np.unique(slope_val_list)
+        data_arrays_grouped_by_slope_list = []
+        # Concat along P
+        for slope_val in slope_val_unique_list:
+            indices = np.where(slope_val_list == slope_val)[0]
+            data_arrays_matching_slope_list = [data_array_list[index] for
+                    index in indices]
+            P_val_matching_slope_list = [P_val_list[index] for index in
+                    indices]
+
+            data_arrays_matching_slope = xr.concat(data_arrays_matching_slope_list,
+                    dim=xr.DataArray(P_val_matching_slope_list,
+                    name='P', dims='P'))
+            data_arrays_grouped_by_slope_list.append(data_arrays_matching_slope)
+
+        # Concat along slope
+        data_arrays[refinement_indx,0] = xr.concat(data_arrays_grouped_by_slope_list,
+                dim=xr.DataArray(slope_val_unique_list, name='slope',
+                    dims='slope'))
+
+        # Transpose to put P coordinate at end; this makes plotting easier
+        data_arrays[refinement_indx,0] = data_arrays[refinement_indx,0].transpose()
+        # Remove P parameter attribute
+        data_arrays[refinement_indx,0].attrs.pop('P', None)
+        data_arrays[refinement_indx,0].attrs.pop('slope', None)
+
+    # Calculate refinement ratios
+    refinement_ratios = np.empty([data_arrays.shape[0]-1,data_arrays.shape[1]])
+    for iy in range(data_arrays.shape[0]-1):
+        # dx = refinement_ratio*f(slope), so we can use any slope to
+        # calculate the refinement ratio as long as we are consistent
+        _,_,dx_coarse = get_var_stats(
+                data_arrays[iy+1,0][{'slope':0}].dropna('x/h'), var='x/h',
+                periodic=data_arrays[iy,0].attrs.get('periodic', True))
+        _,_,dx_fine = get_var_stats(
+                data_arrays[iy,0][{'slope':0}].dropna('x/h'), var='x/h',
+                periodic=data_arrays[iy+1,0].attrs.get('periodic', True))
+
+        refinement_ratios[iy,0] = dx_coarse/dx_fine
+
+    # Ensure all the refinement ratios are the same
+    refinement_ratio = refinement_ratios[0,0]
+    if not np.all(refinement_ratios == refinement_ratio):
+        raise ValueError('Different refinement ratios: '+str(refinement_ratios))
+        refinement_ratio = np.mean(refinement_ratios[:,0])
+
+    # Calculate breakpoints
+    for refinement_indx, grid_refinement_name in enumerate(filename_bases):
+
+        def breaking_locations(profile):
+            profile = profile.dropna('x/h','any').squeeze()
+
+            # Determine where on the wave the pre-breaking condition is met;
+            # note that these final snapshots were chosen so that max(Froude) on
+            # the wave was the pre-breaking criterion, so we only need to find
+            # the location of the Froude maximum. And since Froude(x) is
+            # proportional to u(x), we can just find the maximum of the water
+            # velocity
+            break_locations = interpolated_peak_coords(profile,
+                    num_peaks=1, dim_to_search='x/h',
+                    periodic=profile.attrs.get('periodic', True))
+            # If a given condition never reaches breaking_slope, it will return
+            # the first index; so replace these occurrences with np.nan
+            break_locations = break_locations.where(break_locations !=
+                    profile['x/h'][0], np.nan)
+
+            # Calculate the shoreline by assuming the local slope is constant
+            shoreline = xr.apply_ufunc(depth,
+                    break_locations*np.sqrt(profile.attrs['mu']),
+                    break_locations['slope'],
+                    kwargs={'mu' : profile.attrs['mu'],
+                        'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            profile.attrs.get('shelf_break',
+                                None)} if
+                            profile.attrs.get('shelf_break',
+                                None) is not None else {}),
+                        **({'slope_break_param' :
+                            profile.attrs.get('slope_break_param',
+                                None)} if
+                            profile.attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            profile.attrs.get('min_depth', None)}
+                            if profile.attrs.get('min_depth',
+                                None) is not None else {})
+                        },
+                    vectorize=True)\
+            / xr.apply_ufunc(depth_deriv,
+                    break_locations*np.sqrt(profile.attrs['mu']),
+                    break_locations['slope'],
+                    kwargs={'mu' : profile.attrs['mu'],
+                        'mirror_domain_boundary' : profile.attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            profile.attrs.get('shelf_break',
+                                None)} if
+                            profile.attrs.get('shelf_break',
+                                None) is not None else {}),
+                        **({'slope_break_param' :
+                            profile.attrs.get('slope_break_param',
+                                None)} if
+                            profile.attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            profile.attrs.get('min_depth', None)}
+                            if profile.attrs.get('min_depth',
+                                None) is not None else {})
+                        },
+                    vectorize=True)\
+            / np.sqrt(profile.attrs['mu'])
+
+            # Calculate surfzone width
+            surfzone_width = break_locations-shoreline.sel({'P':0})
+            fractional_surfzone_width_change = (surfzone_width -
+                    surfzone_width.sel({'P':0}))/surfzone_width.sel({'P':0})
+
+            fractional_surfzone_width_change.attrs = profile.attrs
+
+            return fractional_surfzone_width_change
+
+        # Calculate breaking location for each slope separately
+        data_arrays[refinement_indx,0] = data_arrays[refinement_indx,0]\
+                .groupby('slope').map(breaking_locations)
+
+        # Remove P=0 since its fractional pre-breaking width change is
+        # zero by definition
+        data_arrays[refinement_indx,0] = data_arrays[refinement_indx,0].drop_sel({'P':[0]})
+
+    # Calculate differences in fraction pre-breaking width change
+    differences = np.empty([data_arrays.shape[0]-1,data_arrays.shape[1]],dtype=object)
+    for iy in range(data_arrays.shape[0]-1):
+        differences[iy,0] = data_arrays[iy+1,0]-data_arrays[iy,0]
+
+    # Calculate order of convergence
+    convergence_orders = np.empty([data_arrays.shape[0]-2,data_arrays.shape[1]],dtype=object)
+    for iy in range(data_arrays.shape[0]-2):
+        convergence_orders[iy,0] = np.log(differences[iy+1,0]/differences[iy,0])/np.log(refinement_ratio)
+
+    # Find minimum convergence order
+    convergence_order = np.min(convergence_orders[:,0])
+
+    # Grid Convergence Index safety factor
+    safety_factor = 1.25
+
+    # Calculate Grid Convergence Index
+    grid_convergence_indices = np.empty([data_arrays.shape[0]-1,data_arrays.shape[1]],dtype=object)
+    for iy in range(data_arrays.shape[0]-1):
+        relative_error = (data_arrays[iy+1,0]-data_arrays[iy,0])/data_arrays[iy,0]
+        grid_convergence_indices[iy,0] = safety_factor*np.abs(relative_error)/(refinement_ratio**convergence_order-1)
+
+    print('Using a safety factor='+str(safety_factor)+ \
+            ' and refinement ratio='+str(refinement_ratio)+ \
+            ' we find a convergence order='+str(convergence_order.values))
+    for iy in range(len(grid_names)-1):
+        print('Between the '+grid_names[iy]+' and '+grid_names[iy+1]+' grids,' \
+                +' the fractional pre-breaking zone width change has ' \
+                +' Grid Convergence Indices is '\
+                +str(grid_convergence_indices[iy,0]) \
+                +' with max=' \
+                +str(grid_convergence_indices[iy,0].mean().values) \
+                +', min='+str(grid_convergence_indices[iy,0].min().values) \
+                +', and max='+str(grid_convergence_indices[iy,0].max().values))
+
 def fit_sech(profile):
 
     x = profile['x/h']
@@ -7825,6 +8249,8 @@ def main():
             'locations_solitary_production_wind' : plot_locations_solitary_production_wind,
             'pos_neg_solitary_terms' : plot_pos_neg_solitary_terms,
             'print_solitary_unforced_difference': print_solitary_unforced_difference,
+            'print_convergence_profile_difference' : print_convergence_profile_difference,
+            'print_convergence_breakpoint_difference' : print_convergence_breakpoint_difference,
             'pos_neg_solitary_tail' : plot_pos_neg_solitary_tail,
             'pos_neg_solitary_tail_thumbnail' : plot_pos_neg_solitary_tail_thumbnail,
             'pos_neg_solitary_and_sech' : plot_pos_neg_solitary_and_sech,

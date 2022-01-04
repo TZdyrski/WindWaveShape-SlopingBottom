@@ -1331,6 +1331,104 @@ def trim_knowles_findiff_validation(load_prefix, save_prefix, *args, **kwargs):
         data_csv.save_data(data_array, save_prefix+'Knowles-Findiff-Validation',
                 **data_array.attrs, stack_coords=True)
 
+def trim_convergence_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Convergence-Validation'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    import os
+    for filename in filenames:
+        # Extract data
+        filename_base = os.path.basename(filename).split('_')[0]
+
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Try to find the corresponding snapshot
+        try:
+            snapshot_filename = data_csv.find_filenames(load_prefix,
+                    'Snapshots', parameters=data_array.attrs)
+        except:
+            # There were no snapshot filenames
+            # Skip this convergence result
+            continue
+        else:
+            # There was a snapshot filenames
+
+            # Extract data
+            snapshot_array = data_csv.load_data(snapshot_filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        snapshot_array = trim_pre_breaking(snapshot_array)
+
+        # Trim times
+        snapshot_array = trim_time(snapshot_array)
+
+        # Use the same times for convergence
+        try:
+            data_array = data_array.sel({'t*sqrt(g/h)':snapshot_array['t*sqrt(g/h)']})
+        except:
+            import warnings
+            warnings.warn('Snapshots and convergence t-grids are not aligned')
+            # Interpolate instead
+            data_array = data_array.interp_like(snapshot_array)
+
+        data_array.attrs['prebreaking'] = snapshot_array.attrs['prebreaking']
+
+        # Save convergence array
+        data_csv.save_data(data_array, save_prefix+filename_base,
+                **data_array.attrs, stack_coords=True)
+
+        # Calculate Froude number
+        froude_numbers = froude_number(data_array).T
+        froude_numbers = froude_numbers.copy(data=froude_numbers*data_array.attrs['eps'])
+        froude_numbers.attrs = data_array.attrs
+
+        # Save convergence array
+        data_csv.save_data(froude_numbers, save_prefix+\
+                filename_base.replace('Validation','Water-Velocities'),
+                **froude_numbers.attrs, stack_coords=True)
+
+    # Do the same for snapshots for convience
+    filename_base = 'Snapshots'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+
+        snapshot_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        snapshot_array = trim_pre_breaking(snapshot_array)
+
+        # Trim times
+        snapshot_array = trim_time(snapshot_array)
+
+        # Save snapshot array for convenience
+        data_csv.save_data(snapshot_array, save_prefix+'Convergence-Validation-Nominal',
+                **snapshot_array.attrs, stack_coords=True)
+
+        # Calculate Froude number
+        froude_numbers = froude_number(snapshot_array).T
+        froude_numbers = froude_numbers.copy(data=froude_numbers*snapshot_array.attrs['eps'])
+        froude_numbers.attrs = snapshot_array.attrs
+
+        # Save snapshot array for convenience
+        data_csv.save_data(froude_numbers,
+                save_prefix+'Convergence-Water-Velocities-Nominal',
+                **froude_numbers.attrs, stack_coords=True)
+
 def trim_flat_bottom_comoving_validation(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Flat-Bottom-Comoving-Validation'
 
@@ -2008,6 +2106,7 @@ def main():
             'snapshot_locations' : snapshot_locations,
             'trim_knowles_validation' : trim_knowles_validation,
             'trim_knowles_findiff_validation' : trim_knowles_findiff_validation,
+            'trim_convergence_validation' : trim_convergence_validation,
             'trim_flat_bottom_comoving_validation' : trim_flat_bottom_comoving_validation,
             'trim_flat_bottom_knowles_validation' : trim_flat_bottom_knowles_validation,
             'trim_flat_bottom_forced_validation' : trim_flat_bottom_forced_validation,

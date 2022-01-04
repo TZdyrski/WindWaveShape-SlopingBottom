@@ -800,6 +800,18 @@ after non-dimensional time $t = 50$ (the longest simulation time)
 as well as a normalized wave height change of $1-\bqty{\max(\eta_0) -
 \min(\eta_0)}/\allowbreak \bqty{\max(\eta^{(0)}_0) - \min(\eta^{(0)}_0)}
 = \num{1.3e-4}$.
+To verify numerical convergence on our nominal (fine) grid size, we also
+ran the simulation on a medium grid and a fine grid, each with a
+refinement ratio of \num{2}.
+We then calculated the Romberg interpolation~\citep{roy2003grid} and
+compared each grid's normalized root-mean-square error with respect to
+this interpolation to yield a grid refinement index
+($GCI$)~\citep{roache1998verification} for the unforced case with the
+steepest $\beta = 0.025$ and shallowest $\beta = 0.01$ slopes.
+Both slopes had a convergence order $p > \num{2.1}$ which yielded grid
+convergence indices indices $GCI_{\text{nominal,medium}} < \num{3e-4}$
+and $GCI_{\text{medium,coarse}} < \num{8e-4}$ much less than unity and
+implying that the results are grid-converged.
 Furthermore, the profiles for all times until pre-breaking were nearly
 identical to the simulations of \citet{knowles2018shoaling} for an
 unforced solitary wave shoaling on a slope.
