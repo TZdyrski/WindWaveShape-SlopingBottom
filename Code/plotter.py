@@ -3268,9 +3268,41 @@ def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs
     # Extract data
     data_array = data_csv.load_data(filename, stack_coords=True)
 
-    # Subtract last time from first time
-    difference = data_array[{'t*sqrt(g/h)':-1}] - \
-            data_array[{'t*sqrt(g/h)':0}]
+    # Determine what the longest simulation run time was
+    longest_sim_time = 0
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    # Remove 'slope' parameter
+    kwargs.pop('slope', None)
+
+    snapshots_filename_base = 'Snapshots'
+    filenames = data_csv.find_filenames(load_prefix, snapshots_filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Extract data
+        temp_data_array = data_csv.load_data(filename, stack_coords=True)
+
+        if not temp_data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+        # slope = 0.005 seems to be weird; don't use it
+        if np.isclose(temp_data_array.attrs['slope'], 0.005):
+            continue
+
+        if temp_data_array.attrs['tLen'] > longest_sim_time:
+            longest_sim_time = temp_data_array.attrs['tLen']
+
+    # Subtract values at longest_sim_time (or next valid time) from
+    # value at first time
+    nearest_time_after_longest_sim_time = data_array.sel(
+            {'t*sqrt(g/h)':longest_sim_time},
+            method='bfill')['t*sqrt(g/h)'].item()
+    difference = data_array.sel({'t*sqrt(g/h)':
+        nearest_time_after_longest_sim_time}) - data_array[{'t*sqrt(g/h)':0}]
 
     xLen,_,dx = get_var_stats(data_array,
             periodic=data_array.attrs.get('periodic', True))
@@ -3285,16 +3317,16 @@ def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs
             axis=0)/(xLen)
     L2ratio = np.sqrt(L2diff/L2orig)
 
-    print('Normalized, RMS between end and start for '\
+    print('Normalized, RMS between t*sqrt(g/h)='+str(round(nearest_time_after_longest_sim_time,1))+' and start for '\
             +'unforced solitary wave:'+str(L2ratio))
 
     maximum = data_array.max(dim='x/h')
     minimum = data_array.min(dim='x/h')
     height = maximum - minimum
 
-    heightRatio = height[{'t*sqrt(g/h)':-1}]/\
+    heightRatio = height.sel({'t*sqrt(g/h)':nearest_time_after_longest_sim_time})/\
             height[{'t*sqrt(g/h)':0}]
-    print('One minus ratio of final height (max-min) to initial height:'+\
+    print('One minus ratio of height (max-min) between t*sqrt(g/h)='+str(round(nearest_time_after_longest_sim_time,1))+' and start:'+\
             str(1-heightRatio.values))
 
 def fit_sech(profile):
