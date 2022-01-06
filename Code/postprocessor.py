@@ -37,8 +37,8 @@ def skewness(profile, var='t*sqrt(g/h)', periodic=False):
     t = profile[var]
     tLen,_,_ = get_var_stats(profile, var=var, periodic=periodic)
 
-    average_sol_cubed = (profile**3).integrate(dim=var)/(tLen)
-    average_sol_squared = (profile**2).integrate(dim=var)/(tLen)
+    average_sol_cubed = (profile**3).integrate(coord=var)/(tLen)
+    average_sol_squared = (profile**2).integrate(coord=var)/(tLen)
 
     skewness = average_sol_cubed/average_sol_squared**(3/2)
 
@@ -65,8 +65,8 @@ def asymmetry(profile, asym_half=None, var='t*sqrt(g/h)',
     profile_hilbert = profile.copy(data=
             np.imag(sp.signal.hilbert(profile,axis=var_index)))
 
-    average_hilbert_cubed = (profile_hilbert**3).integrate(dim=var)/(tLen)
-    average_sol_squared = (profile**2).integrate(dim=var)/(tLen)
+    average_hilbert_cubed = (profile_hilbert**3).integrate(coord=var)/(tLen)
+    average_sol_squared = (profile**2).integrate(coord=var)/(tLen)
 
     asymmetry = average_hilbert_cubed/average_sol_squared**(3/2)
 
@@ -100,7 +100,7 @@ def energy(profile, var='t*sqrt(g/h)', periodic=False):
     # E' = E/rho_w/g/h^2 = int dE' = int (eta')^2*dx
     # Note: this is the total energy contained in the domain; ie, if
     # there are n wavelengths, this is n*(energy per wavelength)
-    energy = (profile**2).integrate(dim=var)/(tLen)
+    energy = (profile**2).integrate(coord=var)/(tLen)
 
     return energy
 
