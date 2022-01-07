@@ -785,20 +785,20 @@ def generate_statistics(filename=None, data_array=None,
 
     # Combine shape statistics
     statistics = xr.Dataset(data_vars = {
-        'max(eta)/h' : (primary_var , maximums),
-        'skewness' : (primary_var , skewnesses),
-        'asymmetry' : (primary_var , asymmetries),
-        **({'asymmetry_left' : (primary_var ,asymmetries_left),
-            'asymmetry_right' : (primary_var ,asymmetries_right),
+        'max(eta)/h' : (primary_var , maximums.data),
+        'skewness' : (primary_var , skewnesses.data),
+        'asymmetry' : (primary_var , asymmetries.data),
+        **({'asymmetry_left' : (primary_var ,asymmetries_left.data),
+            'asymmetry_right' : (primary_var ,asymmetries_right.data),
             } if asymmetry_partitions else {}),
-        **({'biphase' : (primary_var , biphases)} if
+        **({'biphase' : (primary_var , biphases.data)} if
             save_biphase else {}),
-        'E/E_0' : (primary_var , energies),
-        't_peak*sqrt(g/h)' : (primary_var , peak_times),
-        'c_peak/sqrt(g*h)' : (primary_var , peak_speeds),
-        **({'z_inflection/h' : (primary_var , inflection_heights)} if
+        'E/E_0' : (primary_var , energies.data),
+        't_peak*sqrt(g/h)' : (primary_var , peak_times.data),
+        'c_peak/sqrt(g*h)' : (primary_var , peak_speeds.data),
+        **({'z_inflection/h' : (primary_var , inflection_heights.data)} if
             save_inflection_heights else {}),
-        't_fwhm*sqrt(g/h)' : (primary_var , fwhm_time),
+        't_fwhm*sqrt(g/h)' : (primary_var , fwhm_time.data),
         },
         coords = {primary_var :
             data_array[primary_var]},
