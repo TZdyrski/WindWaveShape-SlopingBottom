@@ -4407,9 +4407,6 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
 def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
-    import copy
-    kwargs_orig = copy.deepcopy(kwargs)
-
     # Remove 'P' parameter
     kwargs.pop('P', None)
 
@@ -5815,8 +5812,6 @@ def print_phase_speed_differences(load_prefix, save_prefix, *args, **kwargs):
 
     filename_base = 'Shape-Statistics'
 
-    import copy
-    kwargs_orig = copy.deepcopy(kwargs)
 
     # Remove 'P' parameter
     kwargs.pop('P', None)
