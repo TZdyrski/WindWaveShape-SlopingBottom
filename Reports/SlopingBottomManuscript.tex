@@ -282,21 +282,21 @@ equation was discussed in \citet{zdyrski2021wind}.
 
 \subsection{\label{sec:domain}Model domain and model parameters}
 The model domain [\cref{fig:schematic}] consists of an initial flat
-section \num{20} units long at a depth of $h_0$ and transitions
+section of length $L_f$ at a depth of $h_0$ and transitions
 smoothly at $x=0$ into a planar beach region with constant slope $\beta$
 and characteristic beach width $L_b \coloneqq h_0/\beta$, as defined by
 \citet{knowles2018shoaling}.
-The bathymetry then smoothly transitions to a flat plateau \num{40}
-units long at a depth of $h = 0.1 h_0$ followed by a downward slope with
+The bathymetry then smoothly transitions to a flat plateau of length $2
+L_f$ at a depth of $h = 0.1 h_0$ followed by a downward slope with
 slope $-\beta$.
-Finally, there is another flat section at a depth of $h_0$ and
-length \num{20} units before the domain wraps periodically.
+Finally, there is another flat section of length $L_f$ at a depth of
+$h_0$ before the domain wraps periodically.
 
 The initial condition will be a KdV solitary wave with height $H_0$ and
 width $L_0$ following \citet{knowles2018shoaling}, and $L_0$ will be
 specified later.
 The solitary wave begins centered on the left boundary, in between the
-two flat, deep, \num{20} unit-long sections.
+two flat, deep sections of length $L_f$.
 From the defined dimensional quantities, we specify four non-dimensional
 parameters,
 \begin{equation}
@@ -750,6 +750,7 @@ analytic, solitary-wave-type solutions, so we solve it numerically using
 a third-order explicit Runge-Kutta adaptive time-stepper with the error
 controlled by a second-order Runge-Kutta method as implemented in
 SciPy~\citep{virtanen2020scipy}.
+The domain's deep, flat regions have length $L_f = 20 L_0$.
 We discretize the spatial domain using a fourth-order finite difference
 method on a periodic domain with grid spacing $\dd{x} = 0.05$.
 We employ adaptive time stepping to keep the relative error below
