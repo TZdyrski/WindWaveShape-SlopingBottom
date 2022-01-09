@@ -1,17 +1,5 @@
 \documentclass[prfluids]{revtex4-2}
 
-% Compilation
-\usepackage{silence} % Silence latex compiler warnings
-\WarningFilter{latex}{Command \@xhline has changed} % Filter out warning
-  % caused by redefinition between jfm.cls class and array (loaded by
-  % siunitx)
-\WarningFilter{titlesec}{Non standard sectioning command} % Filter out warning
-  % caused by making 'paragraph' work like 'subsubsubsection'
-
-
-% Import custom style file containing common packages and options
-\setlength{\paperheight}{\pdfpageheight} % JFM class removes paperheight definition and hyperref raises a warning
-
 % Import custom style file containing common packages and options
 \usepackage{preamble}
 \graphicspath{{./Figures/}}
