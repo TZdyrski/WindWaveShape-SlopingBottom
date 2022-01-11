@@ -422,7 +422,7 @@ class kdvSystem():
         return wave_length
 
     def set_spatial_grid(self, max_xLen=None, xNum=None,
-            xStep=None, xOffset=None,
+            xStep=0.05, xOffset=None,
             wave_length=2*np.pi, NumWaves=1, spectral=False,
             deriv_type=None, *args,
             **kwargs):
@@ -494,14 +494,13 @@ class kdvSystem():
                 self.breaking.mirror_domain_boundary = \
                         self.mirror_domain_boundary
 
+        if (xNum is None and xStep is None) or \
+                (xNum is not None and xStep is not None):
+                    raise(ValueError('Exactly one of xNum or xStep must be specified'))
+
         if xNum is not None:
-            if xStep is not None:
-                raise(ValueError('Exactly one of xNum or xStep must be specified'))
             self.xNum = xNum
         else:
-            if xStep is None:
-                # Use default value of xStep = 0.05
-                xStep = 0.05
             # xNum = xLen/xStep = NumWaves*wave_length/xStep, but to
             # prevent rounding errors; round wave_length/xStep, then
             # multiply by NumWaves
@@ -1907,7 +1906,7 @@ def gen_trig_verf(save_prefix, nu_bi=1e-5):
 
         for solver in ['Builtin','RK3']:
             data, dataClass = default_solver(**parameters,
-                wave_length=wave_length, xNum=xNum, y0_func = y0_func,
+                wave_length=wave_length, xNum=xNum, xStep=None, y0_func = y0_func,
                 tLen=(xLen/NumWaves)**3/(2*np.pi)**2*parameters['A']\
                         /parameters['C'],
                 tNum=tNum_trig[solver],
@@ -2164,6 +2163,7 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=1e-5):
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
             'xNum' : xNum,
+            'xStep' : None,
             'max_xLen' : xLen,
             'xOffset' : xOffset,
             'tLen' : tLen,
@@ -2325,6 +2325,7 @@ def gen_flat_bottom_knowles_validation(save_prefix, eps=0.1, P=0,
             'wave_type' : 'solitary',
             'forcing_type' : 'Jeffreys',
             'xNum' : xNum,
+            'xStep' : None,
             'max_xLen' : xLen,
             'xOffset' : xOffset,
             'tLen' : tLen,
