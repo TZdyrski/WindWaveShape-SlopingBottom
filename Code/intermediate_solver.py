@@ -822,7 +822,8 @@ class kdvSystem():
         xMasked = np.ma.masked_outside(self.x,*self.xWin)
         return xMasked
 
-    def set_snapshot_ts(self, snapshot_fracs=None, *args, **kwargs):
+    def set_snapshot_ts(self, snapshot_fracs='xNum', snapshot_ts=None, *args,
+            **kwargs):
         """Set the snapshot times.
 
         Set the snapshot times as a fraction of the total time domain
@@ -832,18 +833,28 @@ class kdvSystem():
 
         Parameters
         ----------
-        snapshot_fracs : array_like or None
+        snapshot_fracs : array_like, 'xNum', 'all', or None
             Times, as a fraction of the total time domain length, at
-            which to display snapshots. If None, return every xNum
-            points (so that the returned t-grid is the same size as the
-            returned x-grid). Default is None.
+            which to display snapshots. If 'all', all calculated times
+            are displayed. If 'xNum', return every xNum points (so that
+            the returned t-grid is the same size as the returned
+            x-grid). Exactly one of snapshot_fracs and snapshot_ts must
+            be None. Default is None.
+        snapshot_ts : array_like or None
+            Times at which to display snapshots. At most one of
+            snapshot_fracs and snapshot_ts can be not None. Default is
+            None.
 
         Returns
         -------
         None
         """
 
-        if snapshot_fracs is None:
+        if (snapshot_fracs is None and snapshot_ts is None) or \
+                (snapshot_fracs is not None and snapshot_ts is not None):
+                    raise(ValueError('Exactly one of snapshot_fracs or snapshot_ts must be specified'))
+
+        if snapshot_fracs == 'xNum':
             # Choose indices so that we return xNum timesteps (or tNum,
             # whichever is smaller)
             snapshot_indxs = np.arange(start=0, stop=self.tNum,
@@ -853,9 +864,16 @@ class kdvSystem():
                 snapshot_indxs = np.append(snapshot_indxs, self.tNum-1)
             snapshot_ts = np.array(self.t)[snapshot_indxs]
 
+        elif snapshot_fracs == 'all':
+            snapshot_ts = self.t
+            snapshot_indxs = np.arange(0,self.tNum)
+
         else:
-            # Convert snapshot fractions to snapshot times
-            snapshot_ts = np.array(snapshot_fracs)*self.tLen
+            # Either snapshot_ts is already provided, or snapshot_fracs
+            # is array_like
+            if snapshot_fracs is not None:
+                # Convert snapshot fractions to snapshot times
+                snapshot_ts = np.array(snapshot_fracs)*self.tLen
 
             # Convert snapshot times to snapshot indexes
             snapshot_indxs = np.floor(snapshot_ts*self.tNum/self.tLen).astype(int)
