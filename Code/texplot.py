@@ -71,12 +71,12 @@ else:
 # Return figure size [width,height] for a given scale
 def figsize(figScale=1, golden=True, orientation='landscape',
         ignoreMargins=False, columnWidth=False):
-    text_width_pt = 384.0                        # Get this from LaTeX
+    text_width_pt = 510.0                        # Get this from LaTeX
                                                  #   using \the\textwidth
     content_width_pt = 455.2                     # Get this from LaTeX
                                                  #   using \the\contentwidth
                                                  #   (beamer)
-    text_height_pt = 211.3                       # Get this from LaTeX
+    text_height_pt = 672.0                       # Get this from LaTeX
                                                  #   using \the\textheight
                                                  #   or \the\contentheight
                                                  #   (beamer)
