@@ -116,7 +116,7 @@ pgf_with_latex = {                      # Setup matplotlib to use latex
     "font.family": "serif",
     "font.size": 10,                    # Text size must be specified
                                         #   (for spacing)
-    "figure.figsize": figsize(0.9),     # Default fig size of 0.9 textwidth
+    "figure.figsize": figsize(1),     # Default fig size of 1*textwidth
 # Either 1) enable autolayout
     "figure.autolayout": True,          # Allow matplotlib to re-arrange
                                         #   objects
