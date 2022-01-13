@@ -193,7 +193,7 @@ def newfig(figScale, pad=0.3, orientation=None, columnWidth=None,
 def new3dfig(pad=0.3, figScale=None, orientation=None, columnWidth=None,
         golden=None, *args, **kwargs):
     plt.close()
-    figsize_args = {'figScale' : figscale, 'orientation' : orientation,
+    figsize_args = {'figScale' : figScale, 'orientation' : orientation,
             'columnWidth' : columnWidth, 'golden' : golden}
     fig, ax = plt.subplots(figsize=figsize(
         **{k : v for k,v in figsize_args.items() if v != None}
