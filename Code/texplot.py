@@ -130,6 +130,7 @@ pgf_with_latex = {                      # Setup matplotlib to use latex
 # Or 2) adjust subplot layout
 #    "figure.subplot.left": 0.1,        # Make left and right margins
 #    "figure.subplot.right": 0.9,       #   symmetric
+    "axes.formatter.use_mathtext": True, # Recommended for use with cmr10
     "text.latex.preamble":
 #        r"\usepackage[utf8x]{inputenc}", # Use utf8 fonts
         r"\usepackage[T1]{fontenc}"      # Plots will be generated using
