@@ -167,7 +167,7 @@ if useBackend == 'pgf':
     })
 elif useBackend == 'mplcairoEps':
     pgf_with_latex.update({
-        "font.serif": 'cmr10',              # Must set font for eps since it's not being typset in latex document
+        "font.serif": 'cmr10',              # Must set font for eps since it's not being typeset in latex document
         "ps.usedistiller": 'xpdf',          # Don't rasterize text
         "legend.framealpha": 1.0,           # Remove transparency so ps/eps
                                             #   doesn't rasterize
