@@ -84,7 +84,7 @@ def figsize(figScale=1, golden=True, orientation='landscape', columnWidth=False)
                                                  #   column_width_pt
     column_sep_pt = 10                           # Get this from LaTex
                                                  #   using \the\columnsep
-    column_width_pt = text_width_pt/num_col - column_sep_pt
+    column_width_pt = (text_width_pt-(num_col-1)*column_sep_pt)/num_col
 
     inches_per_pt = 1.0/72.27                    # Convert pt to inch
     golden_mean = (np.sqrt(5.0)-1.0)/2.0         # Aesthetic ratio (you
