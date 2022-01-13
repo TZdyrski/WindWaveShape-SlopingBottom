@@ -1261,6 +1261,9 @@ def trim_flat_bottom_comoving_validation(load_prefix, save_prefix, *args, **kwar
         # Trim to pre-breaking
         data_array = trim_pre_breaking(data_array)
 
+        # Trim times
+        data_array = trim_time(data_array)
+
         # Save snapshots
         data_csv.save_data(data_array, save_prefix+'Flat-Bottom-Comoving-Validation',
                 **data_array.attrs, stack_coords=True)
