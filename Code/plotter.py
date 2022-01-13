@@ -2998,7 +2998,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
             data_array_list.append(slope_array)
 
             # Save slope maximums
-            slope_max_coords = xr.ufuncs.fabs(slope_array).idxmax(dim='x/h')
+            slope_max_coords = np.fabs(slope_array).idxmax(dim='x/h')
             slope_max_arrays[0,indx_num] = slope_array.sel({'x/h':slope_max_coords})
 
         # Did we calculate water velocities?
@@ -3155,9 +3155,9 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
                 data_arrays[0,0][{'t*sqrt(g/h)':-1}].max())/
                 data_arrays[0,0][{'t*sqrt(g/h)':-1}].max()).values))
     print('Percent change from offshore to onshore: front slope: '+\
-            str(((xr.ufuncs.fabs(data_arrays[1,1][{'t*sqrt(g/h)':-1}]).max()-
-                xr.ufuncs.fabs(data_arrays[1,0][{'t*sqrt(g/h)':-1}]).max())/
-                xr.ufuncs.fabs(data_arrays[1,0][{'t*sqrt(g/h)':-1}]).max()).values))
+            str(((np.fabs(data_arrays[1,1][{'t*sqrt(g/h)':-1}]).max()-
+                np.fabs(data_arrays[1,0][{'t*sqrt(g/h)':-1}]).max())/
+                np.fabs(data_arrays[1,0][{'t*sqrt(g/h)':-1}]).max()).values))
     print('Percent change from offshore to onshore: rear_slope: '+\
             str(((data_arrays[1,1][{'t*sqrt(g/h)':-1}].max()-
                 data_arrays[1,0][{'t*sqrt(g/h)':-1}].max())/
@@ -6030,9 +6030,9 @@ def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            data_array['d(eta)/dx'] = xr.ufuncs.maximum(
-                    xr.ufuncs.fabs(slope_array['max(eta)/h']),
-                    xr.ufuncs.fabs(slope_array['min(eta)/h']))
+            data_array['d(eta)/dx'] = np.maximum(
+                    np.fabs(slope_array['max(eta)/h']),
+                    np.fabs(slope_array['min(eta)/h']))
 
         data_array_list.append(data_array)
 
@@ -6105,9 +6105,9 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
                     stack_coords=False)
 
             slope_array = slope_array.interp_like(data_array, method='linear')
-            data_array['d(eta)/dx'] = xr.ufuncs.maximum(
-                    xr.ufuncs.fabs(slope_array['max(eta)/h']),
-                    xr.ufuncs.fabs(slope_array['min(eta)/h']))
+            data_array['d(eta)/dx'] = np.maximum(
+                    np.fabs(slope_array['max(eta)/h']),
+                    np.fabs(slope_array['min(eta)/h']))
         # Did we peak-location statistics?
         try:
             peak_location_filename = data_csv.find_filenames(load_prefix,
@@ -6276,9 +6276,9 @@ def plot_shape_statistics_solitary_bulk(load_prefix, save_prefix, *args, **kwarg
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            data_array['d(eta)/dx'] = xr.ufuncs.maximum(
-                    xr.ufuncs.fabs(slope_array['max(eta)/h']),
-                    xr.ufuncs.fabs(slope_array['min(eta)/h']))
+            data_array['d(eta)/dx'] = np.maximum(
+                    np.fabs(slope_array['max(eta)/h']),
+                    np.fabs(slope_array['min(eta)/h']))
 
         data_array_list.append(data_array)
 
@@ -6346,9 +6346,9 @@ def plot_shape_statistics_solitary_bulk_peak_location(load_prefix, save_prefix, 
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            data_array['d(eta)/dx'] = xr.ufuncs.maximum(
-                    xr.ufuncs.fabs(slope_array['max(eta)/h']),
-                    xr.ufuncs.fabs(slope_array['min(eta)/h']))
+            data_array['d(eta)/dx'] = np.maximum(
+                    np.fabs(slope_array['max(eta)/h']),
+                    np.fabs(slope_array['min(eta)/h']))
 
         data_array_list.append(data_array)
 
@@ -6431,9 +6431,9 @@ def plot_shape_statistics_solitary_falk(load_prefix, save_prefix, *args, **kwarg
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            data_array['d(eta)/dx'] = xr.ufuncs.maximum(
-                    xr.ufuncs.fabs(slope_array['max(eta)/h']),
-                    xr.ufuncs.fabs(slope_array['min(eta)/h']))
+            data_array['d(eta)/dx'] = np.maximum(
+                    np.fabs(slope_array['max(eta)/h']),
+                    np.fabs(slope_array['min(eta)/h']))
 
         data_array_list.append(data_array)
 
@@ -6512,9 +6512,9 @@ def plot_shape_statistics_flat_bottom_forced_validation(load_prefix, save_prefix
             slope_array = data_csv.load_data(slope_filename,
                     stack_coords=False)
 
-            data_array['d(eta)/dx'] = xr.ufuncs.maximum(
-                    xr.ufuncs.fabs(slope_array['max(eta)/h']),
-                    xr.ufuncs.fabs(slope_array['min(eta)/h']))
+            data_array['d(eta)/dx'] = np.maximum(
+                    np.fabs(slope_array['max(eta)/h']),
+                    np.fabs(slope_array['min(eta)/h']))
 
         data_array_list.append(data_array)
 
@@ -6587,9 +6587,9 @@ def plot_shape_statistics_cnoidal(load_prefix, save_prefix, *args, **kwargs):
                 slope_array = data_csv.load_data(slope_filename,
                         stack_coords=False)
 
-                data_array['d(eta)/dx'] = xr.ufuncs.maximum(
-                        xr.ufuncs.fabs(slope_array['max(eta)/h']),
-                        xr.ufuncs.fabs(slope_array['min(eta)/h']))
+                data_array['d(eta)/dx'] = np.maximum(
+                        np.fabs(slope_array['max(eta)/h']),
+                        np.fabs(slope_array['min(eta)/h']))
 
                 data_array_list.append(data_array)
 
@@ -6655,9 +6655,9 @@ def plot_shape_statistics_cnoidal_GM(load_prefix, save_prefix, *args, **kwargs):
                 slope_array = data_csv.load_data(slope_filename,
                         stack_coords=False)
 
-                data_array['d(eta)/dx'] = xr.ufuncs.maximum(
-                        xr.ufuncs.fabs(slope_array['max(eta)/h']),
-                        xr.ufuncs.fabs(slope_array['min(eta)/h']))
+                data_array['d(eta)/dx'] = np.maximum(
+                        np.fabs(slope_array['max(eta)/h']),
+                        np.fabs(slope_array['min(eta)/h']))
 
             data_array_list.append(data_array)
 
