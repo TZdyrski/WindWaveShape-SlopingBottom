@@ -198,7 +198,7 @@ def newfig(figScale=1, pad=0.3, orientation=None, columnWidth=None,
     return fig, ax
 
 # Create a new 3D figure
-def new3dfig(figScale=1, pad=0.3, orientation=None, columnWidth=None,
+def new3Dfig(figScale=1, pad=0.3, orientation=None, columnWidth=None,
         golden=None, ignoreMargins=None, *args, **kwargs):
     plt.close()
     figsize_args = {'figScale' : figScale, 'orientation' : orientation,
