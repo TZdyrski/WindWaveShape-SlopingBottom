@@ -69,10 +69,12 @@ else:
     raise('Variable `useBackend` in texplot must be one of {pgf,mplcairoEps}')
 
 # Return figure size [width,height] for a given scale
-def figsize(figScale=1, golden=True, orientation='landscape', columnWidth=False):
+def figsize(figScale=1, golden=True, orientation='landscape',
+        ignoreMargins=False, columnWidth=False):
     text_width_pt = 384.0                        # Get this from LaTeX
                                                  #   using \the\textwidth
-                                                 #   or \the\contentwidth
+    content_width_pt = 455.2                     # Get this from LaTeX
+                                                 #   using \the\contentwidth
                                                  #   (beamer)
     text_height_pt = 211.3                       # Get this from LaTeX
                                                  #   using \the\textheight
@@ -84,7 +86,12 @@ def figsize(figScale=1, golden=True, orientation='landscape', columnWidth=False)
                                                  #   column_width_pt
     column_sep_pt = 10                           # Get this from LaTex
                                                  #   using \the\columnsep
-    column_width_pt = (text_width_pt-(num_col-1)*column_sep_pt)/num_col
+    if ignoreMargins:
+        width_pt = content_width_pt
+    else:
+        width_pt = text_width_pt
+
+    column_width_pt = (width_pt-(num_col-1)*column_sep_pt)/num_col
 
     inches_per_pt = 1.0/72.27                    # Convert pt to inch
     golden_mean = (np.sqrt(5.0)-1.0)/2.0         # Aesthetic ratio (you
@@ -93,7 +100,7 @@ def figsize(figScale=1, golden=True, orientation='landscape', columnWidth=False)
     if columnWidth:
         fig_width = column_width_pt*inches_per_pt*figScale # width in inches
     else:
-        fig_width = text_width_pt*inches_per_pt*figScale # width in inches
+        fig_width = width_pt*inches_per_pt*figScale # width in inches
 
     if golden:
         if orientation == 'landscape':
@@ -178,9 +185,10 @@ import matplotlib.pyplot as plt
 
 # Create a new figure
 def newfig(figScale=1, pad=0.3, orientation=None, columnWidth=None,
-        golden=None, *args, **kwargs):
+        golden=None, ignoreMargins=None, *args, **kwargs):
     plt.close()
     figsize_args = {'figScale' : figScale, 'orientation' : orientation,
+            'ignoreMargins' : ignoreMargins,
             'columnWidth' : columnWidth, 'golden' : golden}
     fig, ax = plt.subplots(figsize=figsize(
         **{k : v for k,v in figsize_args.items() if v != None}
@@ -191,9 +199,10 @@ def newfig(figScale=1, pad=0.3, orientation=None, columnWidth=None,
 
 # Create a new 3D figure
 def new3dfig(figScale=1, pad=0.3, orientation=None, columnWidth=None,
-        golden=None, *args, **kwargs):
+        golden=None, ignoreMargins=None, *args, **kwargs):
     plt.close()
     figsize_args = {'figScale' : figScale, 'orientation' : orientation,
+            'ignoreMargins' : ignoreMargins,
             'columnWidth' : columnWidth, 'golden' : golden}
     fig, ax = plt.subplots(figsize=figsize(
         **{k : v for k,v in figsize_args.items() if v != None}
