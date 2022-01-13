@@ -278,7 +278,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         data_arrays = new_data_arrays
 
     # Initialize figure
-    fig, ax = texplot.newfig(1,nrows=data_arrays.shape[0],
+    fig, ax = texplot.newfig(nrows=data_arrays.shape[0],
             ncols=data_arrays.shape[1], sharex=sharex,sharey=sharey,
             columnWidth=columnWidth)
 
@@ -1775,7 +1775,7 @@ def plot_metrics_mesh_template(data_arrays, norm_by_wavelength=False,
 
 def plot_forcing_types_template(data_arrays):
     # Initialize figure
-    fig, ax = texplot.newfig(1,nrows=2,ncols=1,sharex=True,
+    fig, ax = texplot.newfig(nrows=2,ncols=1,sharex=True,
             sharey=False)
 
     # Plot eta'/2 = eta/(2*a) = eta/H

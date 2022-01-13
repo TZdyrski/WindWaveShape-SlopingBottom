@@ -177,7 +177,7 @@ mpl.rcParams.update(pgf_with_latex)
 import matplotlib.pyplot as plt
 
 # Create a new figure
-def newfig(figScale, pad=0.3, orientation=None, columnWidth=None,
+def newfig(figScale=1, pad=0.3, orientation=None, columnWidth=None,
         golden=None, *args, **kwargs):
     plt.close()
     figsize_args = {'figScale' : figScale, 'orientation' : orientation,
@@ -190,7 +190,7 @@ def newfig(figScale, pad=0.3, orientation=None, columnWidth=None,
     return fig, ax
 
 # Create a new 3D figure
-def new3dfig(pad=0.3, figScale=None, orientation=None, columnWidth=None,
+def new3dfig(figScale=1, pad=0.3, orientation=None, columnWidth=None,
         golden=None, *args, **kwargs):
     plt.close()
     figsize_args = {'figScale' : figScale, 'orientation' : orientation,
