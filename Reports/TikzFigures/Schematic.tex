@@ -34,13 +34,13 @@
     (rSlopeTop) -- (rSlopeBreak) -- (rBottom);
   \begin{scope}
     % Clip profile to bathymetry
-    \clip (lBottom) rectangle ($(rBottom)+(0,\waterDepth+\eps)$);
+    \clip (lBottom) rectangle ($(rBottom)+(0,\waterDepth+\eps*\waterDepth)$);
 
     % Shift profile
     \begin{scope}[shift={($(0,\waterDepth)+(initialPeak)$)},xscale=\width]
       % Draw profile
       \draw [blue, domain=-5:5, samples=500]
-        plot (\x, {\eps*(1/cosh(\x))^2});
+      plot (\x, {\eps*\waterDepth*(1/cosh(sqrt(\eps*\waterDepth)*\x))^2});
 
       % Outside of a few widths, it is basically zero
       % However, tikz can't calculate out that far due to float overflow
@@ -51,7 +51,7 @@
       \draw [length,shorten <=0pt,shorten >=0pt] (0,0) -- ++(1,0) node[midway,below] {$L_0$};
 
       % Label height
-      \draw [length] (3,0) -- ++(0,\eps) node[midway,right] {$H_0$};
+      \draw [length] (3,0) -- ++(0,\eps*\waterDepth) node[midway,right] {$H_0$};
 
     \end{scope}
   \end{scope}
@@ -69,13 +69,13 @@
     ++($(0:{(\waterDepth)/tan(\slopeDeg)})$) node[midway,below] {$L_b$};
 
   % Draw phase speed arrows
-    \draw[->] (initialPeak)++(0,\waterDepth+\eps)++(0,0.2) +(-0.2,0) --
+    \draw[->] (initialPeak)++(0,\waterDepth+\eps*\waterDepth)++(0,0.2) +(-0.2,0) --
       +(0.2,0) node[midway, above] {$c$};
 
   % Draw wind speed arrows
-    \draw[->] (initialPeak)++(2,\waterDepth+\eps)++(0,0.3) +(-0.4,0) --
+      \draw[->] (initialPeak)++(2,\waterDepth+\eps*\waterDepth)++(0,0.3) +(-0.4,0) --
       +(0.4,0) node[midway, above] {$U$};
-    \draw[<-] (initialPeak)++(2,\waterDepth+\eps)++(0,0.2) +(-0.4,0) --
+      \draw[<-] (initialPeak)++(2,\waterDepth+\eps*\waterDepth)++(0,0.2) +(-0.4,0) --
       +(0.4,0);
 
 \end{tikzpicture}

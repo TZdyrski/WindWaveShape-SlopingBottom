@@ -8,11 +8,10 @@
 \begin{tikzpicture}
   \newcommand*{\eps}{0.5}
   \newcommand*{\width}{0.3}
-  \newcommand*{\growthFactor}{2}
 
   \newcommand*{\slopeDeg}{20}
   \newcommand*{\minDepth}{0.25}
-  \newcommand*{\waterDepth}{2}
+  \newcommand*{\waterDepth}{1}
   \newcommand*{\flatHalfWidthBot}{1.5}
   \newcommand*{\flatHalfWidthTop}{1.0}
 
@@ -43,13 +42,13 @@
   \begin{scope}
     % Clip profile to bathymetry
     \clip (lBottom) rectangle ($(lBottom-|SlopeMid)+(waterDepth)
-    +(0,\growthFactor*\eps)$);
+    +(0,\eps*\waterDepth)$);
 
     % Shift profile
     \begin{scope}[shift={($(0,\waterDepth)+(wavePeak)$)},xscale=\width]
       % Draw profile
       \draw [blue, domain=-5:5, samples=500]
-      plot (\x, {\growthFactor*\eps*(1/cosh(sqrt(\growthFactor)*\x))^2});
+      plot (\x, {\eps*\waterDepth*(1/cosh(sqrt(\eps*\waterDepth)*\x))^2});
 
       % Outside of a few widths, it is basically zero
       % However, tikz can't calculate out that far due to float overflow
@@ -58,7 +57,7 @@
 
       % Place coordinate for peak to don't label it yet (so it doesn't
       % get clipped)
-      \coordinate (peak) at (0, \growthFactor*\eps);
+      \coordinate (peak) at (0, \eps*\waterDepth);
 
     \end{scope}
   \end{scope}
