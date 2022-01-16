@@ -5,7 +5,7 @@
 \newcommand{\Lpz}{L_{\text{pz}}}
 
 \begin{document}
-\begin{tikzpicture}
+\begin{tikzpicture}[scale=2]
   \newcommand*{\eps}{0.5}
   \newcommand*{\width}{0.3}
 
@@ -82,10 +82,10 @@
     ++($(0:{(\waterDepth)/tan(\slopeDeg)})$) node[midway,below] {$L_b$};
 
   % Label shore location
-  \draw[fill] (lShore) circle[radius=2pt] node[above] {$x_{\text{shore}}$};
+  \draw[fill] (lShore) circle[radius=1.5pt] node[above] {$x_{\text{shore}}$};
 
   % Label peak as a proxy for $x_{\text{pb}}$
-  \draw (peak) pic {cross=0.1} node[left] {$\xpb$};
+  \draw (peak) pic {cross=0.15} node[left] {$\xpb$};
 
   % Label pre-breaking zone width
   \draw[|-|] (peak) ++(0,0.25) coordinate (abovePeak) --
