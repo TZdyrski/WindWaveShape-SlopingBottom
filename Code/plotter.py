@@ -2886,7 +2886,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             wind_arrows=False, sharex='col')
 
     figsize = fig.get_size_inches()
-    fig.set_size_inches(np.array([figsize[0],1.2*figsize[0]]))
+    fig.set_size_inches(np.array([figsize[0],0.9*figsize[0]]))
 
     ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
         data_arrays.shape[1]))
@@ -3118,7 +3118,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
             show_legend=False, sort_lines=False)
 
     figsize = fig.get_size_inches()
-    fig.set_size_inches(np.array([figsize[0],1.2*figsize[0]]))
+    fig.set_size_inches(np.array([figsize[0],0.9*figsize[0]]))
 
     ax = atleast_2d(fig.axes).reshape((data_arrays.shape[0]+1,
         data_arrays.shape[1]))
@@ -6179,7 +6179,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
 
     # Adjust figure height
     figsize = fig.get_size_inches()
-    fig.set_size_inches([figsize[0],figsize[1]*0.8])
+    fig.set_size_inches([figsize[0],figsize[0]*0.9])
 
     ax = atleast_2d(fig.axes)
     for iy, ix in np.ndindex(ax.shape):
