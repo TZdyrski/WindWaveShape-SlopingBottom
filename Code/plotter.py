@@ -3141,7 +3141,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
         # Add legend
         lines = ax[0,ix].get_lines()
         title = r'Time'+'\n'+r'$t \sqrt{g / h_0}$'
-        bbox_to_anchor = [(0.14,0.15), (0.59,0.15)][ix]
+        bbox_to_anchor = [(0.155,0.12), (0.605,0.12)][ix]
         legend = fig.legend(lines,
                 round_sig_figs(data_arrays[0,ix].coords['t*sqrt(g/h)']),
                 title=title, loc='lower left',
