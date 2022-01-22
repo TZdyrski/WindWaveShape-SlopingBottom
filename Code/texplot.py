@@ -15,56 +15,6 @@ elif useBackend == 'mplcairoEps':
     # specification
     # Must be installed from (https://github.com/matplotlib/mplcairoEps)
     mpl.use("module://mplcairo.base")
-
-
-    # Patch xpdf_distill to fix incorrect parameter
-    def new_xpdf_distill(tmpfile, eps=False, ptype='letter', bbox=None, rotated=False):
-        import glob
-        import os
-        import shutil
-        import logging
-        _log = logging.getLogger(__name__)
-
-        # For some reason, mplcairoEps passes False to eps parameter, even when
-        # is_eps = True; since I know I am only using eps files, set
-        # eps=True
-        eps = True
-        """
-        Use ghostscript's ps2pdf and xpdf's/poppler's pdftops to distill a file.
-        This yields smaller files without illegal encapsulated postscript
-        operators. This distiller is preferred, generating high-level postscript
-        output that treats text as text.
-        """
-        pdffile = str(tmpfile) + '.pdf'
-        psfile = str(tmpfile) + '.ps'
-
-        # Pass options as `-foo#bar` instead of `-foo=bar` to keep Windows happy
-        # (https://www.ghostscript.com/doc/9.22/Use.htm#MS_Windows).
-        mpl.cbook._check_and_log_subprocess(
-            ["ps2pdf",
-             "-dAutoFilterColorImages#false",
-             "-dAutoFilterGrayImages#false",
-             "-dAutoRotatePages#/None", # This is the patch
-             "-sGrayImageFilter#FlateEncode",
-             "-sColorImageFilter#FlateEncode",
-             "-dEPSCrop" if eps else "-sPAPERSIZE#%s" % ptype,
-             tmpfile, pdffile], _log)
-        mpl.cbook._check_and_log_subprocess(
-            ["pdftops", "-paper", "match", "-level2", pdffile, psfile], _log)
-
-        os.remove(tmpfile)
-        shutil.move(psfile, tmpfile)
-
-        if eps:
-            mpl.backends.backend_ps.pstoeps(str(tmpfile))
-
-        for fname in glob.glob(str(tmpfile)+'.*'):
-            os.remove(fname)
-
-
-    # Patch xpdf_distill to fix incorrect parameter
-    mpl.backends.backend_ps.xpdf_distill = new_xpdf_distill
-
 else:
     raise('Variable `useBackend` in texplot must be one of {pgf,mplcairoEps}')
 
