@@ -574,6 +574,13 @@ non-dimensional variables $x$ and $t$ yields
   = 0 \,.
   \label{eq:vckdvb_lab_frame}
 \end{equation}
+This vKdV--Burgers equation represents an analytically-simple prototype
+for incorporating the effects of wind-forcing and shoaling.
+In the absence of wind-forcing ($P_0=0$), it reduces to the
+variable-coefficient KdV equation~(see, \eg{}
+\citep{newell1985solitons}), while it simplifies to the
+constant-coefficient KdV--Burgers equation in the case of flat
+bathymetry ($c=1$)~\citep{zdyrski2021wind}.
 The pressure term $P_0 \partial^2_x \eta_0$ functions as a damping,
 positive viscosity for offshore $P_0<0$ wind, making
 \cref{eq:vckdvb_lab_frame} a (forward) vKdV--Burgers equation.
@@ -1575,9 +1582,6 @@ constant-coefficient, perturbed KdV equation by defining $\nu \coloneqq
 The first term on the right-hand-side (RHS) is the shoaling term which
 leads to the rear shelf~\citep{miles1979korteweg}, and the second term is
 the wind-induced Burgers term~\citep{zdyrski2021wind}.
-With non-dimensional $P_0 = 0$, \cref{eq:pkdvb} reduces to the perturbed
-KdV equation for a gently sloping
-bottom~(see, \eg{} \citep{newell1985solitons}).
 Although our derivation assumed all terms in \cref{eq:pkdvb} were the
 same order, $\abs{P_0}/\epsilon_0 = \numrange{0}{0.05}$ and
 $\gamma_0/\epsilon_0 = \beta \sqrt{4/(3\epsilon^3)} =
