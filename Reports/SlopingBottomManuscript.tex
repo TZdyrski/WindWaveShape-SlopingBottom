@@ -617,12 +617,13 @@ Therefore, we require a condition to determine when the simulations
 should stop.
 We use a convective ``pre-breaking'' condition similar to that derived
 by \citet{brun2018convective} for solitary waves on a flat-bottom
-depending on the wave velocity profile $u(x,t)$ at the surface and the
+depending on the wave velocity profile $u_s(x,t)$ at the surface and the
 phase speed $c$.
 They utilized the local Froude number $\Fr \coloneqq \epsilon_0
-u(x,t)/c(t)$, with the $\epsilon_0$ coming from non-dimensionalization,
-and defined convective breaking to occur wherever $\max_x(\Fr) = 1$,
-where $\max_x$ represents the maximum over $x$.
+u_s(x,t)/c(t)$, with the $\epsilon_0$ coming from
+non-dimensionalization, and defined convective breaking to occur
+wherever $\max_x(\Fr) = 1$, where $\max_x$ represents the maximum over
+$x$.
 However, when the Froude number approaches the breaking value of unity,
 our weakly-nonlinear asymptotic assumption used to derive the
 vKdV--Burgers equation is violated.
@@ -631,13 +632,13 @@ number $\Frpb \coloneqq 1/3$ and define the pre-breaking time $\tpb$ as
 the first time such that
 \begin{equation}
   \max_x (\Fr(x,t)) \coloneqq
-  \max_x \pqty{ \epsilon_0 \frac{u(x,t)}{c(t)} }
+  \max_x \pqty{ \epsilon_0 \frac{u_s(x,t)}{c(t)} }
   = \Frpb \coloneqq \frac{1}{3} \,.
   \label{eq:prebreaking_condition}
 \end{equation}
 Likewise, we define $\xpb$ as the location on the wave where
 $\Fr = \Frpb$, which will be very near the wave peak.
-To calculate $\Fr$, we need to estimate $u(x,t)$ and $c$.
+To calculate $\Fr$, we need to estimate $u_s(x,t)$ and $c$.
 
 As the solitary wave propagates on a slope, the wave evolves
 over time and the phase speed $c$ can be ambiguous.
@@ -669,8 +670,8 @@ our results will show that $\cadi$ varies approximately \SI{3}{\percent}
 across pressure magnitudes $P_0$ for our simulations, so this is a valid
 approximation.
 
-We still need an expression for the wave velocity profile $u(x,z,t) =
-\grad \phi$, which we now derive by modifying the example of
+We still need an expression for the wave velocity at the surface
+$u_s(x,t)$, which we now derive by modifying the example of
 \citet{brun2018convective} to include sloping bathymetry and pressure
 forcing.
 Combining the vKdV--Burgers equation \cref{eq:vckdvb_lab_frame} and
@@ -730,11 +731,11 @@ $\epsilon_0$, $\gamma_0$, $\mu_0$, and $P_0$:
 Note that $A$ represents the nonlinear contribution, $B$ the effect of
 shoaling, $C$ the dispersive effect, and $D$ the pressure forcing.
 Finally, the Taylor expansion of $\phi(x,z)$ \cref{eq:phi_expansion}
-gives the fluid velocity at the surface $u(x,t, z=\epsilon_0 \eta) =
-\partial_x \phi$ as
+gives the fluid velocity at the surface $u_s(x,t)$ using $u=\partial_x
+\phi$ evaluated at $z=\epsilon_0 \eta$:
 \begin{equation}
   \begin{split}
-    u(x,t) &= \partial_x \varphi - \mu_0 \frac{1}{2} \ctil^4 \partial^3_x \varphi
+    u_s(x,t) &= \partial_x \varphi - \mu_0 \frac{1}{2} \ctil^4 \partial^3_x \varphi
     \\ &=
     \frac{1}{\ctil} \eta
     - \epsilon_0 \frac{1}{4 \ctil^3} \eta^2
@@ -747,12 +748,12 @@ gives the fluid velocity at the surface $u(x,t, z=\epsilon_0 \eta) =
 \end{equation}
 Therefore, the Froude number is calculated as
 \begin{equation}
-  \Fr \coloneqq \frac{\epsilon u(x,t)}{\sqrt{h(\xpeak)}}
+  \Fr \coloneqq \frac{\epsilon u_s(x,t)}{\sqrt{h(\xpeak)}}
   \pqty{1 + \frac{\epsilon_0}{2} \frac{\eta(\xpeak)}{h(\xpeak)}}^{-1}
   \,,
   \label{eq:froude_num}
 \end{equation}
-with $u(x,t)$ given by \cref{eq:water_velocity}, and
+with $u_s(x,t)$ given by \cref{eq:water_velocity}, and
 \cref{eq:prebreaking_condition} defines our pre-breaking condition.
 
 \subsection{Numerics}
