@@ -2300,6 +2300,112 @@ def plot_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
             'at times '+str(data_arrays[0,0]['t*sqrt(g*h)/L_0'].values)+\
             ' is '+str(L2ratio_me_knowles))
 
+def plot_knowles_findiff_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Knowles-Findiff-Validation'
+
+    filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type':'solitary', 'P':0})
+
+    # Extract data
+    data_array = data_csv.load_data(filename, stack_coords=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+    data_arrays[0,0] = data_array
+
+    # Plot points, not lines
+    def point_plotter(data_array, x_name, axis):
+        axis.plot(data_array[x_name], data_array,'.')
+
+    fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
+            plotter=point_plotter, plot_bathymetry=True)
+
+    # Zoom in on wave
+    ax = atleast_2d(fig.axes)
+    L0_div_h0 = 1/np.sqrt(data_arrays[0,0].attrs['mu'])
+    for iy, ix in np.ndindex(ax.shape):
+        ax[iy,ix].set_xlim(-5*L0_div_h0 ,15*L0_div_h0)
+
+    validation_data = np.loadtxt(open(
+        "ValidationDataGenerated/KnowlesYehValidationEta.csv",
+        "rb"), delimiter=",")
+    validation_x = np.loadtxt(open(
+        "ValidationDataGenerated/KnowlesYehValidationX.csv",
+        "rb"), delimiter=",")
+    validation_t = np.loadtxt(open(
+        "ValidationDataGenerated/KnowlesYehValidationT.csv",
+        "rb"), delimiter=",")
+
+    validation = xr.DataArray(validation_data,
+            dims=['t/sec','x/m'],
+            coords={'x/m':validation_x,
+               't/sec':validation_t})
+
+    h0_div_by_m = 1 # initial depth in meters
+    a0_div_by_m = 0.1 # initial amplitude in meters
+    L0_div_by_m = h0_div_by_m*np.sqrt(4/3*h0_div_by_m/a0_div_by_m) # L0 in meters
+
+    g_div_by_m_per_sec_sq = 9.81 # gravity in meters per second
+
+    validation = validation.assign_coords(
+            {'x/h':validation['x/m']/h0_div_by_m,
+             't*sqrt(g/h)':
+                validation['t/sec']*np.sqrt(g_div_by_m_per_sec_sq/h0_div_by_m)})
+
+    validation = validation.swap_dims({'x/m':'x/h','t/sec':'t*sqrt(g/h)'})
+    validation = validation.drop_vars(['x/m','t/sec'])
+
+    # Match times
+    validation = validation.reindex_like(data_arrays[0,0]['t*sqrt(g/h)'],
+            method='nearest')
+
+    # Match position
+    validation = validation.interp_like(data_arrays[0,0]['x/h'])
+
+    ax[0,0].plot(validation['x/h'],validation.T, c='k')
+
+    texplot.savefig(fig,save_prefix+'Knowles-Findiff-Validation')
+
+    # Subtract last time from first time
+    difference_me_knowles = data_arrays[0,0] - validation
+
+    # Knowles doesn't give the full, mirrored domain, so drop the
+    # out-of-bounds values
+    difference_me_knowles = difference_me_knowles.dropna('x/h')
+
+    xLen,_,dx = get_var_stats(difference_me_knowles, var='x/h',
+            periodic=data_arrays[0,0].attrs.get('periodic', True))
+
+    # Take the L2 norm
+    L2diff_me_knowles = scipy.integrate.trapz(difference_me_knowles**2,
+            dx=dx, axis=0)/(xLen)
+
+    # Normalize by the original L2 norm
+    L2orig = scipy.integrate.trapz(
+            data_arrays[0,0][{'t*sqrt(g/h)':0}]**2, dx=dx,
+            axis=0)/(xLen)
+
+    L2ratio_me_knowles = np.sqrt(L2diff_me_knowles/L2orig)
+
+    print('Normalized, RMS between mine (findiff) and Knowles '\
+            'at times '+str(data_arrays[0,0]['t*sqrt(g/h)'].values)+\
+            ' is '+str(L2ratio_me_knowles))
+
+    maximum = data_array.max(dim='x/h')
+    minimum = data_array.min(dim='x/h')
+    height_me = maximum - minimum
+
+    maximum = validation.max(dim='x/h')
+    minimum = validation.min(dim='x/h')
+    height_knowles = maximum - minimum
+
+    heightRatio = height_me[{'t*sqrt(g/h)':-1}]/\
+            height_knowles[{'t*sqrt(g/h)':-1}]
+
+    print('One minus ratio of height (max-min) between me and Knowles at t*sqrt(g/h)='+\
+            str(data_arrays[0,0]['t*sqrt(g/h)'][{'t*sqrt(g/h)':-1}].values)+': '+\
+            str(1-heightRatio.values))
+
 def plot_flat_bottom_comoving_validation(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Flat-Bottom-Comoving-Validation'
 
@@ -7365,6 +7471,7 @@ def main():
 #            'long_statistics_cnoidal' : plot_long_statistics_cnoidal,
             'verf_solitary' : plot_verf_solitary,
             'knowles_validation' : plot_knowles_validation,
+            'knowles_findiff_validation' : plot_knowles_findiff_validation,
             'flat_bottom_comoving_validation' : plot_flat_bottom_comoving_validation,
             'flat_bottom_knowles_validation' : plot_flat_bottom_knowles_validation,
             'flat_bottom_forced_validation' : plot_flat_bottom_forced_validation,

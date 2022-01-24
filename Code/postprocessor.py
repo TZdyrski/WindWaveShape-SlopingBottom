@@ -1247,6 +1247,60 @@ def trim_knowles_validation(load_prefix, save_prefix, *args, **kwargs):
         data_csv.save_data(data_array, save_prefix+'Knowles-Validation',
                 **data_array.attrs, stack_coords=True)
 
+def trim_knowles_findiff_validation(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Knowles-Findiff-Validation'
+
+    # Find filenames
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            allow_multiple_files=True)
+
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        # Trim to pre-breaking
+        temp_data_array = trim_pre_breaking(data_array)
+
+        # Get pre-breaking times
+        temp_data_array = trim_time(temp_data_array)
+
+        # Get Knowles times
+        validation_t = np.loadtxt(open(
+            "ValidationDataGenerated/KnowlesYehValidationT.csv",
+            "rb"), delimiter=",")
+
+        validation = xr.DataArray(None,
+                dims=['t/sec'],
+                coords={'t/sec':validation_t})
+
+        h0_div_by_m = 1 # initial depth in meters
+        a0_div_by_m = 0.1 # initial amplitude in meters
+        L0_div_by_m = h0_div_by_m*np.sqrt(4/3*h0_div_by_m/a0_div_by_m) # L0 in meters
+
+        g_div_by_m_per_sec_sq = 9.81 # gravity in meters per second
+
+        validation = validation.assign_coords(
+                {'t*sqrt(g/h)':
+                    validation['t/sec']*np.sqrt(g_div_by_m_per_sec_sq/h0_div_by_m)})
+
+        validation = validation.swap_dims({'t/sec':'t*sqrt(g/h)'})
+        validation = validation.drop_vars(['t/sec'])
+
+        # Match nearest time after
+        validation_times = validation['t*sqrt(g/h)'].sel(
+                {'t*sqrt(g/h)':temp_data_array['t*sqrt(g/h)']},
+                method='backfill')
+
+        # Trim times
+        tLen, _, _ = get_var_stats(data_array, var='t*sqrt(g/h)',
+                periodic=False)
+        fractions = validation_times/tLen
+        data_array = time_fractions(data_array, fractions=fractions)
+
+        # Save snapshots
+        data_csv.save_data(data_array, save_prefix+'Knowles-Findiff-Validation',
+                **data_array.attrs, stack_coords=True)
+
 def trim_flat_bottom_comoving_validation(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Flat-Bottom-Comoving-Validation'
 
@@ -1913,6 +1967,7 @@ def main():
             'trim_snapshots' : trim_snapshots,
             'snapshot_locations' : snapshot_locations,
             'trim_knowles_validation' : trim_knowles_validation,
+            'trim_knowles_findiff_validation' : trim_knowles_findiff_validation,
             'trim_flat_bottom_comoving_validation' : trim_flat_bottom_comoving_validation,
             'trim_flat_bottom_knowles_validation' : trim_flat_bottom_knowles_validation,
             'trim_flat_bottom_forced_validation' : trim_flat_bottom_forced_validation,

@@ -2190,6 +2190,102 @@ def gen_knowles_validation(save_prefix, eps=0.1, P=0, nu_bi=1e-5):
             wave_length=dataClass.wave_length,
             **parameters, stack_coords=True)
 
+def gen_knowles_findiff_validation(save_prefix, eps=0.1, P=0, nu_bi=1e-5):
+    """ Compare to Knowles and Yeh 2018 (doi:10.1017/jfm.2018.395) for
+    validation using finite difference. Save the results to the
+    directory given by 'save_prefix'.
+
+    Parameters
+    ----------
+    eps : float
+        Nondimensional height a/h. Default is 0.1
+    P : float
+        Nondimensional pressure magnitude P/(rhoW*g*L_0). Default is
+        0. Note: P should be O(1) since we already pulled out the
+        epsilon-factor. However, the system is too numerically unstable
+        to actually use P~1, so decrease it for stability
+    nu_bi : float
+        Nondimensional biviscosity needed for numerical stability.
+        Default is 4e-3.
+    """
+
+    # Generate default mu
+    mu = kdvSystem(eps=eps).mu
+
+    # Knowles units
+    h0_on_m = 1 # initial depth in meters
+    g_sec_sq_on_m = 9.81 # gravity in meters per second
+
+    # Conversion to my units
+    h0_k_E = np.sqrt(mu)
+
+    # Set domain parameters
+    xNum = 2**11
+    xOffset = -0
+    # dx in meters
+    xStep_on_m = 0.1
+    xStep = xStep_on_m/h0_on_m*h0_k_E
+    xLen = xNum*xStep
+
+    min_depth_on_m = 0.06
+    min_depth = min_depth_on_m/h0_on_m*h0_k_E
+
+    initial_peak_on_m = -50
+    initial_peak = initial_peak_on_m/h0_on_m*h0_k_E
+
+    # Maximum tLen
+    tLen_on_s = 28.21
+    tLen = tLen_on_s*np.sqrt(g_sec_sq_on_m*h0_on_m)/h0_on_m*h0_k_E
+
+    slope = 1/50
+    # This value most closely matches (in an RMS sense) the matlab
+    # smooth'ed piecewise linear function used by Knowles and Yeh
+    slope_break_param = 112
+
+    mirror_domain = True
+
+    # Note: this is just for reference; we use nu_bi rather than
+    # k_E_on_k_cutoff for consistency with our other runs
+
+    # Calculate corresponding k_E_on_k_cutoff
+    v_knowles = 1/2
+    k_max_knowles_on_k_E = xNum/2*(2*np.pi/xLen)
+    k_cutoff_on_k_E = v_knowles*k_max_knowles_on_k_E
+    k_E_on_k_cutoff = 1/k_cutoff_on_k_E
+
+    filter_width_on_k_E = 0
+
+    parameters = {
+            'eps' : eps,
+            'P' : P,
+            'nu_bi' : nu_bi,
+            'wave_type' : 'solitary',
+            'forcing_type' : 'Jeffreys',
+            'max_xLen' : xLen,
+            'xOffset' : xOffset,
+            'tLen' : tLen,
+            'initial_peak' : initial_peak,
+            'slope' : slope,
+            'slope_break_param' : slope_break_param,
+            'min_depth' : min_depth,
+            'mirror_domain' : mirror_domain,
+            }
+
+    # Run model
+    data, dataClass = default_solver(**parameters)
+
+    # Get default mu for solitary waves
+    parameters['mu'] = dataClass.mu
+
+    if dataClass.mirror_domain_boundary is not None:
+        # Include mirror_domain_boundary
+        parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
+
+    # Save data
+    data_csv.save_data(data, save_prefix+'Knowles-Findiff-Validation',
+            wave_length=dataClass.wave_length,
+            **parameters, stack_coords=True)
+
 def gen_flat_bottom_comoving_validation(save_prefix, eps=0.2, P=0,
         nu_bi=1e-5):
     """ Generate an unforced solitary wave propagating over a flat
@@ -2867,6 +2963,7 @@ def main():
 #            'long_verf' : gen_long_verf,
             'snapshots' : gen_snapshots,
             'knowles_validation' : gen_knowles_validation,
+            'knowles_findiff_validation' : gen_knowles_findiff_validation,
             'flat_bottom_comoving_validation' : gen_flat_bottom_comoving_validation,
             'flat_bottom_knowles_validation' : gen_flat_bottom_knowles_validation,
             'flat_bottom_forced_validation' : gen_flat_bottom_forced_validation,
