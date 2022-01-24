@@ -795,8 +795,8 @@ The pressure is initially turned off until the solitary wave is one unit
 (\ie{} a half-width $L_0$) away from the start of the beach slope.
 The pressure is linearly ramped up to its full value over the time the
 wave takes to cross a full-width $2 L_0$.
-For numerical stability, we included a hyperviscosity $\nu_4
-\partial_x^4 \eta_0$ with $\nu_4 = \num{1e-5}$.
+We included a hyperviscosity $\nu_4 \partial_x^4 \eta_0$ with $\nu_4 =
+\num{1e-5}$ for numerical stability~(\eg{} \citep{cho1996emergence}).
 
 We validated the solver against the unforced, flat-bottom analytical
 solution and had a normalized root-mean-square error of \num{1.6e-4}
