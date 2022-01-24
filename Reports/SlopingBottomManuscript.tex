@@ -21,6 +21,7 @@
 
 \newcommand{\Lpz}{L_{\text{pz}}}
 \newcommand{\cadi}{c_{\text{adi}}}
+\newcommand{\Lbz}{L_{\text{bz}}}
 
 \newcommand{\fourier}{\mathcal{F}}
 \newcommand{\hilbert}{\mathcal{H}}
@@ -981,6 +982,8 @@ asymmetry for all $P$ and $\beta$.
 At the time of pre-breaking ($t=\tpb$, green) the solitary wave has
 increased in height, steepened, and gained a substantial rear shelf
 for all $P$ and $\beta$.
+These changes are likely even larger for waves propagating to full wave
+breaking ($\Fr \approx 1$).
 The generation of rear shelves by shoaling solitary waves like those in
 \cref{fig:snapshots_solitary} was first calculated by
 \citet{miles1979korteweg} and results from the mass shed by the
@@ -1004,6 +1007,8 @@ At $t=\tpb$, the rear shelf is wider and extends higher up the rear
 face for offshore winds ($\approx 0.1 h_0$ in
 \cref{fig:snapshots_solitary:e}) than for onshore winds
 ($\approx 0.07 h_0$ in \cref{fig:snapshots_solitary:a}).
+Again, we expect these differences to be even larger for fully-breaking
+waves ($\Fr \approx 1$).
 As the control case, the unforced ($P=0$) solitary wave has $\xpb$
 located between the onshore and offshore wind cases with an intermediate
 rear shelf.
@@ -1125,7 +1130,7 @@ $\cadi$ is multiplied by $\Frpb=1/3$ so that the intersection of the red
 curve with the wave velocity profile occurs at $\xpb$, the location of
 pre-breaking.
 
-\subsection{Shape statistics with shoaling and variations of pre-breaking zone
+\subsection{\label{sec:pb_width_results}Shape statistics with shoaling and variations of pre-breaking zone
 width with wind}
 \begin{figure}
   \centering
@@ -1231,6 +1236,9 @@ above the shelf.
 Hence, while the relative height and slope at pre-breaking are largely
 similar for all the wind speeds, the FWHM at pre-breaking is strongly
 affected by the wind speed indicating wind effects on shoaling shape.
+We expect the wind-induced changes to maximum wave slope and FWHM to be
+even more exaggerated as the wave progresses to full wave breaking ($\Fr
+\approx 1$).
 
 \begin{figure}
   \centering
@@ -1269,6 +1277,11 @@ fractional change in pre-breaking zone width $\Delta
 offshore $P/(\rho_w g L_0 \epsilon_0) = -0.05$ yielding a
 \SI{23}{\percent} larger change than onshore $P/(\rho_w g L_0
 \epsilon_0) = 0.05$~[\cref{fig:break_locations}].
+For fully-breaking waves, the wind-induced changes to the breaking-zone
+width $\Delta \Lbz$ would likely be larger and the unforced surf zone
+width $\eval{\Lbz}_{P=0}$ would be smaller (as waves propagate closer to
+shore before fully breaking), making the fractional change $\Delta
+\Lbz/(\eval{\Lbz}_{P=0})$ much larger.
 
 \subsection{Normalized pre-breaking wave shape changes induced by wind
 and shoaling}
@@ -1339,6 +1352,9 @@ The offshore winds (blue) cause the shelf to be thicker and extend
 higher up the rear wave face than the offshore wind (reds) do, although
 the shelf intersects $z=0$ at $(x-\xpb)/h_0 \approx -10$ for all wind
 speeds.
+Nevertheless, all of the changes in \cref{fig:wave_shapes} would likely
+be enhanced for fully-breaking waves as wind- and shoaling-effects have
+longer to act on the wave.
 
 We also consider the wave shape at breaking for different values of the
 beach slope $\beta$ with a fixed onshore
@@ -1789,7 +1805,8 @@ that were actually breaking.
 In contrast, we stopped our simulations at pre-breaking $\max_x(\Fr) =
 \Frpb = 1/3$, significantly before actual breaking $\max_x(\Fr) \approx
 1$~(see, \eg{} \citep{derakhti2020unified}), thus we expect smaller changes
-to the surf pre-breaking zone width.
+to the fractional surf pre-breaking zone width (\cf{}
+\cref{sec:pb_width_results}).
 
 \section{Conclusion}
 \noindent
