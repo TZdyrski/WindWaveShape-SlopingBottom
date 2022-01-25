@@ -1190,6 +1190,33 @@ def trim_snapshots(load_prefix, save_prefix, *args, **kwargs):
 def snapshot_locations(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Snapshots'
 
+    # Get break location for default wave (strongest onshore)
+    filename = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs})
+
+    # Extract data
+    data_array = data_csv.load_data(filename, stack_coords=True)
+
+    # Trim to pre-breaking
+    data_array = trim_pre_breaking(data_array,breaking_froude=1/2)
+
+    # Determine where on the wave the pre-breaking condition is met;
+    # starting at the pre-breaking time, we only need to find the
+    # location of the Froude maximum. And since Froude(x) is
+    # proportional to u(x), we can just find the maximum of the
+    # water velocity
+    breaking_time = breaking_froude_time(data_array,
+            breaking_froude=1/3,
+            var='x/h', periodic=True)
+    if not data_array.attrs['prebreaking']:
+        # If it's not pre-breaking, we can't calculate when to take
+        # snapshots
+        error('Wave does not break, cannot use to set break location')
+
+    velocity_array = water_velocities(data_array.sel({'t*sqrt(g/h)':breaking_time})).T
+    velocity_array = velocity_array.copy(data=velocity_array*velocity_array.attrs['eps'])
+    breaking_location = velocity_array.idxmax(dim='x/h').values
+
     # Find filenames
     filenames = data_csv.find_filenames(load_prefix, filename_base,
             allow_multiple_files=True)
@@ -1199,11 +1226,14 @@ def snapshot_locations(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_csv.load_data(filename, stack_coords=True)
 
         # Trim to pre-breaking
-        data_array = trim_pre_breaking(data_array)
+        data_array = trim_pre_breaking(data_array,breaking_froude=1/2)
 
         # Restrict to certain locations
-        locations = [0,10,20]
-        data_array = data_array.sel({'x/h':locations},method='nearest')
+        measurement_locations = breaking_location*np.array([1,0.9,0.8,0.7,0.6,0.5])
+        data_array = data_array.sel({'x/h':measurement_locations},method='nearest')
+
+        # Save attributes
+        data_array.attrs['x/h'] = breaking_location
 
         # Save snapshots
         data_csv.save_data(data_array, save_prefix+'Snapshot-Locations',
@@ -1961,6 +1991,16 @@ def main():
     load_prefix = '../Data/Raw/'
     save_prefix = '../Data/Processed/'
 
+    default_params = {
+            'eps' : 0.2,
+            'mu' : 0.8,
+            'P' : 0.05,
+            'nu_bi' : 2e-3,
+            'psi_P' : 3/4*np.pi,
+            'forcing_type' : 'Jeffreys',
+            'slope' : 0.015,
+            }
+
     callable_functions = {
             'shape_statistics' : process_shape_statistics,
             'shape_statistics_peak_location' : process_shape_statistics_peak_location,
@@ -2005,7 +2045,7 @@ def main():
             if function == print_slope_ratios or \
                     function == print_asym_variance:
                         continue
-            function(load_prefix, save_prefix)
+            function(load_prefix, save_prefix, **default_params)
 
     else:
         if not sys.argv[1] in callable_functions:
@@ -2015,7 +2055,8 @@ def main():
             callable_functions[sys.argv[1]](load_prefix, save_prefix,
                     *sys.argv[2:])
         else:
-            callable_functions[sys.argv[1]](load_prefix, save_prefix)
+            callable_functions[sys.argv[1]](load_prefix, save_prefix,
+                    **default_params)
 
 if __name__ == '__main__':
     main()

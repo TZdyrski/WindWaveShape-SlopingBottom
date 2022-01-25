@@ -597,6 +597,7 @@ def plot_locations_template(data_arrays, **kwargs):
         'ax_xlabel':ax_xlabel,
         'legend_title':legend_title,
         'wind_arrows':False,
+        'adjust_ax_lims':False,
         # Put kwargs last so any parameters will overwrite the defaults
         # we've provided
         **kwargs,
@@ -3275,11 +3276,11 @@ def plot_locations_solitary_production(load_prefix, save_prefix, *args, **kwargs
     filename_base = 'Snapshot-Locations'
 
     # Arrange data and parameters into 2d array for plotting
-    data_arrays = np.empty((2,1),dtype=object)
+    data_arrays = np.empty((3,1),dtype=object)
 
     P = float(kwargs.get('P'))
 
-    for indx_num, P_val in enumerate([P,-P]):
+    for indx_num, P_val in enumerate([P,0,-P]):
         filename = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type' : 'solitary', **kwargs,
                 'P' : P_val})
@@ -3291,10 +3292,17 @@ def plot_locations_solitary_production(load_prefix, save_prefix, *args, **kwargs
         data_arrays[indx] = data_array
 
     ax_title=np.array([[r'$P /(\rho_w g L_0 \epsilon_0) = {P}$'],
+        [r'$P /(\rho_w g L_0 \epsilon_0) = {P}$'],
         [r'$P /(\rho_w g L_0 \epsilon_0) = {P}$']])
 
+    sup_title = r'Post-Pre-Breaking $\beta={slope}$'.format(**data_arrays[0,0].attrs)
+
     fig = plot_locations_template(data_arrays, norm_by_wavelength=False,
-            ax_title=ax_title, show_inflection_points=True)
+            ax_title=ax_title,show_title=True,suptitle=sup_title)
+
+    # Zoom in on wave
+    for ax in fig.axes:
+        ax.set_xlim(left=50)
 
     texplot.savefig(fig,save_prefix+'Snapshot-Locations-Production')
 
