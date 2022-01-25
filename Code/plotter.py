@@ -3306,6 +3306,79 @@ def plot_locations_solitary_production(load_prefix, save_prefix, *args, **kwargs
 
     texplot.savefig(fig,save_prefix+'Snapshot-Locations-Production')
 
+def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **kwargs):
+    filename_base = 'Snapshot-Locations'
+
+    # Remove 'P' parameter
+    kwargs.pop('P', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    P_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+        # Only look at slope = 0.015
+        if not np.isclose(data_array.attrs['slope'], 0.015):
+            continue
+        # The plot is crowded enough, so drop P=+/- 0.003125
+        if np.isclose(np.abs(data_array.attrs['P']), 0.003125):
+            continue
+
+        P_val_list.append(data_array.attrs['P'])
+
+        # Take last x position
+        data_array = data_array.sel({'x/h':data_array.coords['x/h'].max()})
+        data_array = data_array.drop('x/h')
+
+        # Align arrays at pre-breaking
+        peak_time = interpolated_peak_coords(data_array,
+            num_peaks=1, dim_to_search='t*sqrt(g/h)', periodic=False)
+        data_array = data_array.assign_coords({'(t-t_break)*sqrt(g/h)':
+            data_array.coords['t*sqrt(g/h)'] - peak_time})
+
+        data_array = data_array.swap_dims({'t*sqrt(g/h)':'(t-t_break)*sqrt(g/h)'})
+        data_array = data_array.drop('t*sqrt(g/h)')
+
+        data_array_list.append(data_array)
+
+    # Concat along P
+    data_arrays[0,0] = xr.concat(data_array_list,
+            dim=xr.DataArray(P_val_list, name='P', dims='P'))
+
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('P', None)
+
+    # Interpolate
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na('(t-t_break)*sqrt(g/h)',
+            method='linear')
+
+    x_coordinate = '(t-t_break)*sqrt(g/h)'
+
+    color_class = 'cyclic'
+
+    sup_title = r'Post-Pre-Breaking $\beta={slope}$'.format(**data_arrays[0,0].attrs)
+
+    fig = plot_locations_template(data_arrays, norm_by_wavelength=False,
+            suptitle=sup_title, x_coordinate=x_coordinate,
+            color_class='cyclic')
+
+    # Zoom in on wave
+    for ax in fig.axes:
+        ax.set_xlim(left=-10)
+
+    texplot.savefig(fig,save_prefix+'Snapshot-Locations-Production-Wind-Comparison')
+
 def plot_pos_neg_solitary_terms(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Terms'
 
@@ -7493,6 +7566,7 @@ def main():
             'pos_neg_solitary_falk' : plot_pos_neg_solitary_falk,
             'pos_neg_solitary_slope_velocity' : plot_pos_neg_solitary_slope_velocity,
             'locations_solitary_production' : plot_locations_solitary_production,
+            'locations_solitary_production_wind' : plot_locations_solitary_production_wind,
             'pos_neg_solitary_terms' : plot_pos_neg_solitary_terms,
             'print_solitary_unforced_difference': print_solitary_unforced_difference,
             'pos_neg_solitary_tail' : plot_pos_neg_solitary_tail,
