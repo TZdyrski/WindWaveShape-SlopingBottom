@@ -19,6 +19,8 @@
 \newcommand{\tpeak}{t_{\text{peak}}}
 \newcommand{\cpeak}{c_{\text{peak}}}
 
+\newcommand{\tsteep}{t_{\text{steep}}}
+
 \newcommand{\Lpz}{L_{\text{pz}}}
 \newcommand{\cadi}{c_{\text{adi}}}
 \newcommand{\Lbz}{L_{\text{bz}}}
@@ -29,6 +31,7 @@
 \DeclareMathOperator{\Fr}{Fr}
 \DeclareMathOperator{\Ir}{Ir}
 \DeclarePairedDelimiter\roundeven{\lfloor}{\rceil}
+\DeclareMathOperator*{\argmax}{arg\,max}
 
 % Define \im as Roman i
 \newcommand{\im}{\mathrm{i}}
@@ -1799,6 +1802,44 @@ By comparison, over those same wind speed ranges of $U/\sqrt{g h(\xpb)}
 $H(\xpb)/h(\xpb)$ varied by approximately \SI{1}{\percent} between
 onshore and offshore winds [\cref{fig:statistics_solitary:b}], with the
 same polarity as the laboratory experiments.
+
+\begin{figure}
+  \centering
+  { % Put \phantomsubcaption in their own group to prevent it from
+    % affecting the main figure's numbering
+    \phantomsubfloat{\label{fig:fv2005_comparison:a}}
+    \phantomsubfloat{\label{fig:fv2005_comparison:b}}
+  }
+  \includegraphics{Snapshot-Locations-Production-Wind-Comparison.eps}
+  \caption{(Color online)
+  Wave profile $\eta$ time series at a fixed location versus time
+  $t-\tsteep$ relative to the time $\tsteep = \argmax(\pdv*{\eta}{t})$
+  of the steepest profile change.
+  The wave profile $\eta$ is normalized by the unforced wave height
+  $\eval{H}_{P=0}$ and the relative time difference $t-\tsteep$ is
+  normalized by the temporal width $h/\sqrt{g \eval{H}_{P=0}}$ of an
+  ideal solitary wave at that depth.
+  \protect\subref{fig:fv2005_comparison:a}
+  Results are reproduced from \citet{feddersen2005wind} and are shown
+  for periodic waves with $\epsilon_0 \approx 0.28$, $\mu_0 = 0.035$,
+  and $\beta = 0.125$.
+  The solid line represents the no-wind case $U/c=0$ and the dashed
+  line corresponds to an onshore wind $U/c=6$.
+  The waves began shoaling at a depth of $h_0 = \SI{0.37}{\meter}$ and
+  were measured at a non-dimensional depth $h/h_0 = 0.62$.
+  In order to calculate $\tsteep$, the data was first smoothed with a
+  moving average of width $t\sqrt{g\eval{H}_{P=0}}/h = 1.01$.
+  The wave height $\eta$ is plotted relative to the wave trough
+  $\min_t(\eta)$.
+  \protect\subref{fig:fv2005_comparison:b}
+  Results are shown for $\epsilon_0 = 0.2$, $\mu_0 = 0.15$, $\beta =
+  0.015$, and pressure magnitude $\abs{P/(\rho_w g L_0 \epsilon_0)}$ up
+  to 0.05, as indicated in the legend.
+  The solid black line is the unforced case, $P=0$.
+  All time-series were calculated at non-dimensional water depth $h/h_0
+  = 0.69$.
+  }\label{fig:fv2005_comparison}
+\end{figure}
 
 Our results qualitatively agree with prior experimental and
 numerical
