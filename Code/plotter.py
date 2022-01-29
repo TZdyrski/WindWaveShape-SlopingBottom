@@ -129,12 +129,13 @@ def annotate_title(ax, title, title_pos=(0.025,0.95)):
     ax.annotate(title, xy=textUpperLeft, xycoords='axes fraction',
             ha='left',va='top',ma='left')
 
-def label_subplots(ax, label_padding=0.275):
+def label_subplots(ax, label_padding_horz=0.275, label_padding_vert=0):
 
     if ax.size == 1:
         return
 
-    label_padding = fill_to_shape(label_padding, ax.shape)
+    label_padding_horz = fill_to_shape(label_padding_horz, ax.shape)
+    label_padding_vert = fill_to_shape(label_padding_vert, ax.shape)
 
     for indx in np.ndindex(ax.shape):
         # Convert numerical index to lower case letter (0->a, 1->b, etc)
@@ -143,7 +144,8 @@ def label_subplots(ax, label_padding=0.275):
         subplotLabel = indxToAlpha + ')'
 
         # Add subplot labels
-        t = ax[indx].text(-label_padding[indx], 1.0, subplotLabel,
+        t = ax[indx].text(-label_padding_horz[indx],
+                1.0-label_padding_vert[indx], subplotLabel,
                 transform=ax[indx].transAxes, va='top',ha='left')
 
 def atleast_2d(input_data):
@@ -191,7 +193,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
         suptitle=None, format_title=False, ax_title=None,
         show_title=False,
         ax_xlabel=None, ax_ylabel=None, color_class=None,
-        label_padding=None,
+        label_padding_horz=None, label_padding_vert=None,
         sort_lines=True, show_legend=False, legend_title=None,
         title_pos=None,
         round_legend=True, plotter=default_plotter, label_plots=True,
@@ -226,9 +228,14 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
             new_ax_title = np.empty((data_arrays.shape[0]+1,
                 data_arrays.shape[1]), dtype=object)
 
-        if label_padding is not None:
-            label_padding = fill_to_shape(label_padding,data_arrays.shape)
-            new_label_padding = np.empty((data_arrays.shape[0]+1,
+        if label_padding_horz is not None:
+            label_padding_horz = fill_to_shape(label_padding_horz,data_arrays.shape)
+            new_label_padding_horz = np.empty((data_arrays.shape[0]+1,
+                data_arrays.shape[1]), dtype=object)
+
+        if label_padding_vert is not None:
+            label_padding_vert = fill_to_shape(label_padding_vert,data_arrays.shape)
+            new_label_padding_vert = np.empty((data_arrays.shape[0]+1,
                 data_arrays.shape[1]), dtype=object)
 
         for ix in range(data_arrays.shape[1]):
@@ -240,9 +247,13 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
                 new_ax_title[:-1,ix] = ax_title[:,ix]
                 new_ax_title[-1,ix] = ''
 
-            if label_padding is not None:
-                new_label_padding[:-1,ix] = label_padding[:,ix]
-                new_label_padding[-1,ix] = label_padding[-1,ix]
+            if label_padding_horz is not None:
+                new_label_padding_horz[:-1,ix] = label_padding_horz[:,ix]
+                new_label_padding_horz[-1,ix] = label_padding_horz[-1,ix]
+
+            if label_padding_vert is not None:
+                new_label_padding_vert[:-1,ix] = label_padding_vert[:,ix]
+                new_label_padding_vert[-1,ix] = label_padding_vert[-1,ix]
 
             new_data_arrays[:-1,ix] = data_arrays[:,ix]
             new_data_arrays[-1,ix] = -xr.apply_ufunc(depth,
@@ -273,8 +284,10 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
             ax_ylabel = new_ax_ylabel
         if ax_title is not None:
             ax_title = new_ax_title
-        if label_padding is not None:
-            label_padding = new_label_padding
+        if label_padding_horz is not None:
+            label_padding_horz = new_label_padding_horz
+        if label_padding_vert is not None:
+            label_padding_vert = new_label_padding_vert
         data_arrays = new_data_arrays
 
     # Initialize figure
@@ -377,8 +390,10 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
     if label_plots:
         # Add subplot labels
         label_subplots(ax,
-                **({'label_padding':label_padding} if
-                    label_padding is not None else {}))
+                **({'label_padding_horz':label_padding_horz} if
+                    label_padding_horz is not None else {}),
+                **({'label_padding_vert':label_padding_vert} if
+                    label_padding_vert is not None else {}))
 
     if show_legend:
         # Add legend
@@ -622,9 +637,9 @@ def plot_snapshots_terms_template(data_arrays, **kwargs):
     # Add more padding on right side for large legend
     subplot_adjust_params = {'right': 0.75}
 
-    label_padding = np.zeros(data_arrays.shape)
-    label_padding[:,0] = 0.275
-    label_padding[:,1:] = 0.15
+    label_padding_horz = np.zeros(data_arrays.shape)
+    label_padding_horz[:,0] = 0.275
+    label_padding_horz[:,1:] = 0.15
 
     fig = plot_snapshots_template(**{
         'ax_ylabel':ax_ylabel,
@@ -637,7 +652,7 @@ def plot_snapshots_terms_template(data_arrays, **kwargs):
         'line_coord':'variable',
         'legend_title':'',
         'axes_single_col':False,
-        'label_padding':label_padding,
+        'label_padding_horz':label_padding_horz,
         'show_inflection_points':False,
         # Put kwargs last so any parameters will overwrite the defaults
         # we've provided
@@ -2973,9 +2988,9 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
 
             y_pb_arrays[iy,1] = data_array.sel({'x/h':break_locations})
 
-    label_padding = np.zeros(data_arrays.shape)
-    label_padding[:,0] = 0.3
-    label_padding[:,1:] = 0.12
+    label_padding_horz = np.zeros(data_arrays.shape)
+    label_padding_horz[:,0] = 0.3
+    label_padding_horz[:,1:] = 0.12
 
     subplot_adjust_params = {'left' : 0.15, 'right' : 0.99,
             'wspace' : 0.15}
@@ -2987,7 +3002,7 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     fig = plot_snapshots_template(data_arrays, norm_by_wavelength=False,
             ax_title=ax_title, show_title=True,
             show_inflection_points=False,
-            axes_single_col=False, label_padding=label_padding,
+            axes_single_col=False, label_padding_horz=label_padding_horz,
             subplot_adjust_params=subplot_adjust_params,
             show_legend=False, sort_lines=False,
             wind_arrows=False, sharex='col')
@@ -3200,9 +3215,9 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
     # Only use the leftmost ax_ylabels
     ax_ylabel[:,1:] = ''
 
-    label_padding = np.zeros(data_arrays.shape)
-    label_padding[:,0] = 0.3
-    label_padding[:,1:] = 0.12
+    label_padding_horz = np.zeros(data_arrays.shape)
+    label_padding_horz[:,0] = 0.3
+    label_padding_horz[:,1:] = 0.12
 
     subplot_adjust_params = {'left' : 0.15, 'right' : 0.99,
             'wspace' : 0.15}
@@ -3220,7 +3235,7 @@ def plot_pos_neg_solitary_slope_velocity(load_prefix, save_prefix, *args, **kwar
             ax_title=ax_title, show_title=True,
             all_sharey=False, ax_ylabel=ax_ylabel,
             wind_arrows=False, axes_single_col=False,
-            label_padding=label_padding,
+            label_padding_horz=label_padding_horz,
             subplot_adjust_params=subplot_adjust_params,
             show_legend=False, sort_lines=False)
 
@@ -6352,7 +6367,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
 
     subplot_adjust_params = {'left' : 0.2, 'right' : 0.775}
 
-    label_padding = 0.3
+    label_padding_horz = 0.3
 
     fig = plot_shape_statistics_vs_time_template(data_arrays,
             ax_title=None, plot_peak_speed=False,
@@ -6362,7 +6377,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             plot_fwhm_spatial=False,
             plot_skewness=False, plot_asymmetry=False,
             subplot_adjust_params=subplot_adjust_params,
-            label_padding=label_padding)
+            label_padding_horz=label_padding_horz)
 
     # Adjust figure height
     figsize = fig.get_size_inches()
@@ -6633,14 +6648,14 @@ def plot_shape_statistics_solitary_falk(load_prefix, save_prefix, *args, **kwarg
     # Remove P parameter attribute
     data_arrays[0].attrs.pop('P', None)
 
-    label_padding = 0.3
+    label_padding_horz = 0.3
 
     fig = plot_shape_statistics_vs_time_template(data_arrays,
             ax_title=None, plot_max_height=False,
             plot_inflection_points=False, plot_peak_time=False,
             plot_peak_speed=False, plot_fwhm=False,
             plot_relative_fwhm=False, plot_skewness=False,
-            plot_asymmetry=False, label_padding=label_padding,
+            plot_asymmetry=False, label_padding_horz=label_padding_horz,
             legend_loc='lower right',
             bbox_to_anchor_legend=(1.0,0.15),
             )
