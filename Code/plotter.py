@@ -3385,9 +3385,48 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     data_arrays[0,0] = data_arrays[0,0].interpolate_na('(t-t_steep)*sqrt(g/h)',
             method='linear')
 
-    # Multiply horizontal coordinate by h_0/H_{P=0}
+    # Change legend from P to U
+    rho_a_on_rho_w = 1.225e-3
+    mu_0 = data_arrays[0,0].attrs['mu']
+    x_on_h0 = data_arrays[0,0].attrs['x/h']
+    h_on_h_0 = xr.apply_ufunc(depth,
+                        x_on_h0*np.sqrt(data_arrays[0,0].attrs['mu']),
+                        kwargs={
+                        'slope' : data_arrays[0,0].attrs['slope'],
+                        'mu' : data_arrays[0,0].attrs['mu'],
+                        'mirror_domain_boundary' :
+                            data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            data_arrays[0,0].attrs.get('shelf_break',
+                                None)} if
+                            data_arrays[0,0].attrs.get('shelf_break',
+                                None) is not None else {}),
+                        **({'slope_break_param' :
+                            data_arrays[0,0].attrs.get('slope_break_param',
+                                None)} if
+                            data_arrays[0,0].attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            data_arrays[0,0].attrs.get('min_depth', None)}
+                            if data_arrays[0,0].attrs.get('min_depth',
+                                None) is not None else {})
+                        },
+                        vectorize=True)
+    eps_on_eps_0 = data_arrays[0,0].max(dim='(t-t_steep)*sqrt(g/h)')/h_on_h_0/\
+            (data_arrays[0,0].attrs['eps']*data_arrays[0,0].attrs.get('height',1))
+    mu = mu_0*eps_on_eps_0
+
+    U_on_c = (1+np.sqrt(1/5*np.abs(data_arrays[0,0]['P'])\
+                    /rho_a_on_rho_w*2/4.91/np.sqrt(mu_0)/eps_on_eps_0/h_on_h_0)\
+                    *np.sign(data_arrays[0,0]['P']))/np.sqrt(h_on_h_0)
+
+    data_arrays[0,0] = data_arrays[0,0].assign_coords({'U/c': U_on_c})
+    data_arrays[0,0] = data_arrays[0,0] .swap_dims({'P':'U/c'})
+    data_arrays[0,0] = data_arrays[0,0] .drop_vars(['P'])
+
+    # Multiply horizontal coordinate by h_0/H_{U=0}
     wave_height = data_arrays[0,0].max('(t-t_steep)*sqrt(g/h)')-data_arrays[0,0].min('(t-t_steep)*sqrt(g/h)')
-    h0_on_H_P0 = 1/wave_height.sel({'P':0}).values
+    h0_on_H_U0 = 1/wave_height.interp({'U/c':0}).values
     h_on_h_0 = xr.apply_ufunc(depth,
                 data_arrays[0,0].attrs['x/h']\
                 *np.sqrt(data_arrays[0,0].attrs['mu']),
@@ -3411,14 +3450,14 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
                         None) is not None else {})
                 })
 
-    data_arrays[0,0] = data_arrays[0,0].assign_coords({'(t-t_steep)*sqrt(g*H_P0)/h':
-        data_arrays[0,0]['(t-t_steep)*sqrt(g/h)']/np.sqrt(h0_on_H_P0*h_on_h_0)})
-    data_arrays[0,0] = data_arrays[0,0].swap_dims({'(t-t_steep)*sqrt(g/h)':'(t-t_steep)*sqrt(g*H_P0)/h'})
+    data_arrays[0,0] = data_arrays[0,0].assign_coords({'(t-t_steep)*sqrt(g*H_U0)/h':
+        data_arrays[0,0]['(t-t_steep)*sqrt(g/h)']/np.sqrt(h0_on_H_U0*h_on_h_0)})
+    data_arrays[0,0] = data_arrays[0,0].swap_dims({'(t-t_steep)*sqrt(g/h)':'(t-t_steep)*sqrt(g*H_U0)/h'})
     data_arrays[0,0] = data_arrays[0,0].drop('(t-t_steep)*sqrt(g/h)')
 
-    # Normalize by unforced height
+    # Normalize by no_wind height
     attrs = data_arrays[0,0].attrs
-    data_arrays[0,0] = data_arrays[0,0]*h0_on_H_P0
+    data_arrays[0,0] = data_arrays[0,0]*h0_on_H_U0
     data_arrays[0,0].attrs = attrs
 
     # Copy data_arrays[0,0] to data_arrays[0,1] but leave it in
@@ -3426,15 +3465,14 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     # data_arrays[0,0] with FV2005 data
     data_arrays[0,1] = data_arrays[0,0]
 
-    x_coordinate = '(t-t_steep)*sqrt(g*H_P0)/h'
+    x_coordinate = '(t-t_steep)*sqrt(g*H_U0)/h'
 
     color_class = 'cyclic'
 
     ax_xlabel = ''
-    ax_ylabel = r'$\eta/\eval{{H}}_{{P=0}}$'
+    ax_ylabel = r'$\eta/\eval{{H}}_{{U=0}}$'
 
-    legend_title = r'Pressure'+'\n'+r'magnitude'+'\n'+\
-                        r'$P /(\rho_w g L_0 \epsilon_0)$'
+    legend_title = r'Wind'+'\n'+r'speed'+'\n'+r'$U/\sqrt{gh}$'
 
     subplot_adjust_params = {'wspace' : 0, 'bottom' : 0.2}
 
@@ -3454,7 +3492,7 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
             subplot_adjust_params=subplot_adjust_params,
             color_class='cyclic')
 
-    fig.supxlabel(r'$(t-t_{{\text{{steep}}}}) \sqrt{{g \eval{{H}}_{{P=0}}}}/h$')
+    fig.supxlabel(r'$(t-t_{{\text{{steep}}}}) \sqrt{{g \eval{{H}}_{{U=0}}}}/h$')
 
     # Import Feddersen and Veron 2005 data
     fv_data_unforced_raw = sp.io.loadmat('./FeddersenVeronCode/Rm19.mat')['Rm19']
@@ -3586,31 +3624,6 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     fv_beta = 1/8 # beach slope
     fv_h_on_h_0 = 0.23/0.37 # ratio of depths at locations I and II (where measurement occurs)
     fv_U_on_c_onshore = 6
-
-    x_on_h0 = data_arrays[0,0].attrs['x/h']
-    h_on_h_0 = xr.apply_ufunc(depth,
-                        x_on_h0*np.sqrt(data_arrays[0,0].attrs['mu']),
-                        kwargs={
-                        'slope' : data_arrays[0,0].attrs['slope'],
-                        'mu' : data_arrays[0,0].attrs['mu'],
-                        'mirror_domain_boundary' :
-                            data_arrays[0,0].attrs.get('mirror_domain_boundary', None),
-                        **({'shelf_break' :
-                            data_arrays[0,0].attrs.get('shelf_break',
-                                None)} if
-                            data_arrays[0,0].attrs.get('shelf_break',
-                                None) is not None else {}),
-                        **({'slope_break_param' :
-                            data_arrays[0,0].attrs.get('slope_break_param',
-                                None)} if
-                            data_arrays[0,0].attrs.get('slope_break_param',
-                                None) is not None else {}),
-                        **({'min_depth' :
-                            data_arrays[0,0].attrs.get('min_depth', None)}
-                            if data_arrays[0,0].attrs.get('min_depth',
-                                None) is not None else {})
-                        },
-                        vectorize=True)
 
     print('My parameters: eps_0='+str(data_arrays[0,0].attrs['eps'])+\
             ', mu_0='+str(data_arrays[0,0].attrs['mu'])+\
