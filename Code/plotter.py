@@ -6651,6 +6651,11 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     relative_height_fractional_changes = relative_height_changes/relative_heights.sel({'P':0})
     print('Prebreaking relative heights percentage changes from unforced: '+\
             str(relative_height_fractional_changes.sortby('P')))
+    absolute_heights = data_arrays[0]['max(eta)/h'].max('x/h')
+    absolute_height_changes = absolute_heights - absolute_heights.sel({'P':0})
+    absolute_height_change_ratios = absolute_height_changes/absolute_heights.sel({'P':0})
+    print('Ratio of absolute prebreaking height changes to unforced prebreaking height: '+\
+            str(absolute_height_change_ratios.sortby('P')))
     max_slopes = data_arrays[0]['d(eta)/dx'].max('x/h')
     print('Prebreaking max slopes: '+\
             str(max_slopes.sortby('P').values))
