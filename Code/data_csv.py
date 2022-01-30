@@ -23,7 +23,7 @@ def save_data(data, suffix, stack_coords=False, **kwargs):
             ''.join('_{}{}'.format(
                 str(k),
                 # If anything is float-0, replace it with int-0
-                str((0 if v==0 else round(v,3)) if isinstance(v,float) else v)
+                str((0 if v==0 else round(np.float64(v),3)) if isinstance(v,float) else v)
                 ) for k,v in
                 sorted(filename_params.items()))+\
             extension
@@ -88,7 +88,7 @@ def load_data(filename, extension='.csv', stack_coords=True,
     # Convert all values to floats and replace all inf with np.inf
     def conv_to_float(string):
         try:
-            return float(string)
+            return np.float64(string)
         except ValueError:
             return string
 
@@ -128,13 +128,13 @@ def find_filenames(load_prefix, filename_base, required_words=[],
     # Add required_words to parameters dict as keys without values
     parameters = {**{k : '' for k in required_words}, **parameters}
     # Round parameters
-    parameters = {k : ((0 if v==0 else round(v,3)) if isinstance(v,float)
+    parameters = {k : ((0 if v==0 else round(np.float64(v),3)) if isinstance(v,float)
             else v) for k,v in parameters.items()}
 
     # Add required_words to forbidden_parameters dict as keys without values
     forbidden_parameters = {**{k : '' for k in forbidden_words}}
     # Round forbidden parameters
-    forbidden_parameters = {k : ((0 if v==0 else round(v,3)) if isinstance(v,float)
+    forbidden_parameters = {k : ((0 if v==0 else round(np.floay64(v),3)) if isinstance(v,float)
             else v) for k,v in forbidden_parameters.items()}
 
     for param in parameters:
