@@ -1758,7 +1758,7 @@ Thus, we have shown that there are physically-reasonable parameter
 regimes wherein wave shape and evolution is the superposition the
 previously-understood shoaling- and wind-induced effects.
 
-\subsection{Relationship to previous laboratory experiments and models}
+\subsection{Break location comparison to prior laboratory experiments and models}
 Numerical studies have investigated the effect of wind on the
 breaking of shoaling solitary~(see, \eg{} \citep{xie2014numerical}) and
 periodic~(see, \eg{} \citep{xie2017numerical}) waves using a RANS
@@ -1828,6 +1828,27 @@ $\pm \SI{5}{\percent}$ at pre-breaking) to counteract the varying of
 $\Delta \hb/\eval{\hb}_{U=0} = \Delta L_b/\eval{L_b}_{U=0}$ with wind
 that \citet{douglass1990influence,king1996changes}, and we all find.
 
+Our results qualitatively agree with prior numerical results on solitary
+waves~\citep{xie2014numerical} as well as experimental and numerical
+results on periodic
+waves~\citep{douglass1990influence,king1996changes,xie2017numerical},
+and the quantitative mismatch can be partly explained by the different
+non-dimensional parameters.
+All three studies mentioned used larger initial waves ($\epsilon_0
+\approx 0.3$), so nonlinear effects were likely more important.
+They also used steeper beach slopes, enhancing the shoaling effect.
+Additionally, while the surf zone width change
+is roughly four times larger for \citet{douglass1990influence} than for
+our simulations over the same wind speed range,
+\citet{douglass1990influence} investigated waves that were actually
+breaking.
+In contrast, we stopped our simulations at pre-breaking $\max_x(\Fr) =
+\Frpb = 1/3$, significantly before actual breaking $\max_x(\Fr) \approx
+1$~(see, \eg{} \citep{derakhti2020unified}), thus we expect smaller changes
+to the fractional surf pre-breaking zone width (\cf{}
+\cref{sec:pb_width_results}).
+
+\subsection{Wave shape comparison to prior laboratory experiments}
 \begin{figure}
   \centering
   { % Put \phantomsubcaption in their own group to prevent it from
@@ -1920,25 +1941,6 @@ the no-wind cases.
 The similarities in between our dataset and that of
 \citet{feddersen2005wind} show that many of our findings hold across
 different experimental parameters and even wave types.
-
-Our results qualitatively agree with prior numerical results on solitary
-waves~\citep{xie2014numerical} as well as experimental and numerical
-results on periodic
-waves~\citep{douglass1990influence,king1996changes,feddersen2005wind,xie2017numerical},
-and the quantitative mismatch can be partly explained by the different
-non-dimensional parameters.
-All four studies mentioned used larger initial waves ($\epsilon_0
-\approx 0.3$), so nonlinear effects were likely more important.
-They also used steeper beach slopes, enhancing the shoaling effect.
-Additionally, while the surf zone width change
-is roughly four times larger for \citet{douglass1990influence} than for
-our simulations over the same wind speed range, \citet{douglass1990influence} investigated waves
-that were actually breaking.
-In contrast, we stopped our simulations at pre-breaking $\max_x(\Fr) =
-\Frpb = 1/3$, significantly before actual breaking $\max_x(\Fr) \approx
-1$~(see, \eg{} \citep{derakhti2020unified}), thus we expect smaller changes
-to the fractional surf pre-breaking zone width (\cf{}
-\cref{sec:pb_width_results}).
 
 \section{Conclusion}
 \noindent
