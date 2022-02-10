@@ -422,7 +422,7 @@ class kdvSystem():
         return wave_length
 
     def set_spatial_grid(self, max_xLen=None, xNum=None,
-            xStep=0.05, xOffset=None,
+            xStep=0.025, xOffset=None,
             wave_length=2*np.pi, NumWaves=1, spectral=False,
             deriv_type=None, *args,
             **kwargs):
