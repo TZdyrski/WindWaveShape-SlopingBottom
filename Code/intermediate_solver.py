@@ -1994,12 +1994,12 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                 # We don't need GM applied to solitary waves, as it
                 # doesn't make as much sense
                 continue
-            for P_val in P*np.array([1,1/2,1/4,1/8,1/16,0,-1/16,-1/8,-1/4,-1/2,-1]):
+            for P_val in P*np.array([1,1/2,1/4,1/8,0,-1/8,-1/4,-1/2,-1]):
 
-                for eps_val in eps*np.array([1,1/4]):
+                for eps_val in eps*np.array([1]):
                     base_slope = 0.015
 
-                    for slope in base_slope*np.array([5/3,4/3,1,2/3,1/3]):
+                    for slope in base_slope*np.array([5/3,4/3,1,2/3]):
 
                         # Generate default mu
                         mu = kdvSystem(eps=eps).mu

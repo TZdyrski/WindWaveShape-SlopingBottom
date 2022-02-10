@@ -3031,7 +3031,7 @@ def plot_pos_neg_solitary_falk(load_prefix, save_prefix, *args, **kwargs):
 
     P = 0.025
     eps = 0.2
-    slope = 0.005
+    slope = 0.01
 
     for indx_num, P_val in enumerate([P,-P]):
         filename = data_csv.find_filenames(load_prefix, filename_base,
@@ -3343,12 +3343,6 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
 
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
-            continue
-        # Only look at slope = 0.015
-        if not np.isclose(data_array.attrs['slope'], 0.015):
-            continue
-        # The plot is crowded enough, so drop P=+/- 0.003125
-        if np.isclose(np.abs(data_array.attrs['P']), 0.003125):
             continue
 
         P_val_list.append(data_array.attrs['P'])
@@ -3733,9 +3727,6 @@ def print_solitary_unforced_difference(load_prefix, save_prefix, *args, **kwargs
 
         if not temp_data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
-            continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(temp_data_array.attrs['slope'], 0.005):
             continue
 
         if temp_data_array.attrs['tLen'] > longest_sim_time:
@@ -4700,12 +4691,6 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
             continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
-            continue
-        # The plot is crowded enough, so drop P=+/- 0.003125
-        if np.isclose(np.abs(data_array.attrs['P']), 0.003125):
-            continue
 
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
@@ -4874,12 +4859,6 @@ def plot_breaking_wave_shape_difference(load_prefix, save_prefix, *args, **kwarg
 
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
-            continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
-            continue
-        # The plot is crowded enough, so drop P=+/- 0.003125
-        if np.isclose(np.abs(data_array.attrs['P']), 0.003125):
             continue
 
         P_val_list.append(data_array.attrs['P'])
@@ -5166,9 +5145,6 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
             continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
-            continue
 
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
@@ -5333,9 +5309,6 @@ def plot_break_locations_U(load_prefix, save_prefix, *args, **kwargs):
 
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
-            continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
             continue
 
         # We already trimmed the results to pre-breaking, so take the
@@ -5546,9 +5519,6 @@ def plot_break_locations_falk(load_prefix, save_prefix, *args, **kwargs):
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
             continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
-            continue
 
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
@@ -5728,9 +5698,6 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
             continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
-            continue
 
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
@@ -5844,9 +5811,6 @@ def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
 
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
-            continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
             continue
 
         # We already trimmed the results to pre-breaking, so take the
@@ -6004,9 +5968,6 @@ def plot_break_height_to_depths(load_prefix, save_prefix, *args, **kwargs):
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
             continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
-            continue
 
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
@@ -6119,9 +6080,6 @@ def plot_break_height_to_depths_U(load_prefix, save_prefix, *args, **kwargs):
 
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
-            continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
             continue
 
         # We already trimmed the results to pre-breaking, so take the
@@ -6278,10 +6236,6 @@ def print_phase_speed_differences(load_prefix, save_prefix, *args, **kwargs):
         # Extract data
         data_array = data_csv.load_data(filename, stack_coords=False)
 
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
-            continue
-
         P_val_list.append(data_array.attrs['P'])
         slope_val_list.append(data_array.attrs['slope'])
 
@@ -6374,12 +6328,6 @@ def print_time_steps(load_prefix, save_prefix, *args, **kwargs):
         data_array = data_csv.load_data(filename, stack_coords=True)
         if not data_array.attrs.get('prebreaking',False):
             # Don't add to the array if it hasn't broken
-            continue
-        # slope = 0.005 seems to be weird; don't use it
-        if np.isclose(data_array.attrs['slope'], 0.005):
-            continue
-        # The plot is crowded enough, so drop P=+/- 0.003125
-        if np.isclose(np.abs(data_array.attrs['P']), 0.003125):
             continue
 
         P_val_list.append(data_array.attrs['P'])
@@ -6842,7 +6790,7 @@ def plot_shape_statistics_solitary_falk(load_prefix, save_prefix, *args, **kwarg
     kwargs.pop('P', None)
 
     # Set the slope
-    slope = 0.005
+    slope = 0.01
 
     filenames = data_csv.find_filenames(load_prefix, filename_base,
             parameters={'wave_type' : 'solitary', **kwargs,
