@@ -6617,6 +6617,8 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
             str((max_slopes.sel({'P':max_slopes['P'].min()})-\
             max_slopes.sel({'P':max_slopes['P'].max()}))/\
             max_slopes.sel({'P':max_slopes['P'].max()})))
+    print('Initial L_W/h(x): '+\
+            str(data_arrays[0]['x_fwhm/h(x)'].bfill('x/h')[{'x/h':0}].sortby('P').values))
 
     for var in ['max(eta)/h(x)','d(eta)/dx', 'x_fwhm/h(x)']:
         # Get first value
