@@ -6588,6 +6588,12 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
 
     print('Initial Froude numbers: '+\
             str(data_arrays[0]['froude'].bfill('x/h')[{'x/h':0}].sortby('P').values))
+    froude_num_eval_x_on_h = 20
+    froude_ranges = data_arrays[0]['froude'].sel({'x/h':froude_num_eval_x_on_h }, \
+            method='nearest')
+    print('Froude number range at x/h='+str(froude_num_eval_x_on_h)+\
+            ': '+str(froude_ranges.min().values)+'--'+\
+            str(froude_ranges.max().values))
     relative_heights = data_arrays[0]['max(eta)/h(x)'].max('x/h')
     print('Prebreaking relative heights: '+\
             str(relative_heights.sortby('P').values))
