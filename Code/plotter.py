@@ -3454,6 +3454,13 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     data_arrays[0,0] = data_arrays[0,0]*h0_on_H_U0
     data_arrays[0,0].attrs = attrs
 
+    # Only keep strongest offshore, strongest onshore, and no-wind
+    # condition
+    wind_speeds = [data_arrays[0,0]['U/c'].min(),
+            data_arrays[0,0]['U/c'].sortby('U/c').sel({'U/c':0},method='nearest'),
+            data_arrays[0,0]['U/c'].max()]
+    data_arrays[0,0] = data_arrays[0,0].sel({'U/c':wind_speeds})
+
     # Copy data_arrays[0,0] to data_arrays[0,1] but leave it in
     # data_arrays[0,0] for plot_multiplot_template before we overwrite
     # data_arrays[0,0] with FV2005 data
