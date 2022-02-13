@@ -1855,13 +1855,14 @@ to the fractional surf pre-breaking zone width (\cf{}
   }
   \includegraphics{Snapshot-Locations-Production-Wind-Comparison.eps}
   \caption{(Color online)
-  Wave profile $\eta$ time series at a fixed location versus time
-  $t-\tsteep$ relative to the time $\tsteep = \argmax(\pdv*{\eta}{t})$
-  of the steepest profile change.
+  Wave profile $\eta$ time series at a fixed location versus the
+  time difference $\Delta t \coloneqq t-\tsteep$ relative to the time
+  $\tsteep = \argmax(\pdv*{\eta}{t})$ of the steepest profile change.
   The wave profile $\eta$ is normalized by the unforced wave height
-  $\eval{H}_{U=0}$ and the relative time difference $t-\tsteep$ is
-  normalized by the temporal width $h^*/\sqrt{g \eval{H}_{U=0}}$ of an
-  ideal solitary wave at the measured depth $h^*$.
+  $\eval{H}_{U=0}$ and the relative time difference $\Delta t$ is
+  normalized by the temporal width $\tau^* = h^*/\sqrt{g
+  \eval{H}_{U=0}}$ of an ideal solitary wave at the measured depth
+  $h^*$.
   \protect\subref{fig:fv2005_comparison:a}
   Results are reproduced from \citet{feddersen2005wind} and are shown
   for periodic waves with $\epsilon_0 \approx 0.28$, $\mu_0 = 0.035$,
@@ -1871,7 +1872,7 @@ to the fractional surf pre-breaking zone width (\cf{}
   The waves began shoaling at a depth of $h_0 = \SI{0.37}{\meter}$ and
   were measured at a non-dimensional depth $h^*/h_0 = 0.62$.
   In order to calculate $\tsteep$, the data was first smoothed with a
-  moving average of width $t\sqrt{g\eval{H}_{U=0}}/h^* = 1.01$.
+  moving average of width $t/\tau^* = 1.01$.
   The wave height $\eta$ is plotted relative to the wave trough
   $\min_t(\eta)$.
   \protect\subref{fig:fv2005_comparison:b}
@@ -1891,34 +1892,34 @@ They measured the wave's time series (reproduced in
 \cref{fig:fv2005_comparison:a}) at a fixed location for a no-wind
 $U/c=0$ case and an onshore wind $U/c=6$ case.
 The waves began shoaling at a depth of $h_0=\SI{0.37}{\meter}$ and
-\cref{fig:fv2005_comparison:a} was recorded at a depth of $h/h_0 =
+\cref{fig:fv2005_comparison:a} was recorded at a depth of $h^*/h_0 =
 0.62$.
 To enable direct comparison with our results, we normalized the profile
 by the height of the no-wind profile $\eval{H}_{U=0}$.
 We also normalized the time coordinate with the temporal width
-$L/\sqrt{gh}$ of an ideal solitary having height $\eval{H}_{U=0}$.
+$L/\sqrt{gh^*}$ of an ideal solitary having height $\eval{H}_{U=0}$.
 The time axis is plotted relative to the time $\tsteep$ at which the
 steepest change in wave profile is observed, $\tsteep \coloneqq
 \argmax(\pdv*{\eta}{t})$.
 This derivative was after smoothing the data with a centered, rolling
-mean with window $t\sqrt{g \eval{H}_{U=0}}/h=1.01$.
+mean with window $t\sqrt{g \eval{H}_{U=0}}/h^*=1.01$.
 We observe that the onshore wind greatly enhances the wave's height
 while causing
 For comparison, our numerical data [\cref{fig:fv2005_comparison:b}] is
 plotted for different wind speeds which were calculated using
 \cref{eq:wind_speed}.
-All time series profiles were recorded at the $U/\sqrt{gh} = 4.18$
+All time series profiles were recorded at the $U/\sqrt{gh^*} = 4.18$
 (corresponding to $P=0.05$) pre-breaking location
 $\eval{\xpb}_{U=4.18} = 20.1$, which occurred at a non-dimensional depth
-of $h/h_0 = 0.68$,
+of $h^*/h_0 = 0.68$,
 We truncated the time-series at $\Fr = 1/2$, instead of $\Frpb = 1/3$,
-otherwise $\eta$ for the strongest onshore wind $U/\sqrt{gh}=4.18$
+otherwise $\eta$ for the strongest onshore wind $U/\sqrt{gh^*}=4.18$
 would have been truncated at the peak.
 Furthermore, in order to normalize the date using $\eval{H}_{U=0}$, we
-interpolated the wave height $H(U/\sqrt{gh})$.
+interpolated the wave height $H(U/\sqrt{gh^*})$.
 
 Despite \citet{feddersen2005wind} using strong wind speeds ($U/c = 6$
-\vs{} $U/\sqrt{gh} = 4$) and shallower measurements with periodic waves,
+\vs{} $U/\sqrt{gh^*} = 4$) and shallower measurements with periodic waves,
 both datasets [\cref{fig:fv2005_comparison:a,fig:fv2005_comparison:b}]
 are qualitatively similar.
 In particular, the onshore wind causes the waves to grow and become
@@ -1926,11 +1927,11 @@ narrower.
 Additionally, the peaks of the onshore-forced waves appear at earlier
 times $\tpeak$ because $\tpeak-\tsteep$ is smaller for the narrower
 waves.
-Furthermore, we note that front faces of the waves ($t-\tsteep<0$) are
+Furthermore, we note that front faces of the waves ($\Delta t$) are
 nearly identical across wind speeds in both
 \cref{fig:fv2005_comparison:a} and \cref{fig:fv2005_comparison:b}.
 Finally, the rear faces of the onshore-forced waves
-($(t-\tsteep)\sqrt{g\eval{H}_{U=0}}/h$ from \numrange{1}{3}) dip below
+($\Delta t\sqrt{g\eval{H}_{U=0}}/h^*$ from \numrange{1}{3}) dip below
 the no-wind cases.
 The similarities in between our dataset and that of
 \citet{feddersen2005wind} show that many of our findings hold across
