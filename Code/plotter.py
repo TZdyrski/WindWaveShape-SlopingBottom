@@ -3493,7 +3493,8 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
             subplot_adjust_params=subplot_adjust_params,
             color_class='cyclic')
 
-    fig.supxlabel(r'$\Delta t / \tau^*$')
+    fig.supxlabel(r'Relative time difference $\Delta t / \tau^*$',
+            fontsize=None)
 
     # Import Feddersen and Veron 2005 data
     fv_data_unforced_raw = sp.io.loadmat('./FeddersenVeronCode/Rm19.mat')['Rm19']
