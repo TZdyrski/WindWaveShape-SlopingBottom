@@ -3474,9 +3474,11 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     ax_ylabel = r'$\eta/H^*_u$'
 
     legend_title = r'Wind'+'\n'+r'speed'+'\n'+r'$U/\sqrt{gh^*}$'
+    legend_loc = 'upper right'
+    bbox_to_anchor_legend=(0.975,0.94)
 
     subplot_adjust_params = {'wspace' : 0, 'bottom' : 0.2,
-            'right' : 0.85}
+            'right' : None}
 
     label_padding_horz = np.zeros(data_arrays.shape)
     label_padding_horz[:,0] = -0.02
@@ -3488,6 +3490,8 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
 
     fig = plot_locations_template(data_arrays, norm_by_wavelength=False,
             x_coordinate=x_coordinate, legend_title=legend_title,
+            legend_loc=legend_loc,
+            bbox_to_anchor_legend=bbox_to_anchor_legend,
             label_plots=False,
             ax_xlabel=ax_xlabel, ax_ylabel=ax_ylabel,
             axes_single_col=False, sharex='col',
@@ -3609,14 +3613,20 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
             label_padding_vert=label_padding_vert.T)
 
     ax[0,0].plot(fv_data_unforced['(t-t_steep)*sqrt(g*H_U0)/h'], fv_data_unforced,
-            c='k', linestyle='solid')
+            c='k', linestyle='solid', label=0)
     ax[0,0].plot(fv_data_onshore['(t-t_steep)*sqrt(g*H_U0)/h'], fv_data_onshore,
-            c='k', linestyle='dashed')
+            c='k', linestyle='dashed', label=6)
 
     # Zoom in on wave
     for iy,ix in np.ndindex(ax.shape):
         ax[iy,ix].set_xlim(left=-2,right=3.5)
         ax[iy,ix].grid()
+
+    legend_title = r'Wind'+'\n'+r'speed'+'\n'+r'$U/c$'
+    bbox_to_anchor_legend=(0.5275,0.94)
+    leg = fig.legend(title=legend_title,
+            bbox_to_anchor=bbox_to_anchor_legend, loc='upper right')
+    leg.get_title().set_multialignment('center')
 
     texplot.savefig(fig,save_prefix+'Snapshot-Locations-Production-Wind-Comparison')
 
