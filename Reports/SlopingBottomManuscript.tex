@@ -19,6 +19,8 @@
 \newcommand{\hb}{h_{\text{b}}}
 \newcommand{\Hb}{H_{\text{b}}}
 
+\newcommand{\HnoWind}{H^*_u}
+
 \newcommand{\xpeak}{x_{\text{peak}}}
 \newcommand{\tpeak}{t_{\text{peak}}}
 \newcommand{\cpeak}{c_{\text{peak}}}
@@ -1859,9 +1861,9 @@ to the fractional surf pre-breaking zone width (\cf{}
   time difference $\Delta t \coloneqq t-\tsteep$ relative to the time
   $\tsteep = \argmax(\pdv*{\eta}{t})$ of the steepest profile change.
   The wave profile $\eta$ is normalized by the no-wind wave height
-  $\eval{H}_{U=0}$ and the relative time difference $\Delta t$ is
+  $\HnoWind$ and the relative time difference $\Delta t$ is
   normalized by the temporal width $\tau^* = h^*/\sqrt{g
-  \eval{H}_{U=0}}$ of an ideal solitary wave at the measured depth
+  \HnoWind}$ of an ideal solitary wave at the measured depth
   $h^*$.
   \protect\subref{fig:fv2005_comparison:a}
   Results are reproduced from \citet{feddersen2005wind} and are shown
@@ -1881,7 +1883,7 @@ to the fractional surf pre-breaking zone width (\cf{}
   \cref{eq:wind_speed}] indicated in the legend.
   All time-series were calculated at non-dimensional water depth $h^*/h_0
   = 0.69$.
-  The no-wind wave height $\eval{H}_{U=0}$ was obtained via linear
+  The no-wind wave height $\HnoWind$ was obtained via linear
   interpolation of the wave heights $H(U/\sqrt{gh^*})$.
   }\label{fig:fv2005_comparison}
 \end{figure}
@@ -1895,10 +1897,10 @@ The waves began shoaling at a depth of $h_0=\SI{0.37}{\meter}$ and
 \cref{fig:fv2005_comparison:a} was recorded at a depth of $h^*/h_0 =
 0.62$.
 To enable direct comparison with our results, we normalized the profile
-by the height of the no-wind profile $\eval{H}_{U=0}$.
+by the height of the no-wind profile $\HnoWind$ at depth $h^*$.
 We also normalized the time coordinate with the temporal width
 $\tau^* = L/\sqrt{gh^*}$ of an ideal solitary having height
-$\eval{H}_{U=0}$.
+$\HnoWind$.
 The time axis is plotted relative to the time $\tsteep$ at which the
 steepest change in wave profile is observed, $\tsteep \coloneqq
 \argmax(\pdv*{\eta}{t})$.
@@ -1916,7 +1918,7 @@ of $h^*/h_0 = 0.68$,
 We truncated the time-series at $\Fr = 1/2$, instead of $\Frpb = 1/3$,
 otherwise $\eta$ for the strongest onshore wind $U/\sqrt{gh^*}=4.18$
 would have been truncated at the peak.
-Furthermore, in order to normalize the date using $\eval{H}_{U=0}$, we
+Furthermore, in order to normalize the date using $\HnoWind$, we
 interpolated the wave height $H(U/\sqrt{gh^*})$.
 
 Despite \citet{feddersen2005wind} using strong wind speeds ($U/c = 6$

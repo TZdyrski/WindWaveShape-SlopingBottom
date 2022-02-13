@@ -3471,7 +3471,7 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     color_class = 'cyclic'
 
     ax_xlabel = ''
-    ax_ylabel = r'$\eta/\eval{{H}}_{{U=0}}$'
+    ax_ylabel = r'$\eta/H^*_u$'
 
     legend_title = r'Wind'+'\n'+r'speed'+'\n'+r'$U/\sqrt{gh^*}$'
 
