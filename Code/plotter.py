@@ -3475,7 +3475,8 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
 
     legend_title = r'Wind'+'\n'+r'speed'+'\n'+r'$U/\sqrt{gh^*}$'
 
-    subplot_adjust_params = {'wspace' : 0, 'bottom' : 0.2}
+    subplot_adjust_params = {'wspace' : 0, 'bottom' : 0.2,
+            'right' : 0.85}
 
     label_padding_horz = np.zeros(data_arrays.shape)
     label_padding_horz[:,0] = -0.02
