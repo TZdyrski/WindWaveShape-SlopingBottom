@@ -3466,7 +3466,7 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     ax_xlabel = ''
     ax_ylabel = r'$\eta/\eval{{H}}_{{U=0}}$'
 
-    legend_title = r'Wind'+'\n'+r'speed'+'\n'+r'$U/\sqrt{gh}$'
+    legend_title = r'Wind'+'\n'+r'speed'+'\n'+r'$U/\sqrt{gh^*}$'
 
     subplot_adjust_params = {'wspace' : 0, 'bottom' : 0.2}
 
@@ -3486,7 +3486,7 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
             subplot_adjust_params=subplot_adjust_params,
             color_class='cyclic')
 
-    fig.supxlabel(r'$(t-t_{{\text{{steep}}}}) \sqrt{{g \eval{{H}}_{{U=0}}}}/h$')
+    fig.supxlabel(r'$(t-t_{{\text{{steep}}}}) \sqrt{{g \eval{{H}}_{{U=0}}}}/h^*$')
 
     # Import Feddersen and Veron 2005 data
     fv_data_unforced_raw = sp.io.loadmat('./FeddersenVeronCode/Rm19.mat')['Rm19']
