@@ -3493,7 +3493,7 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
             subplot_adjust_params=subplot_adjust_params,
             color_class='cyclic')
 
-    fig.supxlabel(r'$\Delta t / \sqrt{{g \eval{{H}}_{{U=0}}}}/h^*$')
+    fig.supxlabel(r'$\Delta t / \tau^*$')
 
     # Import Feddersen and Veron 2005 data
     fv_data_unforced_raw = sp.io.loadmat('./FeddersenVeronCode/Rm19.mat')['Rm19']
