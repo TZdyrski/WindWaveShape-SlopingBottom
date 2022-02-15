@@ -423,6 +423,7 @@ class kdvSystem():
 
     def set_spatial_grid(self, max_xLen=None, xNum=None,
             xStep=0.025, xOffset=None,
+            num_refinement_levels=2, refinement_level=0,
             wave_length=2*np.pi, NumWaves=1, spectral=False,
             deriv_type=None, *args,
             **kwargs):
@@ -445,6 +446,14 @@ class kdvSystem():
             domain. 'nice_value' gives a nice shift slightly to the
             right a distance of 8*np.sqrt(abs(self.C)/abs(self.B)).
             Default is 0.
+        num_refinement_levels : int
+            Ensures that xNum (or xNum-1) is divisible by
+            2**refinement_levels for periodic (non-periodic) domain..
+            Default is 2.
+        refinement_level : int
+            Specifies how much the grid is refined. Each level increases
+            the coarseness by a factor of two, up to
+            num_refinement_levels. Default is 0.
         wave_length : float or None
             Wave length. Default is 2*np.pi.
         NumWaves : float or None
@@ -505,9 +514,13 @@ class kdvSystem():
             # prevent rounding errors; round wave_length/xStep, then
             # multiply by NumWaves
             if self.periodic:
-                self.xNum = int(round(self.xLen/xStep))
+                self.xNum = 2**(num_refinement_levels-refinement_level) \
+                        *int(round(self.xLen/xStep \
+                        /2**num_refinement_levels))
             else:
-                self.xNum = int(round(self.xLen/xStep))+1
+                self.xNum = 2**(num_refinement_levels-refinement_level) \
+                        *int(round(self.xLen/xStep \
+                        /2**num_refinement_levels))+1
 
         if self.periodic:
             # Usually it would be dx=xLen/(xNum-1), but since we have
@@ -573,6 +586,7 @@ class kdvSystem():
             self.breaking.deriv_type = self.deriv_type
 
     def set_temporal_grid(self, tLen=3, tNum='density', spectral=False,
+            refinement_level=0,
             *args, **kwargs):
         """Set the t-coordinate grid.
 
@@ -585,6 +599,11 @@ class kdvSystem():
             that the temporal density (tLen/tNum) is equal to the
             spatial density (xLen/xNum) to the 4th power. Default is
             'density'.
+        refinement_level : int
+            Specifies how much the grid is refined. Each level increases
+            the coarseness by a factor of two, up to
+            num_refinement_levels. This is used to ensure tNum stays
+            constant as xNum is refined. Default is 0.
 
         Returns
         -------
@@ -594,11 +613,11 @@ class kdvSystem():
         self.tLen = tLen
 
         if tNum == 'density' and not spectral:
-            self.tNum = int(1/240*self.tLen/(self.xLen/self.xNum)**4)
+            self.tNum = int(1/240*self.tLen/(self.xLen/self.xNum/2**refinement_level)**4)
         elif tNum == 'density' and spectral and not self.periodic:
-            self.tNum = int(10*self.tLen/(self.xLen/self.xNum))
+            self.tNum = int(10*self.tLen/(self.xLen/self.xNum/2**refinement_level))
         elif tNum == 'density' and spectral and self.periodic:
-            self.tNum = int(3/8*self.tLen/(self.xLen/self.xNum))
+            self.tNum = int(3/8*self.tLen/(self.xLen/self.xNum/2**refinement_level))
         else:
             self.tNum = tNum
 
@@ -2036,13 +2055,6 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                             # Maximum tLen
                             tLen = (beach_slope_top-initial_peak)/c0
 
-                            # Choose spatial step size to be exactly half the
-                            # nominal step size
-                            xLen_full = 2*xLen
-                            convergence_steps = 2**2
-                            xStep_nominal = signature(kdvSystem.set_spatial_grid).parameters['xStep'].default
-                            xNum= convergence_steps*int(round(xLen_full/xStep_nominal/convergence_steps ))
-
                             parameters = {
                                     'eps' : eps_val,
                                     'mu' : mu_val,
@@ -2054,8 +2066,6 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                     'psiP' : psiP,
                                     'max_xLen' : xLen,
                                     'xOffset' : xOffset,
-                                    'xNum' : xNum,
-                                    'xStep' : None,
                                     'max_height' : max_height,
                                     'initial_peak' : initial_peak,
                                     'tLen' : tLen,
@@ -2332,9 +2342,8 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
     # Stop if wave breaks
     breaking_froude = 1
 
-    refinement_filenames = ['Convergence-Validation-Extra-Coarse',
-            'Convergence-Validation-Coarse', 'Convergence-Validation-Medium']
-    for refinement_indx, grid_refinement_ratio in enumerate([8,4,2]):
+    refinement_filenames = ['Convergence-Validation-Coarse', 'Convergence-Validation-Medium']
+    for refinement_indx, grid_refinement_ratio in enumerate([4,2]):
         for P_val in P*np.array([1,1/2,1/4,1/8,0,-1/8,-1/4,-1/2,-1]):
 
             for eps_val in eps*np.array([1]):
@@ -2364,13 +2373,8 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                         xLen = x_flat_bottom + x_flat_top + \
                                 (1-min_depth)/gamma
 
-                        # Choose spatial step size to be exactly half the
-                        # nominal step size
-                        xLen_full = 2*xLen
-                        xStep_nominal = signature(kdvSystem.set_spatial_grid).parameters['xStep'].default
-                        xNum_nominal = int(round(xLen_full/xStep_nominal))
-                        dx_nominal = xLen_full / xNum_nominal
-                        xStep = dx_nominal*grid_refinement_ratio
+                        # Choose refinement factor
+                        refinement_factor = np.log2(grid_refinement_ratio)
 
                         # Put slope_break at x=0
                         xOffset = -xLen/2 + x_flat_bottom
@@ -2383,20 +2387,6 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                         # Maximum tLen
                         tLen = (beach_slope_top-initial_peak)/c0
 
-                        # Choose temporal step size to be exactly (1/2)**4
-                        # the nominal step size
-                        tNum_nominal = int(1/240*tLen/(xLen_full/xNum_nominal)**4)
-                        tNum = (tNum_nominal-1)*2**4+1
-
-                        # Save same snapshots as nominal
-                        t_nominal = np.linspace(0, tLen, tNum_nominal)
-
-                        snapshot_indxs_nominal = np.arange(start=0, stop=tNum_nominal,
-                                step=max(1,int(tNum_nominal/xNum_nominal)))
-                        if tNum_nominal-1 not in snapshot_indxs_nominal:
-                            snapshot_indxs_nominal = np.append(snapshot_indxs_nominal, tNum_nominal-1)
-                        snapshot_ts_nominal = np.array(t_nominal)[snapshot_indxs_nominal]
-
                         parameters = {
                                 'eps' : eps_val,
                                 'mu' : mu_val,
@@ -2408,10 +2398,7 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                 'psiP' : psiP,
                                 'max_xLen' : xLen,
                                 'xOffset' : xOffset,
-                                'xStep' : xStep,
-                                'tNum' : tNum,
-                                'snapshot_fracs' : None,
-                                'snapshot_ts' : snapshot_ts_nominal,
+                                'refinement_factor' : refinement_factor,
                                 'max_height' : max_height,
                                 'initial_peak' : initial_peak,
                                 'tLen' : tLen,

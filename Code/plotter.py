@@ -3815,9 +3815,7 @@ def print_convergence_profile_difference(load_prefix, save_prefix, *args, **kwar
                 'Snapshots',
                 'Convergence-Validation-Medium',
                 'Convergence-Validation-Coarse',
-                #'Convergence-Validation-ExtraCoarse',
                 ]
-    grid_names = ['nominal','medium','coarse','extra-coarse']
     grid_names = ['nominal','medium','coarse']
 
     # Arrange data and parameters into 2d array for plotting
@@ -4019,9 +4017,7 @@ def print_convergence_breakpoint_difference(load_prefix, save_prefix, *args, **k
                 'Water-Velocities',
                 'Convergence-Water-Velocities-Medium',
                 'Convergence-Water-Velocities-Coarse',
-                #'Convergence-Water-Velocities-ExtraCoarse',
                 ]
-    grid_names = ['nominal','medium','coarse','extra-coarse']
     grid_names = ['nominal','medium','coarse']
 
     # Arrange data and parameters into 2d array for plotting
