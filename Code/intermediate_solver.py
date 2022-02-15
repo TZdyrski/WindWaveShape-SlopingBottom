@@ -2036,6 +2036,13 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                             # Maximum tLen
                             tLen = (beach_slope_top-initial_peak)/c0
 
+                            # Choose spatial step size to be exactly half the
+                            # nominal step size
+                            xLen_full = 2*xLen
+                            convergence_steps = 2**2
+                            xStep_nominal = signature(kdvSystem.set_spatial_grid).parameters['xStep'].default
+                            xNum= convergence_steps*int(round(xLen_full/xStep_nominal/convergence_steps ))
+
                             parameters = {
                                     'eps' : eps_val,
                                     'mu' : mu_val,
@@ -2047,6 +2054,8 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                     'psiP' : psiP,
                                     'max_xLen' : xLen,
                                     'xOffset' : xOffset,
+                                    'xNum' : xNum,
+                                    'xStep' : None,
                                     'max_height' : max_height,
                                     'initial_peak' : initial_peak,
                                     'tLen' : tLen,

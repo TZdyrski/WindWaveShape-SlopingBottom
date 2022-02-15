@@ -778,8 +778,9 @@ The domain's deep, flat regions have length $L_f = 20 L_0$.
 Therefore, the spatial domain's entire, periodic width $L_x$ varies
 between \num{108} and \num{150}, depending on the slope $\beta$.
 We discretize the spatial domain using a fourth-order finite difference
-method with $N_x = \roundeven{L_x/0.025}$ points which yields a grid
-spacing of $\dd{x} = L_x/N_x \approx 0.025$.
+method with $N_x = 2^2 \roundeven{L_x/0.025/2^2}$ points which yields a
+grid spacing of $\dd{x} = L_x/N_x \approx 0.025$ and ensures that the
+grid can be refined by two steps.
 We employ adaptive time stepping to keep the relative error below
 \num{e-6} and the absolute error below \num{e-3} at each step.
 For all cases, the average time-step is $\Delta t \approx \num{2e-3}$.
