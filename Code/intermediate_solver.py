@@ -1018,6 +1018,9 @@ class kdvSystem():
         the KdV-Burgers equation; if self.diffeq == 'KdVNL', solve the
         nonlocal KdV equation."""
 
+        import scipy_ivp_dt
+        sp.integrate.solve_ivp = scipy_ivp_dt.solve_ivp
+
         if self.diffeq == 'KdVB':
             # KdV-Burgers
             eqn = self._kdvb
@@ -1034,7 +1037,6 @@ class kdvSystem():
                 **({'events' :
                     self.breaking.breaking_condition_builtin} if
                     self.breaking is not None else {}),
-                dense_output=tStep_stats
                 )
 
         if sol['t'].size < self.t.size:
@@ -1047,7 +1049,7 @@ class kdvSystem():
 
         if tStep_stats:
             # Calculate time steps used
-            tStep = np.diff(sol.sol.ts)
+            tStep = np.diff(sol.t_solver)
             self.tStep_min = np.min(tStep)
             self.tStep_max = np.max(tStep)
             self.tStep_mean = np.mean(tStep)
