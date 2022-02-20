@@ -3485,7 +3485,7 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     legend_loc = 'upper right'
     bbox_to_anchor_legend=(0.975,0.94)
 
-    subplot_adjust_params = {'wspace' : 0, 'bottom' : 0.2,
+    subplot_adjust_params = {'wspace' : 0.15, 'bottom' : 0.2,
             'right' : None}
 
     label_padding_horz = np.zeros(data_arrays.shape)
@@ -3635,7 +3635,7 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
         ax[iy,ix].grid()
 
     legend_title = r'Wind'+'\n'+r'speed'+'\n'+r'$U/c$'
-    bbox_to_anchor_legend=(0.5275,0.94)
+    bbox_to_anchor_legend=(0.495,0.94)
     leg = fig.legend(title=legend_title,
             bbox_to_anchor=bbox_to_anchor_legend, loc='upper right')
     leg.get_title().set_multialignment('center')
