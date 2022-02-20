@@ -3403,10 +3403,10 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     data_arrays[0,0] = data_arrays[0,0] .swap_dims({'P':'U/c'})
     data_arrays[0,0] = data_arrays[0,0] .drop_vars(['P'])
 
-    # Multiply horizontal coordinate by h_0/H_{U=0}
+    # Multiply horizontal coordinate by h_star/H_{U=0}
     wave_height = data_arrays[0,0].max('t*sqrt(g/h)')-data_arrays[0,0].min('t*sqrt(g/h)')
     h0_on_H_U0 = 1/wave_height.interp({'U/c':0}).values
-    h_on_h_0 = xr.apply_ufunc(depth,
+    hstar_on_h_0 = xr.apply_ufunc(depth,
                 data_arrays[0,0].attrs['x/h']\
                 *np.sqrt(data_arrays[0,0].attrs['mu']),
                 kwargs={'slope' : data_arrays[0,0].attrs['slope'],
@@ -3429,9 +3429,9 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
                         None) is not None else {})
                 })
 
-    data_arrays[0,0] = data_arrays[0,0].assign_coords({'t*sqrt(g*H_U0)/h':
-        data_arrays[0,0]['t*sqrt(g/h)']/np.sqrt(h0_on_H_U0)/h_on_h_0})
-    data_arrays[0,0] = data_arrays[0,0].swap_dims({'t*sqrt(g/h)':'t*sqrt(g*H_U0)/h'})
+    data_arrays[0,0] = data_arrays[0,0].assign_coords({'t*sqrt(g*H_U0)/h_star':
+        data_arrays[0,0]['t*sqrt(g/h)']/np.sqrt(h0_on_H_U0)/hstar_on_h_0})
+    data_arrays[0,0] = data_arrays[0,0].swap_dims({'t*sqrt(g/h)':'t*sqrt(g*H_U0)/h_star'})
     data_arrays[0,0] = data_arrays[0,0].drop('t*sqrt(g/h)')
 
     # Normalize by no_wind height
@@ -3442,25 +3442,25 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     # Find the temporal peak
     temporal_peak = interpolated_peak_coords(
             data_arrays[0,0], num_peaks=1,
-            dim_to_search='t*sqrt(g*H_U0)/h', periodic=False)
+            dim_to_search='t*sqrt(g*H_U0)/h_star', periodic=False)
 
     # Calculate time when wave profile crosses eta/H_no_wind = 0.25
     # (before the temporal peak)
     profile_pre_peak = data_arrays[0,0].where(
-            data_arrays[0,0]['t*sqrt(g*H_U0)/h'] < temporal_peak)
+            data_arrays[0,0]['t*sqrt(g*H_U0)/h_star'] < temporal_peak)
     eta_on_H_no_wind_align = 0.25
     time_height = interpolated_peak_coords(
             -(profile_pre_peak - eta_on_H_no_wind_align)**2,
-            num_peaks=1, dim_to_search='t*sqrt(g*H_U0)/h', periodic=False)
+            num_peaks=1, dim_to_search='t*sqrt(g*H_U0)/h_star', periodic=False)
 
     # Align arrays at time_height
     data_arrays[0,0] = data_arrays[0,0].groupby('U/c').map(lambda x :
-            x.assign_coords({'(t-t_height)*sqrt(g*H_U0)/h':
-                x['t*sqrt(g*H_U0)/h'] - time_height.sel({'U/c':x['U/c']}).values}).swap_dims(
-                    {'t*sqrt(g*H_U0)/h':'(t-t_height)*sqrt(g*H_U0)/h'}).drop('t*sqrt(g*H_U0)/h'))
+            x.assign_coords({'(t-t_height)*sqrt(g*H_U0)/h_star':
+                x['t*sqrt(g*H_U0)/h_star'] - time_height.sel({'U/c':x['U/c']}).values}).swap_dims(
+                    {'t*sqrt(g*H_U0)/h_star':'(t-t_height)*sqrt(g*H_U0)/h_star'}).drop('t*sqrt(g*H_U0)/h_star'))
 
     # Interpolate coordinates
-    data_arrays[0,0] = data_arrays[0,0].interpolate_na('(t-t_height)*sqrt(g*H_U0)/h')
+    data_arrays[0,0] = data_arrays[0,0].interpolate_na('(t-t_height)*sqrt(g*H_U0)/h_star')
 
     # Only keep strongest offshore, strongest onshore, and no-wind
     # condition
@@ -3474,7 +3474,7 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     # data_arrays[0,0] with FV2005 data
     data_arrays[0,1] = data_arrays[0,0]
 
-    x_coordinate = '(t-t_height)*sqrt(g*H_U0)/h'
+    x_coordinate = '(t-t_height)*sqrt(g*H_U0)/h_star'
 
     color_class = 'cyclic'
 
@@ -3541,23 +3541,24 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     fv_data_onshore = fv_data_onshore.roll({'t/sec':125-fv_data_onshore.argmax().values})
 
     # Convert units
-    h_div_by_m = 0.23 # depth in meters
+    h0_div_by_m = 0.37 # depth in meters where waves begin shoaling
+    hstar_div_by_m = 0.23 # depth in meters where measurement is taken
     g_div_by_m_per_sec_sq = 9.81 # gravity in meters per second
     cm_div_by_m = 1/100 # centimeters in meters
 
     fv_data_unforced = fv_data_unforced.assign_coords(
-            {'t*sqrt(g/h)': fv_data_unforced['t/sec']*np.sqrt(g_div_by_m_per_sec_sq/h_div_by_m)})
+            {'t*sqrt(g/h)': fv_data_unforced['t/sec']*np.sqrt(g_div_by_m_per_sec_sq/h0_div_by_m)})
     fv_data_onshore = fv_data_onshore.assign_coords(
-            {'t*sqrt(g/h)': fv_data_onshore['t/sec']*np.sqrt(g_div_by_m_per_sec_sq/h_div_by_m)})
+            {'t*sqrt(g/h)': fv_data_onshore['t/sec']*np.sqrt(g_div_by_m_per_sec_sq/h0_div_by_m)})
 
-    fv_data_unforced = fv_data_unforced .swap_dims({'t/sec':'t*sqrt(g/h)'})
+    fv_data_unforced = fv_data_unforced.swap_dims({'t/sec':'t*sqrt(g/h)'})
     fv_data_onshore= fv_data_onshore.swap_dims({'t/sec':'t*sqrt(g/h)'})
-    fv_data_unforced = fv_data_unforced .drop_vars(['t/sec'])
+    fv_data_unforced = fv_data_unforced.drop_vars(['t/sec'])
     fv_data_onshore = fv_data_onshore.drop_vars(['t/sec'])
 
     # Convert height from cm to units of h0
-    fv_data_unforced = fv_data_unforced*cm_div_by_m/h_div_by_m
-    fv_data_onshore = fv_data_onshore*cm_div_by_m/h_div_by_m
+    fv_data_unforced = fv_data_unforced*cm_div_by_m/h0_div_by_m
+    fv_data_onshore = fv_data_onshore*cm_div_by_m/h0_div_by_m
 
     # Vertically offset so trough is at z=0
     fv_data_unforced = fv_data_unforced-fv_data_unforced.min()
@@ -3565,13 +3566,14 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
 
     # Multiply horizontal coordinate by h_0/H_{U=0}
     fv_h0_on_H_U0 = 1/(fv_data_unforced.max('t*sqrt(g/h)')-fv_data_unforced.min('t*sqrt(g/h)'))
+    fv_hstar_on_h_0 = hstar_div_by_m/h0_div_by_m
 
-    fv_data_unforced = fv_data_unforced.assign_coords({'t*sqrt(g*H_U0)/h':
-        fv_data_unforced['t*sqrt(g/h)']/np.sqrt(fv_h0_on_H_U0)})
-    fv_data_onshore = fv_data_onshore.assign_coords({'t*sqrt(g*H_U0)/h':
-        fv_data_onshore['t*sqrt(g/h)']/np.sqrt(fv_h0_on_H_U0)})
-    fv_data_unforced = fv_data_unforced.swap_dims({'t*sqrt(g/h)':'t*sqrt(g*H_U0)/h'})
-    fv_data_onshore = fv_data_onshore.swap_dims({'t*sqrt(g/h)':'t*sqrt(g*H_U0)/h'})
+    fv_data_unforced = fv_data_unforced.assign_coords({'t*sqrt(g*H_U0)/h_star':
+        fv_data_unforced['t*sqrt(g/h)']/np.sqrt(fv_h0_on_H_U0)/fv_hstar_on_h_0})
+    fv_data_onshore = fv_data_onshore.assign_coords({'t*sqrt(g*H_U0)/h_star':
+        fv_data_onshore['t*sqrt(g/h)']/np.sqrt(fv_h0_on_H_U0)/fv_hstar_on_h_0})
+    fv_data_unforced = fv_data_unforced.swap_dims({'t*sqrt(g/h)':'t*sqrt(g*H_U0)/h_star'})
+    fv_data_onshore = fv_data_onshore.swap_dims({'t*sqrt(g/h)':'t*sqrt(g*H_U0)/h_star'})
     fv_data_unforced = fv_data_unforced.drop('t*sqrt(g/h)')
     fv_data_onshore = fv_data_onshore.drop('t*sqrt(g/h)')
 
@@ -3582,38 +3584,38 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     # Find the temporal peak
     temporal_peak_unforced = interpolated_peak_coords(
             fv_data_unforced, num_peaks=1,
-            dim_to_search='t*sqrt(g*H_U0)/h', periodic=False)
+            dim_to_search='t*sqrt(g*H_U0)/h_star', periodic=False)
     temporal_peak_onshore = interpolated_peak_coords(
             fv_data_onshore, num_peaks=1,
-            dim_to_search='t*sqrt(g*H_U0)/h', periodic=False)
+            dim_to_search='t*sqrt(g*H_U0)/h_star', periodic=False)
 
     # Calculate time when wave profile crosses eta/H_no_wind = 0.25
     # (before the temporal peak)
     profile_pre_peak_unforced = fv_data_unforced.where(
-            fv_data_unforced['t*sqrt(g*H_U0)/h'] < temporal_peak_unforced)
+            fv_data_unforced['t*sqrt(g*H_U0)/h_star'] < temporal_peak_unforced)
     profile_pre_peak_onshore = fv_data_onshore.where(
-            fv_data_onshore['t*sqrt(g*H_U0)/h'] < temporal_peak_onshore)
+            fv_data_onshore['t*sqrt(g*H_U0)/h_star'] < temporal_peak_onshore)
     eta_on_H_no_wind_align = 0.25
     time_height_unforced = interpolated_peak_coords(
             -(profile_pre_peak_unforced - eta_on_H_no_wind_align)**2,
-            num_peaks=1, dim_to_search='t*sqrt(g*H_U0)/h', periodic=False)
+            num_peaks=1, dim_to_search='t*sqrt(g*H_U0)/h_star', periodic=False)
     time_height_onshore = interpolated_peak_coords(
             -(profile_pre_peak_onshore - eta_on_H_no_wind_align)**2,
-            num_peaks=1, dim_to_search='t*sqrt(g*H_U0)/h', periodic=False)
+            num_peaks=1, dim_to_search='t*sqrt(g*H_U0)/h_star', periodic=False)
 
     # Align arrays at time_height
-    fv_data_unforced = fv_data_unforced.assign_coords({'(t-t_height)*sqrt(g*H_U0)/h':
-        fv_data_unforced['t*sqrt(g*H_U0)/h'] -
-        time_height_unforced}).swap_dims({'t*sqrt(g*H_U0)/h':
-            '(t-t_height)*sqrt(g*H_U0)/h'}).drop('t*sqrt(g*H_U0)/h')
-    fv_data_onshore = fv_data_onshore.assign_coords({'(t-t_height)*sqrt(g*H_U0)/h':
-        fv_data_onshore['t*sqrt(g*H_U0)/h'] -
-        time_height_onshore}).swap_dims({'t*sqrt(g*H_U0)/h':
-            '(t-t_height)*sqrt(g*H_U0)/h'}).drop('t*sqrt(g*H_U0)/h')
+    fv_data_unforced = fv_data_unforced.assign_coords({'(t-t_height)*sqrt(g*H_U0)/h_star':
+        fv_data_unforced['t*sqrt(g*H_U0)/h_star'] -
+        time_height_unforced}).swap_dims({'t*sqrt(g*H_U0)/h_star':
+            '(t-t_height)*sqrt(g*H_U0)/h_star'}).drop('t*sqrt(g*H_U0)/h_star')
+    fv_data_onshore = fv_data_onshore.assign_coords({'(t-t_height)*sqrt(g*H_U0)/h_star':
+        fv_data_onshore['t*sqrt(g*H_U0)/h_star'] -
+        time_height_onshore}).swap_dims({'t*sqrt(g*H_U0)/h_star':
+            '(t-t_height)*sqrt(g*H_U0)/h_star'}).drop('t*sqrt(g*H_U0)/h_star')
 
     # Interpolate coordinates
-    fv_data_unforced = fv_data_unforced.interpolate_na('(t-t_height)*sqrt(g*H_U0)/h')
-    fv_data_onshore = fv_data_onshore.interpolate_na('(t-t_height)*sqrt(g*H_U0)/h')
+    fv_data_unforced = fv_data_unforced.interpolate_na('(t-t_height)*sqrt(g*H_U0)/h_star')
+    fv_data_onshore = fv_data_onshore.interpolate_na('(t-t_height)*sqrt(g*H_U0)/h_star')
 
     # Clear axes
     ax = atleast_2d(fig.axes)
@@ -3624,9 +3626,9 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     label_subplots(ax, label_padding_horz=label_padding_horz.T,
             label_padding_vert=label_padding_vert.T)
 
-    ax[0,0].plot(fv_data_unforced['(t-t_height)*sqrt(g*H_U0)/h'], fv_data_unforced,
+    ax[0,0].plot(fv_data_unforced['(t-t_height)*sqrt(g*H_U0)/h_star'], fv_data_unforced,
             c='k', linestyle='solid', label=0)
-    ax[0,0].plot(fv_data_onshore['(t-t_height)*sqrt(g*H_U0)/h'], fv_data_onshore,
+    ax[0,0].plot(fv_data_onshore['(t-t_height)*sqrt(g*H_U0)/h_star'], fv_data_onshore,
             c='k', linestyle='dashed', label=6)
 
     # Zoom in on wave
