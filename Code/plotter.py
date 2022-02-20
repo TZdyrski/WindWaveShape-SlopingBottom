@@ -3482,9 +3482,9 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     ax_xlabel = ''
     ax_ylabel = r'$\eta/H^*_u$'
 
-    legend_title = r'Wind'+'\n'+r'speed'+'\n'+r'$U/\sqrt{gh^*}$'
+    legend_title = r'Wind speed'+'\n'+r'$U/\sqrt{gh^*}$'
     legend_loc = 'upper right'
-    bbox_to_anchor_legend=(0.975,0.94)
+    bbox_to_anchor_legend=(0.985,0.96)
 
     subplot_adjust_params = {'wspace' : 0.15, 'bottom' : 0.2,
             'right' : None}
@@ -3538,8 +3538,8 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
     fv_data_onshore = fv_data_onshore - fv_data_onshore.mean('t/sec')
 
     # Circularly shift
-    fv_data_unforced = fv_data_unforced.roll({'t/sec':125-fv_data_unforced.argmax().values})
-    fv_data_onshore = fv_data_onshore.roll({'t/sec':125-fv_data_onshore.argmax().values})
+    fv_data_unforced = fv_data_unforced.roll({'t/sec':100-fv_data_unforced.argmax().values})
+    fv_data_onshore = fv_data_onshore.roll({'t/sec':100-fv_data_onshore.argmax().values})
 
     # Convert units
     h0_div_by_m = 0.37 # depth in meters where waves begin shoaling
@@ -3635,11 +3635,11 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
 
     # Zoom in on wave
     for iy,ix in np.ndindex(ax.shape):
-        ax[iy,ix].set_xlim(left=-1.5,right=4.0)
+        ax[iy,ix].set_xlim(left=-0.5,right=2.5)
         ax[iy,ix].grid()
 
-    legend_title = r'Wind'+'\n'+r'speed'+'\n'+r'$U/c$'
-    bbox_to_anchor_legend=(0.495,0.94)
+    legend_title = r'Wind speed'+'\n'+r'$U/c$'
+    bbox_to_anchor_legend=(0.505,0.96)
     leg = fig.legend(title=legend_title,
             bbox_to_anchor=bbox_to_anchor_legend, loc='upper right')
     leg.get_title().set_multialignment('center')
