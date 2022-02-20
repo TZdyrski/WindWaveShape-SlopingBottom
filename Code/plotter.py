@@ -3470,6 +3470,12 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
             data_arrays[0,0]['U/c'].max()]
     data_arrays[0,0] = data_arrays[0,0].sel({'U/c':wind_speeds})
 
+    # Round legend manually
+    data_arrays[0,0]['U/c'] = xr.where( \
+            np.abs(data_arrays[0,0]['U/c']) >= 1, \
+            round_sig_figs(data_arrays[0,0]['U/c'],1).astype(int).astype(str), \
+            data_arrays[0,0]['U/c'].round(1).astype(str))
+
     # Copy data_arrays[0,0] to data_arrays[0,1] but leave it in
     # data_arrays[0,0] for plot_multiplot_template before we overwrite
     # data_arrays[0,0] with FV2005 data
@@ -3499,7 +3505,7 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
 
     fig = plot_locations_template(data_arrays, norm_by_wavelength=False,
             x_coordinate=x_coordinate, legend_title=legend_title,
-            legend_loc=legend_loc,
+            legend_loc=legend_loc, round_legend=False,
             bbox_to_anchor_legend=bbox_to_anchor_legend,
             label_plots=False,
             ax_xlabel=ax_xlabel, ax_ylabel=ax_ylabel,
