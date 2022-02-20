@@ -20,6 +20,7 @@
 \newcommand{\Hb}{H_{\text{b}}}
 
 \newcommand{\HnoWind}{H^*_u}
+\newcommand{\LnoWind}{L^*_u}
 
 \newcommand{\xpeak}{x_{\text{peak}}}
 \newcommand{\tpeak}{t_{\text{peak}}}
@@ -1862,8 +1863,9 @@ to the fractional surf pre-breaking zone width (\cf{}
   $\HnoWind$.
   The time difference $\Delta t \coloneqq t-\tquarter$ is relative to the
   time when the profile reaches $\eta/\HnoWind = 0.25$ and is normalized
-  by the temporal width $\tau^* = h^*/\sqrt{g \HnoWind}$ of an ideal
-  solitary wave at the measured depth $h^*$.
+  by the temporal width $\tau^* = \LnoWind/\sqrt{gh^*}$ of an ideal
+  solitary wave with width $\LnoWind$ (\cref{eq:wave_width}) at the
+  measured depth $h^*$.
   \protect\subref{fig:fv2005_comparison:a}
   Results are reproduced from \citet{feddersen2005wind} and are shown
   for periodic waves with $\epsilon_0 \approx 0.28$, $\mu_0 = 0.035$,
@@ -1897,7 +1899,7 @@ The waves began shoaling at a depth of $h_0=\SI{0.37}{\meter}$ and
 To enable direct comparison with our results, we normalized the profile
 by the height of the no-wind profile $\HnoWind$ at depth $h^*$.
 We also normalized the time coordinate with the temporal width
-$\tau^* = L/\sqrt{gh^*}$ of an ideal solitary having height
+$\tau^* = \LnoWind/\sqrt{gh^*}$ of an ideal solitary having height
 $\HnoWind$.
 We observe that the onshore wind greatly enhances the wave's height
 while causing
