@@ -3489,12 +3489,12 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
             'right' : None}
 
     label_padding_horz = np.zeros(data_arrays.shape)
-    label_padding_horz[:,0] = -0.02
-    label_padding_horz[:,1:] = -0.02
+    label_padding_horz[:,0] = 0.1
+    label_padding_horz[:,1:] = 0.1
 
     label_padding_vert = np.zeros(data_arrays.shape)
-    label_padding_vert[:,0] = 0.01
-    label_padding_vert[:,1:] = 0.01
+    label_padding_vert[:,0] = -0.05
+    label_padding_vert[:,1:] = -0.05
 
     fig = plot_locations_template(data_arrays, norm_by_wavelength=False,
             x_coordinate=x_coordinate, legend_title=legend_title,
