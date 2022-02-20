@@ -3430,7 +3430,7 @@ def plot_locations_solitary_production_wind(load_prefix, save_prefix, *args, **k
                 })
 
     data_arrays[0,0] = data_arrays[0,0].assign_coords({'t*sqrt(g*H_U0)/h':
-        data_arrays[0,0]['t*sqrt(g/h)']/np.sqrt(h0_on_H_U0*h_on_h_0)})
+        data_arrays[0,0]['t*sqrt(g/h)']/np.sqrt(h0_on_H_U0)/h_on_h_0})
     data_arrays[0,0] = data_arrays[0,0].swap_dims({'t*sqrt(g/h)':'t*sqrt(g*H_U0)/h'})
     data_arrays[0,0] = data_arrays[0,0].drop('t*sqrt(g/h)')
 
