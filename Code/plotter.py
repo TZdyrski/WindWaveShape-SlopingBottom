@@ -407,7 +407,7 @@ def plot_multiplot_template(data_arrays, x_coordinate, line_coord=None,
             # values
             line_labels=data_arrays[0,0][line_coord].values
         if round_legend:
-            line_labels=round_sig_figs(line_labels)
+            line_labels=round_sig_figs(line_labels, legend_sig_figs)
 
         leg = fig.legend(line_labels, **({'title':legend_title} if
             legend_title is not None else {}), loc=legend_loc,
