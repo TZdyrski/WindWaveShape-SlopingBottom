@@ -25,7 +25,7 @@
 \newcommand{\tpeak}{t_{\text{peak}}}
 \newcommand{\cpeak}{c_{\text{peak}}}
 
-\newcommand{\tsteep}{t_{\text{steep}}}
+\newcommand{\tquarter}{t_{0.25}}
 
 \newcommand{\Lpz}{L_{\text{pz}}}
 \newcommand{\cadi}{c_{\text{adi}}}
@@ -1857,13 +1857,13 @@ to the fractional surf pre-breaking zone width (\cf{}
   \includegraphics{Snapshot-Locations-Production-Wind-Comparison.eps}
   \caption{(Color online)
   Wave profile $\eta$ time series at a fixed location versus the
-  time difference $\Delta t \coloneqq t-\tsteep$ relative to the time
-  $\tsteep = \argmax(\pdv*{\eta}{t})$ of the steepest profile change.
+  time.
   The wave profile $\eta$ is normalized by the no-wind wave height
-  $\HnoWind$ and the relative time difference $\Delta t$ is
-  normalized by the temporal width $\tau^* = h^*/\sqrt{g
-  \HnoWind}$ of an ideal solitary wave at the measured depth
-  $h^*$.
+  $\HnoWind$.
+  The time difference $\Delta t \coloneqq t-\tquarter$ is relative to the
+  time when the profile reaches $\eta/\HnoWind = 0.25$ and is normalized
+  by the temporal width $\tau^* = h^*/\sqrt{g \HnoWind}$ of an ideal
+  solitary wave at the measured depth $h^*$.
   \protect\subref{fig:fv2005_comparison:a}
   Results are reproduced from \citet{feddersen2005wind} and are shown
   for periodic waves with $\epsilon_0 \approx 0.28$, $\mu_0 = 0.035$,
@@ -1873,8 +1873,6 @@ to the fractional surf pre-breaking zone width (\cf{}
   legend.
   The waves began shoaling at a depth of $h_0 = \SI{0.37}{\meter}$ and
   were measured at a non-dimensional depth $h^*/h_0 = 0.62$.
-  In order to calculate $\tsteep$, the data was first smoothed with a
-  moving average of width $t/\tau^* = 1.01$.
   The wave height $\eta$ is plotted relative to the wave trough
   $\min_t(\eta)$.
   \protect\subref{fig:fv2005_comparison:b}
