@@ -4826,7 +4826,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
     data_arrays[0,0] = data_arrays[0,0].drop('slope')
     data_arrays[0,0] = data_arrays[0,0].sortby('P')
 
-    subplot_adjust_params={'left':0.15, 'right':0.59}
+    subplot_adjust_params={'left':0.15, 'right':0.79}
 
     ax_xlabel = r'Distance $(x-x_{{\text{{pb}}}})/h_0$'
     ax_ylabel = 'Normalized'+'\n'+r'profile'+'\n'+r'$\eta / \max_x(\eta)$'
@@ -4856,13 +4856,13 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
         # Add legend
         lines = ax[iy,ix].get_lines()
         var = data_arrays[iy,ix].dims[-1]
-        title = {'P' : r'Pressure magnitude'+' '+ \
+        title = {'P' : r'Pressure'+'\n'+r'magnitude'+'\n'+ \
                 r'$P /(\rho_w g L_0 \epsilon_0)$',
                 'slope' : r'Slope $\beta$'}[var]
-        bbox_to_anchor = {'P' : (0.796,0.8), 'slope' : (0.796,0.45)}[var]
+        bbox_to_anchor = {'P' : (0.9,0.9), 'slope' : (0.9,0.4)}[var]
         legend = fig.legend(lines,
                 round_sig_figs(data_arrays[iy,ix].coords[var]),
-                title=title, ncol=2, loc='upper center',
+                title=title, ncol=1, loc='upper center',
                 bbox_to_anchor=bbox_to_anchor)
 
         # Set alignment in case provided legend_title is multilined
