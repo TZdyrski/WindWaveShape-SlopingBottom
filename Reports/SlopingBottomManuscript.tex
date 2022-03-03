@@ -623,10 +623,9 @@ The asymptotic assumptions used to derive the vKdV--Burgers equation
 \cref{eq:vckdvb_lab_frame} fail when the wave gets too large.
 Therefore, we require a condition to determine when the simulations
 should stop.
-We use a convective ``pre-breaking'' condition similar to that derived
-by \citet{brun2018convective} for solitary waves on a flat-bottom
-depending on the wave velocity profile $u_s(x,t)$ at the surface and the
-phase speed $c$.
+\Citet{brun2018convective} defined a convective breaking condition for
+solitary waves on a flat-bottom depending on the wave velocity profile
+$u_s(x,t)$ at the surface and the phase speed $c$.
 They utilized the local Froude number $\Fr \coloneqq \epsilon_0
 u_s(x,t)/c(t)$, with the $\epsilon_0$ coming from
 non-dimensionalization, and defined convective breaking to occur
@@ -636,8 +635,8 @@ However, when the Froude number approaches the breaking value of unity,
 our weakly-nonlinear asymptotic assumption used to derive the
 vKdV--Burgers equation is violated.
 Thus, we instead stop our simulations at the smaller pre-breaking Froude
-number $\Frpb \coloneqq 1/3$ and define the pre-breaking time $\tpb$ as
-the first time such that
+number $\Frpb \coloneqq 1/3$ and define the ``pre-breaking'' time $\tpb$
+as the first time such that
 \begin{equation}
   \max_x (\Fr(x,t)) \coloneqq
   \max_x \pqty{ \epsilon_0 \frac{u_s(x,t)}{c(t)} }
