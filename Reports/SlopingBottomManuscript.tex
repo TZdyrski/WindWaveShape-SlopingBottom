@@ -83,7 +83,11 @@ Furthermore, wind strongly affects the width of the pre-breaking zone,
 with larger effects for smaller beach slopes.
 After converting our pressure magnitudes to physically realistic wind
 speeds, we observe qualitative agreement with prior laboratory and
-numerical experiments.
+numerical experiments on breakpoint location.
+Additionally, our numerical results have qualitatively similar temporal
+wave shape to shoaling and wind-forced laboratory observations,
+suggesting that the vKdV--B equation captures the essential aspects of
+wind-induced effects on shoaling wave shape.
 Finally, we isolate the wind's effect by comparing the wave profiles to
 the unforced case.
 This reveals that the numerical results are approximately a
@@ -183,11 +187,12 @@ Regarding wave shape, only \citet{feddersen2005wind} and
 and shoaling.
 \Citet{feddersen2005wind} demonstrated experimentally that onshore winds
 enhance the shoaling-induced time-asymmetry.
-Similarly, field observations by \citet{odea2021field} showed
-cross-shore wind was weakly correlated to the void aspect ratio of
-strongly-nonlinear, plunging waves with offshore (onshore) wind reducing
-(increasing) the aspect ratio~\citep{odea2021field}, although the
-wind-variation was relatively weak.
+In field observations of random waves, cross-shore wind was weakly
+correlated to the overturn aspect ratio of strongly-nonlinear, plunging
+waves with offshore (onshore) wind reducing (increasing) the aspect
+ratio~\citep{odea2021field}.
+However, the wind-variation was relatively weak and co-variation with
+other parameters was not considered.
 Despite a growing literature of wave shape measurements and simulations,
 a theoretical description of wind-induced changes to wave shoaling
 (\eg{} wave shape, breaking location, {\etc.}) has not yet been
@@ -1753,7 +1758,8 @@ Thus, we have shown that there are physically-reasonable parameter
 regimes wherein wave shape and evolution is the superposition the
 previously-understood shoaling- and wind-induced effects.
 
-\subsection{Break location comparison to prior laboratory experiments and models}
+\subsection{Breakpoint location comparison to prior laboratory
+experiments and models}
 Numerical studies have investigated the effect of wind on the
 breaking of shoaling solitary~(see, \eg{} \citep{xie2014numerical}) and
 periodic~(see, \eg{} \citep{xie2017numerical}) waves using a RANS
@@ -1852,19 +1858,17 @@ to the fractional surf pre-breaking zone width (\cf{}
   }
   \includegraphics{Snapshot-Locations-Production-Wind-Comparison.eps}
   \caption{(Color online)
-  Wave profile $\eta$ time series at a fixed location versus the
-  time.
-  The wave profile $\eta$ is normalized by the no-wind wave height
-  $\HnoWind$.
+  Non-dimensional wave profile $\eta/\HnoWind$ at a fixed location
+  versus non-dimensional time $\Delta t/\tau^*$ with $\eta$ normalized
+  by the no-wind wave height $\HnoWind$.
   The time difference $\Delta t \coloneqq t-\tquarter$ is relative to the
   time when the profile reaches $\eta/\HnoWind = 0.25$ and is normalized
   by the unforced solitary wave temporal width $\tau^* =
   \LnoWind/\sqrt{gh^*}$ at a depth $h^*$, with $\LnoWind$ the unforced
   spatial width (\cref{eq:wave_width}).
   \protect\subref{fig:fv2005_comparison:a}
-  Results are reproduced from \citet{feddersen2005wind} and are shown
-  for periodic waves with $\epsilon_0 \approx 0.28$, $\mu_0 = 0.035$,
-  and $\beta = 0.125$.
+  Periodic wave laboratory results from \citet{feddersen2005wind} with
+  $\epsilon_0 \approx 0.28$, $\mu_0 = 0.035$, and $\beta = 0.125$.
   The solid line represents the no-wind case $U/c=0$ and the dashed
   line corresponds to an onshore wind $U/c=6$, as indicated in the
   legend.
@@ -1873,19 +1877,17 @@ to the fractional surf pre-breaking zone width (\cf{}
   The wave height $\eta$ is plotted relative to the wave trough
   $\min_t(\eta)$.
   \protect\subref{fig:fv2005_comparison:b}
-  Results are shown for $\epsilon_0 = 0.2$, $\mu_0 = 0.15$, $\beta =
-  0.015$, and non-dimensional wind-speeds $U/\sqrt{gh^*}$ [\cf{}
-  \cref{eq:wind_speed}] indicated in the legend.
-  All time-series were calculated at non-dimensional water depth $h^*/h_0
-  = 0.69$.
-  The no-wind wave height $\HnoWind$ was obtained via linear
-  interpolation of the wave heights $H(U/\sqrt{gh^*})$.
+  Numerical results for $\epsilon_0 = 0.2$, $\mu_0 = 0.15$, and $\beta =
+  0.015$ at a non-dimensional water depth $h^*/h_0 = 0.69$ and for
+  non-dimensional wind-speeds $U/\sqrt{gh^*}$ [\cf{}
+  \cref{eq:wind_speed}] as indicated in the legend.
   }\label{fig:fv2005_comparison}
 \end{figure}
-\Citet{feddersen2005wind} also experimentally examined the effect of
-wind on shoaling, periodic wave shape by measuring the wave's time
-series at a fixed location for a no-wind $U/c=0$ case and an onshore
-wind $U/c=6$ case (reproduced in \cref{fig:fv2005_comparison:a}).
+
+\Citet{feddersen2005wind} experimentally examined the effect of wind on
+the temporal shape of shoaling, periodic waves at a fixed location for
+no-wind ($U/c=0$) and onshore-wind ($U/c=6$) cases (\cf{}
+\cref{fig:fv2005_comparison:a}).
 The waves began shoaling at a depth of $h_0=\SI{0.37}{\meter}$ and were
 observed at a depth $h^*/h_0 = 0.62$.
 To enable direct comparison with our results, we normalized the profile
@@ -1894,40 +1896,41 @@ We also normalized the time coordinate with an unforced solitary wave's
 temporal width $\tau^* = \LnoWind/\sqrt{gh^*}$ at depth $h^*$, where
 the unforced spatial width $\LnoWind$ is related to the wave height via
 an equation similar to \cref{eq:wave_width}.
-We observe that the onshore wind greatly enhances the wave's height
-while causing the peak to arrive earlier.
-For comparison, our numerical data [\cref{fig:fv2005_comparison:b}] is
-plotted for different wind speeds which were calculated using
-\cref{eq:wind_speed}.
-All time series profiles were recorded at the $x/h = 20.1$, which
-corresponded to $\xpb$ for the strongest onshore wind $U/\sqrt{gh^*} =
-4.18$ (\ie{} $P=0.05$) case and occurred at a consistent non-dimensional
-depth of $h^*/h_0 = 0.68$.
+We observe that the onshore wind increases the wave height and causes
+earlier peak arrival, relative to the arrival time of $\eta/\HnoWind =
+0.25$ [\cref{fig:fv2005_comparison}].
+For comparison, our numerical results [\cref{fig:fv2005_comparison:b}]
+over different wind speeds, calculated using \cref{eq:wind_speed}, are
+shown at $x/h = 20.1$ corresponding to $h^*/h_0=0.68$.
+This corresponds to $\xpb$ for the strongest onshore wind $U/\sqrt{gh^*} =
+4$ (\ie{} $P=0.05$) case.
 We truncated the time-series at $\Fr = 1/2$, instead of $\Frpb = 1/3$,
-otherwise $\eta$ for the strongest onshore wind $U/\sqrt{gh^*}=4.18$
-would have been truncated at the peak.
-Furthermore, in order to normalize the data using the unforced wave
-height $\HnoWind$, we interpolated our wave heights $H(U/\sqrt{gh^*})$
-to find $H(0)$.
+to enable qualitative comparison of the strong-wind numerical case
+($U/\sqrt{gh^*}=4$) with the laboratory onshore-wind case ($U/c=6$).
+However, we note that this result is strictly out of the asymptotic
+range.
 
 Our numerical results [\cref{fig:fv2005_comparison:b}] are qualitatively
 similar to the experimental results of \citet{feddersen2005wind}
-[\cref{fig:fv2005_comparison:a}], despite their strong wind speeds ($U/c
-= 6$ \vs{} $U/\sqrt{gh^*} = 4$) and shallower measurements of periodic
-waves.
-In particular, the onshore wind causes the waves to grow and become
-narrower in both cases.
-Additionally, the peaks of the onshore-forced waves appear at earlier
-times because the waves are narrower, as we observed in
+[\cref{fig:fv2005_comparison:a}], despite stronger laboratory winds
+($U/c = 6$ \vs{} $U/\sqrt{gh^*} = 4$) and slightly shallower
+measurements of periodic waves.
+Onshore wind causes wave growth and narrowing for both laboratory
+observations and numerical results.
+The peaks of the onshore-forced waves occur earlier (relative to the
+time of $\eta/\HnoWind=0.25$) due to wave narrowing, as seen in
 \cref{fig:statistics_solitary:d}.
 Finally, the rear faces of the onshore-forced waves
 ($\Delta t/\tau^*$ from \numrange{1}{3}) dip below the no-wind cases.
+Numerical results with offshore wind continue the pattern.
 The qualitative similarities between our results and that of
-\citet{feddersen2005wind} show that many of our findings hold for
-different experimental parameters and even wave types.
+\citet{feddersen2005wind} suggests that the our vKdV--Burgers equation
+captures the essential aspects of wind-induced effects on shoaling wave
+shape.
 No other theoretical model has yet shown such qualitative similarity
-with wind-forced wave shape experiments, even in spite of periodic and
-solitary wave differences.
+with wind-forced wave shape experiments, despite the differences
+(\eg{} periodic \vs{} solitary) between the laboratory and numerical
+studies.
 
 \section{Conclusion}
 \noindent
