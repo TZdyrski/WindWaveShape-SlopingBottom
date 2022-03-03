@@ -635,13 +635,7 @@ our weakly-nonlinear asymptotic assumption used to derive the
 vKdV--Burgers equation is violated.
 Thus, we instead stop our simulations at the smaller pre-breaking Froude
 number $\Frpb \coloneqq 1/3$ and define the ``pre-breaking'' time $\tpb$
-as the first time such that
-\begin{equation}
-  \max_x (\Fr(x,t)) \coloneqq
-  \max_x \pqty{ \epsilon_0 \frac{u_s(x,t)}{c(t)} }
-  = \Frpb \coloneqq \frac{1}{3} \,.
-  \label{eq:prebreaking_condition}
-\end{equation}
+as the first time such that $\max_x (\Fr) = \Frpb \coloneqq 1/3$.
 Likewise, we define $\xpb$ as the location on the wave where
 $\Fr = \Frpb$, which will be very near the wave peak.
 To calculate $\Fr$, we need to estimate $u_s(x,t)$ and $c$.
@@ -759,8 +753,7 @@ Therefore, the Froude number is calculated as
   \,,
   \label{eq:froude_num}
 \end{equation}
-with $u_s(x,t)$ given by \cref{eq:water_velocity}, and
-\cref{eq:prebreaking_condition} defines our pre-breaking condition.
+with $u_s(x,t)$ given by \cref{eq:water_velocity}.
 
 \subsection{Numerics}
 \begin{table}
@@ -892,7 +885,7 @@ depth $\max_t(\eta)/h(x)$ at each location $x$.
 Third, we consider the maximum slope $\max_t(\abs{\partial \eta /
 \partial x})$.
 Both the relative height and maximum slope contribute to the convective
-breaking criterion \cref{eq:prebreaking_condition}.
+breaking criterion $\max_x (\Fr) = \Frpb$.
 Finally, we introduce a bulk shape parameter, the full width of the
 wave at half of the wave's maximum (FWHM) $L_W(t)$ normalized by the
 local water depth $h(x)$.
