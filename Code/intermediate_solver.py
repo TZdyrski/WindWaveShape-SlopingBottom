@@ -2055,6 +2055,9 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                             # Maximum tLen
                             tLen = (beach_slope_top-initial_peak)/c0
 
+                            # Set tNum
+                            tNum = 2048
+
                             parameters = {
                                     'eps' : eps_val,
                                     'mu' : mu_val,
@@ -2069,6 +2072,7 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                     'max_height' : max_height,
                                     'initial_peak' : initial_peak,
                                     'tLen' : tLen,
+                                    'tNum' : tNum,
                                     'mirror_domain' : True,
                                     'slope' : slope,
                                     'breaking_froude' : breaking_froude,
@@ -2387,6 +2391,9 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                         # Maximum tLen
                         tLen = (beach_slope_top-initial_peak)/c0
 
+                        # Set tNum
+                        tNum = 2048
+
                         parameters = {
                                 'eps' : eps_val,
                                 'mu' : mu_val,
@@ -2402,6 +2409,7 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                 'max_height' : max_height,
                                 'initial_peak' : initial_peak,
                                 'tLen' : tLen,
+                                'tNum' : tNum,
                                 'mirror_domain' : True,
                                 'slope' : slope,
                                 'breaking_froude' : breaking_froude,
