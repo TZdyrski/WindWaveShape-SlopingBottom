@@ -4,6 +4,10 @@
 \usepackage{preamble}
 \graphicspath{{./Figures/}}
 
+\usepackage{xpatch}
+\xpatchcmd\bibsection{19}{6}{}{}
+\xpatchcmd\bibsection{\begingroup}{\vskip -13pt\begingroup}{}{}
+
 % Useful definitions
 \newcommand{\htil}{\tilde{h}}
 \newcommand{\dhtil}{\dot{\tilde{h}}}
@@ -2096,18 +2100,6 @@ Wolfinger Surfzone Processes Research Fund for their support of this
 work.
 \end{acknowledgments}
 
-\appendix
-
-% Bibliography
-
-% Note: to submit to journals or arXiv, generate bbl file (pdflatex ->
-% bibtex -> pdflatex -> bibtex -> pdflatex -> pdflatex)
-% Then, comment out \bibliography{references.bib} and uncomment
-% \input{GrapheneSolitons.bbl} . Submit GrapheneSolitons.bbl with the
-% other source files. To compile in this manner (as the journals will
-% do), just run pdflatex twice (ie, don't run bibtex).
-
-\bibliography{references}
-%\input{SlopingBottomManuscript.bbl}
+\input{SlopingBottomManuscript.bbl}
 
 \end{document}
