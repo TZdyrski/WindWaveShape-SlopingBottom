@@ -738,9 +738,11 @@ Converting back to $\eta_0$ gives
   + \frac{1}{2} \frac{\alpha}{\epsilon} \pdv{p_0}{\xi_-}
   = 0 \,.
 \end{equation}
-Note that, we can assume $\pdv*{\eta_0}{t_1} = 0$ or $\pdv*{\eta_0}{x_1}
-= 0$ to give a usual KdV-type equation since, to this order, the two
-coordinates are related by a simple boost of speed $\ctil(x_1)$.
+Note that, since we are interested in slow spatial variations
+(representing bathymetric changes) rather than slow temporal variations
+(representing wave packets), so we will choose $\pdv*{\eta_0}{t_1} = 0$.
+This is acceptable since the $x_1$ dependence was already enough freedom
+to remove the secularities.
 
 If we choose the Generalized Miles forcing type, then
 \[
@@ -749,8 +751,7 @@ If we choose the Generalized Miles forcing type, then
 \]
 This gives
 \begin{equation}
-  \pdv{\eta_0}{t_1}
-  + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
   + \frac{1}{2} \frac{\gamma}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
@@ -769,8 +770,7 @@ Alternatively, we now specialize to the Jeffreys forcing type,
 This gives the damped, variable-coefficient Korteweg-de Vries-Burgers
 equation,
 \begin{equation}
-  \pdv{\eta_0}{t_1}
-  + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
   + \frac{1}{2} \frac{\gamma}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
@@ -790,8 +790,7 @@ $\xi_+ = -t_0 + \int^{x_0}_0 \dd{x}/\ctil(\gamma x)$.
 Choosing $x_0$ means replacing $\partial_{\xi_+}$ with $\ctil(x_1)
 \partial_{x_0}$ in \cref{eq:kdv_burgers}:
 \begin{equation}
-  \pdv{\eta_0}{t_1}
-  + \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
+  \frac{\gamma}{\epsilon} \ctil(x_1) \pdv{\eta_0}{x_1}
   + \frac{1}{2} \frac{\gamma}{\epsilon} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil(x_1)} \eta_0 \pdv{\eta_0}{x_0}
   + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^5(x_1) \pdv[3]{\eta_0}{x_0}
@@ -812,8 +811,8 @@ yields
   = 0 \,.
   \label{eq:vckdvb_lab_frame}
 \end{equation}
-Here, we have transformed back to $x = x_0$, $x = x_1/\gamma$, $t =
-t_0$, and $t = t_1/\epsilon$.
+Here, we have transformed back to $x = x_0$, $x = x_1/\gamma$, and $t =
+t_0$.
 We have also defined $c(x) = \ctil(\gamma x) = \sqrt{h(x)}$ and used
 $\ctil'(x_1) = \partial_x \ctil(\gamma x)/\gamma = \partial_x
 c(x)/\gamma$.
