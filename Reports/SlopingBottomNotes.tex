@@ -779,49 +779,6 @@ equation,
   \label{eq:kdv_burgers}
 \end{equation}
 
-This equation can be transformed into a variable-coefficient
-KdV-Burgers (vcKdV-Burgers) equation (\ie without the term proportional
-to $\eta_0$) by defining a new quantity $H = \eta_0/\sqrt{\ctil(x_1)}$:
-\begin{equation}
-  \frac{1}{\ctil(x_1)} \pdv{H}{t_1}
-  + \frac{\gamma}{\epsilon} \pdv{H}{x_1}
-  + \frac{3}{2} \frac{1}{\sqrt{\ctil^7(x_1)}} H \pdv{H}{\xi_+}
-  + \frac{1}{6} \frac{\mu}{\epsilon} \ctil(x_1) \pdv[3]{H}{\xi_+}
-  + \frac{1}{2} \frac{P_J}{\ctil^2(x_1)} \pdv[2]{H}{\xi_+}
-  = 0 \,.
-\end{equation}
-\textbf{TODO: This is wrong; the $X_1$ derivative would yield a $-t_1
-\tilde{c}^p \partial_{x_1} \tilde{c}$ term (this can be remedied by
-forcing $p=-1$.
-Also, it would be clearest to introduce a third new variable, $T_1 =
-t_1$ (or an opposite comoving coordinate $t_1 \tilde{c} + \int_0^{x_1}
-\tilde{c}^P(x_1') \dd{x_1'}$) and later saying $H$ doesn't depend on
-this third coordinate).}
-Furthermore, we can make some of the coefficients constant via a change
-of variables
-\begin{equation}
-  X_1 = - t_1 \ctil(x_1)^{p+1} + \int_0^{x_1} \ctil(x_1')^p \dd{x_1'}
-  \qq{and} \Xi_+ = \ctil(x_1)^q \xi_+ \,.
-\end{equation}
-The equation becomes
-\begin{equation}
-  \frac{\gamma}{\epsilon} \pdv{H}{X_1}
-  + \frac{3}{2} \ctil^{q-p-7/2}(X_1) H \pdv{H}{\Xi_+}
-  + \frac{1}{6} \frac{\mu}{\epsilon} \ctil^{3q-p+1}(X_1) \pdv[3]{H}{\Xi_+}
-  + \frac{1}{2} P_J \ctil^{2q-p-2}(X_1) \pdv[2]{H}{\Xi_+}
-  = 0 \,.
-\end{equation}
-If we wish to make the dispersive and wind-forcing terms have constant
-coefficients, we choose $p=-8$ and $q=-3$ to give
-\begin{equation}
-  \frac{\gamma}{\epsilon} \pdv{H}{X_1}
-  + \frac{3}{2} \ctil^{3/2}(X_1) H \pdv{H}{\Xi_+}
-  + \frac{1}{6} \frac{\mu}{\epsilon} \pdv[3]{H}{\Xi_+}
-  + \frac{1}{2} P_J \pdv[2]{H}{\Xi_+}
-  = 0 \,.
-\end{equation}
-However, we will not be utilizing these transformations.
-
 Since a nonlinear boost on a discrete grid is challenging and requires
 interpolations, we will instead convert the equations back to the lab
 frame before solving.
