@@ -797,7 +797,7 @@ Choosing $x_0$ means replacing $\partial_{\xi_+}$ with $\ctil(x_1)
   + \frac{1}{2} P_J \ctil(x_1) \pdv[2]{\eta_0}{x_0}
   = 0 \,.
 \end{equation}
-Finally, multiplying this equation by $\epsilon$ and adding the
+Next, multiplying this equation by $\epsilon$ and adding the
 $\order{1}$ wave equation
 $\partial_{\xi_-} \eta_0 = (\partial_{t_0} + c_0 \partial_{x_0}) \eta_0 = 0$
 yields
@@ -816,6 +816,17 @@ t_0$.
 We have also defined $c(x) = \ctil(\gamma x) = \sqrt{h(x)}$ and used
 $\ctil'(x_1) = \partial_x \ctil(\gamma x)/\gamma = \partial_x
 c(x)/\gamma$.
+Finally, we can convert back to dimensional variables, giving
+\begin{equation}
+  \frac{1}{c} \pdv{\eta}{t}
+  + \pdv{\eta}{x}
+  + \frac{1}{2} \pdv{c}{x} \frac{\eta}{c}
+  + \frac{3}{2} \frac{c_0^2}{c^2} \frac{\eta}{h_0} \pdv{\eta}{x}
+  + \frac{1}{6} h_0^2 \frac{c^4}{c_0^4} \pdv[3]{\eta}{x}
+  + \frac{1}{2} \frac{P_J}{\rho_w g} \pdv[2]{\eta}{x}
+  = 0 \,.
+  \label{eq:dimensional}
+\end{equation}
 
 The solitary wave solutions of the unforced ($P=0$) KdV equation
 balance dispersion $\partial_x^3 \eta_0$ with focusing nonlinearity
