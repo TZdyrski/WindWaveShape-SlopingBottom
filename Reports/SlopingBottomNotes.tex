@@ -1598,6 +1598,101 @@ integrate from $x=-\infty$ to $x=1/\gamma_0 \approx \infty$, we find
   -\frac{1}{4} \mu_0 \gamma_0 - \frac{2}{5} \gamma_0 \epsilon_0 \,.
 \end{equation}
 
+\section{Constant Coefficient Equation}
+Both the rear shelf and wind-generated tail can be viewed as weak
+perturbations to the KdV equation by transforming the non-dimensional
+vKdV--Burgers equation \cref{eq:kdv_burgers} into a
+constant-coefficient, perturbed KdV equation.
+First, simplifying terms in \cref{eq:kdv_burgers} yields
+\begin{equation}
+  \pdv{\eta_0}{x_1}
+  + \frac{3}{2} \frac{\epsilon_0}{\gamma_0} \frac{\eta_0}{\ctil^3(x_1)}  \pdv{\eta_0}{\xi_+}
+  + \frac{1}{6} \frac{\mu_0}{\gamma_0} \ctil(x_1) \pdv[3]{\eta_0}{\xi_+}
+  = - \frac{1}{2} \frac{\ctil'(x_1)}{\ctil(x_1)} \eta_0
+  - \frac{1}{2} \frac{P_{J,0}}{\epsilon_0} \frac{1}{\ctil^2(x_1)} \frac{\epsilon_0}{\gamma_0} \pdv[2]{\eta_0}{\xi_+}
+  \,.
+\end{equation}
+Further, converting from $\ctil = \sqrt{\htil}$ to $\htil$ gives
+\begin{equation}
+  \pdv{\eta_0}{x_1}
+  + \frac{3}{2} \frac{\epsilon_0}{\gamma_0} \frac{\eta_0}{\ctil^3(x_1)}  \pdv{\eta_0}{\xi_+}
+  + \frac{1}{6} \frac{\mu_0}{\gamma_0} \ctil(x_1) \pdv[3]{\eta_0}{\xi_+}
+  = - \frac{1}{4} \frac{\htil'(x_1)}{\htil(x_1)} \eta_0
+  - \frac{1}{2} \frac{P_{J,0}}{\gamma_0} \frac{1}{\htil(x_1)} \pdv[2]{\eta_0}{\xi_+}
+  \,.
+\end{equation}
+Then we define $\nu \coloneqq (3/2) (\epsilon_0/\mu_0) \eta_0/\htil^2$
+and $\tau \coloneqq \int \ctil \dd{x_1} \mu_0/(6\gamma_0)$, implying
+\begin{equation}
+  \eta_0 = \nu \frac{2}{3} \frac{\mu_0}{\epsilon_0} \htil^2
+  \qq{and} \pdv{x_1} = \frac{\mu_0}{6\gamma_0} \ctil \pdv{\tau}
+\end{equation}
+to yield
+\begin{align}
+  &
+  \frac{2}{3} \frac{\mu_0}{\epsilon_0} \htil^2 \pdv{\nu}{x_1}
+  + \frac{4}{3} \frac{\mu_0}{\epsilon_0} \nu \htil \pdv{\htil}{x_1}
+  + \frac{2}{3} \frac{\mu_0^2}{\epsilon_0 \gamma_0} \htil^4 \frac{\nu}{\ctil^3} \pdv{\nu}{\xi_+}
+  + \frac{1}{9} \frac{\mu_0^2}{\epsilon_0 \gamma_0} \ctil \htil^2 \pdv[3]{\nu}{\xi_+}
+  =
+  - \frac{1}{6} \frac{\mu_0}{\epsilon_0} \htil \htil' \nu
+  - \frac{1}{3} \frac{P_{J,0} \mu_0}{\epsilon_0 \gamma_0} \htil \pdv[2]{\nu}{\xi_+}
+  \\
+  & \implies
+  \pdv{\nu}{x_1}
+  + \frac{\mu_0}{\gamma_0} \ctil \nu \pdv{\nu}{\xi_+}
+  + \frac{1}{6} \frac{\mu_0}{\gamma_0} \ctil \pdv[3]{\nu}{\xi_+}
+  =
+  - \frac{9}{4} \frac{1}{\htil} \pdv{\htil}{x_1} \nu
+  - \frac{1}{2} \frac{P_{J,0}}{\gamma_0} \frac{1}{\htil} \pdv[2]{\nu}{\xi_+}
+  \\
+  & \implies
+  \frac{\mu_0}{6\gamma_0} \ctil \pdv{\nu}{\tau}
+  + \frac{\mu_0}{\gamma_0} \ctil \nu \pdv{\nu}{\xi_+}
+  + \frac{1}{6} \frac{\mu_0}{\gamma_0} \ctil \pdv[3]{\nu}{\xi_+}
+  =
+  - \frac{9}{4} \frac{1}{\htil} \frac{\mu_0}{6\gamma_0} \ctil \pdv{\htil}{\tau} \nu
+  - \frac{1}{2} \frac{P_{J,0}}{\gamma_0} \frac{1}{\htil} \pdv[2]{\nu}{\xi_+}
+  \,.
+\end{align}
+Finally, simplifying this gives
+\begin{equation}
+  \pdv{\nu}{\tau}
+  + 6 \nu \pdv{\nu}{\xi_+}
+  + \pdv[3]{\nu}{\xi_+}
+  =
+  - \frac{9}{4} \frac{1}{\htil} \pdv{\htil}{\tau} \nu
+  - 3 \frac{P_{J,0}}{\mu_0} \frac{1}{\ctil^3} \pdv[2]{\nu}{\xi_+}
+  \,.
+  \label{eq:pkdvb}
+\end{equation}
+The first term on the right-hand-side (RHS) is the shoaling term which
+leads to the rear shelf, and the second term is the wind-induced Burgers
+term.
+Although our derivation assumed all terms in \cref{eq:pkdvb} were the
+same order, $\abs{P_{J,0}}/\mu_0
+= (4/3) \abs{P_{J,0}}/\epsilon_0
+= \numrange{0}{0.07}$ and
+$\partial_{\tau} \htil/\htil \sim 6 \beta/\mu_0
+= \numrange{0.4}{1.0}$ were smaller than unity, so the RHS terms are weak
+perturbations to the KdV equation and its $\sech^2$ solitary-wave
+solution.
+
+Boosting back to the lab frame and converting back to dimensional
+variables yields
+\begin{equation}
+  \frac{1}{c_0} \pdv{H}{T}
+  + \pdv{H}{X}
+  + \frac{2}{3} \frac{H}{h_0} \pdv{H}{X}
+  + \frac{1}{6} h_0^2 \pdv[3]{H}{X}
+  =
+  - \frac{9}{2} \frac{c_0^3}{c^3} \pdv{c}{X}
+      \frac{H}{c_0}
+  - \frac{5}{2} \frac{P_J}{\rho_w g} \pdv[2]{H}{X}
+\end{equation}
+with $H \coloneqq (c_0/c(x))^2 \eta$, $X \coloneqq \int
+(c(x)/c_0)^4 \dd{x}$, and $T = (c(x)/c_0)^3 t$.
+
 % Bibliography
 \bibliography{references}
 
