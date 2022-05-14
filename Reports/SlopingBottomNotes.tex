@@ -158,10 +158,8 @@ Denoting non-dimensional variables with primes, we have
   \begin{aligned}
   t &= \frac{t' L_0}{\sqrt{g h_0}}
     = \frac{t'}{\sqrt{\mu_0}} \sqrt{\frac{h_0}{g}} \,, \\
-  p &= \epsilon_0 p' \rho_w g H_0
-    = \epsilon_0^2 p' \rho_w g h_0 \,, \\
-  P &= \epsilon_0 P' \rho_w g L_0
-    = \frac{\epsilon_0}{\sqrt{\mu_0}} P' \rho_w g h_0 \,,
+  p &= P_0 p' \rho_w g H_0
+    = P_0 \epsilon_0 p' \rho_w g h_0 \,, \\
   \end{aligned}
   \qquad
   \begin{aligned}
@@ -173,7 +171,7 @@ Denoting non-dimensional variables with primes, we have
 \end{equation}
 Our system's dynamics are controlled by three small, non-dimensional
 parameters: $\epsilon_0 \coloneqq H_0/h_0$, $\mu_0 \coloneqq (h_0/L_0)^2$,
-$P /(\rho_w g L_0)$ and $\gamma_0 \coloneqq (\partial_x h) L_0 / h_0$.
+$P_0 \coloneqq P /(\rho_w g L_0)$ and $\gamma_0 \coloneqq (\partial_x h) L_0 / h_0$.
 For linearly sloping beaches with angle $\theta$, $\gamma_0 = L_0/L_b =
 \tan(\theta)L_0/h_0$ with $L_b \coloneqq h_0 / \partial_x h(x)$ the
 characteristic beach width.
@@ -397,7 +395,7 @@ pressure forcing term,
     - \frac{1}{2} \mu_0 \epsilon_0 H^2 (\grad_X \eta) \vdot
       (\grad^3_X \varphi)
       = \order{\mu_0^2} \,, \label{eq:boussinesq_kin} \\
-  \alpha p + \eta + \varphi_{t} - \frac{1}{2}\mu_0
+  P_0 p + \eta + \varphi_{t} - \frac{1}{2}\mu_0
     H^2\grad^2_X\varphi_{t} + \frac{1}{2}\epsilon_0
     \pqty{\grad_X\varphi}^2 = \order{\mu_0^2} \,.
     \label{eq:boussinesq_dyn}
@@ -414,7 +412,7 @@ Restricting our attention to one-dimensional waves,
       (\partial^3_x \varphi)
     = \order{\mu_0^2},
     \,, \\
-  \alpha p + \eta + \varphi_{t} - \frac{1}{2}\mu_0
+  P_0 p + \eta + \varphi_{t} - \frac{1}{2}\mu_0
     H^2\partial^2_x\varphi_{t} + \frac{1}{2}\epsilon_0
     \pqty{\partial_x\varphi}^2 = \order{\mu_0^2} \,.
 \end{gather}
@@ -427,7 +425,7 @@ This further simplifies to
     - \mu_0 \frac{1}{6} H^3 \partial^4_x \varphi
     = \order{\mu_0^2}
     \label{eq:kinematic_bc_varphi} \,, \\
-  \alpha p + \eta + \varphi_{t} - \frac{1}{2}\mu_0
+  P_0 p + \eta + \varphi_{t} - \frac{1}{2}\mu_0
     H^2\partial^2_x\varphi_{t} + \frac{1}{2}\epsilon_0
     \pqty{\partial_x\varphi}^2 = \order{\mu_0^2} \,.
   \label{eq:dynamic_bc_varphi}
@@ -440,7 +438,7 @@ the specified order in $\mu_0$---as
   \eta_t + \grad_X \vdot (H\grad_X\varphi)
     -\frac{1}{6}\mu_0 \grad_X\vdot(H^3\grad^3_X\varphi) =
     \order{\mu_0^2} \,, \\
-  \alpha p + \eta + \varphi_{t} - \frac{1}{2}\mu_0
+  P_0 p + \eta + \varphi_{t} - \frac{1}{2}\mu_0
     H^2\grad^2_X\varphi_{t} +
     \frac{1}{2}\epsilon_0\pqty{\grad_X\varphi}^2 = \order{\mu_0^2} \,.
 \end{gather}
@@ -493,7 +491,7 @@ The equations now become
       \,,
   \end{split}
     \\
-  \alpha p_0 + \eta_0 + \epsilon_0 \eta_1
+  P_0 p_0 + \eta_0 + \epsilon_0 \eta_1
     + \pdv{\varphi_0}{t_0} + \epsilon_0 \pdv{\varphi_0}{t_1} + \epsilon_0
     \pdv{\varphi_1}{t_0}
     - \frac{1}{2} \mu_0 \htil^2 \frac{\partial^3 \varphi_0}{\partial^2 x_0 \partial t_0}
@@ -580,7 +578,7 @@ This gives
   \end{split}
     \\
   \begin{split}
-    & \alpha p_0 + \eta_0 + \epsilon_0 \eta_1
+    & P_0 p_0 + \eta_0 + \epsilon_0 \eta_1
       - \pdv{\varphi_0}{\xi_+} + \pdv{\varphi_0}{\xi_-}
       + \epsilon_0 \pdv{\varphi_0}{t_1}
       - \epsilon_0 \pdv{\varphi_1}{\xi_+} + \epsilon_0 \pdv{\varphi_1}{\xi_-}
@@ -678,13 +676,13 @@ order $\order{\epsilon_0}$.
     \\
   \begin{split}
     &\eta_1 - \pdv{\varphi_1}{\xi_+} + \pdv{\varphi_1}{\xi_-} =
-    - \frac{\alpha}{\epsilon_0} p_0
+    - \frac{P_0}{\epsilon_0} p_0
     - \pdv{\varphi_0}{t_1}
     - \frac{1}{2} \frac{\mu_0}{\epsilon_0} \htil \frac{\partial^3 \varphi_0}{\partial^3 \xi_+}
     - \frac{1}{2} \frac{1}{\ctil^2(x_1)} \pqty{\pdv{\varphi_0}{\xi_+}}^2
     =
     \\ &\qquad
-    - \frac{\alpha}{\epsilon_0} p_0
+    - \frac{P_0}{\epsilon_0} p_0
     - \pdv{f_0}{t_1}
     - \frac{1}{2} \frac{\mu_0}{\epsilon_0} \ctil^2(x_1) \pdv[3]{f_0}{\xi_+}
     - \frac{1}{2} \frac{1}{\ctil^2(x_1)} \pqty{\pdv{f_0}{\xi_+}}^2
@@ -706,8 +704,8 @@ We can eliminate $\eta_1$ from these equations to give
   \\ &\qquad\qquad
     - \frac{3}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
     - \frac{1}{3} \frac{\mu_0}{\epsilon_0} \ctil^2(x_1) \pdv[4]{f_0}{\xi_+}
-    - \frac{\alpha}{\epsilon_0} \pdv{p_0}{\xi_+}
-    + \frac{\alpha}{\epsilon_0} \pdv{p_0}{\xi_-}
+    - \frac{P_0}{\epsilon_0} \pdv{p_0}{\xi_+}
+    + \frac{P_0}{\epsilon_0} \pdv{p_0}{\xi_-}
     \,.
 \end{align}
 However, we assume all order $\varphi_{n}$ travel at the same speed; in
@@ -723,8 +721,8 @@ Thus, the left hand side vanishes:
   + \frac{\gamma_0}{\epsilon_0} \ctil'(x_1) \pdv{f_0}{\xi_+}
   + \frac{3}{\ctil^2(x_1)} \pdv{f_0}{\xi_+} \pdv[2]{f_0}{\xi_+}
   + \frac{1}{3} \frac{\mu_0}{\epsilon_0} \ctil^2(x_1) \pdv[4]{f_0}{\xi_+}
-  + \frac{\alpha}{\epsilon_0} \pdv{p_0}{\xi_+}
-  + \frac{\alpha}{\epsilon_0} \pdv{p_0}{\xi_-}
+  + \frac{P_0}{\epsilon_0} \pdv{p_0}{\xi_+}
+  + \frac{P_0}{\epsilon_0} \pdv{p_0}{\xi_-}
   = 0 \,.
 \end{equation}
 Converting back to $\eta_0$ gives
@@ -734,8 +732,8 @@ Converting back to $\eta_0$ gives
   + \frac{1}{2} \frac{\gamma_0}{\epsilon_0} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu_0}{\epsilon_0} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
-  + \frac{1}{2} \frac{\alpha}{\epsilon_0} \pdv{p_0}{\xi_+}
-  + \frac{1}{2} \frac{\alpha}{\epsilon_0} \pdv{p_0}{\xi_-}
+  + \frac{1}{2} \frac{P_0}{\epsilon_0} \pdv{p_0}{\xi_+}
+  + \frac{1}{2} \frac{P_0}{\epsilon_0} \pdv{p_0}{\xi_-}
   = 0 \,.
 \end{equation}
 Note that, since we are interested in slow spatial variations
@@ -746,8 +744,8 @@ to remove the secularities.
 
 If we choose the Generalized Miles forcing type, then
 \[
-  \alpha p_0(x_0,t_0,x_1,t_1) = \epsilon_0 P_G \eta_0(x_0+\psi_P,x_1,t_0,t_1)
-  = \epsilon_0 P_G \eta_0(\eta_+ + \psi_P,x_1,t_0,t_1)
+  P_0 p_0(x_0,t_0,x_1,t_1) = P_{G,0} \eta_0(x_0+\psi_P,x_1,t_0,t_1)
+  = P_{G,0} \eta_0(\eta_+ + \psi_P,x_1,t_0,t_1)
 \]
 This gives
 \begin{equation}
@@ -755,7 +753,7 @@ This gives
   + \frac{1}{2} \frac{\gamma_0}{\epsilon_0} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu_0}{\epsilon_0} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
-  + \frac{1}{2} \pdv{p_0(\xi_+ + \psi_P)}{\xi_+}
+  + \frac{1}{2} \frac{P_{G,0}}{\epsilon_0} \pdv{p_0(\xi_+ + \psi_P)}{\xi_+}
   = 0 \,.
   \label{eq:kdv_burgers_gen}
 \end{equation}
@@ -764,8 +762,8 @@ This is a rare, difficult-to-solve equation.
 
 Alternatively, we now specialize to the Jeffreys forcing type,
 \begin{equation}
-  \alpha p_0 = \epsilon_0 P_J \pdv{\eta_0}{x_0}
-  = \epsilon_0 \frac{P_J}{\ctil(x_1)} \pdv{\eta_0}{\xi_+} \,.
+  P_0 p_0 = P_{J,0} \pdv{\eta_0}{x_0}
+  = \frac{P_{J,0}}{\ctil(x_1)} \pdv{\eta_0}{\xi_+} \,.
 \end{equation}
 This gives the damped, variable-coefficient Korteweg-de Vries-Burgers
 equation,
@@ -774,7 +772,7 @@ equation,
   + \frac{1}{2} \frac{\gamma_0}{\epsilon_0} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil^2(x_1)} \eta_0 \pdv{\eta_0}{\xi_+}
   + \frac{1}{6} \frac{\mu_0}{\epsilon_0} \ctil^2(x_1) \pdv[3]{\eta_0}{\xi_+}
-  + \frac{1}{2} \frac{P_J}{\ctil(x_1)} \pdv[2]{\eta_0}{\xi_+}
+  + \frac{1}{2} \frac{P_{J,0}}{\epsilon_0} \frac{1}{\ctil(x_1)} \pdv[2]{\eta_0}{\xi_+}
   = 0 \,.
   \label{eq:kdv_burgers}
 \end{equation}
@@ -794,7 +792,7 @@ Choosing $x_0$ means replacing $\partial_{\xi_+}$ with $\ctil(x_1)
   + \frac{1}{2} \frac{\gamma_0}{\epsilon_0} \ctil'(x_1) \eta_0
   + \frac{3}{2} \frac{1}{\ctil(x_1)} \eta_0 \pdv{\eta_0}{x_0}
   + \frac{1}{6} \frac{\mu_0}{\epsilon_0} \ctil^5(x_1) \pdv[3]{\eta_0}{x_0}
-  + \frac{1}{2} P_J \ctil(x_1) \pdv[2]{\eta_0}{x_0}
+  + \frac{1}{2} \frac{P_{J,0}}{\epsilon_0} \ctil(x_1) \pdv[2]{\eta_0}{x_0}
   = 0 \,.
 \end{equation}
 Next, multiplying this equation by $\epsilon_0$ and adding the
@@ -807,7 +805,7 @@ yields
   + \frac{1}{2} \pdv{c}{x} \eta_0
   + \frac{3}{2} \epsilon_0 \frac{1}{c} \eta_0 \pdv{\eta_0}{x}
   + \frac{1}{6} \mu_0 c^5 \pdv[3]{\eta_0}{x}
-  + \frac{1}{2} \epsilon_0 P_J c \pdv[2]{\eta_0}{x}
+  + \frac{1}{2} P_{J,0} c \pdv[2]{\eta_0}{x}
   = 0 \,.
   \label{eq:vckdvb_lab_frame}
 \end{equation}
