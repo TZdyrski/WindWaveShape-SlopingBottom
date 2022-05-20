@@ -118,7 +118,7 @@ class kdvSystem():
             Default is 0.
         J : float or None
             Sets the strength of the sloping bottom term. Default is
-            1/4*(derivative of depth)/depth.
+            1/4*(derivative of depth)/depth^(1/2).
         P : float or None
             Sets the strength of the pressure forcing. Default is 0.
         nu_bi : float or None
