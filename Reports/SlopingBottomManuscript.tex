@@ -1592,18 +1592,16 @@ conditions~\citep{mei2005nonlinear}.
 Both the rear shelf and wind-generated tail can be viewed as weak
 perturbations to the KdV equation by transforming the non-dimensional
 vKdV--Burgers equation \cref{eq:vckdv_burgers} into a
-constant-coefficient, perturbed KdV equation by defining $\nu \coloneqq
-(3/2) \eta_0/\htil^2$, and $\tau \coloneqq \int \ctil \dd{x_1}
-\epsilon_0/(6\gamma_0)$:
+constant-coefficient, perturbed KdV equation by defining
+$\nu \coloneqq (3/2) (\epsilon_0/\mu_0) \eta_0/\htil^2$
+and $\tau \coloneqq \int \ctil \dd{x_1} \mu_0/(6\gamma_0)$:
 \begin{equation}
   \pdv{\nu}{\tau}
   + 6 \nu \pdv{\nu}{\xi_+}
   + \pdv[3]{\nu}{\xi_+}
   =
-  - \frac{9}{4} \frac{\gamma_0}{\epsilon_0}
-    \frac{1}{\htil} \pdv{\htil}{x_1} \nu
-  - 3 \frac{1}{\ctil^3} \frac{P_0}{\sqrt{\epsilon_0 \mu_0}}
-    \pdv[2]{\nu}{\xi_+}
+  - \frac{9}{4} \frac{1}{\htil} \pdv{\htil}{\tau} \nu
+  - 3 \frac{P_0}{\mu_0} \frac{1}{\ctil^3} \pdv[2]{\nu}{\xi_+}
   \,.
   \label{eq:pkdvb}
 \end{equation}
@@ -1611,9 +1609,11 @@ The first term on the right-hand-side (RHS) is the shoaling term which
 leads to the rear shelf~\citep{miles1979korteweg}, and the second term is
 the wind-induced Burgers term~\citep{zdyrski2021wind}.
 Although our derivation assumed all terms in \cref{eq:pkdvb} were the
-same order, $\abs{P_0}/\epsilon_0 = \numrange{0}{0.05}$ and
-$\gamma_0/\epsilon_0 = \beta \sqrt{4/(3\epsilon^3)} =
-\numrange{0.1}{0.3}$ were smaller than unity, so the RHS terms are weak
+same order, $\abs{P_{J,0}}/\mu_0
+= (4/3) \abs{P_{J,0}}/\epsilon_0
+= \numrange{0}{0.07}$ and
+$\partial_{\tau} \htil/\htil \sim 6 \beta/\mu_0
+= \numrange{0.4}{1.0}$ were smaller than unity, so the RHS terms are weak
 perturbations to the KdV equation and its $\sech^2$ solitary-wave
 solution.
 
