@@ -1412,9 +1412,9 @@ flat-bottom KdV solitary wave initial condition (equivalent to our
 \end{equation}
 with non-dimensional height $\epsilon = H/h$ and width $L = 2 h/\sqrt{3
 \epsilon}$ in water of depth $h$.
-They used energy growth rate considerations and a non-separated
-parameterization by \citet{donelan2006wave} for periodic, shallow-water
-waves to approximate the wind speed $U$ as
+\begin{LineLabel}{R1-1}
+\Citet{zdyrski2021wind} then related wind speed to the surface pressure
+magnitude using
 \begin{equation}
   \frac{U}{\sqrt{g h}} = 1 \pm
     \sqrt{\frac{1}{5} \abs{\frac{P}{\rho_w g h \epsilon}}
@@ -1425,12 +1425,19 @@ waves to approximate the wind speed $U$ as
   \label{eq:wind_speed}
 \end{equation}
 where $U$ is measured at a height of half the solitary wave's width.
+This parameterization originated from observations by
+\citet{donelan2006wave} of non-separated wind-forcing for periodic,
+shallow-water waves and was adapted to solitary waves in shallow water
+by \citet{zdyrski2021wind}.
+The relationship is accurate for the wind- and wave-conditions of
+\citet{donelan2006wave}, but should be interpreted qualitatively here.
 Note that the radicand differs by a factor of \num{2} from
 \citet{zdyrski2021wind} owing to the different definitions of $\epsilon$.
 Even though \cref{eq:wind_speed} was originally applied to flat-bottomed
 KdV solitary waves \cref{eq:initial_condition}, our assumption that
 $\gamma = L/L_b \ll 1$ implies that the bathymetry is approximately flat
 over the wave's width $2 L$.
+\end{LineLabel}
 Therefore, we use \cref{eq:wind_speed} to translate between the pressure
 $P/(\rho_w g L_0 \epsilon_0)$ and the wind speed $U$ at any point on the
 sloping bathymetry by using the local $\epsilon$ and $h$ and relating
