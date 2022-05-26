@@ -740,6 +740,7 @@ $\epsilon_0$, $\gamma_0$, $\mu_0$, and $P_0$:
   D = \frac{1}{2\ctil} \pdv{\eta}{x}
   \,.
   \tag{\theequation\textit{a--d}}
+  \label{eq:froude_terms}
 \end{equation}
 Note that $A$ represents the nonlinear contribution, $B$ the effect of
 shoaling, $C$ the dispersive effect, and $D$ the pressure forcing.
@@ -1240,12 +1241,21 @@ slightly larger (\SI{1}{\percent}) than onshore-forced waves.
 slope magnitude $\max_t \abs{\partial_x \eta}$, corresponding to the
 front face's slope [\cref{fig:snapshots_solitary_slope_velocity:c,%
 fig:snapshots_solitary_slope_velocity:d}].
+\begin{LineLabel}{R1-3}
 Like the relative height [\cref{fig:statistics_solitary:b}], the
 steepness is enhanced by onshore wind $P>0$, suppressed for offshore
 wind $P<0$, and approaches nearly the same pre-breaking value of
 \num{0.14} for all wind speeds, being only \SI{1}{\percent} larger for
-offshore
-winds than onshore winds.
+offshore winds than onshore winds.
+The maximum slope at pre-breaking is nearly constant because solitary
+waves have a fixed relationship between the wave height and wave
+width (and hence, slope) as discussed in \cref{sec:ICs}.
+And the height at pre-breaking is approximately constant since $\Fr
+\propto \eta$ to leading order and $\Fr = \Frpb$ is constant.
+However, this relationship is only approximate on a slope, with
+deviations due to nonlinearity, dispersion, shoaling, and wind
+forcing~\cref{eq:froude_terms}.
+\end{LineLabel}
 Finally, we examine the FWHM $L_W$, normalized by the local water depth
 $h(x)$ [\cref{fig:statistics_solitary:d}].
 While $L_W/h(x)$ decreases from its initial value of \num{4.56} for all
