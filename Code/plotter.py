@@ -2912,82 +2912,76 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((3,2),dtype=object)
     y_pb_arrays = np.empty((3,2),dtype=object)
+    width_arrays = np.empty((3,2),dtype=object)
 
     P = float(kwargs.get('P'))
+    Ps = np.array([[P,0,-P],[P/2,0,-P/2]])
+    Ps = np.array([[P,P/2],[0,0],[-P,-P/2]])
+    betas = [kwargs['slope'], 0.025]
 
-    for iy, P_val in enumerate([P,0,-P]):
-        filename = data_csv.find_filenames(load_prefix, filename_base,
-            parameters={'wave_type' : 'solitary', **kwargs,
-                'P' : P_val})
-
-        # Extract data
-        data_array = data_csv.load_data(filename, stack_coords=True)
-
-        data_arrays[iy,0] = data_array
-
-        # Did we calculate water velocities?
-        try:
-            velocity_filename = data_csv.find_filenames(load_prefix,
-                    'Water-Velocities', parameters=data_array.attrs)
-        except:
-            # There were no velocity filenames
-            continue
-        else:
-            # There was a velocity filenames
+    for ix, beta_val in enumerate(betas):
+        for iy, P_val in enumerate(Ps[:,ix]):
+            filename = data_csv.find_filenames(load_prefix, filename_base,
+                parameters={'wave_type' : 'solitary', **kwargs,
+                    'P' : P_val, 'slope' : betas[ix]})
 
             # Extract data
-            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+            data_array = data_csv.load_data(filename, stack_coords=True)
 
-            # Determine where on the wave the pre-breaking condition is met;
-            # note that these final snapshots were chosen so that max(Froude) on
-            # the wave was the pre-breaking criterion, so we only need to find
-            # the location of the Froude maximum. And since Froude(x) is
-            # proportional to u(x), we can just find the maximum of the water
-            # velocity
-            break_locations = velocity_array.idxmax(dim='x/h')
-            # If a given condition never reaches breaking_slope, it will return
-            # the first index; so replace these occurrences with np.nan
-            break_locations = break_locations.where(break_locations !=
-                    velocity_array['x/h'][0], np.nan)
+            data_arrays[iy,ix] = data_array
 
-            y_pb_arrays[iy,0] = data_array.sel({'x/h':break_locations})
+            # Did we calculate water velocities?
+            try:
+                velocity_filename = data_csv.find_filenames(load_prefix,
+                        'Water-Velocities', parameters=data_array.attrs)
+            except:
+                # There were no velocity filenames
+                continue
+            else:
+                # There was a velocity filenames
 
-    for iy, P_val in enumerate([P/2,0,-P/2]):
-        filename = data_csv.find_filenames(load_prefix, filename_base,
-            parameters={'wave_type' : 'solitary', **kwargs,
-                'P' : P_val, 'slope' : 0.025})
+                # Extract data
+                velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
 
-        # Extract data
-        data_array = data_csv.load_data(filename, stack_coords=True)
+                # Determine where on the wave the pre-breaking condition is met;
+                # note that these final snapshots were chosen so that max(Froude) on
+                # the wave was the pre-breaking criterion, so we only need to find
+                # the location of the Froude maximum. And since Froude(x) is
+                # proportional to u(x), we can just find the maximum of the water
+                # velocity
+                break_locations = velocity_array.idxmax(dim='x/h')
+                # If a given condition never reaches breaking_slope, it will return
+                # the first index; so replace these occurrences with np.nan
+                break_locations = break_locations.where(break_locations !=
+                        velocity_array['x/h'][0], np.nan)
 
-        data_arrays[iy,1] = data_array
+                y_pb_arrays[iy,ix] = data_array.sel({'x/h':break_locations})
 
-        # Did we calculate water velocities?
-        try:
-            velocity_filename = data_csv.find_filenames(load_prefix,
-                    'Water-Velocities', parameters=data_array.attrs)
-        except:
-            # There were no velocity filenames
-            continue
-        else:
-            # There was a velocity filenames
+                # Calculate the wave width
+                maximum = data_array.max(dim='x/h')
+                maximum_coord = interpolated_peak_coords(data_array, num_peaks=1,
+                        dim_to_search='x/h', periodic=data_array.attrs.get('periodic', True))
 
-            # Extract data
-            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+                half_max = maximum/2
 
-            # Determine where on the wave the pre-breaking condition is met;
-            # note that these final snapshots were chosen so that max(Froude) on
-            # the wave was the pre-breaking criterion, so we only need to find
-            # the location of the Froude maximum. And since Froude(x) is
-            # proportional to u(x), we can just find the maximum of the water
-            # velocity
-            break_locations = velocity_array.idxmax(dim='x/h')
-            # If a given condition never reaches breaking_slope, it will return
-            # the first index; so replace these occurrences with np.nan
-            break_locations = break_locations.where(break_locations !=
-                    velocity_array['x/h'][0], np.nan)
+                profile_less_half_max = -np.abs(data_array - half_max)
 
-            y_pb_arrays[iy,1] = data_array.sel({'x/h':break_locations})
+                # Find the coordinates where the profile is at half_max
+                half_max_coords = interpolated_peak_coords(profile_less_half_max,
+                        dim_to_search='x/h', periodic=data_array.attrs.get('periodic', True))
+
+                # Find the half_max_coord closest to maximum_coord, but on its left
+                # (in case there are additional half_max locations further away)
+                half_max_coord_left = half_max_coords.where(
+                        half_max_coords < maximum_coord).max(
+                                dim='peak_mag_high_to_low')
+                # Find the half_max_coord closest to maximum_coord, but on its right
+                # (in case there are additional half_max locations further away)
+                half_max_coord_right = half_max_coords.where(
+                        half_max_coords > maximum_coord).min(
+                                dim='peak_mag_high_to_low')
+
+                width_arrays[iy,ix] = half_max_coord_right - half_max_coord_left
 
     label_padding_horz = np.zeros(data_arrays.shape)
     label_padding_horz[:,0] = 0.3
@@ -3020,6 +3014,20 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             # Mark y_pb
             ax[iy,ix].plot(y_pb_arrays[iy,ix]['x/h'],
                     y_pb_arrays[iy,ix], 'x')
+
+    # Print x_pb
+    for ix,iy in np.ndindex(ax.T.shape):
+        if iy != ax.shape[0]-1:
+            print('x_pb for P='+str(Ps[iy,ix])+ \
+                  ', beta='+str(betas[ix])+': ' \
+                +str(y_pb_arrays[iy,ix]['x/h'].values))
+
+    # Print width
+    for ix,iy in np.ndindex(ax.T.shape):
+        if iy != ax.shape[0]-1:
+            print('Width for P='+str(Ps[iy,ix])+ \
+                ', beta='+str(betas[ix])+': ' \
+                +str(width_arrays[iy,ix].values))
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
