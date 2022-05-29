@@ -755,7 +755,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         if 'x_fwhm/h' in data_arrays[0].data_vars:
             data_arrays[ix]['x_fwhm/h(x)'] = \
                     data_arrays[ix]['x_fwhm/h']/\
-                    np.sqrt(xr.apply_ufunc(depth,
+                    xr.apply_ufunc(depth,
                         data_arrays[ix][x_coordinate]\
                         *np.sqrt(data_arrays[ix].attrs['mu']),
                         kwargs={'slope' : data_arrays[ix].attrs['slope'],
@@ -776,7 +776,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                             data_arrays[ix].attrs.get('min_depth', None)}
                             if data_arrays[ix].attrs.get('min_depth',
                                 None) is not None else {})
-                        }))
+                        })
 
 
     if plot_froude is None:
@@ -2981,7 +2981,31 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
                         half_max_coords > maximum_coord).min(
                                 dim='peak_mag_high_to_low')
 
-                width_arrays[iy,ix] = half_max_coord_right - half_max_coord_left
+                depths = xr.apply_ufunc(depth,
+                    break_locations*np.sqrt(data_array.attrs['mu']),
+                    beta_val,
+                    kwargs={'mu' : data_array.attrs['mu'],
+                        'mirror_domain_boundary' : \
+                                data_array.attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            data_array.attrs.get('shelf_break',
+                                None)} if
+                            data_array.attrs.get('shelf_break',
+                                None) is not None else {}),
+                        **({'slope_break_param' :
+                            data_array.attrs.get('slope_break_param',
+                                None)} if
+                            data_array.attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            data_array.attrs.get('min_depth', None)}
+                            if data_array.attrs.get('min_depth',
+                                None) is not None else {})
+                        },
+                    vectorize=True)
+
+                width_arrays[iy,ix] = (half_max_coord_right -
+                        half_max_coord_left)/depths
 
     label_padding_horz = np.zeros(data_arrays.shape)
     label_padding_horz[:,0] = 0.3
@@ -7047,7 +7071,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
     for ix in range(ax.shape[1]):
         ax[1,ix].set_ylim(bottom=0)
         ax[2,ix].set_ylim(bottom=0)
-        ax[3,ix].set_ylim(top=4.9)
+        ax[3,ix].set_ylim(bottom=3.6,top=5.2)
         ax[-1,ix].set_ylim(bottom=-1.1,top=0)
         ax[0,ix].set_xlim(left=-3)
 
