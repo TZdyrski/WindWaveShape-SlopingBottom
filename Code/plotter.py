@@ -3042,14 +3042,14 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     # Print x_pb
     for ix,iy in np.ndindex(ax.T.shape):
         if iy != ax.shape[0]-1:
-            print('x_pb for P='+str(Ps[iy,ix])+ \
+            print('x_pb/h_0 for P='+str(Ps[iy,ix])+ \
                   ', beta='+str(betas[ix])+': ' \
                 +str(y_pb_arrays[iy,ix]['x/h'].values))
 
     # Print width
     for ix,iy in np.ndindex(ax.T.shape):
         if iy != ax.shape[0]-1:
-            print('Width for P='+str(Ps[iy,ix])+ \
+            print('L_W/h(x) for P='+str(Ps[iy,ix])+ \
                 ', beta='+str(betas[ix])+': ' \
                 +str(width_arrays[iy,ix].values))
 
