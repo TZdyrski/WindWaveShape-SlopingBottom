@@ -7073,7 +7073,7 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         ax[iy,ix].autoscale()
     for ix in range(ax.shape[1]):
         ax[1,ix].set_ylim(bottom=0)
-        ax[2,ix].set_ylim(bottom=0)
+        ax[2,ix].set_ylim(bottom=0,top=0.17)
         ax[3,ix].set_ylim(bottom=3.6,top=5.2)
         ax[-1,ix].set_ylim(bottom=-1.1,top=0)
         ax[0,ix].set_xlim(left=-3)
