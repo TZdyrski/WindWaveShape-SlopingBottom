@@ -6275,6 +6275,9 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
 
     texplot.savefig(fig,save_prefix+'Break-Depths')
 
+    # Plot break depths
+    print('Break depths: '+str(break_depths))
+
 def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Water-Velocities'
 
