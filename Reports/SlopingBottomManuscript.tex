@@ -583,7 +583,7 @@ Vries--Burgers (vKdV--Burgers) equation
   = 0 \,.
   \label{eq:vckdv_burgers}
 \end{equation}
-Finally, multiplying \cref{eq:vckdv_burgers} by $\epsilon$, adding the
+Finally, multiplying \cref{eq:vckdv_burgers} by $\epsilon_0$, adding the
 $\order{1}$ differential equation $\partial_{\xi_-} \eta_0 = 0$ derived
 from \cref{eq:order1-wave}, and transforming back to the original,
 non-dimensional variables $x$ and $t$ yields
@@ -728,7 +728,7 @@ Assuming an ansatz
   \label{eq:varphi_expr_dx2}
 \end{align}
 we insert \cref{eq:varphi_expr_dx1,eq:varphi_expr_dx2} into
-\cref{eq:vckdvb_and_kinematic}, drop terms of $\order{\epsilon^2}$ and
+\cref{eq:vckdvb_and_kinematic}, drop terms of $\order{\epsilon_0^2}$ and
 solve for $A$, $B$, $C$, and $D$ by using the independence of
 $\epsilon_0$, $\gamma_0$, $\mu_0$, and $P_0$:
 \begin{equation}
@@ -763,7 +763,7 @@ gives the fluid velocity at the surface $u_s(x,t)$ using $u=\partial_x
 \end{equation}
 Therefore, the Froude number is calculated as
 \begin{equation}
-  \Fr \coloneqq \frac{\epsilon u_s(\xpeak,\tpeak)}{\sqrt{h(\xpeak)}}
+  \Fr \coloneqq \frac{\epsilon_0 u_s(\xpeak,\tpeak)}{\sqrt{h(\xpeak)}}
   \pqty{1 + \frac{\epsilon_0}{2} \frac{\eta(\xpeak)}{h(\xpeak)}}^{-1}
   \,,
   \label{eq:froude_num}
