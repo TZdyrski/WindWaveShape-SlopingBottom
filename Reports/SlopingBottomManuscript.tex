@@ -338,6 +338,7 @@ The solitary wave begins centered on the left boundary, in between the
 two flat, deep sections of length $L_f$.
 From the defined dimensional quantities, we specify four non-dimensional
 parameters,
+\refstepcounter{equation}
 \begin{equation}
   \epsilon_0 \coloneqq \frac{H_0}{h_0}, \qquad
   \mu_0 \coloneqq \pqty{\frac{h_0}{L_0}}^2, \qquad
@@ -493,6 +494,7 @@ our system in multiple spatial scales $x_n = \gamma_0^n x$ for $n=
 and the bathymetry is a function of the long spatial scale $\htil =
 \htil(x_1)$.
 Then, we expand $\eta$ and $\varphi$ in asymptotic series of $\epsilon_0$
+\refstepcounter{equation}
 \begin{equation}
   \eta(x,t) \to \sum_{k=0}^{\infty} \epsilon_0^k
     \eta_{k}(t, x_0,x_1,\ldots) \,, \qquad
@@ -519,11 +521,11 @@ technique~\citep{mei2005nonlinear,ablowitz2011nonlinear}.
 The order-one terms $\order{\epsilon_0^0}$ from
 \cref{eq:kinematic_bc_varphi,eq:dynamic_bc_varphi} yield wave equations
 for $\phi_0$ and $\eta_0$
+\refstepcounter{equation} \label{eq:order1-wave}
 \begin{equation}
   \pdv{\phi_0}{\xi_+}{\xi_-}  = 0 \,, \qquad
   \pdv{\eta_0}{\xi_+}{\xi_-}  = 0 \,,
   \tag{\theequation\textit{a,b}}
-  \label{eq:order1-wave}
 \end{equation}
 with right-moving solutions
 \begin{equation}
@@ -731,6 +733,7 @@ we insert \cref{eq:varphi_expr_dx1,eq:varphi_expr_dx2} into
 \cref{eq:vckdvb_and_kinematic}, drop terms of $\order{\epsilon_0^2}$ and
 solve for $A$, $B$, $C$, and $D$ by using the independence of
 $\epsilon_0$, $\gamma_0$, $\mu_0$, and $P_0$:
+\refstepcounter{equation} \label{eq:froude_terms}
 \begin{equation}
   A = -\frac{1}{4 \ctil^3} \eta^2
   \,, \qquad
@@ -741,7 +744,6 @@ $\epsilon_0$, $\gamma_0$, $\mu_0$, and $P_0$:
   D = \frac{1}{2\ctil} \pdv{\eta}{x}
   \,.
   \tag{\theequation\textit{a--d}}
-  \label{eq:froude_terms}
 \end{equation}
 Note that $A$ represents the nonlinear contribution, $B$ the effect of
 shoaling, $C$ the dispersive effect, and $D$ the pressure forcing.
