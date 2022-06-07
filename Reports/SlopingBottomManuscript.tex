@@ -284,8 +284,8 @@ waves~\citep{touboul2006interaction,tian2013evolution}~(see discussion
 in \citet{zdyrski2021wind}).
 Recent large eddy simulations~\citep{hao2021mechanistic}, two-phase
 direct numerical simulations~\citep{wu2021wind}, and
-RANS~\citep{xie2017numerical} have begun investigating the wind-wave
-coupling in shallow water.
+RANS~\citep{xie2017numerical} have begun investigating the coupling of
+periodic waves and wind.
 Some simulations~\citep{husain2019boundary,hao2021mechanistic}
 suggest a phase shift of approximately \SIrange{135}{155}{\degree}
 between waves and the surface pressure, in contrast to the
@@ -338,6 +338,7 @@ The solitary wave begins centered on the left boundary, in between the
 two flat, deep sections of length $L_f$.
 From the defined dimensional quantities, we specify four non-dimensional
 parameters,
+\refstepcounter{equation}
 \begin{equation}
   \epsilon_0 \coloneqq \frac{H_0}{h_0}, \qquad
   \mu_0 \coloneqq \pqty{\frac{h_0}{L_0}}^2, \qquad
@@ -493,6 +494,7 @@ our system in multiple spatial scales $x_n = \gamma_0^n x$ for $n=
 and the bathymetry is a function of the long spatial scale $\htil =
 \htil(x_1)$.
 Then, we expand $\eta$ and $\varphi$ in asymptotic series of $\epsilon_0$
+\refstepcounter{equation}
 \begin{equation}
   \eta(x,t) \to \sum_{k=0}^{\infty} \epsilon_0^k
     \eta_{k}(t, x_0,x_1,\ldots) \,, \qquad
@@ -519,11 +521,11 @@ technique~\citep{mei2005nonlinear,ablowitz2011nonlinear}.
 The order-one terms $\order{\epsilon_0^0}$ from
 \cref{eq:kinematic_bc_varphi,eq:dynamic_bc_varphi} yield wave equations
 for $\phi_0$ and $\eta_0$
+\refstepcounter{equation} \label{eq:order1-wave}
 \begin{equation}
   \pdv{\phi_0}{\xi_+}{\xi_-}  = 0 \,, \qquad
   \pdv{\eta_0}{\xi_+}{\xi_-}  = 0 \,,
   \tag{\theequation\textit{a,b}}
-  \label{eq:order1-wave}
 \end{equation}
 with right-moving solutions
 \begin{equation}
@@ -731,6 +733,7 @@ we insert \cref{eq:varphi_expr_dx1,eq:varphi_expr_dx2} into
 \cref{eq:vckdvb_and_kinematic}, drop terms of $\order{\epsilon_0^2}$ and
 solve for $A$, $B$, $C$, and $D$ by using the independence of
 $\epsilon_0$, $\gamma_0$, $\mu_0$, and $P_0$:
+\refstepcounter{equation} \label{eq:froude_terms}
 \begin{equation}
   A = -\frac{1}{4 \ctil^3} \eta^2
   \,, \qquad
@@ -741,7 +744,6 @@ $\epsilon_0$, $\gamma_0$, $\mu_0$, and $P_0$:
   D = \frac{1}{2\ctil} \pdv{\eta}{x}
   \,.
   \tag{\theequation\textit{a--d}}
-  \label{eq:froude_terms}
 \end{equation}
 Note that $A$ represents the nonlinear contribution, $B$ the effect of
 shoaling, $C$ the dispersive effect, and $D$ the pressure forcing.
@@ -770,15 +772,16 @@ Therefore, the Froude number is calculated as
 \end{equation}
 with $u_s(x,t)$ given by \cref{eq:water_velocity}.
 \begin{LineLabel}{R2-2}
-This also shows that our seemingly-arbitrary choice of $\Frpb=1/3$ is
-related to the asymptotic validity of our problem.
-Our results will show waves reach pre-breaking in depths ranging from
-$h(\xpb)=\numrange{0.59}{0.72}$.
-Therefore, \cref{eq:water_velocity,eq:froude_num}
-show that $\Frpb = 1/3$ corresponds to a dimensional $a/h(\xpb)
-\approx \Frpb/\sqrt{h(\xpb)} = \numrange{0.39}{0.43}$, which is still
-within the asymptotic validity range of $a/h(x) \sim \epsilon_0 = 0.2$
-as it is less than $\sqrt{\epsilon_0} = \num{0.45}$.
+\Cref{eq:froude_num} demonstrates that the choice of $\Frpb=1/3$ keeps
+the problem in the correct asymptotic regime.
+Our simulated waves will reach pre-breaking in depths of
+$h(\xpb)=\numrange{0.59}{0.72}$, so
+\cref{eq:water_velocity,eq:froude_num} show that $\Frpb = 1/3$
+corresponds to a dimensional $a/h(\xpb) \approx \Frpb/\sqrt{h(\xpb)} =
+\numrange{0.39}{0.43}$.
+Considering an asymptotic regime around $\epsilon_0$ of
+$\epsilon_0^{3/2}$ to $\epsilon_0^{1/2}$, or \numrange{0.089}{0.45}, we
+see that $a/h(x)$ remains in the asymptotic regime.%
 \end{LineLabel}
 
 \subsection{Numerics}
@@ -1294,8 +1297,8 @@ front face's slope [\cref{fig:snapshots_solitary_slope_velocity:c,%
 fig:snapshots_solitary_slope_velocity:d}].
 \begin{LineLabel}{R1-3}
 Like the relative height [\cref{fig:statistics_solitary:b}], the
-steepness is enhanced by onshore wind $P>0$, suppressed for offshore
-wind $P<0$, and approaches nearly the same pre-breaking value of
+steepness is enhanced by onshore wind ($P>0$), suppressed for offshore
+wind ($P<0$), and approaches nearly the same pre-breaking value of
 \num{0.14} for all wind speeds, being only \SI{1}{\percent} larger for
 offshore winds than onshore winds.
 The maximum slope at pre-breaking is nearly constant because solitary
@@ -1493,8 +1496,8 @@ flat-bottom KdV solitary wave initial condition (equivalent to our
 with non-dimensional height $\epsilon = H/h$ and width $L = 2 h/\sqrt{3
 \epsilon}$ in water of depth $h$.
 \begin{LineLabel}{R1-1}
-\Citet{zdyrski2021wind} then related wind speed to the surface pressure
-magnitude using
+\Citet{zdyrski2021wind} then related wind speed $U$ to the surface
+pressure magnitude using
 \begin{equation}
   \frac{U}{\sqrt{g h}} = 1 \pm
     \sqrt{\frac{1}{5} \abs{\frac{P}{\rho_w g h \epsilon}}
@@ -1665,7 +1668,7 @@ winds ($U>0$) than for equal magnitude offshore winds ($U<0$).
 This is due to the inflection point of the unforced case ($P=0$) being
 shifted to the right at $U/\sqrt{gh} = 1$.
 
-\subsection{Isolating the Effect of Wind}
+\subsection{\label{sec:wind_effect} Isolating the Effect of Wind}
 For no wind ($P=0$), solitary wave shoaling is well-understood to
 generate a rear shelf~\citep{miles1979korteweg}.
 The variation in the rear shelf's thickness with
@@ -1708,19 +1711,18 @@ solution.
 Perturbed KdV equations similar to \cref{eq:pkdvb} have received some
 attention in past literature.
 In particular, the unforced, shoaling case can be recast in a number of
-asymptotically equivalent forms, such as
-a vKdV equation with a shoaling term(\ie{} \cref{eq:vckdv_burgers} with $P=0$),
-a perturbed constant-coefficient (\ie{} \cref{eq:pkdvb} with $P=0$)
-or a vKdV equation without a shoaling term~\citep{el2012transformation}.
+asymptotically equivalent forms including \cref{eq:vckdv_burgers} or
+\cref{eq:pkdvb} with $P=0$.
 Previous authors have applied different mathematical techniques to these
 various asymptotic forms to derive closed-form approximate solutions.
-For instance, \citet{knickerbocker1985propagation} solves the vKdV with
-shoaling term using conservation laws.
+For instance, \citet{knickerbocker1985propagation} solves the unforced
+analog of \cref{eq:vckdv_burgers} using conservation laws.
 Alternatively , \citet{grimshaw1979slowly} used a multiple-scale analysis
-to solve the vKdV without the shoaling term.
-Similarly, \citet{ablowitz1981solitons} solved the
-constant-coefficient perturbed KdV equation using a direct perturbation solution
-while \citet{newell1985solitons} solves it using the inverse scattering transform.
+to solve a windless, modified form of \cref{eq:vckdv_burgers}.
+Similarly, \citet{ablowitz1981solitons} solved the $P=0$ version of
+\cref{eq:pkdvb} using a direct perturbation solution
+while \citet{newell1985solitons} solves it using the inverse scattering
+transform.
 Since \cref{eq:pkdvb} shows that shoaling and wind-forcing can be
 treated on an equal-footing, it should be possible to extend these
 analyses to wind-forced solitary waves.
@@ -2018,7 +2020,7 @@ range.
 Our numerical results [\cref{fig:fv2005_comparison:b}] are qualitatively
 similar to the experimental results of \citet{feddersen2005wind}
 [\cref{fig:fv2005_comparison:a}], despite different experimental
-conditions.
+and model conditions.
 Specifically, \citet{feddersen2005wind} presents shallower
 ($h^*/h_0=0.62$) measurements of shoaling periodic waves ($h_0/\lambda_0
 = 0.27$) forced by stronger laboratory winds ($U/c = 6$) in contrast to
