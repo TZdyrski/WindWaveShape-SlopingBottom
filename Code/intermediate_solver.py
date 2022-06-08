@@ -1031,7 +1031,7 @@ class kdvSystem():
 
         return jacSparcity
 
-    def solve_system_builtin(self, tStep_stats=False, *args, **kwargs):
+    def solve_system_builtin(self, tStep_stats=False, terms=True, *args, **kwargs):
         """Use builtin methods to solve the differential
         equation on a periodic domain. If self.diffeq == 'KdVB', solve
         the KdV-Burgers equation; if self.diffeq == 'KdVNL', solve the
@@ -1074,11 +1074,12 @@ class kdvSystem():
             self.tStep_mean = np.mean(tStep)
 
         self.sol = sol['y']
-        # Save the contributions of the individual terms
-        self.PDEterms = eqn(self.snapshot_ts, self.sol,
-                deriv_type=self.deriv_type, terms=True)[1]
-        for key in self.PDEterms:
-            self.PDEterms[key] = self.PDEterms[key].T
+        if terms:
+            # Save the contributions of the individual terms
+            self.PDEterms = eqn(self.snapshot_ts, self.sol,
+                    deriv_type=self.deriv_type, terms=True)[1]
+            for key in self.PDEterms:
+                self.PDEterms[key] = self.PDEterms[key].T
 
     def solve_system_ab3(self, max_height=np.inf, max_slope=np.inf,
             tStep_stats=False, *args, **kwargs):
@@ -2077,6 +2078,7 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                     'slope' : slope,
                                     'breaking_froude' : breaking_froude,
                                     'tStep_stats' : True,
+                                    'terms' : False,
                                     }
 
                             # Jeffreys does not just psiP
@@ -2098,18 +2100,6 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                             data_csv.save_data(data, save_prefix+'Snapshots',
                                     wave_length=dataClass.wave_length,
                                     stack_coords=True,
-                                    **parameters, tStep_min = dataClass.tStep_min,
-                                    tStep_max = dataClass.tStep_max, tStep_mean = dataClass.tStep_mean)
-
-                            # Extract xarray of data
-                            terms = convert_array_to_xarray(dataClass,
-                                    dataClass.PDEterms, DataSet=True)
-
-                            # Save individual terms of PDE
-                            data_csv.save_data(terms[{'t*sqrt(g/h)':-1}],
-                                    save_prefix+'Terms',
-                                    wave_length=dataClass.wave_length,
-                                    stack_coords=False,
                                     **parameters, tStep_min = dataClass.tStep_min,
                                     tStep_max = dataClass.tStep_max, tStep_mean = dataClass.tStep_mean)
 

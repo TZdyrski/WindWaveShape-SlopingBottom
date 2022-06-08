@@ -8278,7 +8278,7 @@ def main():
             'pos_neg_solitary_slope_velocity' : plot_pos_neg_solitary_slope_velocity,
             'locations_solitary_production' : plot_locations_solitary_production,
             'locations_solitary_production_wind' : plot_locations_solitary_production_wind,
-            'pos_neg_solitary_terms' : plot_pos_neg_solitary_terms,
+#            'pos_neg_solitary_terms' : plot_pos_neg_solitary_terms,
             'print_solitary_unforced_difference': print_solitary_unforced_difference,
             'print_convergence_profile_difference' : print_convergence_profile_difference,
             'print_convergence_breakpoint_difference' : print_convergence_breakpoint_difference,
