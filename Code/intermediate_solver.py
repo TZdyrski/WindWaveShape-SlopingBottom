@@ -2421,10 +2421,6 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                             # Include mirror_domain_boundary
                             parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
 
-                        # Remove snapshot_ts and snapshot_fracs from parameters
-                        parameters.pop('snapshot_ts')
-                        parameters.pop('snapshot_fracs')
-
                         # Save data
                         data_csv.save_data(data, save_prefix+refinement_filenames[refinement_indx],
                                 wave_length=dataClass.wave_length,
