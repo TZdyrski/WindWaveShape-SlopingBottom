@@ -514,11 +514,11 @@ class kdvSystem():
             # prevent rounding errors; round wave_length/xStep, then
             # multiply by NumWaves
             if self.periodic:
-                self.xNum = 2**(num_refinement_levels-refinement_level) \
+                self.xNum = 2**int(round(num_refinement_levels-refinement_level)) \
                         *int(round(self.xLen/xStep \
                         /2**num_refinement_levels))
             else:
-                self.xNum = 2**(num_refinement_levels-refinement_level) \
+                self.xNum = 2**int(round(num_refinement_levels-refinement_level)) \
                         *int(round(self.xLen/xStep \
                         /2**num_refinement_levels))+1
 
@@ -2337,7 +2337,9 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
     breaking_froude = 1
 
     refinement_filenames = ['Convergence-Validation-Coarse', 'Convergence-Validation-Medium']
-    for refinement_indx, grid_refinement_ratio in enumerate([4,2]):
+    refinement_ratios = [4,2]
+    num_refinement_levels = np.log2(np.max(refinement_ratios))
+    for refinement_indx, grid_refinement_ratio in enumerate(refinement_ratios):
         for P_val in P*np.array([1,1/2,1/4,1/8,0,-1/8,-1/4,-1/2,-1]):
 
             for eps_val in eps*np.array([1]):
@@ -2395,7 +2397,8 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                 'psiP' : psiP,
                                 'max_xLen' : xLen,
                                 'xOffset' : xOffset,
-                                'refinement_factor' : refinement_factor,
+                                'refinement_level' : refinement_factor,
+                                'num_refinement_levels' : num_refinement_levels,
                                 'max_height' : max_height,
                                 'initial_peak' : initial_peak,
                                 'tLen' : tLen,
