@@ -740,7 +740,11 @@ def calculate_water_velocity(profile, x, disable_eps=False,
 
     # Calculate linear, shallow water phase speed
     c0 = np.sqrt(depths)
-    c0x = 1/2/np.sqrt(depths)*depth_derivs
+    # Divide by gamma so c0x is order-1 (\dctil in the text)
+    if gamma != 0:
+        c0x = 1/2/np.sqrt(depths)*depth_derivs/gamma
+    else:
+        c0x = 0
 
     # Calculate derivatives and integrals
     etax = derivative(eta, order=1, **kwargs)
