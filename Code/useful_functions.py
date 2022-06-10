@@ -749,9 +749,7 @@ def calculate_water_velocity(profile, x, disable_eps=False,
     # Calculate derivatives and integrals
     etax = derivative(eta, order=1, **kwargs)
     etaxx = derivative(eta, order=2, **kwargs)
-    # We want \int_{+\infty}^x \eta(x) \dd{x}
-    # = \int_{+\infty}^{-\infty} \eta(x) \dd{x} + \int_{-\infty}^x \eta(x) \dd{x}
-    # = -\int_{-\infty}^{\infty} \eta(x) \dd{x} + \int_{-\infty}^x \eta(x) \dd{x}
+    # We want \int_{-\infty}^x \eta(x) \dd{x}
 
     # Also, roll profile before integrating so cumulative_trapezoid
     # identifies the mirror boundary with +\infty
@@ -760,8 +758,7 @@ def calculate_water_velocity(profile, x, disable_eps=False,
     roll_dist = right_boundary - mirror_domain_boundary
     roll_indxs = int(round(roll_dist /dx))
     profile_rolled = np.roll(profile, roll_indxs)
-    integral_rolled = sp.integrate.cumulative_trapezoid(profile_rolled*c0x, x, initial=0,
-            axis=0) - sp.integrate.trapezoid(profile_rolled, x, axis=0)
+    integral_rolled = sp.integrate.cumulative_trapezoid(profile_rolled*c0x, x, initial=0, axis=0)
     # Then unroll
     integral = np.roll(integral_rolled, -roll_indxs)
 
