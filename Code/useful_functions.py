@@ -727,10 +727,16 @@ def calculate_water_velocity(profile, x, disable_eps=False,
     gamma = kwargs.get('slope', 0)/np.sqrt(mu)
     P = kwargs.get('P', 0)
 
+    dx = kwargs['dx']
+
     eta = profile
 
     depths = depth(x, **kwargs)
-    depth_derivs = depth_deriv(x, **kwargs)
+    # Pass mirror_domain_boundary=None to prevent depth derivatives in
+    # the mirror region; since we will roll this to the negative-x
+    # region, we don't want it picking up integrals from +x to the
+    # mirror slope
+    depth_derivs = depth_deriv(x, **{**kwargs, 'mirror_domain_boundary':None})
 
     # Calculate linear, shallow water phase speed
     c0 = np.sqrt(depths)
@@ -742,8 +748,18 @@ def calculate_water_velocity(profile, x, disable_eps=False,
     # We want \int_{+\infty}^x \eta(x) \dd{x}
     # = \int_{+\infty}^{-\infty} \eta(x) \dd{x} + \int_{-\infty}^x \eta(x) \dd{x}
     # = -\int_{-\infty}^{\infty} \eta(x) \dd{x} + \int_{-\infty}^x \eta(x) \dd{x}
-    inteta = sp.integrate.cumulative_trapezoid(profile, x, initial=0,
-            axis=0) - sp.integrate.trapezoid(profile, x, axis=0)
+
+    # Also, roll profile before integrating so cumulative_trapezoid
+    # identifies the mirror boundary with +\infty
+    right_boundary = np.amax(x)
+    mirror_domain_boundary = kwargs['mirror_domain_boundary']
+    roll_dist = right_boundary - mirror_domain_boundary
+    roll_indxs = int(round(roll_dist /dx))
+    profile_rolled = np.roll(profile, roll_indxs)
+    inteta_rolled = sp.integrate.cumulative_trapezoid(profile_rolled, x, initial=0,
+            axis=0) - sp.integrate.trapezoid(profile_rolled, x, axis=0)
+    # Then unroll
+    inteta = np.roll(inteta_rolled, -roll_indxs)
 
     if disable_eps:
         eps = 0
