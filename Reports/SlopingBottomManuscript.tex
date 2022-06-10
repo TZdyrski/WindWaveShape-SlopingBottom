@@ -8,6 +8,7 @@
 \newcommand{\htil}{\tilde{h}}
 \newcommand{\dhtil}{\dot{\tilde{h}}}
 \newcommand{\ctil}{\tilde{c}}
+\newcommand{\dctil}{\dot{\tilde{c}}}
 
 \newcommand{\tpb}{t_{\text{pb}}}
 \newcommand{\xpb}{x_{\text{pb}}}
@@ -709,13 +710,17 @@ $\partial_t \eta$ yielding
     + \frac{1}{6} \ctil^5 \pdv[3]{\eta}{x}
   }
   + \gamma_0 \pqty{
-    2 \ctil \pdv{\ctil}{x_1} \pdv{\varphi}{x}
-    - \frac{1}{2} \eta \pdv{\ctil}{x_1}
+    2 \ctil \dctil \pdv{\varphi}{x}
+    - \frac{1}{2} \eta \dctil
   }
   = 0 \,.
   \end{split}
   \label{eq:vckdvb_and_kinematic}
 \end{equation}
+\begin{LineLabel}{R0-1}
+Here, $\dctil \coloneqq \partial_{x_1} \ctil(x_1) = \order{1}$ in
+analogy to the previously defined $\dhtil$.
+\end{LineLabel}
 Assuming an ansatz
 \begin{align}
     \pdv{\varphi}{x} &= \frac{1}{\ctil} \eta + \epsilon_0 A(x,t) + \gamma_0
@@ -725,7 +730,7 @@ Assuming an ansatz
     \implies
     \pdv[2]{\varphi}{x} &= \frac{1}{\ctil} \pdv{\eta}{x} + \epsilon_0
     \pdv{A}{x}
-    + \gamma_0 \pqty{\pdv{B}{x} - \frac{1}{\ctil^2} \eta \pdv{\ctil}{x_1}}
+    + \gamma_0 \pqty{\pdv{B}{x} - \frac{1}{\ctil^2} \eta \dctil}
     + \mu_0 \pdv{C}{x} + P_0 \pdv{D}{x} \,,
   \label{eq:varphi_expr_dx2}
 \end{align}
@@ -737,7 +742,7 @@ $\epsilon_0$, $\gamma_0$, $\mu_0$, and $P_0$:
 \begin{equation}
   A = -\frac{1}{4 \ctil^3} \eta^2
   \,, \qquad
-  B = -\frac{\ctil'}{2 \ctil^2} \int^x_{+\infty} \eta(x') \dd{x'}
+  B = -\frac{\dctil}{2 \ctil^2} \int^x_{+\infty} \eta(x') \dd{x'}
   \,, \qquad
   C = \frac{\ctil^3}{3} \pdv[2]{\eta}{x}
   \,, \qquad
@@ -758,7 +763,7 @@ gives the fluid velocity at the surface $u_s(x,t)$ using $u=\partial_x
     - \epsilon_0 \frac{1}{4 \ctil^3} \eta^2
     + P_0 \frac{1}{2 \ctil} \pdv{\eta}{x}
     - \mu_0 \frac{\ctil^3}{6} \pdv[2]{\eta}{x}
-    - \gamma_0 \frac{\ctil'}{2 \ctil^2} \int_{\infty}^x \eta(x') \dd{x'}
+    - \gamma_0 \frac{\dctil}{2 \ctil^2} \int_{\infty}^x \eta(x') \dd{x'}
     \,.
   \end{split}
   \label{eq:water_velocity}
