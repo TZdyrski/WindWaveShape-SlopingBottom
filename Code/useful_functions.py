@@ -760,10 +760,10 @@ def calculate_water_velocity(profile, x, disable_eps=False,
     roll_dist = right_boundary - mirror_domain_boundary
     roll_indxs = int(round(roll_dist /dx))
     profile_rolled = np.roll(profile, roll_indxs)
-    inteta_rolled = sp.integrate.cumulative_trapezoid(profile_rolled, x, initial=0,
+    integral_rolled = sp.integrate.cumulative_trapezoid(profile_rolled*c0x, x, initial=0,
             axis=0) - sp.integrate.trapezoid(profile_rolled, x, axis=0)
     # Then unroll
-    inteta = np.roll(inteta_rolled, -roll_indxs)
+    integral = np.roll(integral_rolled, -roll_indxs)
 
     if disable_eps:
         eps = 0
@@ -777,7 +777,7 @@ def calculate_water_velocity(profile, x, disable_eps=False,
     water_velocity = profile/c0 \
             + eps*(-1/4/c0**3*eta**2+1/2*P/c0*etax) \
             - mu/6*c0**3*etaxx \
-            - gamma*c0x/2/c0**2*inteta
+            - gamma/2/c0**2*integral
 # Note: Brun & Kalisch keep the mu*eps and mu*eps**2 terms even though
 # they are too small
 #            + mu*(c0**3/3-(c0**2+eps*eta)**2/2/c0)*etaxx \
