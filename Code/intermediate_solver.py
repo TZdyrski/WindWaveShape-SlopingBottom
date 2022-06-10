@@ -945,7 +945,7 @@ class kdvSystem():
         else:
             return dudt
 
-    def _kdvnl(self, t, u, x=0, terms=True, *args,
+    def _kdvnl(self, t, u, x=0, terms=False, *args,
             **kwargs):
         """Differential equation for the nonlocal-KdV equation."""
 
@@ -1031,7 +1031,7 @@ class kdvSystem():
 
         return jacSparcity
 
-    def solve_system_builtin(self, tStep_stats=False, terms=True, *args, **kwargs):
+    def solve_system_builtin(self, tStep_stats=False, terms=False, *args, **kwargs):
         """Use builtin methods to solve the differential
         equation on a periodic domain. If self.diffeq == 'KdVB', solve
         the KdV-Burgers equation; if self.diffeq == 'KdVNL', solve the
