@@ -872,7 +872,7 @@ class kdvSystem():
                 (snapshot_fracs is not None and snapshot_ts is not None):
                     raise(ValueError('Exactly one of snapshot_fracs or snapshot_ts must be specified'))
 
-        if snapshot_fracs == 'xNum':
+        if np.isscalar(snapshot_fracs) and snapshot_fracs == 'xNum':
             # Choose indices so that we return xNum timesteps (or tNum,
             # whichever is smaller)
             snapshot_indxs = np.arange(start=0, stop=self.tNum,
@@ -882,7 +882,7 @@ class kdvSystem():
                 snapshot_indxs = np.append(snapshot_indxs, self.tNum-1)
             snapshot_ts = np.array(self.t)[snapshot_indxs]
 
-        elif snapshot_fracs == 'all':
+        elif np.isscalar(snapshot_fracs) and snapshot_fracs == 'all':
             snapshot_ts = self.t
             snapshot_indxs = np.arange(0,self.tNum)
 
