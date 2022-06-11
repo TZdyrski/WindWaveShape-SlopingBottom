@@ -8341,14 +8341,14 @@ def main():
             }
 
     callable_functions = {
-#            'trig_verf_no_nu_bi' : plot_trig_verf_no_nu_bi,
-#            'trig_statistics_no_nu_bi' : plot_trig_statistics_no_nu_bi,
+            'trig_verf_no_nu_bi' : plot_trig_verf_no_nu_bi,
+            'trig_statistics_no_nu_bi' : plot_trig_statistics_no_nu_bi,
 #            'long_verf_solitary_no_nu_bi' : plot_long_verf_solitary_no_nu_bi,
 #            'long_verf_cnoidal_no_nu_bi' : plot_long_verf_cnoidal_no_nu_bi,
 #            'long_statistics_solitary_no_nu_bi' : plot_long_statistics_solitary_no_nu_bi,
 #            'long_statistics_cnoidal_no_nu_bi' : plot_long_statistics_cnoidal_no_nu_bi,
-#            'trig_verf' : plot_trig_verf,
-#            'trig_statistics' : plot_trig_statistics,
+            'trig_verf' : plot_trig_verf,
+            'trig_statistics' : plot_trig_statistics,
 #            'long_verf_solitary' : plot_long_verf_solitary,
 #            'long_verf_cnoidal' : plot_long_verf_cnoidal,
 #            'long_statistics_solitary' : plot_long_statistics_solitary,

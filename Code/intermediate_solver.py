@@ -1928,7 +1928,7 @@ def gen_trig_verf(save_prefix, nu_bi=1e-5):
 
         for solver in ['Builtin','RK3']:
             data, dataClass = default_solver(**parameters,
-                wave_length=wave_length, xNum=xNum, xStep=None, y0_func = y0_func,
+                xNum=xNum, xStep=None, y0_func = y0_func,
                 tLen=(xLen/NumWaves)**3/(2*np.pi)**2*parameters['A']\
                         /parameters['C'],
                 tNum=tNum_trig[solver],
@@ -1937,9 +1937,13 @@ def gen_trig_verf(save_prefix, nu_bi=1e-5):
                 solver=solver,
                 )
 
+            if dataClass.mirror_domain_boundary is not None:
+                # Include mirror_domain_boundary
+                parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
+
             data_csv.save_data(data,
                     save_prefix+'TrigVerf-'+solver+'_nu_bi'+str(nu_bi_val),
-                    **parameters, solver=solver, stack_coords = True)
+                    **parameters, solver=solver, slope=0, stack_coords = True)
 
 def gen_long_verf(save_prefix, mu=0.8, nu_bi=1e-5):
     # Generate verification data by running a solitary wave profile
@@ -3102,7 +3106,7 @@ def main():
     save_prefix = '../Data/Raw/'
 
     callable_functions = {
-#            'trig_verf' : gen_trig_verf,
+            'trig_verf' : gen_trig_verf,
 #            'long_verf' : gen_long_verf,
             'snapshots' : gen_snapshots,
             'knowles_validation' : gen_knowles_validation,
