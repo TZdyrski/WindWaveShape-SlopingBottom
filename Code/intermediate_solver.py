@@ -2781,6 +2781,7 @@ def gen_shoaling_rate_validation(save_prefix, eps=0.2):
     """
 
     tLen = 50
+    xStep = 0.05
 
     # Stop if wave breaks
     breaking_froude = 1
@@ -2804,6 +2805,7 @@ def gen_shoaling_rate_validation(save_prefix, eps=0.2):
             xOffset = -xLen/2 + x_flat_bottom
 
             parameters = {
+                    'xStep' : xStep,
                     'solver' : 'RK3',
                     'eps' : eps_val,
                     'max_xLen' : xLen,
