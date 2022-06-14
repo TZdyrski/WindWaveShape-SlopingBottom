@@ -5743,6 +5743,8 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
 
     data_arrays[0,0].attrs = attrs
 
+    print('Normalized change in sz-width for P=-0.05 for beta=0.1: '+\
+            str(data_arrays[0,0].sel({'slope':0.01},method='nearest').sel({'P':-0.05}).values))
     residuals = data_arrays[0,0].polyfit('P', 1, full=True)['polyfit_residuals']
     print('Residuals for linear fit of pre-breaking distance from '+\
             'shore vs P: '+str(residuals.values))
@@ -6262,7 +6264,9 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
                 },
             vectorize=True)
 
+    temp = data_arrays[0,0].attrs
     data_arrays[0,0] = -break_depths
+    data_arrays[0,0].attrs = temp
 
     ax_ylabel = r'Depth at breaking'+'\n'+r'$h(x_{{\text{{pb}}}})/h_0$'
 
@@ -6277,6 +6281,17 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
 
     # Plot break depths
     print('Break depths: '+str(break_depths))
+    print('Break depth range: '+str(break_depths.min().values)+' to '+ \
+            str(break_depths.max().values))
+
+    height_depth_ratio = data_arrays[0,0].attrs['breaking_froude']/np.sqrt(break_depths)
+    print('Height-to-depth at pre-breaking: ' \
+            +str(height_depth_ratio.min().values)+' to '\
+            +str(height_depth_ratio.max().values))
+
+    eps = data_arrays[0,0].attrs['eps']
+    print('For eps='+str(eps)+', asymptotic range is '+str(eps**(3/2))+ \
+            ' to '+str(eps**(1/2)))
 
 def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Water-Velocities'
@@ -8308,7 +8323,7 @@ def main():
             'break_height_to_depths' : plot_break_height_to_depths,
             'break_height_to_depths_U' : plot_break_height_to_depths_U,
             'print_phase_speed_differences' : print_phase_speed_differences,
-#            'print_time_steps': print_time_steps,
+            'print_time_steps' : print_time_steps,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
             'shape_statistics_solitary_bulk' : plot_shape_statistics_solitary_bulk,
