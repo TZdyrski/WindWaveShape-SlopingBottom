@@ -6888,6 +6888,60 @@ def print_time_steps(load_prefix, save_prefix, *args, **kwargs):
     print(r'Mean time-step (t*sqrt(gh0)/L0): '
             +str(data_arrays[0,0]['mean_dt'].mean().data))
 
+def print_domain_widths(load_prefix, save_prefix, *args, **kwargs):
+
+    filename_base = 'Snapshots'
+
+    # Remove 'slope' parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    slope_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+
+        slope_val_list.append(data_array.attrs['slope'])
+
+        coords_names = ['slope']
+        coords_dict = {k: np.atleast_1d(data_array.attrs[k]) for k in coords_names}
+
+        xLen,_,_ = get_var_stats(data_array, var='x/h',
+                periodic=data_array.attrs.get('periodic', True))
+        xLen = xLen*np.sqrt(data_array.attrs['mu'])
+
+        widths = xr.DataArray(xLen, attrs=data_array.attrs)
+        widths = widths.expand_dims(coords_names).assign_coords(coords_dict)
+
+        data_array_list.append(widths)
+
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_array_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('slope', None)
+
+    print(r'Minimum domain width (L/L_0): '
+            +str(data_arrays[0,0].min().data))
+    print(r'Minimum domain width (L/L_0): '
+            +str(data_arrays[0,0].max().data))
+
 def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
@@ -8324,6 +8378,7 @@ def main():
             'break_height_to_depths_U' : plot_break_height_to_depths_U,
             'print_phase_speed_differences' : print_phase_speed_differences,
             'print_time_steps' : print_time_steps,
+            'print_domain_widths' : print_domain_widths,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
             'shape_statistics_solitary_bulk' : plot_shape_statistics_solitary_bulk,
