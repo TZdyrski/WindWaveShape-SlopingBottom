@@ -818,7 +818,7 @@ grid spacing of $\dd{x} = L_x/N_x \approx 0.025$ and ensures that the
 grid can be refined by two steps.
 We employ adaptive time stepping to keep the relative error below
 \num{e-3} and the absolute error below \num{e-6} at each step.
-For all cases, the average time-step is $\Delta t \approx \num{2e-3}$.
+For all cases, the average time-step is $\Delta t \approx \num{2e-4}$.
 The pressure is initially turned off until the solitary wave is one unit
 (\ie{} a half-width $L_0$) away from the start of the beach slope.
 The pressure is linearly ramped up to its full value over the time the
@@ -834,7 +834,7 @@ solution and had a normalized root-mean-square error of \num{1.6e-4}
 after non-dimensional time $t = 50$ (the longest simulation time)
 as well as a normalized wave height change of $1-\bqty{\max(\eta_0) -
 \min(\eta_0)}/\allowbreak \bqty{\max(\eta^{(0)}_0) - \min(\eta^{(0)}_0)}
-= \num{1.3e-4}$.
+= \num{1.4e-4}$.
 To verify numerical convergence on our nominal (fine) grid size, we also
 ran the simulation on a medium grid and a fine grid, each with a
 refinement ratio of \num{2}.
@@ -1049,8 +1049,8 @@ in wider peak widths
 [\cref{fig:snapshots_solitary:e,fig:snapshots_solitary:f}].
 \end{LineLabel}
 For instance, the width at pre-breaking on the milder slope
-$\beta=0.015$ is $L_W/h(x) = \num{3.76}$ under onshore winds and
-$L_W/h(x) = \num{4.28}$ under offshore winds.
+$\beta=0.015$ is $L_W/h(x) = \num{3.75}$ under onshore winds and
+$L_W/h(x) = \num{4.26}$ under offshore winds.
 \end{LineLabel}
 \begin{LineLabel}{R2-3a}
 These differences in wave-shoaling result in the offshore-forced ($P<0$)
@@ -1058,7 +1058,7 @@ solitary wave reaching pre-breaking ($\xpb$, $\times$'s in
 \cref{fig:snapshots_solitary}) farther onshore (shallower water) than
 the onshore-forced ($P>0$) solitary wave.
 For the $\beta = 0.015$ case, the onshore-forced wave reaches
-pre-breaking at $\xpb/h_0 = \num{20.9}$ while the offshore-forced wave
+pre-breaking at $\xpb/h_0 = \num{20.8}$ while the offshore-forced wave
 reaches pre-breaking farther offshore at $\xpb/h_0 = \num{26.1}$.
 Similarly, the larger beach slope ($\beta = 0.025$,
 \cref{fig:snapshots_solitary:b,%
@@ -1066,7 +1066,7 @@ fig:snapshots_solitary:d,fig:snapshots_solitary:f}) causes waves to
 reach $\xpb$ in less horizontal distance, though they pre-break in
 shallow water than the milder beach slope ($\beta = 0.015$) waves.
 For the unforced case, the $\beta = 0.015$ wave pre-breaks at $\xpb/h_0
-= \num{23.4}$ while the steeper beach $\beta = 0.025$ causes
+= \num{23.3}$ while the steeper beach $\beta = 0.025$ causes
 pre-breaking at $\xpb/h_0 = \num{15.2}$.
 \end{LineLabel}
 At $t=\tpb$, the rear shelf is wider and extends higher up the rear
@@ -1183,7 +1183,7 @@ offshore-forced wave ($P=-0.05$,
 smaller than the onshore forced wave ($P=0.05$,
 \cref{fig:snapshots_solitary_slope_velocity:a}); the
 offshore-forced rear-face wave slope
-[\cref{fig:snapshots_solitary_slope_velocity:d}] is \SI{15}{\percent}
+[\cref{fig:snapshots_solitary_slope_velocity:d}] is \SI{16}{\percent}
 smaller than the onshore-forced wave slope
 [\cref{fig:snapshots_solitary_slope_velocity:c}], though the front-face
 slope is only \SI{2}{\percent} smaller;
@@ -1266,7 +1266,7 @@ $P$~[\cref{fig:statistics_solitary}].
 First, we consider the maximum Froude number $\max_t(\Fr)$ as a function
 of non-dimensional position $x/h_0$ [\cref{fig:statistics_solitary:a}].
 In the flat region ($x<0$), the maximum Froude number is $\max_t(\Fr) =
-\num{0.1818}$, and it increases as the waves shoal to the pre-breaking
+\num{0.1986}$, and it increases as the waves shoal to the pre-breaking
 value $\max_t(\Fr) = \Frpb = 1/3$ (light gray line).
 The wind has a significant impact on the location of pre-breaking
 $\xpb$, with onshore wind (red) causing the Froude number to increase
@@ -1304,8 +1304,8 @@ fig:snapshots_solitary_slope_velocity:d}].
 Like the relative height [\cref{fig:statistics_solitary:b}], the
 steepness is enhanced by onshore wind ($P>0$), suppressed for offshore
 wind ($P<0$), and approaches nearly the same pre-breaking value of
-\num{0.14} for all wind speeds, being only \SI{1}{\percent} larger for
-offshore winds than onshore winds.
+\num{0.15} for all wind speeds, being only \SI{1}{\percent} larger for
+onshore winds than offshore winds.
 The maximum slope at pre-breaking is nearly constant because solitary
 waves have a fixed relationship between the wave height and wave
 width (and hence, slope) as discussed in \cref{sec:ICs}.
@@ -1321,7 +1321,7 @@ While $L_W/h(x)$ decreases from its initial value of \num{4.56} for all
 pressure magnitudes, there is significant variation in the pre-breaking
 value.
 \begin{LineLabel}{R2-3c}
-For our parameters, $L_W/h(x)$ changes \SI{174}{\percent} more for
+For our parameters, $L_W/h(x)$ changes \SI{215}{\percent} more for
 onshore wind ($P=0.05$) than offshore wind ($P=-0.05$) from start to
 pre-breaking.
 \end{LineLabel}
@@ -1371,7 +1371,7 @@ Additionally, we note that for the smallest slope $\beta=0.01$, the
 fractional change in pre-breaking zone width $\Delta
 \Lpz/(\eval{\Lpz}_{P=0})$ is asymmetric with respect to pressure, with
 offshore $P/(\rho_w g L_0 \epsilon_0) = -0.05$ yielding a
-\SI{23}{\percent} larger change than onshore $P/(\rho_w g L_0
+\SI{22}{\percent} larger change than onshore $P/(\rho_w g L_0
 \epsilon_0) = 0.05$~[\cref{fig:break_locations}].
 For fully-breaking waves, the wind-induced changes to the breaking-zone
 width $\Delta \Lbz$ would likely be larger and the unforced surf zone
