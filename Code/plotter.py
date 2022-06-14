@@ -6942,6 +6942,28 @@ def print_domain_widths(load_prefix, save_prefix, *args, **kwargs):
     print(r'Minimum domain width (L/L_0): '
             +str(data_arrays[0,0].max().data))
 
+def print_constant_coefficients(load_prefix, save_prefix, *args, **kwargs):
+    P_on_eps = kwargs['P']
+    eps = kwargs['eps']
+
+    mu = 3/4*eps
+    mu_on_eps = mu/eps
+
+    P_on_mu = P_on_eps/mu_on_eps
+
+    beta_min = 0.01
+    beta_max = 0.025
+
+    gamma_min = beta_min/np.sqrt(mu)
+    gamma_max = beta_max/np.sqrt(mu)
+
+    print('For P_0/eps_0=0 to '+str(P_on_eps)+' and eps_0='+str(eps)+', P_0/mu_0=' \
+            '0 to '+str(P_on_mu))
+    print('For beta='+str(beta_min)+' to '+str(beta_max)+' and eps_0='+str(eps) \
+                    +', 6 gamma_0/mu_0=' +str(6*gamma_min/mu)+' to '+str(6*gamma_max/mu))
+    print('For beta='+str(beta_min)+' to '+str(beta_max)+' and eps_0='+str(eps) \
+                    +', gamma_0=' +str(gamma_min)+' to '+str(gamma_max))
+
 def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
@@ -8379,6 +8401,7 @@ def main():
             'print_phase_speed_differences' : print_phase_speed_differences,
             'print_time_steps' : print_time_steps,
             'print_domain_widths' : print_domain_widths,
+            'print_constant_coefficients' : print_constant_coefficients,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
             'shape_statistics_solitary_bulk' : plot_shape_statistics_solitary_bulk,
