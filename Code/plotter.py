@@ -869,13 +869,14 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     if plot_biphase:
         ax_ylabel_list.append('Biphase')
 
-    ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
+    ax_ylabel = np.empty([len(ax_ylabel_list),data_arrays.size],dtype=object)
+    ax_ylabel[:,0] = ax_ylabel_list
 
     if ax_title is not None:
         ax_title_full = fill_to_shape('', (len(ax_ylabel),data_arrays.size))
         ax_title_full[0,:] = ax_title
 
-    data_arrays_rearranged = np.empty((ax_ylabel.size,data_arrays.size),dtype=object)
+    data_arrays_rearranged = np.empty((ax_ylabel.shape[0],data_arrays.size),dtype=object)
 
     for shape_group in range(data_arrays_rearranged.shape[1]):
         split_data_arrays = []
