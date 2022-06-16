@@ -727,23 +727,40 @@ def calculate_water_velocity(profile, x, disable_eps=False,
     gamma = kwargs.get('slope', 0)/np.sqrt(mu)
     P = kwargs.get('P', 0)
 
+    dx = kwargs['dx']
+
     eta = profile
 
     depths = depth(x, **kwargs)
-    depth_derivs = depth_deriv(x, **kwargs)
+    # Pass mirror_domain_boundary=None to prevent depth derivatives in
+    # the mirror region; since we will roll this to the negative-x
+    # region, we don't want it picking up integrals from +x to the
+    # mirror slope
+    depth_derivs = depth_deriv(x, **{**kwargs, 'mirror_domain_boundary':None})
 
     # Calculate linear, shallow water phase speed
     c0 = np.sqrt(depths)
-    c0x = 1/2/np.sqrt(depths)*depth_derivs
+    # Divide by gamma so c0x is order-1 (\dctil in the text)
+    if gamma != 0:
+        c0x = 1/2/np.sqrt(depths)*depth_derivs/gamma
+    else:
+        c0x = 0
 
     # Calculate derivatives and integrals
     etax = derivative(eta, order=1, **kwargs)
     etaxx = derivative(eta, order=2, **kwargs)
-    # We want \int_{+\infty}^x \eta(x) \dd{x}
-    # = \int_{+\infty}^{-\infty} \eta(x) \dd{x} + \int_{-\infty}^x \eta(x) \dd{x}
-    # = -\int_{-\infty}^{\infty} \eta(x) \dd{x} + \int_{-\infty}^x \eta(x) \dd{x}
-    inteta = sp.integrate.cumulative_trapezoid(profile, x, initial=0,
-            axis=0) - sp.integrate.trapezoid(profile, x, axis=0)
+    # We want \int_{-\infty}^x \eta(x) \dd{x}
+
+    # Also, roll profile before integrating so cumulative_trapezoid
+    # identifies the mirror boundary with +\infty
+    right_boundary = np.amax(x)
+    mirror_domain_boundary = kwargs['mirror_domain_boundary']
+    roll_dist = right_boundary - mirror_domain_boundary
+    roll_indxs = int(round(roll_dist /dx))
+    profile_rolled = np.roll(profile, roll_indxs)
+    integral_rolled = sp.integrate.cumulative_trapezoid(profile_rolled*c0x, x, initial=0, axis=0)
+    # Then unroll
+    integral = np.roll(integral_rolled, -roll_indxs)
 
     if disable_eps:
         eps = 0
@@ -757,7 +774,7 @@ def calculate_water_velocity(profile, x, disable_eps=False,
     water_velocity = profile/c0 \
             + eps*(-1/4/c0**3*eta**2+1/2*P/c0*etax) \
             - mu/6*c0**3*etaxx \
-            - gamma*c0x/2/c0**2*inteta
+            - gamma/2/c0**2*integral
 # Note: Brun & Kalisch keep the mu*eps and mu*eps**2 terms even though
 # they are too small
 #            + mu*(c0**3/3-(c0**2+eps*eta)**2/2/c0)*etaxx \

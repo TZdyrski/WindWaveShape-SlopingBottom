@@ -755,7 +755,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
         if 'x_fwhm/h' in data_arrays[0].data_vars:
             data_arrays[ix]['x_fwhm/h(x)'] = \
                     data_arrays[ix]['x_fwhm/h']/\
-                    np.sqrt(xr.apply_ufunc(depth,
+                    xr.apply_ufunc(depth,
                         data_arrays[ix][x_coordinate]\
                         *np.sqrt(data_arrays[ix].attrs['mu']),
                         kwargs={'slope' : data_arrays[ix].attrs['slope'],
@@ -776,7 +776,7 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
                             data_arrays[ix].attrs.get('min_depth', None)}
                             if data_arrays[ix].attrs.get('min_depth',
                                 None) is not None else {})
-                        }))
+                        })
 
 
     if plot_froude is None:
@@ -869,13 +869,14 @@ def plot_shape_statistics_template(data_arrays, ax_title=None,
     if plot_biphase:
         ax_ylabel_list.append('Biphase')
 
-    ax_ylabel = atleast_2d(np.array(ax_ylabel_list))
+    ax_ylabel = np.empty([len(ax_ylabel_list),data_arrays.size],dtype=object)
+    ax_ylabel[:,0] = ax_ylabel_list
 
     if ax_title is not None:
         ax_title_full = fill_to_shape('', (len(ax_ylabel),data_arrays.size))
         ax_title_full[0,:] = ax_title
 
-    data_arrays_rearranged = np.empty((ax_ylabel.size,data_arrays.size),dtype=object)
+    data_arrays_rearranged = np.empty((ax_ylabel.shape[0],data_arrays.size),dtype=object)
 
     for shape_group in range(data_arrays_rearranged.shape[1]):
         split_data_arrays = []
@@ -2912,82 +2913,100 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
     # Arrange data and parameters into 2d array for plotting
     data_arrays = np.empty((3,2),dtype=object)
     y_pb_arrays = np.empty((3,2),dtype=object)
+    width_arrays = np.empty((3,2),dtype=object)
 
     P = float(kwargs.get('P'))
+    Ps = np.array([[P,0,-P],[P/2,0,-P/2]])
+    Ps = np.array([[P,P/2],[0,0],[-P,-P/2]])
+    betas = [kwargs['slope'], 0.025]
 
-    for iy, P_val in enumerate([P,0,-P]):
-        filename = data_csv.find_filenames(load_prefix, filename_base,
-            parameters={'wave_type' : 'solitary', **kwargs,
-                'P' : P_val})
-
-        # Extract data
-        data_array = data_csv.load_data(filename, stack_coords=True)
-
-        data_arrays[iy,0] = data_array
-
-        # Did we calculate water velocities?
-        try:
-            velocity_filename = data_csv.find_filenames(load_prefix,
-                    'Water-Velocities', parameters=data_array.attrs)
-        except:
-            # There were no velocity filenames
-            continue
-        else:
-            # There was a velocity filenames
+    for ix, beta_val in enumerate(betas):
+        for iy, P_val in enumerate(Ps[:,ix]):
+            filename = data_csv.find_filenames(load_prefix, filename_base,
+                parameters={'wave_type' : 'solitary', **kwargs,
+                    'P' : P_val, 'slope' : betas[ix]})
 
             # Extract data
-            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+            data_array = data_csv.load_data(filename, stack_coords=True)
 
-            # Determine where on the wave the pre-breaking condition is met;
-            # note that these final snapshots were chosen so that max(Froude) on
-            # the wave was the pre-breaking criterion, so we only need to find
-            # the location of the Froude maximum. And since Froude(x) is
-            # proportional to u(x), we can just find the maximum of the water
-            # velocity
-            break_locations = velocity_array.idxmax(dim='x/h')
-            # If a given condition never reaches breaking_slope, it will return
-            # the first index; so replace these occurrences with np.nan
-            break_locations = break_locations.where(break_locations !=
-                    velocity_array['x/h'][0], np.nan)
+            data_arrays[iy,ix] = data_array
 
-            y_pb_arrays[iy,0] = data_array.sel({'x/h':break_locations})
+            # Did we calculate water velocities?
+            try:
+                velocity_filename = data_csv.find_filenames(load_prefix,
+                        'Water-Velocities', parameters=data_array.attrs)
+            except:
+                # There were no velocity filenames
+                continue
+            else:
+                # There was a velocity filenames
 
-    for iy, P_val in enumerate([P/2,0,-P/2]):
-        filename = data_csv.find_filenames(load_prefix, filename_base,
-            parameters={'wave_type' : 'solitary', **kwargs,
-                'P' : P_val, 'slope' : 0.025})
+                # Extract data
+                velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
 
-        # Extract data
-        data_array = data_csv.load_data(filename, stack_coords=True)
+                # Determine where on the wave the pre-breaking condition is met;
+                # note that these final snapshots were chosen so that max(Froude) on
+                # the wave was the pre-breaking criterion, so we only need to find
+                # the location of the Froude maximum. And since Froude(x) is
+                # proportional to u(x), we can just find the maximum of the water
+                # velocity
+                break_locations = velocity_array.idxmax(dim='x/h')
+                # If a given condition never reaches breaking_slope, it will return
+                # the first index; so replace these occurrences with np.nan
+                break_locations = break_locations.where(break_locations !=
+                        velocity_array['x/h'][0], np.nan)
 
-        data_arrays[iy,1] = data_array
+                y_pb_arrays[iy,ix] = data_array.sel({'x/h':break_locations})
 
-        # Did we calculate water velocities?
-        try:
-            velocity_filename = data_csv.find_filenames(load_prefix,
-                    'Water-Velocities', parameters=data_array.attrs)
-        except:
-            # There were no velocity filenames
-            continue
-        else:
-            # There was a velocity filenames
+                # Calculate the wave width
+                maximum = data_array.max(dim='x/h')
+                maximum_coord = interpolated_peak_coords(data_array, num_peaks=1,
+                        dim_to_search='x/h', periodic=data_array.attrs.get('periodic', True))
 
-            # Extract data
-            velocity_array = data_csv.load_data(velocity_filename, stack_coords=True)
+                half_max = maximum/2
 
-            # Determine where on the wave the pre-breaking condition is met;
-            # note that these final snapshots were chosen so that max(Froude) on
-            # the wave was the pre-breaking criterion, so we only need to find
-            # the location of the Froude maximum. And since Froude(x) is
-            # proportional to u(x), we can just find the maximum of the water
-            # velocity
-            break_locations = velocity_array.idxmax(dim='x/h')
-            # If a given condition never reaches breaking_slope, it will return
-            # the first index; so replace these occurrences with np.nan
-            break_locations = break_locations.where(break_locations !=
-                    velocity_array['x/h'][0], np.nan)
+                profile_less_half_max = -np.abs(data_array - half_max)
 
-            y_pb_arrays[iy,1] = data_array.sel({'x/h':break_locations})
+                # Find the coordinates where the profile is at half_max
+                half_max_coords = interpolated_peak_coords(profile_less_half_max,
+                        dim_to_search='x/h', periodic=data_array.attrs.get('periodic', True))
+
+                # Find the half_max_coord closest to maximum_coord, but on its left
+                # (in case there are additional half_max locations further away)
+                half_max_coord_left = half_max_coords.where(
+                        half_max_coords < maximum_coord).max(
+                                dim='peak_mag_high_to_low')
+                # Find the half_max_coord closest to maximum_coord, but on its right
+                # (in case there are additional half_max locations further away)
+                half_max_coord_right = half_max_coords.where(
+                        half_max_coords > maximum_coord).min(
+                                dim='peak_mag_high_to_low')
+
+                depths = xr.apply_ufunc(depth,
+                    break_locations*np.sqrt(data_array.attrs['mu']),
+                    beta_val,
+                    kwargs={'mu' : data_array.attrs['mu'],
+                        'mirror_domain_boundary' : \
+                                data_array.attrs.get('mirror_domain_boundary', None),
+                        **({'shelf_break' :
+                            data_array.attrs.get('shelf_break',
+                                None)} if
+                            data_array.attrs.get('shelf_break',
+                                None) is not None else {}),
+                        **({'slope_break_param' :
+                            data_array.attrs.get('slope_break_param',
+                                None)} if
+                            data_array.attrs.get('slope_break_param',
+                                None) is not None else {}),
+                        **({'min_depth' :
+                            data_array.attrs.get('min_depth', None)}
+                            if data_array.attrs.get('min_depth',
+                                None) is not None else {})
+                        },
+                    vectorize=True)
+
+                width_arrays[iy,ix] = (half_max_coord_right -
+                        half_max_coord_left)/depths
 
     label_padding_horz = np.zeros(data_arrays.shape)
     label_padding_horz[:,0] = 0.3
@@ -3020,6 +3039,20 @@ def plot_pos_neg_solitary_production(load_prefix, save_prefix, *args, **kwargs):
             # Mark y_pb
             ax[iy,ix].plot(y_pb_arrays[iy,ix]['x/h'],
                     y_pb_arrays[iy,ix], 'x')
+
+    # Print x_pb
+    for ix,iy in np.ndindex(ax.T.shape):
+        if iy != ax.shape[0]-1:
+            print('x_pb/h_0 for P='+str(Ps[iy,ix])+ \
+                  ', beta='+str(betas[ix])+': ' \
+                +str(y_pb_arrays[iy,ix]['x/h'].values))
+
+    # Print width
+    for ix,iy in np.ndindex(ax.T.shape):
+        if iy != ax.shape[0]-1:
+            print('L_W/h(x) for P='+str(Ps[iy,ix])+ \
+                ', beta='+str(betas[ix])+': ' \
+                +str(width_arrays[iy,ix].values))
 
     texplot.savefig(fig,save_prefix+'Snapshots-Positive-Negative-Production')
 
@@ -5711,6 +5744,8 @@ def plot_break_locations(load_prefix, save_prefix, *args, **kwargs):
 
     data_arrays[0,0].attrs = attrs
 
+    print('Normalized change in sz-width for P=-0.05 for beta=0.1: '+\
+            str(data_arrays[0,0].sel({'slope':0.01},method='nearest').sel({'P':-0.05}).values))
     residuals = data_arrays[0,0].polyfit('P', 1, full=True)['polyfit_residuals']
     print('Residuals for linear fit of pre-breaking distance from '+\
             'shore vs P: '+str(residuals.values))
@@ -6230,7 +6265,9 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
                 },
             vectorize=True)
 
+    temp = data_arrays[0,0].attrs
     data_arrays[0,0] = -break_depths
+    data_arrays[0,0].attrs = temp
 
     ax_ylabel = r'Depth at breaking'+'\n'+r'$h(x_{{\text{{pb}}}})/h_0$'
 
@@ -6242,6 +6279,20 @@ def plot_break_depths(load_prefix, save_prefix, *args, **kwargs):
             )
 
     texplot.savefig(fig,save_prefix+'Break-Depths')
+
+    # Plot break depths
+    print('Break depths: '+str(break_depths))
+    print('Break depth range: '+str(break_depths.min().values)+' to '+ \
+            str(break_depths.max().values))
+
+    height_depth_ratio = data_arrays[0,0].attrs['breaking_froude']/np.sqrt(break_depths)
+    print('Height-to-depth at pre-breaking: ' \
+            +str(height_depth_ratio.min().values)+' to '\
+            +str(height_depth_ratio.max().values))
+
+    eps = data_arrays[0,0].attrs['eps']
+    print('For eps='+str(eps)+', asymptotic range is '+str(eps**(3/2))+ \
+            ' to '+str(eps**(1/2)))
 
 def plot_break_depths_U(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Water-Velocities'
@@ -6838,6 +6889,82 @@ def print_time_steps(load_prefix, save_prefix, *args, **kwargs):
     print(r'Mean time-step (t*sqrt(gh0)/L0): '
             +str(data_arrays[0,0]['mean_dt'].mean().data))
 
+def print_domain_widths(load_prefix, save_prefix, *args, **kwargs):
+
+    filename_base = 'Snapshots'
+
+    # Remove 'slope' parameter
+    kwargs.pop('slope', None)
+
+    filenames = data_csv.find_filenames(load_prefix, filename_base,
+            parameters={'wave_type' : 'solitary', **kwargs},
+            allow_multiple_files=True)
+
+    # Arrange data and parameters into 2d array for plotting
+    data_arrays = np.empty((1,1),dtype=object)
+
+    data_array_list = []
+    slope_val_list = []
+    for filename in filenames:
+        # Extract data
+        data_array = data_csv.load_data(filename, stack_coords=True)
+        if not data_array.attrs.get('prebreaking',False):
+            # Don't add to the array if it hasn't broken
+            continue
+
+        slope_val_list.append(data_array.attrs['slope'])
+
+        coords_names = ['slope']
+        coords_dict = {k: np.atleast_1d(data_array.attrs[k]) for k in coords_names}
+
+        xLen,_,_ = get_var_stats(data_array, var='x/h',
+                periodic=data_array.attrs.get('periodic', True))
+        xLen = xLen*np.sqrt(data_array.attrs['mu'])
+
+        widths = xr.DataArray(xLen, attrs=data_array.attrs)
+        widths = widths.expand_dims(coords_names).assign_coords(coords_dict)
+
+        data_array_list.append(widths)
+
+    slope_val_unique_list = np.unique(slope_val_list)
+    data_arrays_grouped_by_slope_list = []
+    # Concat along slope
+    data_arrays[0,0] = xr.concat(data_array_list,
+            dim=xr.DataArray(slope_val_unique_list, name='slope',
+                dims='slope'))
+
+    # Transpose to put P coordinate at end; this makes plotting easier
+    data_arrays[0,0] = data_arrays[0,0].transpose()
+    # Remove P parameter attribute
+    data_arrays[0,0].attrs.pop('slope', None)
+
+    print(r'Minimum domain width (L/L_0): '
+            +str(data_arrays[0,0].min().data))
+    print(r'Minimum domain width (L/L_0): '
+            +str(data_arrays[0,0].max().data))
+
+def print_constant_coefficients(load_prefix, save_prefix, *args, **kwargs):
+    P_on_eps = kwargs['P']
+    eps = kwargs['eps']
+
+    mu = 3/4*eps
+    mu_on_eps = mu/eps
+
+    P_on_mu = P_on_eps/mu_on_eps
+
+    beta_min = 0.01
+    beta_max = 0.025
+
+    gamma_min = beta_min/np.sqrt(mu)
+    gamma_max = beta_max/np.sqrt(mu)
+
+    print('For P_0/eps_0=0 to '+str(P_on_eps)+' and eps_0='+str(eps)+', P_0/mu_0=' \
+            '0 to '+str(P_on_mu))
+    print('For beta='+str(beta_min)+' to '+str(beta_max)+' and eps_0='+str(eps) \
+                    +', 6 gamma_0/mu_0=' +str(6*gamma_min/mu)+' to '+str(6*gamma_max/mu))
+    print('For beta='+str(beta_min)+' to '+str(beta_max)+' and eps_0='+str(eps) \
+                    +', gamma_0=' +str(gamma_min)+' to '+str(gamma_max))
+
 def plot_shape_statistics_solitary(load_prefix, save_prefix, *args, **kwargs):
     filename_base = 'Shape-Statistics'
 
@@ -7038,8 +7165,8 @@ def plot_shape_statistics_solitary_production(load_prefix, save_prefix, *args, *
         ax[iy,ix].autoscale()
     for ix in range(ax.shape[1]):
         ax[1,ix].set_ylim(bottom=0)
-        ax[2,ix].set_ylim(bottom=0)
-        ax[3,ix].set_ylim(top=4.9)
+        ax[2,ix].set_ylim(bottom=0,top=0.17)
+        ax[3,ix].set_ylim(bottom=3.6,top=5.2)
         ax[-1,ix].set_ylim(bottom=-1.1,top=0)
         ax[0,ix].set_xlim(left=-3)
 
@@ -8214,14 +8341,14 @@ def main():
             }
 
     callable_functions = {
-#            'trig_verf_no_nu_bi' : plot_trig_verf_no_nu_bi,
-#            'trig_statistics_no_nu_bi' : plot_trig_statistics_no_nu_bi,
+            'trig_verf_no_nu_bi' : plot_trig_verf_no_nu_bi,
+            'trig_statistics_no_nu_bi' : plot_trig_statistics_no_nu_bi,
 #            'long_verf_solitary_no_nu_bi' : plot_long_verf_solitary_no_nu_bi,
 #            'long_verf_cnoidal_no_nu_bi' : plot_long_verf_cnoidal_no_nu_bi,
 #            'long_statistics_solitary_no_nu_bi' : plot_long_statistics_solitary_no_nu_bi,
 #            'long_statistics_cnoidal_no_nu_bi' : plot_long_statistics_cnoidal_no_nu_bi,
-#            'trig_verf' : plot_trig_verf,
-#            'trig_statistics' : plot_trig_statistics,
+            'trig_verf' : plot_trig_verf,
+            'trig_statistics' : plot_trig_statistics,
 #            'long_verf_solitary' : plot_long_verf_solitary,
 #            'long_verf_cnoidal' : plot_long_verf_cnoidal,
 #            'long_statistics_solitary' : plot_long_statistics_solitary,
@@ -8243,7 +8370,7 @@ def main():
             'pos_neg_solitary_slope_velocity' : plot_pos_neg_solitary_slope_velocity,
             'locations_solitary_production' : plot_locations_solitary_production,
             'locations_solitary_production_wind' : plot_locations_solitary_production_wind,
-            'pos_neg_solitary_terms' : plot_pos_neg_solitary_terms,
+#            'pos_neg_solitary_terms' : plot_pos_neg_solitary_terms,
             'print_solitary_unforced_difference': print_solitary_unforced_difference,
             'print_convergence_profile_difference' : print_convergence_profile_difference,
             'print_convergence_breakpoint_difference' : print_convergence_breakpoint_difference,
@@ -8273,7 +8400,9 @@ def main():
             'break_height_to_depths' : plot_break_height_to_depths,
             'break_height_to_depths_U' : plot_break_height_to_depths_U,
             'print_phase_speed_differences' : print_phase_speed_differences,
-#            'print_time_steps': print_time_steps,
+            'print_time_steps' : print_time_steps,
+            'print_domain_widths' : print_domain_widths,
+            'print_constant_coefficients' : print_constant_coefficients,
             'shape_statistics_solitary' : plot_shape_statistics_solitary,
             'shape_statistics_solitary_production' : plot_shape_statistics_solitary_production,
             'shape_statistics_solitary_bulk' : plot_shape_statistics_solitary_bulk,

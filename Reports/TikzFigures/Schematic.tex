@@ -34,7 +34,7 @@
     (rSlopeTop) -- (rSlopeBreak) -- (rBottom);
   \begin{scope}
     % Clip profile to bathymetry
-    \clip (lBottom) rectangle ($(rBottom)+(0,\waterDepth+\eps*\waterDepth)$);
+    \clip (lBottom) rectangle ($(rBottom)+(0,\waterDepth+1.1*\eps*\waterDepth)$);
 
     % Shift profile
     \begin{scope}[shift={($(0,\waterDepth)+(initialPeak)$)},xscale=\width]

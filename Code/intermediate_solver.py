@@ -118,7 +118,7 @@ class kdvSystem():
             Default is 0.
         J : float or None
             Sets the strength of the sloping bottom term. Default is
-            1/4*(derivative of depth)/depth.
+            1/4*(derivative of depth)/depth^(1/2).
         P : float or None
             Sets the strength of the pressure forcing. Default is 0.
         nu_bi : float or None
@@ -514,11 +514,11 @@ class kdvSystem():
             # prevent rounding errors; round wave_length/xStep, then
             # multiply by NumWaves
             if self.periodic:
-                self.xNum = 2**(num_refinement_levels-refinement_level) \
+                self.xNum = 2**int(round(num_refinement_levels-refinement_level)) \
                         *int(round(self.xLen/xStep \
                         /2**num_refinement_levels))
             else:
-                self.xNum = 2**(num_refinement_levels-refinement_level) \
+                self.xNum = 2**int(round(num_refinement_levels-refinement_level)) \
                         *int(round(self.xLen/xStep \
                         /2**num_refinement_levels))+1
 
@@ -872,7 +872,7 @@ class kdvSystem():
                 (snapshot_fracs is not None and snapshot_ts is not None):
                     raise(ValueError('Exactly one of snapshot_fracs or snapshot_ts must be specified'))
 
-        if snapshot_fracs == 'xNum':
+        if np.isscalar(snapshot_fracs) and snapshot_fracs == 'xNum':
             # Choose indices so that we return xNum timesteps (or tNum,
             # whichever is smaller)
             snapshot_indxs = np.arange(start=0, stop=self.tNum,
@@ -882,7 +882,7 @@ class kdvSystem():
                 snapshot_indxs = np.append(snapshot_indxs, self.tNum-1)
             snapshot_ts = np.array(self.t)[snapshot_indxs]
 
-        elif snapshot_fracs == 'all':
+        elif np.isscalar(snapshot_fracs) and snapshot_fracs == 'all':
             snapshot_ts = self.t
             snapshot_indxs = np.arange(0,self.tNum)
 
@@ -945,7 +945,7 @@ class kdvSystem():
         else:
             return dudt
 
-    def _kdvnl(self, t, u, x=0, terms=True, *args,
+    def _kdvnl(self, t, u, x=0, terms=False, *args,
             **kwargs):
         """Differential equation for the nonlocal-KdV equation."""
 
@@ -1031,7 +1031,7 @@ class kdvSystem():
 
         return jacSparcity
 
-    def solve_system_builtin(self, tStep_stats=False, *args, **kwargs):
+    def solve_system_builtin(self, tStep_stats=False, terms=False, *args, **kwargs):
         """Use builtin methods to solve the differential
         equation on a periodic domain. If self.diffeq == 'KdVB', solve
         the KdV-Burgers equation; if self.diffeq == 'KdVNL', solve the
@@ -1074,11 +1074,12 @@ class kdvSystem():
             self.tStep_mean = np.mean(tStep)
 
         self.sol = sol['y']
-        # Save the contributions of the individual terms
-        self.PDEterms = eqn(self.snapshot_ts, self.sol,
-                deriv_type=self.deriv_type, terms=True)[1]
-        for key in self.PDEterms:
-            self.PDEterms[key] = self.PDEterms[key].T
+        if terms:
+            # Save the contributions of the individual terms
+            self.PDEterms = eqn(self.snapshot_ts, self.sol,
+                    deriv_type=self.deriv_type, terms=True)[1]
+            for key in self.PDEterms:
+                self.PDEterms[key] = self.PDEterms[key].T
 
     def solve_system_ab3(self, max_height=np.inf, max_slope=np.inf,
             tStep_stats=False, *args, **kwargs):
@@ -1927,7 +1928,7 @@ def gen_trig_verf(save_prefix, nu_bi=1e-5):
 
         for solver in ['Builtin','RK3']:
             data, dataClass = default_solver(**parameters,
-                wave_length=wave_length, xNum=xNum, xStep=None, y0_func = y0_func,
+                xNum=xNum, xStep=None, y0_func = y0_func,
                 tLen=(xLen/NumWaves)**3/(2*np.pi)**2*parameters['A']\
                         /parameters['C'],
                 tNum=tNum_trig[solver],
@@ -1936,9 +1937,13 @@ def gen_trig_verf(save_prefix, nu_bi=1e-5):
                 solver=solver,
                 )
 
+            if dataClass.mirror_domain_boundary is not None:
+                # Include mirror_domain_boundary
+                parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
+
             data_csv.save_data(data,
                     save_prefix+'TrigVerf-'+solver+'_nu_bi'+str(nu_bi_val),
-                    **parameters, solver=solver, stack_coords = True)
+                    **parameters, solver=solver, slope=0, stack_coords = True)
 
 def gen_long_verf(save_prefix, mu=0.8, nu_bi=1e-5):
     # Generate verification data by running a solitary wave profile
@@ -2055,6 +2060,9 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                             # Maximum tLen
                             tLen = (beach_slope_top-initial_peak)/c0
 
+                            # Set tNum
+                            tNum = 2048
+
                             parameters = {
                                     'eps' : eps_val,
                                     'mu' : mu_val,
@@ -2069,10 +2077,12 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                     'max_height' : max_height,
                                     'initial_peak' : initial_peak,
                                     'tLen' : tLen,
+                                    'tNum' : tNum,
                                     'mirror_domain' : True,
                                     'slope' : slope,
                                     'breaking_froude' : breaking_froude,
                                     'tStep_stats' : True,
+                                    'terms' : False,
                                     }
 
                             # Jeffreys does not just psiP
@@ -2094,18 +2104,6 @@ def gen_snapshots(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                             data_csv.save_data(data, save_prefix+'Snapshots',
                                     wave_length=dataClass.wave_length,
                                     stack_coords=True,
-                                    **parameters, tStep_min = dataClass.tStep_min,
-                                    tStep_max = dataClass.tStep_max, tStep_mean = dataClass.tStep_mean)
-
-                            # Extract xarray of data
-                            terms = convert_array_to_xarray(dataClass,
-                                    dataClass.PDEterms, DataSet=True)
-
-                            # Save individual terms of PDE
-                            data_csv.save_data(terms[{'t*sqrt(g/h)':-1}],
-                                    save_prefix+'Terms',
-                                    wave_length=dataClass.wave_length,
-                                    stack_coords=False,
                                     **parameters, tStep_min = dataClass.tStep_min,
                                     tStep_max = dataClass.tStep_max, tStep_mean = dataClass.tStep_mean)
 
@@ -2343,7 +2341,9 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
     breaking_froude = 1
 
     refinement_filenames = ['Convergence-Validation-Coarse', 'Convergence-Validation-Medium']
-    for refinement_indx, grid_refinement_ratio in enumerate([4,2]):
+    refinement_ratios = [4,2]
+    num_refinement_levels = np.log2(np.max(refinement_ratios))
+    for refinement_indx, grid_refinement_ratio in enumerate(refinement_ratios):
         for P_val in P*np.array([1,1/2,1/4,1/8,0,-1/8,-1/4,-1/2,-1]):
 
             for eps_val in eps*np.array([1]):
@@ -2387,6 +2387,9 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                         # Maximum tLen
                         tLen = (beach_slope_top-initial_peak)/c0
 
+                        # Set tNum
+                        tNum = 2048
+
                         parameters = {
                                 'eps' : eps_val,
                                 'mu' : mu_val,
@@ -2398,10 +2401,12 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                                 'psiP' : psiP,
                                 'max_xLen' : xLen,
                                 'xOffset' : xOffset,
-                                'refinement_factor' : refinement_factor,
+                                'refinement_level' : refinement_factor,
+                                'num_refinement_levels' : num_refinement_levels,
                                 'max_height' : max_height,
                                 'initial_peak' : initial_peak,
                                 'tLen' : tLen,
+                                'tNum' : tNum,
                                 'mirror_domain' : True,
                                 'slope' : slope,
                                 'breaking_froude' : breaking_froude,
@@ -2419,10 +2424,6 @@ def gen_convergence_validation(save_prefix, eps=0.2, P=0.05, psiP=3/4*np.pi,
                         if dataClass.mirror_domain_boundary is not None:
                             # Include mirror_domain_boundary
                             parameters['mirror_domain_boundary'] = dataClass.mirror_domain_boundary
-
-                        # Remove snapshot_ts and snapshot_fracs from parameters
-                        parameters.pop('snapshot_ts')
-                        parameters.pop('snapshot_fracs')
 
                         # Save data
                         data_csv.save_data(data, save_prefix+refinement_filenames[refinement_indx],
@@ -2784,6 +2785,7 @@ def gen_shoaling_rate_validation(save_prefix, eps=0.2):
     """
 
     tLen = 50
+    xStep = 0.05
 
     # Stop if wave breaks
     breaking_froude = 1
@@ -2807,6 +2809,7 @@ def gen_shoaling_rate_validation(save_prefix, eps=0.2):
             xOffset = -xLen/2 + x_flat_bottom
 
             parameters = {
+                    'xStep' : xStep,
                     'solver' : 'RK3',
                     'eps' : eps_val,
                     'max_xLen' : xLen,
@@ -3103,7 +3106,7 @@ def main():
     save_prefix = '../Data/Raw/'
 
     callable_functions = {
-#            'trig_verf' : gen_trig_verf,
+            'trig_verf' : gen_trig_verf,
 #            'long_verf' : gen_long_verf,
             'snapshots' : gen_snapshots,
             'knowles_validation' : gen_knowles_validation,
