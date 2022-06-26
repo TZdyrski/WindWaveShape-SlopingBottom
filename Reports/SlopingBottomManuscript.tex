@@ -266,7 +266,6 @@ the water density $\rho_w$ which is much larger than the air density
 $\rho_a \approx \num{1.225e-3} \rho_w$.
 Additionally, we removed the Bernoulli constant from the dynamic
 boundary condition  by using the $\phi$ gauge freedom.
-\begin{LineLabel}{R1-2}
 Next, to examine the wind's effect on shoaling waves, we impose the
 analytically-simple Jeffreys-type surface pressure $p(x,t)$ forcing
 \citep{jeffreys1925formation}:
@@ -298,7 +297,6 @@ phase shift is undefined.
 solitary waves but pressure distributions were not reported.
 Therefore, we will prioritize the analytically simplicity of the
 Jeffreys-type forcing for our analysis.
-\end{LineLabel}
 
 \begin{figure}
   \centering
@@ -717,10 +715,8 @@ $\partial_t \eta$ yielding
   \end{split}
   \label{eq:vckdvb_and_kinematic}
 \end{equation}
-\begin{LineLabel}{R0-1}
 Here, $\dctil \coloneqq \partial_{x_1} \ctil(x_1) = \order{1}$ in
 analogy to the previously defined $\dhtil$.
-\end{LineLabel}
 Assuming an ansatz
 \begin{align}
     \pdv{\varphi}{x} &= \frac{1}{\ctil} \eta + \epsilon_0 A(x,t) + \gamma_0
@@ -776,7 +772,6 @@ Therefore, the Froude number is calculated as
   \label{eq:froude_num}
 \end{equation}
 with $u_s(x,t)$ given by \cref{eq:water_velocity}.
-\begin{LineLabel}{R2-2}
 \Cref{eq:froude_num} demonstrates that the choice of $\Frpb=1/3$ keeps
 the problem in the correct asymptotic regime.
 Our simulated waves will reach pre-breaking in depths of
@@ -787,7 +782,6 @@ corresponds to a dimensional $H(\xpb)/h(\xpb) \approx \Frpb/\sqrt{h(\xpb)} =
 Considering an asymptotic regime around $\epsilon_0$ of
 $\epsilon_0^{3/2}$ to $\epsilon_0^{1/2}$, or \numrange{0.089}{0.45}, we
 see that $H(x)/h(x)$ remains in the asymptotic regime.%
-\end{LineLabel}
 
 \subsection{Numerics}
 \begin{table}
@@ -1008,10 +1002,8 @@ For the remainder of the paper, we will return to dimensional variables.
     \cref{eq:froude_num}, and the $\times$'s on the last
     profiles (green) are the pre-breaking locations $\xpb$.
     We only display a subset of the full spatial domain.
-    \begin{LineLabel}*{R1-4}
     Note that the aspect ratio is chosen to highlight the wind's effect
     on the shoaling solitons.
-    \end{LineLabel}
   }\label{fig:snapshots_solitary}
 \end{figure}
 
@@ -1039,20 +1031,15 @@ The generation of rear shelves by shoaling solitary waves as in
 \cref{fig:snapshots_solitary} was first calculated by
 \citet{miles1979korteweg} and results from the mass shed by the
 $\sech^2$ wave as it narrows.
-\begin{LineLabel}{R2-3b}
 Onshore wind ($P>0$) reinforces the shoaling-based wave
 growth and yields relatively narrow peak widths for both $\beta$
 [\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}].
-\begin{LineLabel}{R2-4}
 In contrast, offshore wind ($P<0$) reduces the wave shoaling but results
 in wider peak widths
 [\cref{fig:snapshots_solitary:e,fig:snapshots_solitary:f}].
-\end{LineLabel}
 For instance, the width at pre-breaking on the milder slope
 $\beta=0.015$ is $L_W/h(x) = \num{3.75}$ under onshore winds and
 $L_W/h(x) = \num{4.26}$ under offshore winds.
-\end{LineLabel}
-\begin{LineLabel}{R2-3a}
 These differences in wave-shoaling result in the offshore-forced ($P<0$)
 solitary wave reaching pre-breaking ($\xpb$, $\times$'s in
 \cref{fig:snapshots_solitary}) farther onshore (shallower water) than
@@ -1068,7 +1055,6 @@ shallow water than the milder beach slope ($\beta = 0.015$) waves.
 For the unforced case, the $\beta = 0.015$ wave pre-breaks at $\xpb/h_0
 = \num{23.3}$ while the steeper beach $\beta = 0.025$ causes
 pre-breaking at $\xpb/h_0 = \num{15.2}$.
-\end{LineLabel}
 At $t=\tpb$, the rear shelf is wider and extends higher up the rear
 face for offshore winds ($\approx 0.1 h_0$ in
 \cref{fig:snapshots_solitary:e}) than for onshore winds
@@ -1120,12 +1106,10 @@ more gently sloping rear shelf.
     \protect\subref{fig:snapshots_solitary_slope_velocity:g},%
     \protect\subref{fig:snapshots_solitary_slope_velocity:h}
     planar bathymetry.
-    \begin{LineLabel}*{R2-6a}
     All panels use the same bathymetry
     \protect\subref{fig:snapshots_solitary_slope_velocity:g},%
     \protect\subref{fig:snapshots_solitary_slope_velocity:h}
     and differ only in the sign of the pressure forcing.
-    \end{LineLabel}
     Values are shown versus non-dimensional distance $x/h_0$ for
     $\epsilon_0=0.2$, $\mu_0 = 0.15$, $\abs{P /(\rho_w g L_0 \epsilon_0)} =
     0.05$, $\beta=0.015$, and non-dimensional times $t \sqrt{gh}/L_0$
@@ -1143,10 +1127,8 @@ more gently sloping rear shelf.
     $\abs{\partial \eta/\partial x}$, and the upside-down triangles
     represent the locations of the maximum wave velocity profile.
     We only display a subset of the full spatial domain.
-    \begin{LineLabel}*{R1-4}
     Note that the aspect ratio is chosen to highlight the wind's effect
     on the shoaling solitons.
-    \end{LineLabel}
   }\label{fig:snapshots_solitary_slope_velocity}
 \end{figure}
 
@@ -1161,11 +1143,9 @@ fig:snapshots_solitary_slope_velocity:d,%
 fig:snapshots_solitary_slope_velocity:f}]
 wind on shoaling waves' slopes $\partial_x \eta$ and wave velocity
 profiles $u/\sqrt{g h_0}$.
-\begin{LineLabel}{R2-6b}
 \Cref{fig:snapshots_solitary_slope_velocity} highlights the influence of
 wind directionality on wave shape by keeping the bathymetry and pressure
 magnitude fixed while changing the pressure forcing's sign.
-\end{LineLabel}
 The wave slope
 [\cref{fig:snapshots_solitary_slope_velocity:c,%
 fig:snapshots_solitary_slope_velocity:d}]
@@ -1200,7 +1180,6 @@ nearly mirrors the wave profile
 fig:snapshots_solitary_slope_velocity:b}],
 as is expected given that $u \propto \eta$ to leading order
 \cref{eq:water_velocity}.
-\begin{LineLabel}{R1-5}
 Finally, the phase speed $\cadi$ (red, \cref{eq:c_adiabatic})
 decreases as the wave shoals which enhances convective pre-breaking,
 though $\cadi$ only varies \SI{3}{\percent} between onshore and offshore
@@ -1214,7 +1193,6 @@ pre-breaking.
 We highlight that the pre-breaking quantity $u/c \approx \Fr = 1/3$ is
 smaller than the unified breaking onset criteria $u/c = 0.85$ described
 by \citet{derakhti2020unified}.
-\end{LineLabel}
 
 \subsection{\label{sec:pb_width_results}Shape statistics with shoaling and variations of pre-breaking zone
 width with wind}
@@ -1300,7 +1278,6 @@ slightly larger (\SI{1}{\percent}) than onshore-forced waves.
 slope magnitude $\max_t \abs{\partial_x \eta}$, corresponding to the
 front face's slope [\cref{fig:snapshots_solitary_slope_velocity:c,%
 fig:snapshots_solitary_slope_velocity:d}].
-\begin{LineLabel}{R1-3}
 Like the relative height [\cref{fig:statistics_solitary:b}], the
 steepness is enhanced by onshore wind ($P>0$), suppressed for offshore
 wind ($P<0$), and approaches nearly the same pre-breaking value of
@@ -1314,17 +1291,14 @@ And the height at pre-breaking is approximately constant since $\Fr
 However, this relationship is only approximate on a slope, with
 deviations due to nonlinearity, dispersion, shoaling, and wind
 forcing~\cref{eq:froude_terms}.
-\end{LineLabel}
 Finally, we examine the FWHM $L_W$, normalized by the local water depth
 $h(x)$ [\cref{fig:statistics_solitary:d}].
 While $L_W/h(x)$ ultimately decreases from its initial value of
 \num{4.56} for all pressure magnitudes, there is significant variation
 in the pre-breaking value.
-\begin{LineLabel}{R2-3c}
 For our parameters, $L_W/h(x)$ changes \SI{215}{\percent} more for
 onshore wind ($P=0.05$) than offshore wind ($P=-0.05$) from start to
 pre-breaking.
-\end{LineLabel}
 \Cref{fig:snapshots_solitary_slope_velocity:a,fig:snapshots_solitary_slope_velocity:b}
 show that the rear shelf does not rise to half the wave height, so
 the FWHM does not incorporate the shelf's width.
@@ -1500,7 +1474,6 @@ flat-bottom KdV solitary wave initial condition (equivalent to our
 \end{equation}
 with non-dimensional height $\epsilon = H/h$ and width $L = 2 h/\sqrt{3
 \epsilon}$ in water of depth $h$.
-\begin{LineLabel}{R1-1}
 \Citet{zdyrski2021wind} then related wind speed $U$ to the surface
 pressure magnitude using
 \begin{equation}
@@ -1525,7 +1498,6 @@ Even though \cref{eq:wind_speed} was originally applied to flat-bottomed
 KdV solitary waves \cref{eq:initial_condition}, our assumption that
 $\gamma = L/L_b \ll 1$ implies that the bathymetry is approximately flat
 over the wave's width $2 L$.
-\end{LineLabel}
 Therefore, we use \cref{eq:wind_speed} to translate between the pressure
 $P/(\rho_w g L_0 \epsilon_0)$ and the wind speed $U$ at any point on the
 sloping bathymetry by using the local $\epsilon$ and $h$ and relating
@@ -1703,8 +1675,6 @@ and $\tau \coloneqq \int \ctil \dd{x_1} \mu_0/(6\gamma_0)$:
 The first term on the right-hand-side (RHS) is the shoaling term which
 leads to the rear shelf~\citep{miles1979korteweg}, and the second term is
 the wind-induced Burgers term~\citep{zdyrski2021wind}.
-\begin{LineLabel}{R2-1a}
-\begin{LineLabel}{R0-2}
 Our derivation assumed all terms in \cref{eq:pkdvb} were the same order,
 and indeed $\partial_{\tau} \htil/\htil \sim 6 \gamma_0/\mu_0 =
 \numrange{1.0}{2.6}$ is order-one.
@@ -1712,7 +1682,6 @@ However, the forcing term $\abs{P_0}/\mu_0 = (4/3) \abs{P_0}/\epsilon_0
 = \numrange{0}{0.07}$ is much smaller than unity and is a weak
 perturbation to the sloping-bottom KdV equation with its $\sech^2$
 solitary-wave and shelf solution.
-\end{LineLabel}
 
 Perturbed KdV equations similar to \cref{eq:pkdvb} have received some
 attention in past literature.
@@ -1734,7 +1703,6 @@ treated on an equal-footing, it should be possible to extend these
 analyses to wind-forced solitary waves.
 However, such an analysis is outside the scope of the current work but
 is suitable for future work.
-\end{LineLabel}
 
 \begin{figure}
   \centering
@@ -2022,7 +1990,6 @@ to enable qualitative comparison of the strong-wind numerical case
 However, we note that this result is strictly out of the asymptotic
 range.
 
-\begin{LineLabel}{R1-6}
 Our numerical results [\cref{fig:fv2005_comparison:b}] are qualitatively
 similar to the experimental results of \citet{feddersen2005wind}
 [\cref{fig:fv2005_comparison:a}], despite different experimental
@@ -2034,7 +2001,6 @@ our deeper ($h^*/h_0=0.68$) simulations of solitary waves
 ($h_0/\lambda_0 \to 0$) for weaker winds ($U/\sqrt{gh^*} = 4$).
 Therefore, we display the results side-by-side as opposed to overlaid to
 emphasize the qualitative comparison.
-\end{LineLabel}
 Onshore wind causes wave growth and narrowing for both laboratory
 observations and numerical results.
 The peaks of the onshore-forced waves occur earlier (relative to the
@@ -2092,12 +2058,10 @@ closer to breaking.
 These results suggest that wind significantly impacts wave breaking, and
 our simplified model highlights the relevant physics and changes to wave
 shape.
-\begin{LineLabel}{R2-1b}
 Future avenues of research could include calculating asymptotic, closed
 form solutions to \cref{eq:pkdvb} or deriving coupled equations for both
 the water and air motions to more accurately predict the surface
 pressure distribution.
-\end{LineLabel}
 
 \begin{acknowledgments}
 \noindent
