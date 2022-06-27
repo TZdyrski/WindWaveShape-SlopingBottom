@@ -1517,6 +1517,7 @@ the initial pressure to the local pressure $P/(\rho_w g L \epsilon) =
   \newcommand\HVal{1}
   \FPeval{\muOnEps}{3/4*\HVal}
   \begin{spreadtab}{{tabular}{ c c c c c c c }}
+    \toprule \toprule
     @ @ $\abs{P / (\rho_w g L \epsilon)}$
                & @ $h [\si{\meter}]$
                & @ $U_{\text{onshore}} [\si{\meter\per\second}]$
@@ -1580,7 +1581,8 @@ the initial pressure to the local pressure $P/(\rho_w g L \epsilon) =
         & (\gVal*[-1,0])^(0.5)*(1+(1/5*[-5,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
 )^(0.5))^(0.5))
         & (\gVal*[-2,0])^(0.5)*(1-(1/5*[-6,0]/\rhoaOnrhow*2/4.91/(\muOnEps*\epsVal
-)^(0.5))^(0.5))
+)^(0.5))^(0.5)) \\
+    \bottomrule \bottomrule
   \end{spreadtab}
   \caption{
     Wind speeds as functions of pressure $P /(\rho_w g L \epsilon)$
