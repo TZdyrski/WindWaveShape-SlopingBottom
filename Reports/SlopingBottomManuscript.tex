@@ -71,13 +71,13 @@ Jeffreys-type wind-induced surface pressure.
 We derive a variable-coefficient Korteweg--de Vries--Burgers (vKdV--B)
 equation governing the wave profile's evolution and solve it
 numerically using a Runge-Kutta third-order finite difference solver.
-The simulations run until convective pre-breaking---a Froude number
+The simulations run until convective prebreaking---a Froude number
 limit appropriate to the order of the vKdV--B equation.
-Offshore winds weakly enhance the ratio of pre-breaking height to depth
-as well as pre-breaking wave slope.
+Offshore winds weakly enhance the ratio of prebreaking height to depth
+as well as prebreaking wave slope.
 Onshore winds have a strong impact on narrowing the wave peak, and
 wind also modulates the rear shelf formed behind the wave.
-Furthermore, wind strongly affects the width of the pre-breaking zone,
+Furthermore, wind strongly affects the width of the prebreaking zone,
 with larger effects for smaller beach slopes.
 After converting our pressure magnitudes to physically realistic wind
 speeds, we observe qualitative agreement with prior laboratory and
@@ -223,10 +223,10 @@ effects.
 
 In \cref{sec:derivation}, we apply a wind-induced pressure forcing over
 a sloping bathymetry to derive a vKdV--Burgers equation and determine a
-convective pre-breaking condition.
+convective prebreaking condition.
 We then solve the resulting vKdV--Burgers equation numerically using a
 third-order Runge-Kutta solver and investigate the changes to wave shape
-and pre-breaking location in \cref{sec:results}.
+and prebreaking location in \cref{sec:results}.
 Finally, we examine the relationship between pressure and wind speed,
 isolate the effect of wind from the effect of shoaling, and discuss how
 our findings relate to previous laboratory and numerical studies in
@@ -309,7 +309,7 @@ Jeffreys-type forcing for our analysis.
     half-width $L_0$ and begins with its peak on the far left
     side, in the middle of flat region of depth $h_0$.
     The initial wave then propagates to the right with phase speed $c$
-    up the beach with slope $\beta$ until it reaches pre-breaking (\cf{}
+    up the beach with slope $\beta$ until it reaches prebreaking (\cf{}
     \cref{sec:breaking_criteria}).
     The positive/negative wind speed $U$ corresponds to an
     onshore/offshore wind forcing.
@@ -648,8 +648,8 @@ represents the maximum over $x$.
 However, when the Froude number approaches the breaking value of unity,
 our weakly nonlinear asymptotic assumption used to derive the
 vKdV--Burgers equation is violated.
-Thus, we instead stop our simulations at the smaller pre-breaking Froude
-number $\Frpb \coloneqq 1/3$ and define the ``pre-breaking'' time $\tpb$
+Thus, we instead stop our simulations at the smaller prebreaking Froude
+number $\Frpb \coloneqq 1/3$ and define the ``prebreaking'' time $\tpb$
 as the first time such that $\max_x (\Fr) = \Frpb \coloneqq 1/3$.
 Likewise, we define $\xpb$ as the location where $\Fr = \Frpb$, which
 will be very near the wave peak.
@@ -773,7 +773,7 @@ Therefore, the Froude number is calculated as
 with $u_s(x,t)$ given by \cref{eq:water_velocity}.
 \Cref{eq:froude_num} demonstrates that the choice of $\Frpb=1/3$ keeps
 the problem in the correct asymptotic regime.
-Our simulated waves will reach pre-breaking in depths of
+Our simulated waves will reach prebreaking in depths of
 $h(\xpb)=\numrange{0.59}{0.72}$, so
 \cref{eq:water_velocity,eq:froude_num} show that $\Frpb = 1/3$
 corresponds to a dimensional $H(\xpb)/h(\xpb) \approx \Frpb/\sqrt{h(\xpb)} =
@@ -822,7 +822,7 @@ We included a hyperviscosity $\nu_4 \partial_x^4 \eta_0$ with $\nu_4 =
 \num{1e-5}$ for numerical stability~\citep{cho1996emergence}.
 Finally, we only considered solitary waves, as mentioned previously,
 because cnoidal wave trains require spin-up and damping since we only
-consider pre-breaking waves.
+consider prebreaking waves.
 
 We validated the solver against the unforced, flat-bottom analytical
 solution and had a normalized root-mean-square error of \num{1.6e-4}
@@ -842,7 +842,7 @@ Both slopes had a convergence order $p > \num{2.1}$ which yielded grid
 convergence indices indices $GCI_{\text{nominal,medium}} < \num{3e-4}$
 and $GCI_{\text{medium,coarse}} < \num{8e-4}$ much less than unity and
 implying that the results are grid-converged.
-Furthermore, the profiles for all times until pre-breaking were nearly
+Furthermore, the profiles for all times until prebreaking were nearly
 identical to the simulations of \citet{knowles2018shoaling} for an
 unforced solitary wave shoaling on a slope.
 Finally, the simulation reproduced the finding of
@@ -882,10 +882,10 @@ asymptotically for smaller values of $\epsilon_0$.
   \centering
   \includegraphics{TikzFigures/Break-Point-Schematic.eps}
   \caption{(Color online)
-    Schematic showing the definition of the pre-breaking zone and shore
+    Schematic showing the definition of the prebreaking zone and shore
     locations.
     The blue line represents the water surface and wave profile $\eta$
-    at pre-breaking, and the solid black line is the bottom bathymetry
+    at prebreaking, and the solid black line is the bottom bathymetry
     $h(x)$.
     The bathymetry consists of a flat region of depth $h_0$, a sloping
     region, and a shallow plateau.
@@ -893,31 +893,31 @@ asymptotically for smaller values of $\epsilon_0$.
     the bathymetry would intersect the still water level if it had a
     constant slope (dashed line).
     The beach width $L_b$ is the distance from the toe of the beach
-    slope to $x_{\text{shore}}$, and the pre-breaking point $\xpb$ is
+    slope to $x_{\text{shore}}$, and the prebreaking point $\xpb$ is
     the location on the wave where $\Fr = \Frpb$, which will be very
     near the wave peak.
-    The pre-breaking zone width $\Lpz$ is the distance from $\xpb$ to
+    The prebreaking zone width $\Lpz$ is the distance from $\xpb$ to
     $x_{\text{shore}}$.
   }\label{fig:break-point-schematic}
 \end{figure}
 
 While previous studies have investigated shoaling's effect on wave breaking
 location, we will theoretically examine the combined influences of both
-wind and shoaling on wave location $\xpb$ at pre-breaking $\tpb$
+wind and shoaling on wave location $\xpb$ at prebreaking $\tpb$
 (\cref{sec:breaking_criteria}).
 To estimate how $\xpb$ changes, we first calculate the shoreline
 $x_{\text{shore}}$ as the location where the bathymetry would intersect
 $z=0$ if it had a constant slope $\beta$ without our shallow plateau
 (\cref{fig:break-point-schematic}).
-Then, we calculate the pre-breaking zone width as $\Lpz \coloneqq
+Then, we calculate the prebreaking zone width as $\Lpz \coloneqq
 \xpb - x_{\text{shore}}$.
 For a given beach slope $\beta$, we will analyze the change in
-pre-breaking zone width relative to the unforced case $\Delta \Lpz
+prebreaking zone width relative to the unforced case $\Delta \Lpz
 \coloneqq \Lpz - \eval{\Lpz}_{P=0}$ normalized by the
-unforced pre-breaking zone width $\eval{\Lpz}_{P=0}$.
+unforced prebreaking zone width $\eval{\Lpz}_{P=0}$.
 This bulk statistic $\Delta \Lpz/(\eval{\Lpz}_{P=0})$ determines the
-variance in pre-breaking locations as a fractional change of the
-pre-breaking zone width.
+variance in prebreaking locations as a fractional change of the
+prebreaking zone width.
 
 Additionally, since we wish to analyze the effect of wind and shoaling
 on wave shape, we will investigate four shape statistics that vary as
@@ -948,7 +948,7 @@ Now, we use the results of the numerical simulations to investigate the
 effect of wind on solitary wave shoaling and shape.
 We will present shape statistics (\cref{sec:shape_params}) for the 20
 different runs (\cref{tab:parameters}) to detail the wave shape changes
-and pre-breaking behavior across the parameter space.
+and prebreaking behavior across the parameter space.
 For the remainder of the paper, we will return to dimensional variables.
 
 \subsection{Profiles of shoaling solitary waves with wind}
@@ -988,7 +988,7 @@ For the remainder of the paper, we will return to dimensional variables.
     The first profile (purple) occurs when the peak is located at
     $x=-L_0$ where the pressure begins turning on, and the time is
     defined so $t=0$ here.
-    The last profile (green) occurs when the convective pre-breaking
+    The last profile (green) occurs when the convective prebreaking
     condition $\max_x(\Fr) = \Frpb = 1/3$ is met (\cf{}
     \cref{sec:breaking_criteria}), and the middle profile (blue) occurs
     at a time halfway between the first and last profiles.
@@ -1001,7 +1001,7 @@ For the remainder of the paper, we will return to dimensional variables.
     use $\abs{P /(\rho_w g L_0 \epsilon_0)} = 0.025$ and $\beta = 0.025$.
     The $\times$'s denote the locations with the highest Froude number
     \labelcref{eq:froude_num}, and the $\times$'s on the last
-    profiles (green) are the pre-breaking locations $\xpb$.
+    profiles (green) are the prebreaking locations $\xpb$.
     We only display a subset of the full spatial domain.
     Note that the aspect ratio is chosen to highlight the wind's effect
     on the shoaling solitons.
@@ -1013,17 +1013,17 @@ and bathymetric slopes $\beta$ on solitary-wave shoaling by examining
 the wave profile $\eta/h_0$, normalized by the initial depth $h_0$, at
 three different times $t$ [\cref{fig:snapshots_solitary}] corresponding
 to when the solitary wave first feels the slope ($t=0$), the time of
-pre-breaking ($t=\tpb$) and half-way between ($t=\tpb/2$).
+prebreaking ($t=\tpb$) and half-way between ($t=\tpb/2$).
 Note that these $t=0$ wave profiles (purple in
 \cref{fig:snapshots_solitary}) are nearly identical to the
 $\sech^2(x/L_0)$ initial condition \labelcref{eq:initial_condition} since the
 waves have only propagated over a flat bottom
 [\cref{fig:snapshots_solitary:g,fig:snapshots_solitary:h}] and the
 pressure has not yet been turned on.
-Halfway to pre-breaking ($t=\tpb/2$, blue), the solitary wave has grown
+Halfway to prebreaking ($t=\tpb/2$, blue), the solitary wave has grown
 through shoaling with a steeper front face ($+x$ side) and increased
 asymmetry for all $P$ and $\beta$.
-At the time of pre-breaking ($t=\tpb$, green) the solitary wave has
+At the time of prebreaking ($t=\tpb$, green) the solitary wave has
 increased in height, steepened, and gained a substantial rear shelf
 for all $P$ and $\beta$.
 These changes are likely even larger for waves propagating to full wave
@@ -1038,16 +1038,16 @@ growth and yields relatively narrow peak widths for both $\beta$
 In contrast, offshore wind ($P<0$) reduces the wave shoaling but results
 in wider peak widths
 [\cref{fig:snapshots_solitary:e,fig:snapshots_solitary:f}].
-For instance, the width at pre-breaking on the milder slope
+For instance, the width at prebreaking on the milder slope
 $\beta=0.015$ is $L_W/h(x) = \num{3.75}$ under onshore winds and
 $L_W/h(x) = \num{4.26}$ under offshore winds.
 These differences in wave-shoaling result in the offshore-forced ($P<0$)
-solitary wave reaching pre-breaking ($\xpb$, $\times$'s in
+solitary wave reaching prebreaking ($\xpb$, $\times$'s in
 \cref{fig:snapshots_solitary}) farther onshore (shallower water) than
 the onshore-forced ($P>0$) solitary wave.
 For the $\beta = 0.015$ case, the onshore-forced wave reaches
-pre-breaking at $\xpb/h_0 = \num{20.8}$ while the offshore-forced wave
-reaches pre-breaking farther offshore at $\xpb/h_0 = \num{26.1}$.
+prebreaking at $\xpb/h_0 = \num{20.8}$ while the offshore-forced wave
+reaches prebreaking farther offshore at $\xpb/h_0 = \num{26.1}$.
 Similarly, the larger beach slope ($\beta = 0.025$,
 \cref{fig:snapshots_solitary:b,%
 fig:snapshots_solitary:d,fig:snapshots_solitary:f}) causes waves to
@@ -1055,7 +1055,7 @@ reach $\xpb$ in less horizontal distance, though they pre-break in
 shallow water than the milder beach slope ($\beta = 0.015$) waves.
 For the unforced case, the $\beta = 0.015$ wave pre-breaks at $\xpb/h_0
 = \num{23.3}$ while the steeper beach $\beta = 0.025$ causes
-pre-breaking at $\xpb/h_0 = \num{15.2}$.
+prebreaking at $\xpb/h_0 = \num{15.2}$.
 At $t=\tpb$, the rear shelf is wider and extends higher up the rear
 face for offshore winds ($\approx 0.1 h_0$ in
 \cref{fig:snapshots_solitary:e}) than for onshore winds
@@ -1119,10 +1119,10 @@ more gently sloping rear shelf.
     \protect\subref{fig:snapshots_solitary_slope_velocity:e},%
     \protect\subref{fig:snapshots_solitary_slope_velocity:f}
     represent the phase speed $\cadi$ \labelcref{eq:c_adiabatic} at
-    each location multiplied by the pre-breaking Froude number
+    each location multiplied by the prebreaking Froude number
     $\Frpb = 1/3$.
     The $\times$'s denote the locations with the highest Froude number, and
-    the $\times$'s on the last (green) profiles are the pre-breaking
+    the $\times$'s on the last (green) profiles are the prebreaking
     locations $\xpb$.
     The squares are the locations of the maximum slope magnitude
     $\abs{\partial \eta/\partial x}$, and the upside-down triangles
@@ -1182,7 +1182,7 @@ fig:snapshots_solitary_slope_velocity:b}],
 as is expected given that $u \propto \eta$ to leading order
 \labelcref{eq:water_velocity}.
 Finally, the phase speed $\cadi$ (red, \labelcref{eq:c_adiabatic})
-decreases as the wave shoals which enhances convective pre-breaking,
+decreases as the wave shoals which enhances convective prebreaking,
 though $\cadi$ only varies \SI{3}{\percent} between onshore and offshore
 wind.
 Note, in
@@ -1190,12 +1190,12 @@ Note, in
 fig:snapshots_solitary_slope_velocity:f},
 $\cadi$ is multiplied by $\Frpb=1/3$ so that the intersection of the red
 curve with the wave velocity profile occurs at $\xpb$, the location of
-pre-breaking.
-We highlight that the pre-breaking quantity $u/c \approx \Fr = 1/3$ is
+prebreaking.
+We highlight that the prebreaking quantity $u/c \approx \Fr = 1/3$ is
 smaller than the unified breaking onset criteria $u/c = 0.85$ described
 by \citet{derakhti2020unified}.
 
-\subsection{\label{sec:pb_width_results}Shape statistics with shoaling and variations of pre-breaking zone
+\subsection{\label{sec:pb_width_results}Shape statistics with shoaling and variations of prebreaking zone
 width with wind}
 \begin{figure}
   \centering
@@ -1233,7 +1233,7 @@ width with wind}
     \epsilon_0)}$ up to $0.05$, as indicated in the legend.
     The solid black line is the unforced case, $P = 0$.
     The light gray line on \protect\subref{fig:statistics_solitary:a}
-    represents the convective pre-breaking Froude number
+    represents the convective prebreaking Froude number
     $\Frpb = 1/3$ at which the simulations were stopped.
   }\label{fig:statistics_solitary}
 \end{figure}
@@ -1245,9 +1245,9 @@ $P$~[\cref{fig:statistics_solitary}].
 First, we consider the maximum Froude number $\max_t(\Fr)$ as a function
 of non-dimensional position $x/h_0$ [\cref{fig:statistics_solitary:a}].
 In the flat region ($x<0$), the maximum Froude number is $\max_t(\Fr) =
-\num{0.1986}$, and it increases as the waves shoal to the pre-breaking
+\num{0.1986}$, and it increases as the waves shoal to the prebreaking
 value $\max_t(\Fr) = \Frpb = 1/3$ (light gray line).
-The wind has a significant impact on the location of pre-breaking
+The wind has a significant impact on the location of prebreaking
 $\xpb$, with onshore wind (red) causing the Froude number to increase
 faster and $\xpb$ to occur farther offshore than offshore wind (blue)
 does.
@@ -1271,7 +1271,7 @@ $\eta(\xpeak)/h_0$ in \cref{fig:snapshots_solitary}, with the peak
 locations $\xpeak$ closely approximated by the $\times$'s marking the
 location of maximum $\Fr$.
 Since $\Fr \propto \eta$ to leading order, the relative height
-at pre-breaking is approximately \num{0.41} for all $P$
+at prebreaking is approximately \num{0.41} for all $P$
 [\cref{fig:statistics_solitary:b}] with offshore-forced wave
 slightly larger (\SI{1}{\percent}) than onshore-forced waves.
 
@@ -1281,13 +1281,13 @@ front face's slope [\cref{fig:snapshots_solitary_slope_velocity:c,%
 fig:snapshots_solitary_slope_velocity:d}].
 Like the relative height [\cref{fig:statistics_solitary:b}], the
 steepness is enhanced by onshore wind ($P>0$), suppressed for offshore
-wind ($P<0$), and approaches nearly the same pre-breaking value of
+wind ($P<0$), and approaches nearly the same prebreaking value of
 \num{0.15} for all wind speeds, being only \SI{1}{\percent} larger for
 onshore winds than offshore winds.
-The maximum slope at pre-breaking is nearly constant because solitary
+The maximum slope at prebreaking is nearly constant because solitary
 waves have a fixed relationship between the wave height and wave
 width (and hence, slope) as discussed in \cref{sec:ICs}.
-And the height at pre-breaking is approximately constant since $\Fr
+And the height at prebreaking is approximately constant since $\Fr
 \propto \eta$ to leading order and $\Fr = \Frpb$ is constant.
 However, this relationship is only approximate on a slope, with
 deviations due to nonlinearity, dispersion, shoaling, and wind
@@ -1296,17 +1296,17 @@ Finally, we examine the FWHM $L_W$, normalized by the local water depth
 $h(x)$ [\cref{fig:statistics_solitary:d}].
 While $L_W/h(x)$ ultimately decreases from its initial value of
 \num{4.56} for all pressure magnitudes, there is significant variation
-in the pre-breaking value.
+in the prebreaking value.
 For our parameters, $L_W/h(x)$ changes \SI{215}{\percent} more for
 onshore wind ($P=0.05$) than offshore wind ($P=-0.05$) from start to
-pre-breaking.
+prebreaking.
 \Cref{fig:snapshots_solitary_slope_velocity:a,fig:snapshots_solitary_slope_velocity:b}
 show that the rear shelf does not rise to half the wave height, so
 the FWHM does not incorporate the shelf's width.
 Instead, the onshore-forced narrowing is occurring in the top region
 above the shelf.
-Hence, while the relative height and slope at pre-breaking are largely
-similar for all the wind speeds, the FWHM at pre-breaking is strongly
+Hence, while the relative height and slope at prebreaking are largely
+similar for all the wind speeds, the FWHM at prebreaking is strongly
 affected by the wind speed indicating wind effects on shoaling shape.
 We expect the wind-induced changes to maximum wave slope and FWHM to be
 even more stronger approaching wave breaking ($\Fr \approx 1$).
@@ -1315,7 +1315,7 @@ even more stronger approaching wave breaking ($\Fr \approx 1$).
   \centering
   \includegraphics{Break-Locations.eps}
   \caption{(Color online)
-    The fractional change in pre-breaking zone width $\Delta \Lpz$
+    The fractional change in prebreaking zone width $\Delta \Lpz$
     compared to the unforced case $\eval{\Lpz}_{P=0}$ (\cf{}
     \cref{sec:shape_params}) versus the non-dimensional pressure
     magnitude $P/(\rho_w g L_0 \epsilon_0)$.
@@ -1325,25 +1325,25 @@ even more stronger approaching wave breaking ($\Fr \approx 1$).
   }\label{fig:break_locations}
 \end{figure}
 
-We also investigate the change in the pre-breaking zone width $\Delta
+We also investigate the change in the prebreaking zone width $\Delta
 \Lpz$ (\cref{sec:shape_params}) as a function of pressure $P/(\rho_w g
 L_0 \epsilon_0)$ for four different values of the beach slope
 $\beta$~[\cref{fig:break_locations}].
 First, $\Delta \Lpz$ is linearly related to the pressure magnitude, and
 the wind has a larger effect on $\Delta \Lpz$ for smaller beach slopes,
-with $P/(\rho_w g L_0 \epsilon_0) = -0.05$ changing the pre-breaking
+with $P/(\rho_w g L_0 \epsilon_0) = -0.05$ changing the prebreaking
 zone width by approximately \SI{5}{\percent} for the smallest slope
 $\beta=0.01$.
 This is because the wind has more time to affect the wave before it
-reaches pre-breaking.
-This wind-induced change in pre-breaking location is visible in
-\cref{fig:snapshots_solitary}, where the pre-breaking location $\xpb$
+reaches prebreaking.
+This wind-induced change in prebreaking location is visible in
+\cref{fig:snapshots_solitary}, where the prebreaking location $\xpb$
 ($\times$'s on green profiles) occurs closer to the shoreline ($+x$
 direction) for offshore winds $P<0$ [\cref{fig:snapshots_solitary:e,%
 fig:snapshots_solitary:f}] than for onshore winds $P>0$
 [\cref{fig:snapshots_solitary:a,fig:snapshots_solitary:b}].
 Additionally, we note that for the smallest slope $\beta=0.01$, the
-fractional change in pre-breaking zone width $\Delta
+fractional change in prebreaking zone width $\Delta
 \Lpz/(\eval{\Lpz}_{P=0})$ is asymmetric with respect to pressure, with
 offshore $P/(\rho_w g L_0 \epsilon_0) = -0.05$ yielding a
 \SI{22}{\percent} larger change than onshore $P/(\rho_w g L_0
@@ -1354,7 +1354,7 @@ width $\eval{\Lbz}_{P=0}$ would be smaller (as waves propagate closer to
 shore before fully breaking), making the fractional change $\Delta
 \Lbz/(\eval{\Lbz}_{P=0})$ much larger.
 
-\subsection{Normalized pre-breaking wave shape changes induced by wind
+\subsection{Normalized prebreaking wave shape changes induced by wind
 and shoaling}
 \begin{figure}
   \centering
@@ -1368,8 +1368,8 @@ and shoaling}
   \caption{(Color online)
     Pre-breaking wave profile $\eta/\max_x(\eta)$
     normalized by the maximum height versus non-dimensional position
-    $(x-\xpb)/h_0$ relative to the pre-breaking location $\xpb$.
-    All profiles occur at pre-breaking $\tpb$ when $\max_x(\Fr) = \Frpb
+    $(x-\xpb)/h_0$ relative to the prebreaking location $\xpb$.
+    All profiles occur at prebreaking $\tpb$ when $\max_x(\Fr) = \Frpb
     = 1/3$ (\cf{} \cref{sec:breaking_criteria}) and display different
     values of the \protect\subref{fig:wave_shapes:a}
     pressure magnitude $P / (\rho_w g L_0 \epsilon_0)$
@@ -1390,10 +1390,10 @@ and shoaling}
 \end{figure}
 
 As \cref{fig:statistics_solitary} quantified the shape statistics at
-pre-breaking for all $x$, we now directly investigate the effect of
-pressure $P$ and shoaling $\beta$ on pre-breaking wave shape by
-normalizing each pre-breaking wave profile $\eta$ by its maximum height
-$\max_x(\eta)$ and aligning the pre-breaking locations
+prebreaking for all $x$, we now directly investigate the effect of
+pressure $P$ and shoaling $\beta$ on prebreaking wave shape by
+normalizing each prebreaking wave profile $\eta$ by its maximum height
+$\max_x(\eta)$ and aligning the prebreaking locations
 $\xpb/h_0$~[\cref{fig:wave_shapes}].
 Each solution is dominated by the $\sech^2$ wave centered near
 $x-\xpb=0$, which becomes taller and narrower as the wave shoals as
@@ -1411,11 +1411,11 @@ wave~\citep{knickerbocker1980shelves,knickerbocker1985propagation}, our
 shelf instead slopes gently downward, likely due to insufficient
 development time and distance.
 
-In \cref{fig:wave_shapes}, we plot the pre-breaking wave shape for fixed
+In \cref{fig:wave_shapes}, we plot the prebreaking wave shape for fixed
 bottom slope $\beta$ [\cref{fig:wave_shapes:a}] and fixed pressure
 magnitude $P$ [\cref{fig:wave_shapes:b,fig:wave_shapes:c}].
 For a fixed slope [\cref{fig:wave_shapes:a}], the front wave
-faces at pre-breaking are qualitatively very similar and match an
+faces at prebreaking are qualitatively very similar and match an
 unforced solitary wave of the same height.
 However, wind strongly affects the rear shelves as observed in
 \cref{fig:snapshots_solitary}.
@@ -1446,7 +1446,7 @@ to \cref{fig:snapshots_solitary_slope_velocity:b} ($\beta=0.025$).
 However, this difference is much smaller for the steeper (green) slopes,
 implying that stronger shoaling partially suppresses the wind-induced
 shape change because there is less time for pressure to act prior to
-pre-breaking.
+prebreaking.
 
 \section{\label{sec:discussion}Discussion}
 \subsection{\label{sec:press_mag}Wind Speed}
@@ -1456,14 +1456,14 @@ motion through the use of a surface pressure \labelcref{eq:press_def}.
 The resulting vKdV--Burgers equation \labelcref{eq:vckdvb_lab_frame} had a
 wind-induced term dependent on the pressure magnitude constant
 $P/(\rho_w g L_0 \epsilon_0)$.
-We analyzed the evolution and pre-breaking of solitary waves for
+We analyzed the evolution and prebreaking of solitary waves for
 variable $P$ (\cref{sec:results}).
 While the usage of $P$ was the most natural since it is the physical
 coupling between wind and waves (in the absence of viscous tangential
 stress), measuring the surface pressure is challenging in field
 observations or lab
 experiments~\citep{donelan2006wave,buckley2019turbulent}.
-Therefore, we also consider the evolution and pre-breaking of the
+Therefore, we also consider the evolution and prebreaking of the
 shoaling solitary waves as a function of the wind speed $U$.
 \Citet{zdyrski2021wind} considered a surface pressure acting on a
 flat-bottom KdV solitary wave initial condition (equivalent to our
@@ -1619,7 +1619,7 @@ height at which the wind speed is measured $z = L/2 = h/\sqrt{3
   \centering
   \includegraphics{Break-Locations-U.eps}
   \caption{(Color online)
-    The fractional change in pre-breaking zone width $\Delta \Lpz$
+    The fractional change in prebreaking zone width $\Delta \Lpz$
     compared to the unforced case $\eval{\Lpz}_{U=0}$ (\cf{}
     \cref{sec:shape_params}) versus the non-dimensional wind speed
     $U/\sqrt{g h(\xpb)}$ normalized by the local, shallow-water phase
@@ -1629,13 +1629,13 @@ height at which the wind speed is measured $z = L/2 = h/\sqrt{3
     \numrange[range-phrase={\text{--}}]{0.01}{0.025}$.
   }\label{fig:break_locations_U}
 \end{figure}
-We now re-examine our results regarding the pre-breaking zone width
+We now re-examine our results regarding the prebreaking zone width
 [\cref{fig:break_locations}] in terms of the wind speed $U/\sqrt{g
 h(x)}$ using \labelcref{eq:wind_speed}.
 In addition to changing the abscissa of the plot
 [\cref{fig:break_locations_U}], we also modify the definition of the
-change in pre-breaking zone width $\Delta \Lpz \coloneqq \Lpz -
-\eval{\Lpz}_{U=0}$ by comparing and normalizing each pre-breaking zone width to
+change in prebreaking zone width $\Delta \Lpz \coloneqq \Lpz -
+\eval{\Lpz}_{U=0}$ by comparing and normalizing each prebreaking zone width to
 the $U = 0$ case rather than the $P=0$ case.
 This transformation changes the initially straight lines of
 \cref{fig:break_locations} into approximate pairs of upward- and
@@ -1717,12 +1717,12 @@ is suitable for future work.
   \includegraphics{Breaking-Wave-Shape-Difference.eps}
   \caption{(Color online)
     Normalized tail $\zeta$ \labelcref{eq:tail_def} versus non-dimensional
-    position $(x-\xpb)/L$ relative to the pre-breaking location $\xpb$.
+    position $(x-\xpb)/L$ relative to the prebreaking location $\xpb$.
     The wave profile is normalized by the maximum height $\max_x(\eta)$,
     and the spatial coordinate $(x-\xpb)$ is normalized by the wave
     width $L$ (\labelcref{eq:wave_width}).
     All profiles occur at
-    pre-breaking $\max_x(\Fr) = \Frpb = 1/3$ (\cf{}
+    prebreaking $\max_x(\Fr) = \Frpb = 1/3$ (\cf{}
     \cref{sec:breaking_criteria}) and are displayed for bottom slopes
     $\beta$ of
     \protect\subref{fig:wave_shape_differences:a}
@@ -1782,7 +1782,7 @@ into the tail, causing growth.
 Additionally, increasing the bottom slope $\beta$ decreases the shelf's
 width and the tail's amplitude without noticeably changing its wavelength.
 We can explain the narrower shelf and smaller amplitude by recognizing
-that larger $\beta$'s cause the wave to reach pre-breaking (when these
+that larger $\beta$'s cause the wave to reach prebreaking (when these
 profiles are compared) earlier, decreasing the time over which the wind
 (tail) and shoaling (shelf) act.
 The wavelength's independence of the beach slope $\beta$ also implies
@@ -1790,7 +1790,7 @@ that the width $L$ of the solitary wave sets the tail's wavelength.
 Additionally, we note that onshore ($P>0$) and offshore ($P<0$) winds
 change the polarity of the tail, consistent with
 \citet{zdyrski2021wind}.
-Lastly, wind-induces a small, bound wave in front of the pre-breaking
+Lastly, wind-induces a small, bound wave in front of the prebreaking
 solitary wave with minimum near $(x-\xpb) = 0$ and extremum near
 $(x-\xpb)/L \approx 2$ of the same polarity as the rear shelf
 [\cref{fig:wave_shape_differences}], similar to the flat-bottom results
@@ -1857,7 +1857,7 @@ location $x<\xb$ prior to breaking at $\xb$, consistent with our
 findings in \cref{fig:statistics_solitary:b}.
 Furthermore, \citet{xie2014numerical} found the effect of wind on
 breaker depth is significant while the effect on breaker height is
-minor, again consistent with our pre-breaking findings.
+minor, again consistent with our prebreaking findings.
 Finally, comparing wave profiles in \citet{xie2014numerical} shows that
 onshore winds increase the wave slope at a fixed location, which is
 consistent with our \cref{fig:statistics_solitary:c}.
@@ -1876,7 +1876,7 @@ with slope $0.05$.
 parameters and changes the surf zone width for periodic waves.
 Directly comparing our \cref{fig:break_locations_U} to \figname{} 2 of
 \citet{douglass1990influence}, we see many qualitative
-similarities, including the pre-breaking zone width's flatter response
+similarities, including the prebreaking zone width's flatter response
 near $U=0$ and a stronger response for offshore winds ($U<0$) than the
 corresponding onshore winds ($U>0$), with our change roughly four times
 smaller than theirs.
@@ -1887,14 +1887,14 @@ $U/\sqrt{g\hb} = 4$ and increased by up to \SI{10}{\percent} for
 onshore wind speeds of $U/\sqrt{g\hb} = -2$ compared to the unforced
 case~\citep{douglass1990influence,king1996changes}.
 By comparison, over those same wind speed ranges of $U/\sqrt{g \hpb}
-= 1 \pm 3$, our simulations found that the relative pre-breaking height
+= 1 \pm 3$, our simulations found that the relative prebreaking height
 $\Hpb/\hpb$ varied by approximately \SI{1}{\percent} between
 onshore and offshore winds [\cref{fig:statistics_solitary:b}], with the
 same polarity as the laboratory experiments.
 Finally, \citet{douglass1990influence} observed only a slight
 dependence of the breaking wave height on wind speed, which is
 consistent with our finding that offshore-forced waves are only
-\SI{1}{\percent} larger than onshore-forced waves at pre-breaking.
+\SI{1}{\percent} larger than onshore-forced waves at prebreaking.
 On the contrary, \citet{king1996changes} measures no statistically
 significant change with wind speed in the ratio between the change in
 the fractional change $(\Hb - \eval{\Hb}_{U=0})/\eval{\Hb}_{U=0}$ of
@@ -1905,7 +1905,7 @@ This is surprising, as both our results and those of
 height $\Delta(\Hb/\hb)$.
 Indeed, constant $\Delta(\Hb/\hb)$ implies
 $\Delta \Hb/\eval{\Hb}_{U=0}$ must vary with wind (we find approximately
-$\pm \SI{5}{\percent}$ at pre-breaking) to counteract the varying of
+$\pm \SI{5}{\percent}$ at prebreaking) to counteract the varying of
 $\Delta \hb/\eval{\hb}_{U=0} = \Delta L_b/\eval{L_b}_{U=0}$ with wind
 that \citet{douglass1990influence,king1996changes}, and we all find.
 
@@ -1923,10 +1923,10 @@ is roughly four times larger for \citet{douglass1990influence} than for
 our simulations over the same wind speed range,
 \citet{douglass1990influence} investigated waves that were actually
 breaking.
-In contrast, we stopped our simulations at pre-breaking $\max_x(\Fr) =
+In contrast, we stopped our simulations at prebreaking $\max_x(\Fr) =
 \Frpb = 1/3$, significantly before actual breaking $\max_x(\Fr) \approx
 1$~\citep{derakhti2020unified}, thus we expect smaller changes to the
-fractional surf pre-breaking zone width (\cf{}
+fractional surf prebreaking zone width (\cf{}
 \cref{sec:pb_width_results}).
 
 \subsection{Wave shape comparison to prior laboratory experiments}
@@ -2036,14 +2036,14 @@ We also extended the convective breaking criterion of
 A third-order Runge-Kutta solver determined the time evolution of a
 solitary wave initial condition up a planar beach under the influence of
 onshore and offshore winds.
-Stopping the simulations at a pre-breaking Froude number of $1/3$
-revealed that the pre-breaking relative height and maximum slope are
+Stopping the simulations at a prebreaking Froude number of $1/3$
+revealed that the prebreaking relative height and maximum slope are
 largely independent of wind speed, but onshore winds cause a narrowing
 of the waves.
-The width of the pre-breaking zone is strongly modulated by wind speed,
-with offshore wind decreasing the pre-breaking zone width by
+The width of the prebreaking zone is strongly modulated by wind speed,
+with offshore wind decreasing the prebreaking zone width by
 approximately \SI{5}{\percent} for the mildest beach slopes.
-Investigating the wave shape at pre-breaking revealed that the front of
+Investigating the wave shape at prebreaking revealed that the front of
 the wave is relatively unchanged and matches an unforced solitary wave,
 while the rear shelf is strongly affected by wind speed and bottom
 slope.
