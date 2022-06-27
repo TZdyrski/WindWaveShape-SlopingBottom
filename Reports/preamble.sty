@@ -111,23 +111,13 @@
             urlcolor=blue,
 %            pdfencoding=auto, %enable unicode characters in bookmarks
             }
-\usepackage[sort]{cleveref} % improve references (load laster than hyperref)
+\usepackage[capitalize,sort]{cleveref} % improve references (load laster than hyperref)
 %\crefname{subsubsection}{subsection}{subsections} % redefine subsubsection to print as just subsection, which is less ugly
 %\Crefname{subsubsection}{Subsection}{Subsections}
 
-\crefname{equation}{Eq.}{Eqs.} % redefine equation to use capitalize Eq.
-\Crefname{equation}{Equation}{Equations}
-
-\crefname{equations}{Eqs.}{Eqs.} % define plural equations
-\Crefname{equations}{Equations}{Equations}
-
-% Capitalize abbreviations
+% Abbreviate reference labels
+\crefname{equation}{Eq.}{Eqs.}
 \crefname{section}{Sec.}{Secs.}
-\Crefname{section}{Section}{Sections}
-
-% Don't abbreviate figure
-\crefname{figure}{Fig.}{Figs.}
-\Crefname{Figures}{Figures}{Figures}
 
 % Define macro giving cref's representation of figure
 \newcommand{\figname}{\cref@figure@name}
