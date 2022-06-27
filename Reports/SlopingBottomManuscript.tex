@@ -1510,21 +1510,21 @@ the initial pressure to the local pressure $P/(\rho_w g L \epsilon) =
 
 \begin{table}
   \centering
-  \renewcommand\STprintnum[1]{\num[round-mode=figures, round-precision=2]{#1}}
+  \sisetup{round-mode=figures, round-precision=2, table-format=2.4}
   \newcommand\gVal{9.8}
   \newcommand\epsVal{0.2}
   \newcommand\rhoaOnrhow{0.0011225}
   \newcommand\HVal{1}
   \FPeval{\muOnEps}{3/4*\HVal}
-  \begin{spreadtab}{{tabular}{ c c c c c c c }}
+  \begin{spreadtab}{{tabular}{ S[table-number-alignment=left] S S S S S S }}
     \toprule \toprule
-    @ @ $\abs{P / (\rho_w g L \epsilon)}$
-               & @ $h [\si{\meter}]$
-               & @ $U_{\text{onshore}} [\si{\meter\per\second}]$
-               & @ $U_{\text{offshore}} [\si{\meter\per\second}]$
-               & @ $h [\si{\meter}]$
-               & @ $U_{\text{onshore}} [\si{\meter\per\second}]$
-               & @ $U_{\text{offshore}} [\si{\meter\per\second}]$
+    {@ $\abs{P / (\rho_w g L \epsilon)}$}
+               & {@ $h [\si{\meter}]$}
+               & {@ $U_{\text{onshore}} [\si{\meter\per\second}]$}
+               & {@ $U_{\text{offshore}} [\si{\meter\per\second}]$}
+               & {@ $h [\si{\meter}]$}
+               & {@ $U_{\text{onshore}} [\si{\meter\per\second}]$}
+               & {@ $U_{\text{offshore}} [\si{\meter\per\second}]$}
                \\
     \midrule
     0
