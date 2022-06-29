@@ -353,3 +353,11 @@
  uncolor .default:n  = true,%
 }
 \ExplSyntaxOff
+
+\newcommand{\crefor}[1]{%
+  {% start a group
+   \providecommand{\crefpairconjunction}{}% initialize
+   \renewcommand{\crefpairconjunction}{~or~}% want `or'
+   \cref{#1}%
+  }% end the group
+}
