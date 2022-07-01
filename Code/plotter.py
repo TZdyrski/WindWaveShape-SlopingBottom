@@ -142,7 +142,7 @@ def label_subplots(ax, label_padding_horz=0.275, label_padding_vert=0):
         # Convert numerical index to lower case letter (0->a, 1->b, etc)
         indx_num = np.ravel_multi_index(indx,ax.shape)
         indxToAlpha = chr(indx_num+ord('a'))
-        subplotLabel = indxToAlpha + ')'
+        subplotLabel = '(' + indxToAlpha + ')'
 
         # Add subplot labels
         t = ax[indx].text(-label_padding_horz[indx],
