@@ -5295,6 +5295,7 @@ def plot_breaking_wave_shape(load_prefix, save_prefix, *args, **kwargs):
             ax_title=ax_title, show_title=True,
             plot_bathymetry=False, sort_lines=False, show_legend=False,
             adjust_ax_lims=False,
+            label_padding_horz=0.2,
             color_class=color_class,
             subplot_adjust_params=subplot_adjust_params)
 
