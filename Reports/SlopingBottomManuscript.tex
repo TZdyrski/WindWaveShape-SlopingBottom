@@ -334,7 +334,7 @@ width $L_0$ following \citet{knowles2018shoaling}, and $L_0$ will be
 specified later.
 The solitary wave begins centered on the left boundary, in between the
 two flat, deep sections of length $L_f$.
-From the defined dimensional quantities, we specify four non-dimensional
+From the defined dimensional quantities, we specify four nondimensional
 parameters,
 \refstepcounter{equation}
 \begin{equation}
@@ -344,25 +344,25 @@ parameters,
   \gamma_0 \coloneqq \frac{L_0}{L_b} \,.
   \tag{\theequation\textit{a--d}}
 \end{equation}
-Here, $\epsilon_0$ is the non-dimensional initial wave height, $\mu_0$ is
-the square of the non-dimensional initial inverse wave width, $P_0$ is the
-non-dimensional pressure magnitude (normalized by the initial wave
+Here, $\epsilon_0$ is the nondimensional initial wave height, $\mu_0$ is
+the square of the nondimensional initial inverse wave width, $P_0$ is the
+nondimensional pressure magnitude (normalized by the initial wave
 width), and $\gamma_0$ is ratio of the initial wave width to the beach
 width.
 Note that the wave width-to-beach width ratio $\gamma_0$ is related to the
 beach slope $\beta$ as $\gamma_0 = \beta/\sqrt{\mu_0}$.
-Together, these four non-dimensional parameters control the system's
+Together, these four nondimensional parameters control the system's
 dynamics.
 
-\subsection{Non-dimensionalization}
-We non-dimensionalize our system's variables using the characteristic
+\subsection{Nondimensionalization}
+We nondimensionalize our system's variables using the characteristic
 scales described in \cref{sec:domain}:
 the initial depth $h_0$;
 the initial wave's height $H_0$;
 the initial wave's horizontal length scale $L_0$;
 the gravitational acceleration $g$;
 and the pressure magnitude $P$.
-Using primes for non-dimensional variables, we normalize as
+Using primes for nondimensional variables, we normalize as
 \citet{zdyrski2021wind} did and define
 \begin{equation}
   \begin{aligned}[t]
@@ -380,16 +380,16 @@ Using primes for non-dimensional variables, we normalize as
   \end{aligned}
   \label{eq:nondim_expressions}
 \end{equation}
-We later assume the non-dimensional parameters $\epsilon_0$, $\mu_0$,
+We later assume the nondimensional parameters $\epsilon_0$, $\mu_0$,
 $\gamma_0$, and $P_0$ are small to leverage a perturbative analysis.
 For the constant slope $\beta$ beach profile, the spatial derivative of
 the bathymetry is also small $\partial_{x'} h' = \beta/\sqrt{\mu_0} =
 \gamma_0 \ll 1$ (the factor of $\sqrt{\mu_0}$ comes from the different
-non-dimensionalizations of $h$ and $x$).
-However, perturbation analyses are simplest when all non-dimensional
+nondimensionalizations of $h$ and $x$).
+However, perturbation analyses are simplest when all nondimensional
 variables are $\order{1}$.
 Therefore, we leverage the two, horizontal length scales $L_0$ and $L_b$
-(\cf{} \cref{sec:domain}) to define a non-dimensional, stretched
+(\cf{} \cref{sec:domain}) to define a nondimensional, stretched
 bathymetry $\htil'$ that depends on $x/L_b = \gamma_0 x'$ as
 $\htil'(\gamma_0 x') = h'(x')$.
 Then, denoting derivatives with respect to $\gamma_0 x'$ using an overdot,
@@ -397,7 +397,7 @@ the derivative of $\htil$ is $\dhtil' \coloneqq \partial_{\gamma_0 x'}
 \htil'(\gamma_0 x') = \order{1}$, and the small slope becomes explicit as
 $\partial_{x'} h' = \gamma_0 \dhtil'$.
 
-Now, the non-dimensional equations take the form
+Now, the nondimensional equations take the form
 \begin{alignat}{2}
   0 &= \mu_0 \pdv[2]{\phi'}{{x'}} + \pdv[2]{\phi'}{{z'}} &&\qq{on}
     -1 < z' < \epsilon_0 \eta' \,, \label{eq:laplace_nondim} \\
@@ -586,7 +586,7 @@ Vries--Burgers (vKdV--Burgers) equation
 Finally, multiplying \cref{eq:vckdv_burgers} by $\epsilon_0$, adding the
 $\order{1}$ differential equation $\partial_{\xi_-} \eta_0 = 0$ derived
 from \cref{eq:order1-wave}, and transforming back to the original,
-non-dimensional variables $x$ and $t$ yields
+nondimensional variables $x$ and $t$ yields
 \begin{equation}
   \pdv{\eta_0}{t}
   + c \pdv{\eta_0}{x}
@@ -642,7 +642,7 @@ should stop.
 solitary waves on a flat-bottom depending on the surface water velocity
 $u_s(x,t)$ and the phase speed $c$ using the local Froude number $\Fr
 \coloneqq \epsilon_0 u_s(x,t)/c(t)$, with the $\epsilon_0$ coming from
-non-dimensionalization.
+nondimensionalization.
 Convective breaking occurs wherever $\max_x(\Fr) = 1$, where $\max_x$
 represents the maximum over $x$.
 However, when the Froude number approaches the breaking value of unity,
@@ -796,7 +796,7 @@ see that $H(x)/h(x)$ remains in the asymptotic regime.%
     \bottomrule \bottomrule
   \end{tabular*}
   \caption{(Color online)
-    Range of non-dimensional parameters simulated.
+    Range of nondimensional parameters simulated.
   }\label{tab:parameters}
 \end{table}
 The vKdV--Burgers equation \labelcref{eq:vckdvb_lab_frame} lacks
@@ -826,7 +826,7 @@ consider prebreaking waves.
 
 We validated the solver against the unforced, flat-bottom analytical
 solution and had a normalized root-mean-square error of \num{1.6e-4}
-after non-dimensional time $t = 50$ (the longest simulation time)
+after nondimensional time $t = 50$ (the longest simulation time)
 as well as a normalized wave height change of $1-\bqty{\max(\eta_0) -
 \min(\eta_0)}/\allowbreak \bqty{\max(\eta^{(0)}_0) - \min(\eta^{(0)}_0)}
 = \num{1.4e-4}$.
@@ -854,7 +854,7 @@ slopes ($\gamma_0 \lll 1$) give Miles' adiabatic law $H(x) \propto
 h(x)^{-1}$~\citep{miles1983solitary}.
 
 The vKdV--Burgers equation \labelcref{eq:vckdv_burgers} is determined
-by two non-dimensional parameter combinations: the pressure term
+by two nondimensional parameter combinations: the pressure term
 $P_0/\epsilon_0$ and the shoaling term $\gamma_0/\epsilon_0$.
 Recall that the dispersive term $\mu_0/\epsilon_0$ is a redundancy which
 we fixed by specifying $L_0$ (\cf{} \cref{sec:ICs}).
@@ -978,7 +978,7 @@ For the remainder of the paper, we will return to dimensional variables.
     \protect\subref{fig:snapshots_solitary:e},%
     \protect\subref{fig:snapshots_solitary:f}
     offshore $P<0$ wind-induced surface pressure
-    versus non-dimensional distance $x/h_0$
+    versus nondimensional distance $x/h_0$
     as the wave propagates up the
     \protect\subref{fig:snapshots_solitary:g},%
     \protect\subref{fig:snapshots_solitary:h}
@@ -1089,13 +1089,13 @@ more gently sloping rear shelf.
     Shoaling solitary-wave
     \protect\subref{fig:snapshots_solitary_slope_velocity:a},%
     \protect\subref{fig:snapshots_solitary_slope_velocity:b}
-    non-dimensional profile $\eta/h_0$,
+    nondimensional profile $\eta/h_0$,
     \protect\subref{fig:snapshots_solitary_slope_velocity:c},%
     \protect\subref{fig:snapshots_solitary_slope_velocity:d}
     slope $\partial \eta/\partial x$
     \protect\subref{fig:snapshots_solitary_slope_velocity:e},%
     \protect\subref{fig:snapshots_solitary_slope_velocity:f}),
-    and non-dimensional wave velocity profile $u/\sqrt{g h_0}$
+    and nondimensional wave velocity profile $u/\sqrt{g h_0}$
     under
     \protect\subref{fig:snapshots_solitary_slope_velocity:a},%
     \protect\subref{fig:snapshots_solitary_slope_velocity:c},%
@@ -1113,9 +1113,9 @@ more gently sloping rear shelf.
     \protect\subref{fig:snapshots_solitary_slope_velocity:g},%
     \protect\subref{fig:snapshots_solitary_slope_velocity:h}
     and differ only in the sign of the pressure forcing.
-    Values are shown versus non-dimensional distance $x/h_0$ for
+    Values are shown versus nondimensional distance $x/h_0$ for
     $\epsilon_0=0.2$, $\mu_0 = 0.15$, $\abs{P /(\rho_w g L_0 \epsilon_0)} =
-    0.05$, $\beta=0.015$, and non-dimensional times $t \sqrt{gh}/L_0$
+    0.05$, $\beta=0.015$, and nondimensional times $t \sqrt{gh}/L_0$
     indicated in the legends.
     The red lines in
     \protect\subref{fig:snapshots_solitary_slope_velocity:e},%
@@ -1214,7 +1214,7 @@ width with wind}
   \includegraphics{Skew-Asymm-Production.eps}
   \caption{(Color online)
     Shoaling solitary-wave shape statistics under onshore and offshore
-    pressure forcing versus non-dimensional distance $x/h_0$.
+    pressure forcing versus nondimensional distance $x/h_0$.
     The
     \protect\subref{fig:statistics_solitary:a}
     Froude number $\max_t(\Fr)$ \labelcref{eq:froude_num},
@@ -1245,7 +1245,7 @@ shape, slope, and velocity, we now quantify the change
 in the shoaling wave's shape parameters for onshore and offshore
 $P$~(\cref{fig:statistics_solitary}).
 First, we consider the maximum Froude number $\max_t(\Fr)$ as a function
-of non-dimensional position $x/h_0$ [\cref{fig:statistics_solitary:a}].
+of nondimensional position $x/h_0$ [\cref{fig:statistics_solitary:a}].
 In the flat region ($x<0$), the maximum Froude number is $\max_t(\Fr) =
 \num{0.1986}$, and it increases as the waves shoal to the prebreaking
 value $\max_t(\Fr) = \Frpb = 1/3$ (light gray line).
@@ -1319,7 +1319,7 @@ even more stronger approaching wave breaking ($\Fr \approx 1$).
   \caption{(Color online)
     The fractional change in prebreaking zone width $\Delta \Lpz$
     compared to the unforced case $\eval{\Lpz}_{P=0}$ (\cf{}
-    \cref{sec:shape_params}) versus the non-dimensional pressure
+    \cref{sec:shape_params}) versus the nondimensional pressure
     magnitude $P/(\rho_w g L_0 \epsilon_0)$.
     The results are shown for beach slopes $\beta =
     \numrange[range-phrase={\text{--}}]{0.01}{0.025}$ as indicated in
@@ -1369,7 +1369,7 @@ and shoaling}
   \includegraphics{Breaking-Wave-Shape.eps}
   \caption{(Color online)
     Pre-breaking wave profile $\eta/\max_x(\eta)$
-    normalized by the maximum height versus non-dimensional position
+    normalized by the maximum height versus nondimensional position
     $(x-\xpb)/h_0$ relative to the prebreaking location $\xpb$.
     All profiles occur at prebreaking $\tpb$ when $\max_x(\Fr) = \Frpb
     = 1/3$ (\cf{} \cref{sec:breaking_criteria}) and display different
@@ -1476,7 +1476,7 @@ flat-bottom KdV solitary wave initial condition [equivalent to our
     \frac{x}{h}}^2 \,,
   \label{eq:initial_condition_dim}
 \end{equation}
-with non-dimensional height $\epsilon = H/h$ and width $L = 2 h/\sqrt{3
+with nondimensional height $\epsilon = H/h$ and width $L = 2 h/\sqrt{3
 \epsilon}$ in water of depth $h$.
 \Citet{zdyrski2021wind} then related wind speed $U$ to the surface
 pressure magnitude using
@@ -1626,7 +1626,7 @@ height at which the wind speed is measured $z = L/2 = h/\sqrt{3
   \caption{(Color online)
     The fractional change in prebreaking zone width $\Delta \Lpz$
     compared to the unforced case $\eval{\Lpz}_{U=0}$ (\cf{}
-    \cref{sec:shape_params}) versus the non-dimensional wind speed
+    \cref{sec:shape_params}) versus the nondimensional wind speed
     $U/\sqrt{g h(\xpb)}$ normalized by the local, shallow-water phase
     speed $\sqrt{g h(\xpb)}$ and evaluated at a height of half the
     solitary wave width $L$.
@@ -1663,7 +1663,7 @@ wind-generated tails are analogous to the dispersive tails of KdV
 solutions with non-solitary-wave initial
 conditions~\citep{mei2005nonlinear}.
 Both the rear shelf and wind-generated tail can be viewed as weak
-perturbations to the KdV equation by transforming the non-dimensional
+perturbations to the KdV equation by transforming the nondimensional
 vKdV--Burgers equation \labelcref{eq:vckdv_burgers} into a
 constant-coefficient, perturbed KdV equation by defining
 $\nu \coloneqq (3/2) (\epsilon_0/\mu_0) \eta_0/\htil^2$
@@ -1721,7 +1721,7 @@ is suitable for future work.
   }
   \includegraphics{Breaking-Wave-Shape-Difference.eps}
   \caption{(Color online)
-    Normalized tail $\zeta$ \cref{eq:tail_def} versus non-dimensional
+    Normalized tail $\zeta$ \cref{eq:tail_def} versus nondimensional
     position $(x-\xpb)/L$ relative to the prebreaking location $\xpb$.
     The wave profile is normalized by the maximum height $\max_x(\eta)$,
     and the spatial coordinate $(x-\xpb)$ is normalized by the wave
@@ -1920,7 +1920,7 @@ waves~\citep{xie2014numerical} as well as experimental and numerical
 results on periodic
 waves~\citep{douglass1990influence,king1996changes,xie2017numerical},
 and the quantitative mismatch can be partly explained by the different
-non-dimensional parameters.
+nondimensional parameters.
 All three studies mentioned used larger initial waves ($\epsilon_0
 \approx 0.3$), so nonlinear effects were likely more important.
 They also used steeper beach slopes, enhancing the shoaling effect.
@@ -1945,8 +1945,8 @@ fractional surf prebreaking zone width (\cf{}
   }
   \includegraphics{Snapshot-Locations-Production-Wind-Comparison.eps}
   \caption{(Color online)
-  Non-dimensional wave profile $\eta/\HnoWind$ at a fixed location
-  versus non-dimensional time $\Delta t/\tau^*$ with $\eta$ normalized
+  Nondimensional wave profile $\eta/\HnoWind$ at a fixed location
+  versus nondimensional time $\Delta t/\tau^*$ with $\eta$ normalized
   by the no-wind wave height $\HnoWind$.
   The time difference $\Delta t \coloneqq t-\tquarter$ is relative to the
   time when the profile reaches $\eta/\HnoWind = 0.25$ and is normalized
@@ -1960,13 +1960,13 @@ fractional surf prebreaking zone width (\cf{}
   line corresponds to an onshore wind $U/c=6$, as indicated in the
   legend.
   The waves began shoaling at a depth of $h_0 = \SI{0.37}{\meter}$ and
-  were measured at a non-dimensional depth $h^*/h_0 = 0.62$.
+  were measured at a nondimensional depth $h^*/h_0 = 0.62$.
   The wave height $\eta$ is plotted relative to the wave trough
   $\min_t(\eta)$.
   \protect\subref{fig:fv2005_comparison:b}
   Numerical results for $\epsilon_0 = 0.2$, $\mu_0 = 0.15$, and $\beta =
-  0.015$ at a non-dimensional water depth $h^*/h_0 = 0.69$ and for
-  non-dimensional wind-speeds $U/\sqrt{gh^*}$ [\cf{}
+  0.015$ at a nondimensional water depth $h^*/h_0 = 0.69$ and for
+  nondimensional wind-speeds $U/\sqrt{gh^*}$ [\cf{}
   \labelcref{eq:wind_speed}] as indicated in the legend.
   }\label{fig:fv2005_comparison}
 \end{figure}
@@ -2031,7 +2031,7 @@ While shoaling-induced changes to wave shape are well-understood,
 the interaction of wind-induced and shoaling-induced shape changes has
 been less studied and lacked a theoretical framework.
 Utilizing a Jeffreys-type wind-induced surface pressure, we defined four
-non-dimensional parameters that controlled our system: the initial wave
+nondimensional parameters that controlled our system: the initial wave
 height $\epsilon_0$, the inverse wavelength squared $\mu_0$, the
 pressure strength $P_0$, and the wave width-to-beach width ratio $\gamma_0$.
 We leveraged these small parameters to reduce the forced,
