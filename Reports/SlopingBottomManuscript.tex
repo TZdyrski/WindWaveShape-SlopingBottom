@@ -788,6 +788,9 @@ see that $H(x)/h(x)$ remains in the asymptotic regime.%
 \subsection{Numerics}
 \begin{table}
   \centering
+  \caption{%
+    Range of nondimensional parameters simulated.
+  }\label{tab:parameters}
   \begin{tabular*}{0.75\linewidth}{ l@{\extracolsep{\fill}} c }
     \toprule \toprule
     Parameter & Range \\
@@ -798,9 +801,6 @@ see that $H(x)/h(x)$ remains in the asymptotic regime.%
     $\beta$ & 0.01, 0.015, 0.02, 0.025 \\
     \bottomrule \bottomrule
   \end{tabular*}
-  \caption{%
-    Range of nondimensional parameters simulated.
-  }\label{tab:parameters}
 \end{table}
 The vKdV--Burgers equation \labelcref{eq:vckdvb_lab_frame} lacks
 analytic, solitary-wave-type solutions, so we solve it numerically using
@@ -1519,6 +1519,15 @@ the initial pressure to the local pressure $P/(\rho_w g L \epsilon) =
   \newcommand\rhoaOnrhow{0.0011225}
   \newcommand\HVal{1}
   \FPeval{\muOnEps}{3/4*\HVal}
+  \caption{%
+    Wind speeds as functions of pressure $P /(\rho_w g L \epsilon)$
+    and local depth $h$ for solitary waves
+    \labelcref{eq:initial_condition_dim} with $\epsilon = \epsVal$.
+    $U_{\text{onshore}}$ corresponds to $P>0$ and $U_{\text{offshore}}$
+    to $P<0$.
+    The conversion from $P/(\rho_w g L \epsilon)$ to $U$ is given in
+    \cref{eq:wind_speed}.
+  }\label{tab:wind_speeds}
   \begin{spreadtab}{{tabular}{ S[table-number-alignment=left] S S S S S S }}
     \toprule \toprule
     {@ $\abs{P / (\rho_w g L \epsilon)}$}
@@ -1587,15 +1596,6 @@ the initial pressure to the local pressure $P/(\rho_w g L \epsilon) =
 )^(0.5))^(0.5)) \\
     \bottomrule \bottomrule
   \end{spreadtab}
-  \caption{%
-    Wind speeds as functions of pressure $P /(\rho_w g L \epsilon)$
-    and local depth $h$ for solitary waves
-    \labelcref{eq:initial_condition_dim} with $\epsilon = \epsVal$.
-    $U_{\text{onshore}}$ corresponds to $P>0$ and $U_{\text{offshore}}$
-    to $P<0$.
-    The conversion from $P/(\rho_w g L \epsilon)$ to $U$ is given in
-    \cref{eq:wind_speed}.
-  }\label{tab:wind_speeds}
   \undef\gVal
   \undef\epsVal
   \undef\rhoaOnrhow
