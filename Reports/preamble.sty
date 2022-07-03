@@ -364,3 +364,8 @@
 
 % Use italic d for integrand
 \renewcommand*{\dd}[1]{d#1}
+
+% Remove space between consecutive citations
+\newlength\mylen
+\settowidth\mylen{\space}
+\setcitestyle{citesep={,\kern-\mylen}}
