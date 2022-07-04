@@ -37,7 +37,7 @@
 %% Figures
 \usepackage{graphicx} % improve graphics inclusion
 %\usepackage{float} % allow for floating graphics
-%\usepackage[labelsep=period,justification=justified]{caption} % allow changes to figure captions
+\usepackage[labelsep=period,tableposition=top]{caption} % allow changes to figure captions
 %\usepackage[subrefformat=simple,labelformat=simple]{subcaption} % allow inclusion of subfigures
 \usepackage[caption=false]{subfig}
 \captionsetup[subfigure]{subrefformat=parens,labelformat=parens,listofformat=subsimple}
@@ -111,23 +111,14 @@
             urlcolor=blue,
 %            pdfencoding=auto, %enable unicode characters in bookmarks
             }
-\usepackage{cleveref} % improve references (load laster than hyperref)
+\usepackage[capitalize,sort]{cleveref} % improve references (load laster than hyperref)
 %\crefname{subsubsection}{subsection}{subsections} % redefine subsubsection to print as just subsection, which is less ugly
 %\Crefname{subsubsection}{Subsection}{Subsections}
 
-\crefname{equation}{}{} % redefine equation to not show word "eq."
+% Abbreviate reference labels
+\crefname{equation}{Eq.}{Eqs.}
 \Crefname{equation}{Equation}{Equations}
-
-\crefname{equations}{}{} % define plural equations
-\Crefname{equations}{Equations}{Equations}
-
-% Capitalize abbreviations
 \crefname{section}{Sec.}{Secs.}
-\Crefname{section}{Section}{Sections}
-
-% Don't abbreviate figure
-\crefname{figure}{Fig.}{Figs.}
-\Crefname{Figures}{Figures}{Figures}
 
 % Define macro giving cref's representation of figure
 \newcommand{\figname}{\cref@figure@name}
@@ -143,6 +134,9 @@
 
 % Change "Figure" to "FIG"
 \renewcommand{\figurename}{FIG.}
+
+% Ensure cleveref uses a serial comma
+\newcommand{\creflastconjunction}{, and\nobreakspace}
 
 %% For subfigures, make alphabetic part italic and change "fig 2(a) and
 %% 2(b)" to "fig 2(a,b)"
@@ -219,9 +213,6 @@
 %  {,#2\textit{#1}#3}%
 %  {,#2\textit{#1}#3}
 
-% Don't put period after etc
-\renewcommand*{\etc}{\foreignabbrfont{etc}}
-
 %% Glossaries
 %\usepackage[acronym, xindy, nonumberlist, nopostdot, nomain]{glossaries} % add glossaries and nomenclature lists (load laster than hyperref)
 %\newglossary[slg]{symbols}{symb}{sbl}{List of Symbols} % define new glossary for symbols
@@ -265,7 +256,7 @@
 %\newcommand\ddbar[2][]{{\def\diffd{\mathchar'26\mkern-12mu\text{d}}\dd[#1]{#2}}}
 
 % Allow SIrange or numrange to be used in math mode
-\sisetup{mode=text,range-phrase = {\text{~to~}}, separate-uncertainty=true}
+\sisetup{mode=text,range-phrase = \textup{--}, separate-uncertainty=true}
 
 % Use an en-dash for cleveref ranges
 \newcommand{\crefrangeconjunction}{--}
@@ -363,3 +354,28 @@
  uncolor .default:n  = true,%
 }
 \ExplSyntaxOff
+
+\newcommand{\crefor}[1]{%
+  {% start a group
+   \providecommand{\crefpairconjunction}{}% initialize
+   \renewcommand{\crefpairconjunction}{~or~}% want `or'
+   \cref{#1}%
+  }% end the group
+}
+
+% Use italic d for integrand
+\renewcommand*{\dd}[1]{d#1}
+
+% Remove space between consecutive citations
+\newlength\mylen
+\settowidth\mylen{\space}
+\setcitestyle{citesep={,\kern-\mylen}}
+
+% Change figure caption label from "Figure" to "FIG."
+\addto\captionsenglish{\renewcommand{\figurename}{FIG.}}
+
+% Change table caption label from "Table" to "TABLE"
+\addto\captionsenglish{\renewcommand{\tablename}{TABLE}}
+
+% Remove space before percent sign
+\DeclareSIUnit[quantity-product = ]\percent{\char`\%}
